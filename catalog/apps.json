@@ -27492,6 +27492,310 @@
         "repo": "gobitfly/eth2-beaconchain-explorer-app",
         "type": "github"
       }
+    },
+    {
+      "author": "kontalk",
+      "category": "生活安全",
+      "description": "Kontalk 即时通讯客户端，基于 XMPP。",
+      "iconUrl": "",
+      "id": "kontalk",
+      "license": "GPL-3.0",
+      "name": "Kontalk",
+      "packageName": "org.kontalk",
+      "source": {
+        "assetInclude": "^Kontalk-[\\d.]+-basic\\.apk$",
+        "repo": "kontalk/androidclient",
+        "type": "github"
+      }
+    },
+    {
+      "author": "23fpsz",
+      "category": "官方外链",
+      "description": "Spotify 第三方客户端（许可证未明示，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-quackify",
+      "license": "NOASSERTION",
+      "name": "Quackify",
+      "packageName": "com.quackify.app",
+      "source": {
+        "assetInclude": "^Quackify-v[\\d.]+-standard-release\\.apk$",
+        "repo": "23fpsz/Quackify",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "GreenSkinMonster",
+      "category": "生活安全",
+      "description": "HiPDA 论坛非官方客户端。",
+      "iconUrl": "",
+      "id": "hipda-ng",
+      "license": "GPL-2.0",
+      "name": "HiPDA·NG",
+      "packageName": "net.jejer.hipda.ng",
+      "source": {
+        "assetInclude": "^hipda-ng-release-[\\d.]+\\.apk$",
+        "repo": "GreenSkinMonster/hipda",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hzc073",
+      "category": "生活安全",
+      "description": "为 Memos 打造的安卓移动端，支持 AI 总结与统计分析。",
+      "iconUrl": "",
+      "id": "memoflow",
+      "license": "GPL-3.0",
+      "name": "MemoFlow",
+      "packageName": "com.memoflow.hzc073",
+      "source": {
+        "assetInclude": "^MemoFlow_v[\\d.]+-full-arm64-v8a-release\\.apk$",
+        "repo": "hzc073/memoflow",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NavoMessenger",
+      "category": "官方外链",
+      "description": "非官方 Telegram 客户端（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-navo",
+      "license": "NOASSERTION",
+      "name": "Navo",
+      "packageName": "im.navo.app",
+      "source": {
+        "assetInclude": "^navo-[\\d.]+\\+\\d+-arm64-v8a-release\\.apk$",
+        "repo": "NavoMessenger/Navo",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "bishopmatthew",
+      "category": "官方外链",
+      "description": "Hacker News 第三方客户端（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-hackernews",
+      "license": "NOASSERTION",
+      "name": "HackerNews",
+      "packageName": "com.airlocksoftware.hackernews",
+      "source": {
+        "assetInclude": "^HackerNews\\.apk$",
+        "repo": "bishopmatthew/HackerNews",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "cuiliang",
+      "category": "工具系统",
+      "description": "Quicker 安卓客户端。",
+      "iconUrl": "",
+      "id": "quicker-android",
+      "license": "GPL-3.0",
+      "name": "Quicker",
+      "packageName": "cuiliang.quicker",
+      "source": {
+        "assetInclude": "^QuickerAndroid-[\\d.]+-release\\.apk$",
+        "repo": "cuiliang/QuickerAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xidian-rs",
+      "category": "生活安全",
+      "description": "西电睿思手机客户端，适用于 Discuz 论坛。",
+      "iconUrl": "",
+      "id": "ruisi",
+      "license": "Apache-2.0",
+      "name": "睿思",
+      "packageName": "me.yluo.ruisiapp",
+      "source": {
+        "assetInclude": "^[\\d.]+\\.apk$",
+        "repo": "xidian-rs/Ruisi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "JunWan666",
+      "category": "工具系统",
+      "description": "OpenClaw 安卓中文版，无需 Termux 与 root 即可运行。",
+      "iconUrl": "",
+      "id": "openclaw-termux-zh",
+      "license": "MIT",
+      "name": "OpenClaw 中文版",
+      "packageName": "com.junwan666.openclawzh",
+      "source": {
+        "assetInclude": "^OpenClaw-v[\\d.]+-arm64-v8a-full\\.apk$",
+        "repo": "JunWan666/openclaw-termux-zh",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ReceiptManager",
+      "category": "生活安全",
+      "description": "收据解析与管理应用。",
+      "iconUrl": "",
+      "id": "receipt-manager",
+      "license": "GPL-3.0",
+      "name": "Receipt Manager",
+      "packageName": "org.receipt_manager",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "ReceiptManager/receipt-manager-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mykola-dev",
+      "category": "游戏",
+      "description": "经典俄罗斯方块游戏，Compose Multiplatform 制作。",
+      "iconUrl": "",
+      "id": "tetris",
+      "license": "Apache-2.0",
+      "name": "Tetris",
+      "packageName": "ds.tetris.android",
+      "source": {
+        "assetInclude": "^tetris-release\\.apk$",
+        "repo": "mykola-dev/Tetris",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zacharee",
+      "category": "工具系统",
+      "description": "Mastodon 链接深链跳转代理，打开到自选客户端。",
+      "iconUrl": "",
+      "id": "mastodon-redirect",
+      "license": "MIT",
+      "name": "MastodonRedirect",
+      "packageName": "dev.zwander.mastodonredirect",
+      "source": {
+        "assetInclude": "^MastodonRedirect_[\\d.]+-release-signed\\.apk$",
+        "repo": "zacharee/MastodonRedirect",
+        "type": "github"
+      }
+    },
+    {
+      "author": "clean-apps",
+      "category": "工具系统",
+      "description": "简洁的安卓文档扫描应用。",
+      "iconUrl": "",
+      "id": "clean-scan",
+      "license": "Apache-2.0",
+      "name": "CleanSCAN",
+      "packageName": "com.babanomania.pdfscanner",
+      "source": {
+        "assetInclude": "^clean-scan-[\\d.]+\\.apk$",
+        "repo": "clean-apps/CleanSCAN",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hrzlgnm",
+      "category": "工具系统",
+      "description": "跨平台 mDNS 浏览器，查看局域网服务。",
+      "iconUrl": "",
+      "id": "mdns-browser",
+      "license": "MIT",
+      "name": "mdns-browser",
+      "packageName": "com.github.hrzlgnm.mdns-browser",
+      "source": {
+        "assetInclude": "^mdns-browser_[\\d.]+\\.apk$",
+        "repo": "hrzlgnm/mdns-browser",
+        "type": "github"
+      }
+    },
+    {
+      "author": "linyi102",
+      "category": "影音阅读",
+      "description": "动漫清单软件，记录追番计划和观看历史。",
+      "iconUrl": "",
+      "id": "anime-trace",
+      "license": "AGPL-3.0",
+      "name": "漫迹",
+      "packageName": "com.example.flutter_test_future",
+      "source": {
+        "assetInclude": "^manji-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "linyi102/anime_trace",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KusStar",
+      "category": "工具系统",
+      "description": "小而美的应用启动器。",
+      "iconUrl": "",
+      "id": "krude",
+      "license": "MIT",
+      "name": "Krude",
+      "packageName": "com.kuss.krude",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "KusStar/krude",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mangi-11",
+      "category": "官方外链",
+      "description": "锤子时钟重写版，保留拉环与滑尺计时器（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-smartisan-clock",
+      "license": "NOASSERTION",
+      "name": "锤子时钟复活版",
+      "packageName": "app.smartisanclock.revived",
+      "source": {
+        "assetInclude": "^SmartisanClock-Revived-[\\d.]+\\.apk$",
+        "repo": "Mangi-11/SmartisanClock-Revived",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "yuukidach",
+      "category": "生活安全",
+      "description": "简易记账应用。",
+      "iconUrl": "",
+      "id": "ucount",
+      "license": "GPL-3.0",
+      "name": "Ucount",
+      "packageName": "com.yuukidach.ucount",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "yuukidach/Ucount",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lalakii",
+      "category": "工具系统",
+      "description": "超轻量安卓桌面启动器，支持 TV 遥控器。",
+      "iconUrl": "",
+      "id": "la-launcher",
+      "license": "GPL-2.0",
+      "name": "LaLauncher",
+      "packageName": "cn.lalaki",
+      "source": {
+        "assetInclude": "^La2\\.apk$",
+        "repo": "lalakii/LaLauncher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "huaxianyan",
+      "category": "工具系统",
+      "description": "Google 拼音输入法非商业兼容维护版，独立包名可与原版共存。",
+      "iconUrl": "",
+      "id": "comeback-pinyin",
+      "license": "MPL-2.0",
+      "name": "谷歌拼音输入法兼容版",
+      "packageName": "com.google.android.inputmethod.pinyin.compat",
+      "source": {
+        "assetInclude": "^ComebackGooglePinyinInput-arm64-v8a-[\\d.]+\\.apk$",
+        "repo": "huaxianyan/ComebackGooglePinyinInput",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
