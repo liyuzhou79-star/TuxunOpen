@@ -2285,3 +2285,41 @@ private inline fun featureChecklistItemEntry(
     action: FeatureAction? = null,
 ): FeatureChecklistItem =
     featureChecklistItemDirect(id, group, title, description, entry, sinceVersion, note, iconId, action)
+
+/**
+ * updates-share-list (v10.313.0): plain-text list of the
+ * apps with a new version, for the updates page share
+ * button. Same list as the summary/batch actions (ignored
+ * updates excluded by the caller, search filter never
+ * shrinks it); external updates are marked, in-store ones
+ * are not. Text is built here, not in the composable:
+ * building it in the click lambda was outlined by R8 into
+ * an unconditional cycle (CI guard, three 313 rounds).
+ */
+internal fun updatesShareText(
+    updates: List<CatalogApp>,
+    inStoreCount: Int,
+    externalCount: Int,
+    installedVersions: Map<String, String?>,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("${updates.sizeEntry()} 个 App 有新版")
+    if (inStoreCount > 0) {
+        sb.appendEntry("，店内可直接更新 $inStoreCount 个")
+    }
+    if (externalCount > 0) {
+        sb.appendEntry("，官方外链 $externalCount 个要去官方页下")
+    }
+    for (app in updates) {
+        sb.appendLineEntry()
+        sb.appendEntry(
+            "· ${app.name} 已装 " +
+                "${installedVersions[app.id] ?: "未知版本"} " +
+                "→ 新版 ${app.versionName}"
+        )
+        if (app.isExternal) {
+            sb.appendEntry("（官方外链）")
+        }
+    }
+    return sb.toStringEntry()
+}
