@@ -6378,3 +6378,68 @@ internal fun installedFavoriteFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+// hits-favorite-all (v10.375.0)
+internal fun hitsFavoriteButtonText(
+    newCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把还没收藏的 ")
+    sb.appendEntry(newCount)
+    sb.appendEntry(" 个命中收进我的收藏")
+    return sb.toStringEntry()
+}
+
+internal fun hitsFavoriteConfirmTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把命中的收进收藏？")
+    return sb.toStringEntry()
+}
+
+internal fun hitsFavoriteConfirmText(
+    newCount: Int,
+    alreadyCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会把最近命中但还没收藏的 ")
+    sb.appendEntry(newCount)
+    sb.appendEntry(" 个新应用收进「我的收藏」，")
+    sb.appendEntry("收完去收藏里慢慢看。")
+    if (alreadyCount > 0) {
+        sb.appendEntry("已经收藏的 ")
+        sb.appendEntry(alreadyCount)
+        sb.appendEntry(" 个不动，")
+    }
+    sb.appendEntry("只加不删，分组和标签都不动，")
+    sb.appendEntry("订阅和提醒也不受影响，")
+    sb.appendEntry("不会下载或排队。")
+    sb.appendEntry("收起只露前十个也不影响，")
+    sb.appendEntry("数的是全部最近命中。")
+    return sb.toStringEntry()
+}
+
+internal fun hitsFavoriteConfirmButtonText(
+    newCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("收藏这 ")
+    sb.appendEntry(newCount)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun hitsFavoriteFeedbackText(
+    addedCount: Int,
+    alreadyCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已收藏命中的 ")
+    sb.appendEntry(addedCount)
+    sb.appendEntry(" 个新应用，去「我的收藏」慢慢看。")
+    if (alreadyCount > 0) {
+        sb.appendEntry("之前已经收藏的 ")
+        sb.appendEntry(alreadyCount)
+        sb.appendEntry(" 个没动。")
+    }
+    return sb.toStringEntry()
+}

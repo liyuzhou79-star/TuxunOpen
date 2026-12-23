@@ -34,6 +34,11 @@ import com.tuxunopen.android.data.subSingleOfflineText
 import com.tuxunopen.android.data.authorAppsButtonText
 import com.tuxunopen.android.data.authorAppsExpandAllText
 import com.tuxunopen.android.data.authorAppRowStatusText
+import com.tuxunopen.android.data.hitsFavoriteButtonText
+import com.tuxunopen.android.data.hitsFavoriteConfirmButtonText
+import com.tuxunopen.android.data.hitsFavoriteConfirmText
+import com.tuxunopen.android.data.hitsFavoriteConfirmTitleText
+import com.tuxunopen.android.data.hitsFavoriteFeedbackText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
 
@@ -407,6 +412,11 @@ internal fun SubscriptionManageScreen(
         rememberSaveableFalseStateEntry()
     var confirmClear by rememberFalseStateEntry()
     var confirmOrphan by rememberFalseStateEntry()
+    // hits-favorite-all (v10.375.0)
+    var confirmHitsFavorite by
+        rememberFalseStateEntry()
+    var hitsFavoriteFeedback by
+        rememberNullState<String>()
     var note by rememberNullState<String>()
 
     val categories = subIndex.secondEntry()
@@ -536,6 +546,26 @@ internal fun SubscriptionManageScreen(
         // subscriptions + history + catalog
         // identities; same hits, same order.
         recentHitsCached(state, subs)
+    }
+    // hits-favorite-all (v10.375.0): one
+    // partition of the whole recent-hits
+    // list; button count, confirm count
+    // and the merge-only import share the
+    // same id set, already-favorited
+    // counted apart. Collapsing the list
+    // to the first ten never shrinks it.
+    val hitsFavMissingIds =
+        linkedHashSetEntry<String>(
+            recentHits.sizeEntry() * 2 + 2
+        )
+    var hitsFavAlready = 0
+    for (hit in recentHits) {
+        val hitApp = hit.firstEntry()
+        if (hitApp.id in state.favorites) {
+            hitsFavAlready++
+        } else {
+            hitsFavMissingIds.addEntry(hitApp.id)
+        }
     }
 
     AppColumnFillMaxSize {
@@ -679,6 +709,110 @@ internal fun SubscriptionManageScreen(
             if (recentHits.isNotEmptyEntry()) {
                 itemEntry(key = "sub-hits-title", contentType = "sub-hits-title") {
                     V19SectionTitleEntry("最近命中的新应用")
+                }
+                // hits-favorite-all (v10.375.0)
+                if (hitsFavMissingIds
+                        .isNotEmptyEntry() ||
+                    hitsFavoriteFeedback != null
+                ) {
+                    itemEntry(key = "hits-favorite-all", contentType = "hits-favorite-all") {
+                        AppColumnEntry(
+                            modifier = SharedFillMaxWidth
+                        ) {
+                            if (hitsFavMissingIds
+                                    .isNotEmptyEntry()
+                            ) {
+                                AppOutlinedButtonFullEntry(
+                                    onClick = {
+                                        confirmHitsFavorite =
+                                            true
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppIconEntry(
+                                        IconFavorite,
+                                        modifier =
+                                            SharedSize18
+                                    )
+                                    SpacerW6Entry()
+                                    AppPlainTextEntry(
+                                        hitsFavoriteButtonText(
+                                            hitsFavMissingIds
+                                                .sizeEntry()
+                                        )
+                                    )
+                                }
+                            }
+                            val hitsFb =
+                                hitsFavoriteFeedback
+                            if (hitsFb != null) {
+                                SpacerH6Entry()
+                                AppBodyTextEntry(
+                                    hitsFb,
+                                    color = appPrimaryColorEntry()
+                                )
+                            }
+                        }
+                        if (confirmHitsFavorite) {
+                            AppAlertDialogEntry(
+                                onDismissRequest = {
+                                    confirmHitsFavorite =
+                                        false
+                                },
+                                title = {
+                                    AppPlainTextEntry(
+                                        hitsFavoriteConfirmTitleText()
+                                    )
+                                },
+                                text = {
+                                    AppPlainTextEntry(
+                                        hitsFavoriteConfirmText(
+                                            hitsFavMissingIds
+                                                .sizeEntry(),
+                                            hitsFavAlready,
+                                        )
+                                    )
+                                },
+                                confirmButton = {
+                                    AppButtonEntry(
+                                        onClick = {
+                                            confirmHitsFavorite =
+                                                false
+                                            val added =
+                                                state.importFavoritesEntry(
+                                                    hitsFavMissingIds
+                                                )
+                                            hitsFavoriteFeedback =
+                                                hitsFavoriteFeedbackText(
+                                                    added,
+                                                    hitsFavAlready,
+                                                )
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppPlainTextEntry(
+                                            hitsFavoriteConfirmButtonText(
+                                                hitsFavMissingIds
+                                                    .sizeEntry()
+                                            )
+                                        )
+                                    }
+                                },
+                                dismissButton = {
+                                    AppTextButtonEntry(
+                                        onClick = {
+                                            confirmHitsFavorite =
+                                                false
+                                        },
+                                    ) {
+                                        AppPlainTextEntry(
+                                            "先不"
+                                        )
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
                 val shownHits = if (showAllHits) {
                     recentHits
