@@ -2694,3 +2694,32 @@ internal fun inboxToggleFailedText(): String {
     sb.appendEntry("没有切换成。")
     return sb.toStringEntry()
 }
+
+/**
+ * fav-group-copy (v10.320.0): per-group copy
+ * feedback for the favorites-share page.
+ * Built here, not in row or click lambdas
+ * (R8 outlined lambda string building into
+ * an unconditional cycle in v10.313.0). The
+ * count is the same group.appIds size the
+ * row itself shows.
+ */
+internal fun favGroupCopyFeedbackText(
+    name: String,
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已复制分组「")
+    sb.appendEntry(name)
+    sb.appendEntry("」的清单（")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个），粘贴给朋友就能导入。")
+    return sb.toStringEntry()
+}
+
+internal fun favGroupCopyFailedText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("复制失败，文本太长或剪贴板忙，")
+    sb.appendEntry("改用旁边的分享。")
+    return sb.toStringEntry()
+}

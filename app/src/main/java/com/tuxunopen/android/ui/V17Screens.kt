@@ -20,6 +20,8 @@ import com.tuxunopen.android.data.publishedAgeDaysEntry
 
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
+import com.tuxunopen.android.data.favGroupCopyFeedbackText
+import com.tuxunopen.android.data.favGroupCopyFailedText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
@@ -236,6 +238,10 @@ internal fun FavoritesShareScreen(
     var error by rememberNullState<String>()
     var note by rememberNullState<String>()
     var confirmReplace by rememberFalseStateEntry()
+    // fav-group-copy (v10.320.0): feedback
+    // shown inside the group card itself,
+    // where the copy button was tapped.
+    var groupFeedback by rememberNullState<String>()
     // Slim (v5.3.0): favorites list defaults to first 20;
     // share/import still cover every favorite.
     var showAllFavShare by rememberSaveableFalseStateEntry()
@@ -483,6 +489,49 @@ internal fun FavoritesShareScreen(
                                     "${group.name}（${group.appIds.sizeEntry()} 个）",
                                     modifier = sharedWeightEntry(1f)
                                 )
+                                // fav-group-copy
+                                // (v10.320.0): copy
+                                // this group's list
+                                // text, the same text
+                                // the share button
+                                // sends; feedback in
+                                // the group card.
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        groupFeedback = try {
+                                            if (tryCopyTextEntry(
+                                                    clipboard,
+                                                    FavoritesShare
+                                                        .shareTextForGroup(
+                                                            context,
+                                                            group.id,
+                                                            state.apps,
+                                                        )
+                                                )
+                                            ) {
+                                                favGroupCopyFeedbackText(
+                                                    group.name,
+                                                    group.appIds
+                                                        .sizeEntry(),
+                                                )
+                                            } else {
+                                                favGroupCopyFailedText()
+                                            }
+                                        } catch (
+                                            e: IllegalArgumentException
+                                        ) {
+                                            e.messageEntry()
+                                        }
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppIconEntry(
+                                        IconContentCopy,
+                                        modifier = SharedSize18
+                                    )
+                                    SpacerW6Entry()
+                                    AppPlainTextEntry("复制")
+                                }
                                 AppTextButtonEntry(
                                     onClick = {
                                         try {
@@ -512,6 +561,15 @@ internal fun FavoritesShareScreen(
                                     AppPlainTextEntry("分享")
                                 }
                             }
+                        }
+                        val currentGroupFeedback =
+                            groupFeedback
+                        if (currentGroupFeedback != null) {
+                            SpacerH8Entry()
+                            AppBodyTextEntry(
+                                currentGroupFeedback,
+                                color = appPrimaryColorEntry()
+                            )
                         }
                     }
                 }
