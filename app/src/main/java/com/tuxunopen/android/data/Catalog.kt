@@ -18220,6 +18220,27 @@ internal fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
                 else -> 1
             },
         ),
+        // compare-link-health (v10.404.0):
+        // catalog link-check score + flags,
+        // same data the detail page shows;
+        // unscored side never wins or loses.
+        row(
+            "linkHealth", "链接健康",
+            compareLinkHealthText(
+                left.healthScore, left.healthFlags
+            ),
+            compareLinkHealthText(
+                right.healthScore, right.healthFlags
+            ),
+            better = higherWins(
+                left.healthScore
+                    .takeIfEntry { it >= 0 }
+                    ?.toLongEntry(),
+                right.healthScore
+                    .takeIfEntry { it >= 0 }
+                    ?.toLongEntry()
+            ),
+        ),
         row("packageName", "包名", known(left.packageName), known(right.packageName))
     )
     return AppComparison(

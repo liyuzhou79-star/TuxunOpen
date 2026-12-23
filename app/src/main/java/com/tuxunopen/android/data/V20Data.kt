@@ -7896,3 +7896,31 @@ internal fun detailPermissionUnknownText(): String {
         "这不代表它不要权限，" +
         "装的时候系统会把权限列给你确认。"
 }
+
+// compare-link-health (v10.404.0): the compare
+// table never showed the catalog link-check
+// result (healthScore + healthFlags), though
+// the detail page and coverage report do.
+// Same flags wording as the detail page via
+// detailLinkHealthText; unscored (-1) is said
+// plainly, never read as 0 or as all-clear.
+internal fun compareLinkHealthText(
+    score: Int,
+    flags: List<String>,
+): String {
+    if (score < 0) {
+        if (flags.sizeEntry() == 0) {
+            return "还没打分"
+        }
+        return "还没打分，" +
+            detailLinkHealthText(flags)
+    }
+    if (flags.sizeEntry() == 0) {
+        if (score >= 100) {
+            return "100 分，没发现链接问题"
+        }
+        return score.toStringEntry() + " 分"
+    }
+    return score.toStringEntry() + " 分，" +
+        detailLinkHealthText(flags)
+}
