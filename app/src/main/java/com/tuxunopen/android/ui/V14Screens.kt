@@ -64,6 +64,14 @@ import com.tuxunopen.android.data.ratingsDistributionFoundText
 import com.tuxunopen.android.data.ratingsDistributionEmptyTitleText
 import com.tuxunopen.android.data.ratingsDistributionEmptySubtitleText
 import com.tuxunopen.android.data.ratingsDistributionEmptyActionText
+import com.tuxunopen.android.data.staleRatingButtonText
+import com.tuxunopen.android.data.staleRatingConfirmButtonText
+import com.tuxunopen.android.data.staleRatingConfirmText
+import com.tuxunopen.android.data.staleRatingConfirmTitleText
+import com.tuxunopen.android.data.staleRatingFeedbackText
+import com.tuxunopen.android.data.staleRatingHintText
+import com.tuxunopen.android.data.staleRatingListText
+import com.tuxunopen.android.data.staleRatingTitleText
 import com.tuxunopen.android.data.homeLayoutResetConfirmText
 import com.tuxunopen.android.data.homeLayoutResetFeedbackText
 import com.tuxunopen.android.data.changesFavoriteNewButtonText
@@ -322,6 +330,9 @@ internal fun RatingsScreen(
     var clearTarget by rememberNullState<PersonalAppNote>()
     var clearRatingOnly by rememberFalseStateEntry()
     var clearFeedback by rememberNullState<String>()
+    // ratings-stale-cleanup (v10.377.0)
+    var confirmStaleRating by
+        rememberFalseStateEntry()
     // Slim (v6.21.0): sort chips and the notes-only filter
     // deleted; fixed best-first order (the old default).
     // Default to the first fifteen entries with an expand
@@ -349,6 +360,24 @@ internal fun RatingsScreen(
         // Same order.
         ratingsSortedCached(state.ratingNotes)
     }
+    // ratings-stale-cleanup (v10.377.0):
+    // ratings the current catalog cannot
+    // find; card count, confirm count and
+    // the cleanup share this one id set,
+    // kept + stale = ratings total. An
+    // empty catalog (not loaded yet) never
+    // reports stale.
+    val staleRatingIds =
+        arrayListEntry<String>()
+    if (state.apps.isNotEmptyEntry()) {
+        for (entry in sorted) {
+            if (appById[entry.appId] == null) {
+                staleRatingIds.addEntry(entry.appId)
+            }
+        }
+    }
+    val keptRatingCount =
+        sorted.sizeEntry() - staleRatingIds.sizeEntry()
     val filteredRatings = rememberEntry(
         sorted, ratingsQuery, appById, ratingsStar,
     ) {
@@ -575,6 +604,59 @@ internal fun RatingsScreen(
                         currentClearFeedback,
                         color = appPrimaryColorEntry()
                     )
+                }
+            }
+            // ratings-stale-cleanup (v10.377.0)
+            if (staleRatingIds.isNotEmptyEntry()) {
+                itemEntry(key = "ratings-stale-cleanup", contentType = "ratings-stale-cleanup") {
+                    AppCardEntry(
+                        modifier = SharedFillMaxWidth,
+                        shape = appExtraLargeShapeEntry(),
+                        containerColor = appSurfaceContainerLowColorEntry(),
+                    ) {
+                        AppColumnPadding18 {
+                            AppTitleBoldTextEntry(
+                                staleRatingTitleText(
+                                    staleRatingIds
+                                        .sizeEntry()
+                                )
+                            )
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                staleRatingHintText(),
+                                color =
+                                    appOnSurfaceVariantColorEntry()
+                            )
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                staleRatingListText(
+                                    staleRatingIds
+                                ),
+                                color =
+                                    appOnSurfaceVariantColorEntry()
+                            )
+                            SpacerH10Entry()
+                            AppOutlinedButtonFullEntry(
+                                onClick = {
+                                    confirmStaleRating =
+                                        true
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppIconEntry(
+                                    IconDeleteSweep,
+                                    modifier = SharedSize18
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    staleRatingButtonText(
+                                        staleRatingIds
+                                            .sizeEntry()
+                                    )
+                                )
+                            }
+                        }
+                    }
                 }
             }
             if (sorted.isNotEmptyEntry()) {
@@ -945,6 +1027,60 @@ internal fun RatingsScreen(
                     onClick = { clearTarget = null }
                 ) {
                     AppPlainTextEntry("先留着")
+                }
+            }
+        )
+    }
+    // ratings-stale-cleanup (v10.377.0)
+    if (confirmStaleRating &&
+        staleRatingIds.isNotEmptyEntry()
+    ) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmStaleRating = false
+            },
+            title = {
+                AppPlainTextEntry(
+                    staleRatingConfirmTitleText()
+                )
+            },
+            text = {
+                AppPlainTextEntry(
+                    staleRatingConfirmText(
+                        staleRatingIds.sizeEntry(),
+                        keptRatingCount,
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        confirmStaleRating = false
+                        val removed =
+                            state.removeRatingNoteIds(
+                                staleRatingIds
+                            )
+                        clearFeedback =
+                            staleRatingFeedbackText(
+                                removed
+                            )
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppPlainTextEntry(
+                        staleRatingConfirmButtonText(
+                            staleRatingIds.sizeEntry()
+                        )
+                    )
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmStaleRating = false
+                    },
+                ) {
+                    AppPlainTextEntry("先不")
                 }
             }
         )

@@ -1011,6 +1011,34 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // ratings-stale-cleanup (v10.377.0):
+    // drop exactly these ids' ratings and
+    // notes, same口径 as the per-row
+    // delete; favorites, tags and groups
+    // stay untouched.
+    internal fun removeRatingNoteIds(
+        ids: List<String>,
+    ): Int {
+        val wanted =
+            linkedHashSetEntry<String>(ids.sizeEntry() * 2 + 2)
+        for (id in ids) {
+            wanted.addEntry(id)
+        }
+        var removed = 0
+        for (note in ratingNotes) {
+            if (note.appId in wanted) {
+                PersonalNotesStore
+                    .remove(context, note.appId)
+                removed++
+            }
+        }
+        if (removed > 0) {
+            refreshRatingNotes()
+            hapticsTickEntry()
+        }
+        return removed
+    }
+
     // rating-clear-one (v10.321.0): clear only the
     // stars (note kept) or only the note (stars
     // kept), judged on the newest stored entry;

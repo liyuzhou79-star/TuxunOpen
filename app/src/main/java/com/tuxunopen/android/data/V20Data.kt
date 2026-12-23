@@ -6538,3 +6538,97 @@ internal fun staleFavoriteFeedbackText(
     sb.appendEntry("收藏个数和名单对上了。")
     return sb.toStringEntry()
 }
+
+// ratings-stale-cleanup (v10.377.0)
+internal fun staleRatingTitleText(
+    staleCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(staleCount)
+    sb.appendEntry(" 条评分不在当前目录里")
+    return sb.toStringEntry()
+}
+
+internal fun staleRatingHintText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这些是以前评过、现在目录里")
+    sb.appendEntry("找不到的，混在下面的名单里")
+    sb.appendEntry("只能逐行删。目录刷新后")
+    sb.appendEntry("可能回来，不清也不影响使用；")
+    sb.appendEntry("清掉会把评分和笔记一起删，")
+    sb.appendEntry("删了找不回来。")
+    return sb.toStringEntry()
+}
+
+internal fun staleRatingListText(
+    staleIds: List<String>,
+): String {
+    val sb = StringBuilder()
+    var shown = 0
+    for (id in staleIds) {
+        if (shown >= 10) break
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry(id)
+        shown++
+    }
+    if (staleIds.sizeEntry() > shown) {
+        sb.appendEntry(" 等 ")
+        sb.appendEntry(staleIds.sizeEntry())
+        sb.appendEntry(" 个，只列前十个")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun staleRatingButtonText(
+    staleCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清掉这 ")
+    sb.appendEntry(staleCount)
+    sb.appendEntry(" 条不在目录的评分")
+    return sb.toStringEntry()
+}
+
+internal fun staleRatingConfirmTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清掉不在目录的评分？")
+    return sb.toStringEntry()
+}
+
+internal fun staleRatingConfirmText(
+    staleCount: Int,
+    keptCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会把不在当前目录里的 ")
+    sb.appendEntry(staleCount)
+    sb.appendEntry(" 条评分和笔记一起删掉，")
+    sb.appendEntry("删了找不回来。")
+    sb.appendEntry("在目录里的 ")
+    sb.appendEntry(keptCount)
+    sb.appendEntry(" 条评分和笔记一条不动，")
+    sb.appendEntry("收藏、标签和分组也不受影响。")
+    sb.appendEntry("不会卸载任何 App。")
+    return sb.toStringEntry()
+}
+
+internal fun staleRatingConfirmButtonText(
+    staleCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清掉这 ")
+    sb.appendEntry(staleCount)
+    sb.appendEntry(" 条")
+    return sb.toStringEntry()
+}
+
+internal fun staleRatingFeedbackText(
+    removedCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已清掉 ")
+    sb.appendEntry(removedCount)
+    sb.appendEntry(" 条不在目录的评分，")
+    sb.appendEntry("名单里只剩目录里找得到的。")
+    return sb.toStringEntry()
+}

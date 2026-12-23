@@ -286,6 +286,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.377.0 · 7105" to "评分里不在当前目录的单独列出来，能一次清掉，目录没加载时不误报。",
     "v10.376.0 · 7105" to "收藏里不在当前目录的单独列出来，能一次清掉，目录没加载时不误报。",
     "v10.375.0 · 7105" to "订阅命中的新应用还没收藏的一次全收进我的收藏，先确认个数、已收藏的不动。",
     "v10.374.0 · 7105" to "从分类深度、为你推荐或应用对比点进详情，返回回到来处，不再掉回页签重新找入口。",
