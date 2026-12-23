@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.301.0 · 6744" to "下载记录没下成的能全部重新下载，不用逐条点。",
     "v10.300.0 · 6744" to "保存的搜索能清掉没置顶的，置顶常用的一个不丢。",
     "v10.299.0 · 6532" to "下载记录能只清没下成的，成功的历史一条不丢。",
     "v10.298.0 · 6532" to "应用对比能只看不一样的项，一样的项先藏起来，找差别不用逐行对。",
@@ -3294,6 +3295,8 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     var recordsQuery by rememberSaveableEmptyStringStateEntry()
     // records-clear-failed (v10.299.0)
     var confirmClearFailed by rememberFalseStateEntry()
+    // records-redownload-all (v10.301.0)
+    var recordsFeedback by rememberNullState<String>()
     val okCount = rememberEntry(records) {
         // Perf (v10.33.0): re-entry cache keyed by
         // the records identity; same number.
@@ -3316,6 +3319,31 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // records-clear-failed (v10.299.0): same
     // numbers the summary line already shows.
     val failedCount = records.sizeEntry() - okCount
+    // records-redownload-all (v10.301.0): failed
+    // records that can really re-download now,
+    // deduped by appId; the button number and
+    // the download loop use this same list.
+    // External entries, apps gone from the
+    // catalog and anything already queued,
+    // downloading, verifying or ready to
+    // install never count and never re-queue.
+    val retryableFailed =
+        arrayListEntry<CatalogApp>(records.sizeEntry())
+    val retryableSeen =
+        hashSetEntry<String>(records.sizeEntry() * 2)
+    for (record in records) {
+        if (record.ok) continue
+        val app = appById[record.appId] ?: continue
+        if (app.isExternal) continue
+        val dl = state.downloads[app.id]
+        if (dl is DownloadState.Queued ||
+            dl is DownloadState.Downloading ||
+            dl is DownloadState.Verifying ||
+            dl is DownloadState.ReadyToInstall
+        ) continue
+        if (!retryableSeen.addEntry(app.id)) continue
+        retryableFailed.addEntry(app)
+    }
     val recordsFiltered = rememberEntry(records, recordsQuery) {
         val q = recordsQuery.trimEntry()
         if (q.isEmptyEntry()) {
@@ -3335,7 +3363,32 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     AppColumnFillMaxSize {
         SubTopBarEntry("下载记录", onBack)
         val recordsContext = appContextEntry()
-        AppRowEnd(modifier = SharedFillMaxWidthPaddingH16V2) {
+        AppFlowRowFillH16V2Spaced8 {
+            // records-redownload-all (v10.301.0)
+            if (retryableFailed.isNotEmptyEntry()) {
+                TextButton(onClick = {
+                    recordsFeedback =
+                        if (state.offlineMode) {
+                            "离线模式开着，没有开始下载。" +
+                                "去「我的 → 设置」" +
+                                "关掉离线模式再下。"
+                        } else {
+                            for (app in retryableFailed) {
+                                state.downloadEntry(app)
+                            }
+                            "已排队重新下载 " +
+                                retryableFailed.sizeEntry() +
+                                " 个，去下载队列看进度。"
+                        }
+                    hapticsTickEntry()
+                }, shapes = appButtonShapesEntry(), contentPadding = SharedButtonContentPadding, colors = appTextButtonColorsEntry()) {
+                    AppPlainTextEntry(
+                        "全部重新下载（" +
+                            retryableFailed.sizeEntry() +
+                            "）"
+                    )
+                }
+            }
             // records-clear-failed (v10.299.0)
             if (failedCount > 0) {
                 TextButton(onClick = {
@@ -3359,6 +3412,14 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     "$okCount 次，没下成 " +
                     "${records.sizeEntry() - okCount} 次",
                 color = appOnSurfaceVariantColorEntry(),
+                modifier = SharedPaddingH16V2
+            )
+        }
+        // records-redownload-all (v10.301.0)
+        if (recordsFeedback != null) {
+            AppBodySemiBoldTextEntry(
+                recordsFeedback ?: "",
+                color = appPrimaryColorEntry(),
                 modifier = SharedPaddingH16V2
             )
         }
