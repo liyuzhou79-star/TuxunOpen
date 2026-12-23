@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.310.0 · 7067" to "截图全屏页能分享和复制当前这张截图的链接，翻页自动指向新的一张。",
     "v10.309.0 · 7067" to "详情页已装时能直达应用设置，清缓存、改权限不用去系统设置里翻名单。",
     "v10.308.0 · 7029" to "离线安装包能按占空间最大或名称排序，默认最近下载顺序不变，清空间先删最大的。",
     "v10.307.0 · 7029" to "搜索结果能一次下载这一页没装的，先确认个数和总大小，已装和外链不动。",

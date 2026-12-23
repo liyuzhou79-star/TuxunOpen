@@ -42,6 +42,7 @@ import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.SharedIntentExtraSubject
 import com.tuxunopen.android.data.SharedIntentActionSend
 import com.tuxunopen.android.data.createChooserEntry
+import com.tuxunopen.android.data.getOrNullEntry
 import com.tuxunopen.android.data.addEntry
 import com.tuxunopen.android.data.clearEntry
 import com.tuxunopen.android.data.appendEntry
@@ -1582,6 +1583,85 @@ private fun ScreenshotGallery(
                     overflow = SharedOverflowEllipsis,
                     modifier = sharedWeightEntry(1f)
                 )
+                // screenshot-share-copy (v10.310.0):
+                // share / copy the shot on this page;
+                // paging retargets both buttons.
+                val galleryContext = appContextEntry()
+                val galleryClipboard =
+                    androidx.compose.ui.platform
+                        .LocalClipboardManager.current
+                AppIconButtonEntry( onClick = {
+                    hapticsTickEntry()
+                    val shot = screenshots
+                        .getOrNullEntry(pagerState.currentPage)
+                    if (shot == null ||
+                        shot.isBlankEntry()
+                    ) {
+                        toastMakeTextEntry(
+                            galleryContext,
+                            "这张截图没有链接，没法分享。",
+                            SharedToastLengthShort,
+                        ).showEntry()
+                    } else {
+                        galleryContext
+                            .safeStartActivityEntry(
+                                createChooserEntry(
+                                    intentEntry(
+                                        SharedIntentActionSend,
+                                    ).applyEntry {
+                                        type = "text/plain"
+                                        putExtra(
+                                            SharedIntentExtraSubject,
+                                            appName + " 的截图"
+                                        )
+                                        putExtra(
+                                            SharedIntentExtraText,
+                                            appName + " 截图 " +
+                                                (pagerState
+                                                    .currentPage + 1) +
+                                                "/" +
+                                                screenshots
+                                                    .sizeEntry() +
+                                                "\n" + shot
+                                        )
+                                    },
+                                    "分享这张截图",
+                                )
+                            )
+                    }
+                }) {
+                    AppDescribedIconEntry(
+                        IconShare,
+                        contentDescription = "分享这张截图",
+                        tint = appPrimaryColorEntry()
+                    )
+                }
+                AppIconButtonEntry( onClick = {
+                    hapticsTickEntry()
+                    val shot = screenshots
+                        .getOrNullEntry(pagerState.currentPage)
+                    if (shot == null ||
+                        shot.isBlankEntry()
+                    ) {
+                        toastMakeTextEntry(
+                            galleryContext,
+                            "这张截图没有链接，没法复制。",
+                            SharedToastLengthShort,
+                        ).showEntry()
+                    } else {
+                        galleryContext.safeCopyText(
+                            galleryClipboard,
+                            shot,
+                            "截图链接已复制"
+                        )
+                    }
+                }) {
+                    AppDescribedIconEntry(
+                        IconContentCopy,
+                        contentDescription = "复制截图链接",
+                        tint = appPrimaryColorEntry()
+                    )
+                }
                 AppIconButtonEntry( onClick = onDismiss) {
                     AppDescribedIconEntry(
                         IconClose,
