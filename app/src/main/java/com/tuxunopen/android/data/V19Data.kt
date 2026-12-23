@@ -1786,6 +1786,16 @@ internal inline fun CatalogSubscriptionStore.setNotifyUpdatesCatalogSubscription
 internal inline fun CatalogSubscriptionStore.clearCatalogSubscriptionStoreEntry(context: Context) =
     clear(context = context)
 
+// orphan-subscriptions (v10.342.0): plain
+// (non-inline) entry so subscription
+// management can drop one author sub whose
+// author left the catalog.
+internal fun CatalogSubscriptionStore.unsubscribeCatalogSubscriptionStoreEntry(
+    context: Context,
+    kind: CatalogSubscriptionKind,
+    value: String,
+): Boolean = unsubscribe(context, kind, value)
+
 internal inline fun CatalogSubscriptionStore.recordAlertsCatalogSubscriptionStoreEntry(
         context: Context,
         alerts: List<CatalogSubscriptionAlert>,

@@ -3501,6 +3501,82 @@ internal fun tagRenameFeedbackText(
 }
 
 /**
+ * orphan-subscriptions (v10.342.0):
+ * button/dialog/feedback text for
+ * pruning subscriptions the catalog no
+ * longer knows. Built here, not in UI
+ * lambdas (R8 outlined lambda string
+ * building into an unconditional cycle
+ * in v10.313.0). The two buckets are
+ * mutually exclusive; zero buckets are
+ * omitted from the dialog/feedback.
+ */
+internal fun orphanSubButtonText(
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清理失效订阅（")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个）")
+    return sb.toStringEntry()
+}
+
+internal fun orphanSubDialogText(
+    single: Int,
+    author: Int,
+): String {
+    val sb = StringBuilder()
+    if (single > 0) {
+        sb.appendEntry("单应用订阅里有 ")
+        sb.appendEntry(single)
+        sb.appendEntry(" 个不在当前目录")
+    }
+    if (author > 0) {
+        if (single > 0) sb.appendEntry("，")
+        sb.appendEntry("作者订阅里有 ")
+        sb.appendEntry(author)
+        sb.appendEntry(" 位作者不在当前目录")
+    }
+    sb.appendEntry(
+        "，这些订阅留着也不会再提醒。"
+    )
+    sb.appendEntry(
+        "确认后只清掉这些，还在目录里的"
+    )
+    sb.appendEntry(
+        "单应用和作者订阅、全部分类订阅"
+    )
+    sb.appendEntry("一个不动。以后这些 App 或")
+    sb.appendEntry(
+        "作者重新收录，想提醒要重新订阅。"
+    )
+    return sb.toStringEntry()
+}
+
+internal fun orphanSubFeedbackText(
+    single: Int,
+    author: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已清理失效订阅 ")
+    sb.appendEntry(single + author)
+    sb.appendEntry(" 个")
+    if (single > 0 && author > 0) {
+        sb.appendEntry("（单应用 ")
+        sb.appendEntry(single)
+        sb.appendEntry(" 个、作者 ")
+        sb.appendEntry(author)
+        sb.appendEntry(" 个）")
+    } else if (single > 0) {
+        sb.appendEntry("（都是单应用订阅）")
+    } else if (author > 0) {
+        sb.appendEntry("（都是作者订阅）")
+    }
+    sb.appendEntry("，还在目录里的订阅都没动。")
+    return sb.toStringEntry()
+}
+
+/**
  * queue-eta (v10.341.0):
  * whole-queue progress line for the
  * download queue summary card. Built

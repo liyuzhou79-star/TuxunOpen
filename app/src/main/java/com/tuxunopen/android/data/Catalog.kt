@@ -22301,6 +22301,15 @@ internal inline fun UpdateSubscriptionStore.toggleUpdateSubscriptionStoreEntry(c
 internal inline fun UpdateSubscriptionStore.mergeUpdateSubscriptionStoreEntry(context: Context, ids: Collection<String>): Int =
     merge(context, ids)
 
+// orphan-subscriptions (v10.342.0): plain
+// (non-inline) entry so subscription
+// management can prune ids the catalog no
+// longer knows; survivors keep timestamps.
+internal fun UpdateSubscriptionStore.pruneUpdateSubscriptionStoreEntry(
+    context: Context,
+    validIds: Set<String>,
+): Set<String> = prune(context, validIds)
+
 private inline fun CatalogChangelogParser.parseCatalogChangelogParserEntry(text: String): CatalogChangelog? =
     parse(text = text)
 

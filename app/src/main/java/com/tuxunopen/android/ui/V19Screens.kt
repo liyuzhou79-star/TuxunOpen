@@ -25,6 +25,9 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.hasUpdateEntry
 import com.tuxunopen.android.data.subSingleSummaryText
+import com.tuxunopen.android.data.orphanSubButtonText
+import com.tuxunopen.android.data.orphanSubDialogText
+import com.tuxunopen.android.data.orphanSubFeedbackText
 import com.tuxunopen.android.data.subSingleRowStatusText
 import com.tuxunopen.android.data.subSingleQueuedText
 import com.tuxunopen.android.data.subSingleOfflineText
@@ -393,10 +396,47 @@ internal fun SubscriptionManageScreen(
     var authorQuery by rememberSaveableEmptyStringStateEntry()
     var expandedKey by rememberSaveableNullState<String>()
     var confirmClear by rememberFalseStateEntry()
+    var confirmOrphan by rememberFalseStateEntry()
     var note by rememberNullState<String>()
 
     val categories = subIndex.secondEntry()
     val authors = subIndex.third
+    // orphan-subscriptions (v10.342.0):
+    // single subs not in the catalog (same
+    // subtraction as the 318 summary) plus
+    // author subs whose author is not in
+    // the author table. An empty catalog is
+    // "not loaded yet", never orphans.
+    val orphanSingleCount =
+        if (state.apps.isEmptyEntry()) {
+            0
+        } else {
+            state.subscriptions.sizeEntry() -
+                singleApps.sizeEntry()
+        }
+    val orphanAuthors = rememberEntry(
+        authorSubs, authors, state.apps,
+    ) {
+        val out = arrayListEntry<String>()
+        if (state.apps.isNotEmptyEntry()) {
+            val known = hashSetEntry<String>(
+                authors.sizeEntry() * 2 + 2
+            )
+            for (author in authors) {
+                known.addEntry(author.third)
+            }
+            for (sub in authorSubs) {
+                if (sub.value.lowercaseEntry()
+                        !in known
+                ) {
+                    out.addEntry(sub.value)
+                }
+            }
+        }
+        out
+    }
+    val orphanTotal = orphanSingleCount +
+        orphanAuthors.sizeEntry()
     val matchedAuthors = rememberEntry(authors, authorQuery) {
         // Perf (v10.28.0): re-entry cache keyed by
         // author table identity + query; same hits.
@@ -512,6 +552,22 @@ internal fun SubscriptionManageScreen(
                         AppBodySemiBoldTextEntry(
                             "最近命中 ${recentHits.sizeEntry()} 个，往下翻就能看。",
                             color = appOnPrimaryContainerColorEntry()
+                        )
+                    }
+                }
+            }
+            if (orphanTotal > 0) {
+                itemEntry(key = "sub-orphan", contentType = "sub-orphan") {
+                    AppOutlinedButtonEntry(
+                        onClick = { confirmOrphan = true },
+                        modifier = SharedFillMaxWidth,
+                    ) {
+                        AppIconEntry(
+                            IconDelete
+                        )
+                        SpacerW8Entry()
+                        AppPlainTextEntry(
+                            orphanSubButtonText(orphanTotal)
                         )
                     }
                 }
@@ -1063,6 +1119,50 @@ internal fun SubscriptionManageScreen(
             }
             itemEntry(key = "sub-bottom", contentType = "sub-bottom") { SpacerH24Entry() }
         }
+    }
+
+    if (confirmOrphan) {
+        AppAlertDialogEntry(
+            onDismissRequest = { confirmOrphan = false },
+            title = { AppPlainTextEntry("清理失效订阅？") },
+            text = {
+                AppPlainTextEntry(
+                    orphanSubDialogText(
+                        orphanSingleCount,
+                        orphanAuthors.sizeEntry(),
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val validIds =
+                            hashSetEntry<String>(
+                                singleApps.sizeEntry() * 2 + 2
+                            )
+                        for (app in singleApps) {
+                            validIds.addEntry(app.id)
+                        }
+                        val removed = state
+                            .pruneOrphanSubscriptions(
+                                validIds, orphanAuthors,
+                            )
+                        confirmOrphan = false
+                        note = orphanSubFeedbackText(
+                            removed.firstEntry(),
+                            removed.secondEntry(),
+                        )
+                    },
+                ) { AppPlainTextEntry("清理") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = { confirmOrphan = false }
+                ) {
+                    AppPlainTextEntry("先留着")
+                }
+            }
+        )
     }
 
     if (confirmClear) {

@@ -246,6 +246,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.342.0 · 7069" to "订阅管理能一次清掉失效订阅，目录里找不到的单应用和作者订阅清掉、还在的一个不动。",
     "v10.341.0 · 7069" to "下载队列汇总卡能看整队进度和约还要多久，已下还剩多少一条看清。",
     "v10.340.0 · 7069" to "批量管理能一次给勾选的开更新提醒，还没开的一次全开，已经开着的不关掉。",
     "v10.339.0 · 7069" to "分类页头部卡能直接订阅本分类，有新收录就提醒，不用绕去订阅管理找开关。",

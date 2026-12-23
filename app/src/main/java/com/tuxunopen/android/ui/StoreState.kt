@@ -22,6 +22,8 @@ import com.tuxunopen.android.data.cancelDownloaderEntry
 import com.tuxunopen.android.data.clearBatchOperationStoreEntry
 import com.tuxunopen.android.data.clearBatchSelectionStoreEntry
 import com.tuxunopen.android.data.clearCatalogSubscriptionStoreEntry
+import com.tuxunopen.android.data.pruneUpdateSubscriptionStoreEntry
+import com.tuxunopen.android.data.unsubscribeCatalogSubscriptionStoreEntry
 import com.tuxunopen.android.data.clearFavoriteGroupsEntry
 import com.tuxunopen.android.data.clearNotificationInboxStoreEntry
 import com.tuxunopen.android.data.clearReadNotificationInboxStoreEntry
@@ -466,6 +468,46 @@ internal class StoreState(private val context: Context, private val scope: Corou
             )
         }
         return added
+    }
+
+    /**
+     * orphan-subscriptions (v10.342.0):
+     * drop single-app subscriptions whose id
+     * is not in [validSingleIds] and author
+     * subscriptions named in [orphanAuthors].
+     * Category subscriptions and everything
+     * still in the catalog stay untouched.
+     * Callers must only pass a loaded
+     * catalog, never an empty one. Returns
+     * the real removed counts (single,
+     * author), measured before/after.
+     */
+    internal fun pruneOrphanSubscriptions(
+        validSingleIds: Set<String>,
+        orphanAuthors: List<String>,
+    ): Pair<Int, Int> {
+        val beforeSingle = subscriptions.sizeEntry()
+        val kept = UpdateSubscriptionStore
+            .pruneUpdateSubscriptionStoreEntry(
+                context, validSingleIds,
+            )
+        subscriptions = kept
+        var removedAuthors = 0
+        for (author in orphanAuthors) {
+            if (CatalogSubscriptionStore
+                    .unsubscribeCatalogSubscriptionStoreEntry(
+                        context,
+                        CatalogSubscriptionKind.AUTHOR,
+                        author,
+                    )
+            ) {
+                removedAuthors++
+            }
+        }
+        refreshCatalogSubscriptions()
+        hapticsTickEntry()
+        return (beforeSingle - kept.sizeEntry()) to
+            removedAuthors
     }
 
     /** Category/author subscriptions (v1.9.0, data store):
