@@ -2839,6 +2839,117 @@ internal fun ratingsDistributionEmptyActionText(
 }
 
 /**
+ * records-distribution (v10.365.0): title,
+ * hint, row and empty-state words for the
+ * download-result distribution card.
+ * Bucket encoding shared with the screen:
+ * 0 = all, 1 = downloaded ok (verified),
+ * 2 = failed. Counts are the same
+ * okCount/failedCount the summary line and
+ * the batch buttons use; their sum is the
+ * whole records list. Built here, not in
+ * row or click lambdas.
+ */
+internal fun recordsDistributionTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("下载结果分布")
+    return sb.toStringEntry()
+}
+
+internal fun recordsDistributionHintText(
+    selected: Int,
+): String {
+    val sb = StringBuilder()
+    if (selected == 0) {
+        sb.appendEntry("点一行只看这一类，")
+        sb.appendEntry("再点同一行恢复全部。")
+        sb.appendEntry("上面的按钮还是管全部记录。")
+    } else {
+        sb.appendEntry("正在看这一类，")
+        sb.appendEntry("再点同一行恢复全部；")
+        sb.appendEntry("和上面的搜索一起筛。")
+        sb.appendEntry("上面的按钮还是管全部记录。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun recordsDistributionRowLabelText(
+    bucket: Int,
+): String {
+    val sb = StringBuilder()
+    when (bucket) {
+        1 -> sb.appendEntry("下成了（已校验）")
+        else -> sb.appendEntry("没下成")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun recordsDistributionRowValueText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(count)
+    sb.appendEntry(" 条")
+    return sb.toStringEntry()
+}
+
+internal fun recordsDistributionFoundText(
+    count: Int,
+    selected: Int,
+    hasQuery: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (selected != 0 && hasQuery) {
+        sb.appendEntry("这一类里搜到 ")
+    } else if (selected != 0) {
+        sb.appendEntry("这一类有 ")
+    } else {
+        sb.appendEntry("找到 ")
+    }
+    sb.appendEntry(count)
+    sb.appendEntry(" 条")
+    return sb.toStringEntry()
+}
+
+internal fun recordsDistributionEmptyTitleText(
+    selected: Int,
+): String {
+    val sb = StringBuilder()
+    if (selected != 0) {
+        sb.appendEntry("两个条件一起筛空了")
+    } else {
+        sb.appendEntry("没搜到下载记录")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun recordsDistributionEmptySubtitleText(
+    selected: Int,
+): String {
+    val sb = StringBuilder()
+    if (selected != 0) {
+        sb.appendEntry("这一类里没有符合搜索词的，")
+        sb.appendEntry("清掉搜索和结果筛选看全部记录。")
+    } else {
+        sb.appendEntry("换个词试试，")
+        sb.appendEntry("或者清空搜索看全部记录。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun recordsDistributionEmptyActionText(
+    selected: Int,
+): String {
+    val sb = StringBuilder()
+    if (selected != 0) {
+        sb.appendEntry("清掉搜索和结果筛选")
+    } else {
+        sb.appendEntry("清空搜索")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * rating-clear-one (v10.321.0): per-row clear-one
  * button/dialog/feedback text for the ratings
  * list. Built here, not in row or click lambdas

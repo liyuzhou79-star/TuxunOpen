@@ -51,6 +51,14 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.recordRowStatusText
 import com.tuxunopen.android.data.recordRowButtonText
 import com.tuxunopen.android.data.recordQueuedText
+import com.tuxunopen.android.data.recordsDistributionTitleText
+import com.tuxunopen.android.data.recordsDistributionHintText
+import com.tuxunopen.android.data.recordsDistributionRowLabelText
+import com.tuxunopen.android.data.recordsDistributionRowValueText
+import com.tuxunopen.android.data.recordsDistributionFoundText
+import com.tuxunopen.android.data.recordsDistributionEmptyTitleText
+import com.tuxunopen.android.data.recordsDistributionEmptySubtitleText
+import com.tuxunopen.android.data.recordsDistributionEmptyActionText
 import com.tuxunopen.android.data.favDownloadSummaryText
 import com.tuxunopen.android.data.favDownloadButtonText
 import com.tuxunopen.android.data.clearFinishedButtonText
@@ -257,6 +265,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.365.0 · 7105" to "下载记录多一张结果分布卡，下成了和没下成各几条一眼看清，点一行只看这一类。",
     "v10.364.0 · 7105" to "我的评分多一张星级分布卡，几星各有几个一眼看清，点一行只看这一星。",
     "v10.363.0 · 7105" to "更新页全部更新和只更新小包先确认个数与总大小，已在路上的不重复排、排完有回音。",
     "v10.362.0 · 7105" to "为你推荐顶部多一张你的口味卡，偏爱分类、常看作者和推算依据一眼看清。",
@@ -4314,6 +4323,10 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // recent downloads hard to reach; show the newest 15 first.
     var recordsExpanded by rememberSaveableFalseStateEntry()
     var recordsQuery by rememberSaveableEmptyStringStateEntry()
+    // records-distribution (v10.365.0):
+    // 0 = all, 1 = ok, 2 = failed.
+    // Stacks with search.
+    var recordsResult by rememberSaveableZeroIntState()
     // records-clear-failed (v10.299.0)
     var confirmClearFailed by rememberFalseStateEntry()
     // records-redownload-all (v10.301.0)
@@ -4365,14 +4378,24 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         if (!retryableSeen.addEntry(app.id)) continue
         retryableFailed.addEntry(app)
     }
-    val recordsFiltered = rememberEntry(records, recordsQuery) {
+    val recordsFiltered = rememberEntry(
+        records, recordsQuery, recordsResult
+    ) {
         val q = recordsQuery.trimEntry()
-        if (q.isEmptyEntry()) {
+        if (q.isEmptyEntry() && recordsResult == 0) {
             records
         } else {
             val out = arrayListEntry<DownloadRecord>(records.sizeEntry())
             for (record in records) {
-                if (record.appName.containsEntry(q, ignoreCase = true) ||
+                // records-distribution
+                // (v10.365.0): bucket test
+                // shares the card encoding.
+                val resultOk = recordsResult == 0 ||
+                    (recordsResult == 1 && record.ok) ||
+                    (recordsResult == 2 && !record.ok)
+                if (!resultOk) continue
+                if (q.isEmptyEntry() ||
+                    record.appName.containsEntry(q, ignoreCase = true) ||
                     record.version.containsEntry(q, ignoreCase = true)
                 ) {
                     out.addEntry(record)
@@ -4381,6 +4404,11 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
             out
         }
     }
+    // records-distribution (v10.365.0):
+    // fullest bucket as the bar scale;
+    // counts are okCount/failedCount.
+    val recordsDistributionMax =
+        if (okCount > failedCount) okCount else failedCount
     AppColumnFillMaxSize {
         SubTopBarEntry("下载记录", onBack)
         val recordsContext = appContextEntry()
@@ -4486,10 +4514,114 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                         shape = appExtraLargeShapeEntry()
                     )
                 }
-                if (recordsQuery.trimEntry().isNotEmptyEntry()) {
+                itemEntry(key = "records-distribution", contentType = "records-distribution") {
+                    // records-distribution
+                    // (v10.365.0): two tappable
+                    // bucket rows with official
+                    // M3 progress bars, fullest
+                    // bucket as full scale; zero
+                    // rows stay visible but do
+                    // not respond.
+                    AppCardEntry(
+                        modifier = SharedFillMaxWidth,
+                        shape = appExtraLargeShapeEntry(),
+                        containerColor = appSurfaceContainerLowColorEntry(),
+                    ) {
+                        AppColumnPadding18 {
+                            AppTitleBoldTextEntry(
+                                recordsDistributionTitleText()
+                            )
+                            SpacerH4Entry()
+                            AppBodyTextEntry(
+                                recordsDistributionHintText(
+                                    recordsResult
+                                ),
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                            for (bucket in listOf(1, 2)) {
+                                val bucketCount =
+                                    if (bucket == 1) {
+                                        okCount
+                                    } else {
+                                        failedCount
+                                    }
+                                val bucketSelected =
+                                    recordsResult == bucket
+                                SpacerH10Entry()
+                                AppColumnEntry(
+                                    modifier = SharedFillMaxWidth
+                                        .clickableEntry(
+                                            enabled = bucketCount > 0,
+                                            role = SharedRoleButton,
+                                        ) {
+                                            recordsResult =
+                                                if (bucketSelected) {
+                                                    0
+                                                } else {
+                                                    bucket
+                                                }
+                                            hapticsTickEntry()
+                                        }
+                                        .semanticsEntry {
+                                            selected =
+                                                bucketSelected
+                                            contentDescription =
+                                                recordsDistributionRowLabelText(bucket) +
+                                                    "，" +
+                                                    recordsDistributionRowValueText(bucketCount) +
+                                                    if (bucketSelected) {
+                                                        "，正在看这一类，点按恢复全部"
+                                                    } else if (bucketCount > 0) {
+                                                        "，点按只看这一类"
+                                                    } else {
+                                                        "，这一类暂时没有"
+                                                    }
+                                        },
+                                ) {
+                                    AppCenterRowEntry() {
+                                        AppBodyTextEntry(
+                                            recordsDistributionRowLabelText(bucket),
+                                            color = if (bucketSelected) {
+                                                appPrimaryColorEntry()
+                                            } else {
+                                                appOnSurfaceColorEntry()
+                                            },
+                                            modifier = sharedWeightEntry(1f)
+                                        )
+                                        AppBodySemiBoldTextEntry(
+                                            recordsDistributionRowValueText(bucketCount),
+                                            color = appPrimaryColorEntry()
+                                        )
+                                    }
+                                    SpacerH4Entry()
+                                    AppLinearProgressEntry(
+                                        progress = {
+                                            if (recordsDistributionMax > 0) {
+                                                (bucketCount.toFloat() /
+                                                    recordsDistributionMax.toFloat())
+                                                    .coerceInEntry(0f, 1f)
+                                            } else {
+                                                0f
+                                            }
+                                        },
+                                        modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry())
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                if (recordsQuery.trimEntry().isNotEmptyEntry() ||
+                    recordsResult != 0
+                ) {
                     itemEntry(key = "records-found", contentType = "records-found") {
                         AppBodyTextEntry(
-                            "找到 " + recordsFiltered.sizeEntry() + " 条",
+                            recordsDistributionFoundText(
+                                recordsFiltered.sizeEntry(),
+                                recordsResult,
+                                recordsQuery.trimEntry()
+                                    .isNotEmptyEntry(),
+                            ),
                             color = appOnSurfaceVariantColorEntry()
                         )
                     }
@@ -4498,10 +4630,19 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     itemEntry(key = "records-search-empty", contentType = "records-search-empty") {
                         EmptyStateEntry(
                             icon = IconSearchOff,
-                            title = "没搜到下载记录",
-                            subtitle = "换个词试试，或者清空搜索看全部记录。",
-                            actionLabel = "清空搜索",
-                            onAction = { recordsQuery = "" }
+                            title = recordsDistributionEmptyTitleText(
+                                recordsResult
+                            ),
+                            subtitle = recordsDistributionEmptySubtitleText(
+                                recordsResult
+                            ),
+                            actionLabel = recordsDistributionEmptyActionText(
+                                recordsResult
+                            ),
+                            onAction = {
+                                recordsQuery = ""
+                                recordsResult = 0
+                            }
                         )
                     }
                 }
