@@ -25983,6 +25983,306 @@
         "repo": "zyq0270/NASMusicTV",
         "type": "github"
       }
+    },
+    {
+      "author": "vantaflow",
+      "category": "影音阅读",
+      "description": "Android TV/手机 IPTV 播放器，支持 Xtream Codes、M3U 与节目单，遥控器优先。",
+      "iconUrl": "",
+      "id": "ultra-tv",
+      "license": "MIT",
+      "name": "Ultra TV",
+      "packageName": "com.ultratv.tv.nativeapp",
+      "source": {
+        "assetInclude": "^UltraTV-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "vantaflow/ultra-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "crazydan-studio",
+      "category": "工具系统",
+      "description": "筷字输入法 Android 客户端。",
+      "iconUrl": "",
+      "id": "kuaizi-ime",
+      "license": "LGPL-3.0",
+      "name": "筷字输入法",
+      "packageName": "org.crazydan.studio.app.ime.kuaizi",
+      "source": {
+        "assetInclude": "^Kuaizi_IME-[\\d.]+\\.apk$",
+        "repo": "crazydan-studio/kuaizi-ime-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "subeichen1",
+      "category": "影音阅读",
+      "description": "CastHub 局域网投屏的 Android TV 官方电视端，支持 DLNA 与字幕选择。",
+      "iconUrl": "",
+      "id": "casthub-tv",
+      "license": "MIT",
+      "name": "CastHub TV",
+      "packageName": "io.casthub.tv",
+      "source": {
+        "assetInclude": "^CastHub-TV\\.apk$",
+        "repo": "subeichen1/casthub",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TinyAII",
+      "category": "工具系统",
+      "description": "Android 多线程下载器，分段并发、插件化网盘解析。",
+      "iconUrl": "",
+      "id": "woodearth-downloader",
+      "license": "Apache-2.0",
+      "name": "UniverseDownloader",
+      "packageName": "com.woodearth.downloader",
+      "source": {
+        "assetInclude": "^UniverseDownloader-[\\d.]+\\.apk$",
+        "repo": "TinyAII/woodearth-downloader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xixogo5105",
+      "category": "影音阅读",
+      "description": "通用 IPTV 播放器。",
+      "iconUrl": "",
+      "id": "uiptv",
+      "license": "MIT",
+      "name": "UIPTV",
+      "packageName": "com.uiptv.mobile",
+      "source": {
+        "assetInclude": "^UIPTV-android-universal\\.apk$",
+        "repo": "xixogo5105/uiptv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "huleixin",
+      "category": "影音阅读",
+      "description": "基于 Folia 的 Android 音乐播放器，主打歌词舞台与小米背屏歌词。",
+      "iconUrl": "",
+      "id": "tingyu",
+      "license": "AGPL-3.0",
+      "name": "听屿 Tingyu",
+      "packageName": "io.github.huleixin.tingyu",
+      "source": {
+        "assetInclude": "^tingyu-[\\d.]+-release\\.apk$",
+        "repo": "huleixin/folia-rear-lyrics",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ghhccghk",
+      "category": "影音阅读",
+      "description": "Material 3 设计的酷狗第三方音乐播放器。",
+      "iconUrl": "",
+      "id": "recordechoes",
+      "license": "GPL-3.0",
+      "name": "RecordEchoes",
+      "packageName": "com.ghhccghk.musicplay",
+      "source": {
+        "assetInclude": "^Music_Player-[\\d.]+-\\d+-arm64-v8a-release\\.apk$",
+        "repo": "ghhccghk/RecordEchoes",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MikrotikExe",
+      "category": "影音阅读",
+      "description": "Tvheadend Android 客户端，直播、EPG、DVR 与广播，适配电视盒子与手机。",
+      "iconUrl": "",
+      "id": "headentclient",
+      "license": "MIT",
+      "name": "HeadentClient",
+      "packageName": "sk.tvhclient",
+      "source": {
+        "assetInclude": "^HeadentClient-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "MikrotikExe/headentclient",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ikunboy982688",
+      "category": "工具系统",
+      "description": "非官方开源 DeepSeek 安卓客户端，自带 API Key。",
+      "iconUrl": "",
+      "id": "ggchat",
+      "license": "AGPL-3.0",
+      "name": "GGChat",
+      "packageName": "com.ggchat.android",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "ikunboy982688/ggchat",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mubai0122",
+      "category": "工具系统",
+      "description": "Android AI Agent 工具，支持工具调用、Linux 沙箱与本地 Llama 推理。",
+      "iconUrl": "",
+      "id": "baicodex",
+      "license": "AGPL-3.0",
+      "name": "Baicodex",
+      "packageName": "b.ai",
+      "source": {
+        "assetInclude": "^BaicodexV[\\d.]+-v8a\\.apk$",
+        "repo": "mubai0122/baicodex",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fengmuxi",
+      "category": "影音阅读",
+      "description": "飞牛 NAS 家庭 KTV 系统的 Android TV 播放器端。",
+      "iconUrl": "",
+      "id": "nas-ktv-tv",
+      "license": "MIT",
+      "name": "NAS KTV TV",
+      "packageName": "com.nasktv.tvapp",
+      "source": {
+        "assetInclude": "^nasktv-tv-arm64-v8a\\.apk$",
+        "repo": "fengmuxi/NAS-KTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yufanx79-gif",
+      "category": "工具系统",
+      "description": "RikkaHub × SillyTavern 的 Android AI 聊天应用，支持角色卡与酒馆兼容。",
+      "iconUrl": "",
+      "id": "rikkast",
+      "license": "AGPL-3.0",
+      "name": "RikkaST",
+      "packageName": "me.rerere.rikkahub.st",
+      "source": {
+        "assetInclude": "^rikkaST-v[\\d.-]+\\.apk$",
+        "repo": "yufanx79-gif/rikkaST",
+        "type": "github"
+      }
+    },
+    {
+      "author": "XingChenApp",
+      "category": "影音阅读",
+      "description": "星辰播放器 Android TV 影视播放器。",
+      "iconUrl": "",
+      "id": "xingchen-player",
+      "license": "GPL-3.0",
+      "name": "星辰播放器",
+      "packageName": "com.XingChen.tv",
+      "source": {
+        "assetInclude": "^xingchen-arm64_v8a-[\\d.]+\\.apk$",
+        "repo": "XingChenApp/xingchen",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mionio233-collab",
+      "category": "工具系统",
+      "description": "DeepSeek Harness 原生 Android 客户端，可本地运行语言与视觉模型。",
+      "iconUrl": "",
+      "id": "dsharness-go",
+      "license": "AGPL-3.0",
+      "name": "DSHarness Go",
+      "packageName": "io.github.hakunm.deepseekharness",
+      "source": {
+        "assetInclude": "^DSHarness-Go-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "mionio233-collab/dsharness-go",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Utolaris",
+      "category": "影音阅读",
+      "description": "JMComic 第三方 Android 漫画客户端，支持登录、收藏同步与平板模式。",
+      "iconUrl": "",
+      "id": "kujira-manga",
+      "license": "GPL-3.0",
+      "name": "Kujira Manga",
+      "packageName": "kujira.manga",
+      "source": {
+        "assetInclude": "^kujira-manga_v[\\d.]+_[0-9a-f]+\\.apk$",
+        "repo": "Utolaris/Kujira-Manga",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yyzmiao",
+      "category": "工具系统",
+      "description": "Android 离线全盘搜索与空间分析工具，支持中文正文检索。",
+      "iconUrl": "",
+      "id": "pinpoint-search",
+      "license": "GPL-3.0",
+      "name": "Pinpoint",
+      "packageName": "com.yyzm.pinpoint",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "yyzmiao/Pinpoint",
+        "type": "github"
+      }
+    },
+    {
+      "author": "3399185897",
+      "category": "影音阅读",
+      "description": "网易云音乐第三方 Android 客户端，Jetpack Compose + Material 3。",
+      "iconUrl": "",
+      "id": "ncmusic-client",
+      "license": "GPL-3.0",
+      "name": "NCMusic",
+      "packageName": "com.buddy.ncmusic",
+      "source": {
+        "assetInclude": "^NCMusic-v[\\d.]+\\.apk$",
+        "repo": "3399185897/NCMusic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zxb691222238",
+      "category": "影音阅读",
+      "description": "跨平台个人影音与多源媒体播放器，Android 版支持 HDR 与网盘播放。",
+      "iconUrl": "",
+      "id": "solisreel",
+      "license": "GPL-3.0",
+      "name": "SolisReel 曜影",
+      "packageName": "com.solisreel.android",
+      "source": {
+        "assetInclude": "^SolisReel-Android-arm64-v8a\\.apk$",
+        "repo": "zxb691222238/SolisReel",
+        "type": "github"
+      }
+    },
+    {
+      "author": "EddyCxx",
+      "category": "影音阅读",
+      "description": "Android TV 原生播放器，支持 TVBox 订阅、网盘片库与多播放内核。",
+      "iconUrl": "",
+      "id": "reelboxtv",
+      "license": "GPL-3.0",
+      "name": "ReelboxTV",
+      "packageName": "com.reelix.app",
+      "source": {
+        "assetInclude": "^Reelbox-[\\d.]+-public-vc\\d+\\.apk$",
+        "repo": "EddyCxx/ReelboxTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "FrankAlden",
+      "category": "影音阅读",
+      "description": "开源影视播放器手机版，多源搜索、断点续播与 IPTV 直播自动换线。",
+      "iconUrl": "",
+      "id": "opentv-frankalden",
+      "license": "MIT",
+      "name": "OpenTV",
+      "packageName": "io.github.frankalden.opentv.mobile",
+      "source": {
+        "assetInclude": "^OpenTV-Mobile-v[\\d.]+\\.apk$",
+        "repo": "FrankAlden/OpenTV",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
