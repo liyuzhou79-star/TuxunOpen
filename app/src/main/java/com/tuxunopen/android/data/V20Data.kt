@@ -2323,3 +2323,58 @@ internal fun updatesShareText(
     }
     return sb.toStringEntry()
 }
+
+/**
+ * category-download-page-missing (v10.315.0): button,
+ * confirm and queued text for the category page
+ * batch download. Built here, not in click lambdas
+ * (R8 outlined lambda string building into an
+ * unconditional cycle in v10.313.0).
+ */
+internal fun categoryDownloadButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("下载本分类这一页没装的（")
+    sb.appendEntry(count)
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
+internal fun categoryDownloadConfirmText(
+    count: Int,
+    sizeText: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("下载 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个，总大小约 ")
+    sb.appendEntry(sizeText)
+    sb.appendEntry("。已装的、外链的和正在下的不动；")
+    sb.appendEntry("收起时只下前二十个里没装的，")
+    sb.appendEntry("展开全部后再点会包含更多。")
+    sb.appendEntry("下载走和逐个下载同一条路，")
+    sb.appendEntry("离线模式或流量计划拦下的")
+    sb.appendEntry("会在下载队列里写明原因。")
+    return sb.toStringEntry()
+}
+
+internal fun categoryDownloadConfirmButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("下载 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun categoryDownloadQueuedText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已排队下载 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个，去「我的 → 下载队列」看进度。")
+    return sb.toStringEntry()
+}

@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.315.0 · 7069" to "分类页能一次下载这一页没装的，不用逐行点下载了。",
     "v10.314.0 · 7069" to "我的收藏每一行能取消收藏，不用点进详情，清旧收藏快多了。",
     "v10.313.0 · 7069" to "更新页能分享待更新名单，有新版的 App 整份发给朋友。",
     "v10.312.0 · 7067" to "离线安装包每一行能分享这个包，下好的 APK 直接发给朋友。",

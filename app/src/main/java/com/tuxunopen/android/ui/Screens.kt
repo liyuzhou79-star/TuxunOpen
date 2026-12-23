@@ -16,6 +16,11 @@ import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.createChooserEntry
 import com.tuxunopen.android.data.intentEntry
 import com.tuxunopen.android.data.updatesShareText
+import com.tuxunopen.android.data.categoryDownloadButtonText
+import com.tuxunopen.android.data.categoryDownloadConfirmText
+import com.tuxunopen.android.data.categoryDownloadConfirmButtonText
+import com.tuxunopen.android.data.categoryDownloadQueuedText
+import com.tuxunopen.android.data.showEntry
 
 import com.tuxunopen.android.data.searchSearchMatchEntry
 import com.tuxunopen.android.data.suggestionsSearchMatchEntry
@@ -2457,6 +2462,8 @@ internal fun CategoryScreen(
     var catSortMode by rememberSaveableZeroIntState()
     var catQuery by rememberSaveableEmptyStringStateEntry()
     var catSortMenuOpen by rememberFalseStateEntry()
+    // category-download-page-missing (v10.315.0)
+    var confirmDownloadCatPage by rememberFalseStateEntry()
     // Fix (v6.94.0): saveable per-category scroll;
     // detail back / tab switch no longer jumps top.
     val catListState = rememberSaveableLazyListStateEntry("cat-scroll-$selected")
@@ -2612,11 +2619,102 @@ internal fun CategoryScreen(
             val shownGroup = rememberEntry(filteredGroup, showAllCat) {
                 if (showAllCat) filteredGroup else filteredGroup.takeCachedEntry(20)
             }
+            // category-download-page-missing
+            // (v10.315.0): same missing test as
+            // search page batch (in-store, not
+            // installed, not already downloading/
+            // queued/verifying/ready), over the
+            // shown page only.
+            val catPageMissing = rememberEntry(
+                shownGroup, state.installedTick,
+                state.downloads,
+            ) {
+                val out = arrayListEntry<CatalogApp>(
+                    shownGroup.sizeEntry()
+                )
+                for (app in shownGroup) {
+                    val dl = state.downloads[app.id]
+                    if (!app.isExternal &&
+                        state.installedEntry(app) == null &&
+                        (dl == null ||
+                            dl == SharedDownloadIdle ||
+                            dl is DownloadState.Failed)
+                    ) {
+                        out.addEntry(app)
+                    }
+                }
+                out
+            }
+            val catPageMissingBytes =
+                rememberEntry(catPageMissing) {
+                    var total = 0L
+                    for (app in catPageMissing) {
+                        total += app.apkSize
+                    }
+                    total
+                }
             // Slim (v5.8.0): featured sort cached on the
             // group instead of re-sorting on every
             // recomposition (download ticks included).
             val featured =
                 state.categoryFeaturedAppsEntry(category)
+            // category-download-page-missing
+            // (v10.315.0)
+            if (confirmDownloadCatPage) {
+                val catContext = appContextEntry()
+                AppAlertDialogEntry(
+                    onDismissRequest = {
+                        confirmDownloadCatPage = false
+                    },
+                    title = {
+                        AppPlainTextEntry(
+                            "下载本分类这一页没装的？"
+                        )
+                    },
+                    text = {
+                        AppPlainTextEntry(
+                            categoryDownloadConfirmText(
+                                catPageMissing.sizeEntry(),
+                                formatSizeEntry(
+                                    catPageMissingBytes
+                                ),
+                            )
+                        )
+                    },
+                    confirmButton = {
+                        AppButtonEntry(
+                            onClick = {
+                                val targets = catPageMissing
+                                for (app in targets) {
+                                    state.downloadEntry(app)
+                                }
+                                toastMakeTextEntry(
+                                    catContext,
+                                    categoryDownloadQueuedText(
+                                        targets.sizeEntry()
+                                    ),
+                                    SharedToastLengthShort,
+                                ).showEntry()
+                                confirmDownloadCatPage = false
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry(
+                                categoryDownloadConfirmButtonText(
+                                    catPageMissing.sizeEntry()
+                                )
+                            )
+                        }
+                    },
+                    dismissButton = {
+                        AppTextButtonEntry(
+                            onClick = {
+                                confirmDownloadCatPage = false
+                            },
+                        ) { AppPlainTextEntry("先不") }
+                    }
+                )
+            }
             if (group.isEmptyEntry()) {
                 EmptyStateEntry(
                     icon = IconSearchOff,
@@ -2802,6 +2900,22 @@ internal fun CategoryScreen(
                                 actionLabel = "清空搜索",
                                 onAction = { catQuery = "" }
                             )
+                        }
+                    }
+                    if (catPageMissing.isNotEmptyEntry()) {
+                        itemEntry(key = "category-download-page-missing-$category", contentType = "category-download-page-missing-$category") {
+                            AppButtonEntry(
+                                onClick = {
+                                    confirmDownloadCatPage = true
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    categoryDownloadButtonText(
+                                        catPageMissing.sizeEntry()
+                                    )
+                                )
+                            }
                         }
                     }
                     if (filteredGroup.sizeEntry() > 20) {
