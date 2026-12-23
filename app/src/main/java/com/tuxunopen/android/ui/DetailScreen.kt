@@ -35,6 +35,10 @@ import com.tuxunopen.android.data.detailDownloadHistoryText
 import com.tuxunopen.android.data.detailInstalledTimesText
 import com.tuxunopen.android.data.detailInstalledTimesHelpText
 import com.tuxunopen.android.data.detailCategoryChipText
+import com.tuxunopen.android.data.detailCopyDigestText
+import com.tuxunopen.android.data.detailCopyCertText
+import com.tuxunopen.android.data.detailDigestCopiedText
+import com.tuxunopen.android.data.detailCertCopiedText
 import com.tuxunopen.android.data.hasUpdateEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
@@ -984,9 +988,58 @@ internal fun DetailScreen(
                                     app.digest
                                         ?: "官方没提供，安装前核对包名与签名"
                                 )
+                                // detail-copy-digest-cert
+                                // (v10.383.0): one-tap
+                                // copy for the digest,
+                                // same road as package
+                                // name. No digest from
+                                // the source, no button
+                                // (the note above is not
+                                // worth copying).
+                                val digestText = app.digest
+                                if (digestText != null) {
+                                    TextButton(
+                                        onClick = {
+                                            linkContext.safeCopyText(
+                                                clipboard,
+                                                digestText,
+                                                detailDigestCopiedText()
+                                            )
+                                        },
+                                        shapes = appButtonShapesEntry(),
+                                        contentPadding = SharedButtonContentPadding,
+                                        colors = appTextButtonColorsEntry(),
+                                    ) {
+                                        AppPlainTextEntry(
+                                            detailCopyDigestText()
+                                        )
+                                    }
+                                }
                             }
-                            if (installed?.certSha256 != null) {
-                                InfoRowEntry("已装版签名指纹", installed.certSha256)
+                            val certText = installed?.certSha256
+                            if (certText != null) {
+                                InfoRowEntry("已装版签名指纹", certText)
+                                // detail-copy-digest-cert
+                                // (v10.383.0): same
+                                // one-tap copy for the
+                                // installed cert
+                                // fingerprint.
+                                TextButton(
+                                    onClick = {
+                                        linkContext.safeCopyText(
+                                            clipboard,
+                                            certText,
+                                            detailCertCopiedText()
+                                        )
+                                    },
+                                    shapes = appButtonShapesEntry(),
+                                    contentPadding = SharedButtonContentPadding,
+                                    colors = appTextButtonColorsEntry(),
+                                ) {
+                                    AppPlainTextEntry(
+                                        detailCopyCertText()
+                                    )
+                                }
                             }
                         }
                     }

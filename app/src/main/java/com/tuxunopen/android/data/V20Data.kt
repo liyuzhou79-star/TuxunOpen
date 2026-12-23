@@ -6938,3 +6938,25 @@ internal fun detailCategoryChipText(
     sb.appendEntry(" ›")
     return sb.toStringEntry()
 }
+
+// detail-copy-digest-cert (v10.383.0)
+internal fun detailCopyDigestText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("复制校验值")
+    return sb.toStringEntry()
+}
+internal fun detailCopyCertText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("复制签名指纹")
+    return sb.toStringEntry()
+}
+internal fun detailDigestCopiedText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("校验值已复制")
+    return sb.toStringEntry()
+}
+internal fun detailCertCopiedText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("签名指纹已复制")
+    return sb.toStringEntry()
+}

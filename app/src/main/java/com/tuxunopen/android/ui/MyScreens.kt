@@ -307,6 +307,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.383.0 · 7105" to "详情技术细节里的校验值和签名指纹能一键复制了。",
     "v10.382.0 · 7105" to "详情页分类标签能点了，点一下直达这个分类的名单。",
     "v10.381.0 · 7105" to "未分组的收藏能一次全放进一个组，已分组和标签不动。",
     "v10.380.0 · 7105" to "详情信息卡写清已装 App 的首次安装和最近更新时间。",
