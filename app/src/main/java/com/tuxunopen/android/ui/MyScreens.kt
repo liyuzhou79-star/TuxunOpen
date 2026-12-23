@@ -59,6 +59,12 @@ import com.tuxunopen.android.data.clearFinishedConfirmButtonText
 import com.tuxunopen.android.data.favDownloadConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmButtonText
 import com.tuxunopen.android.data.favDownloadQueuedText
+import com.tuxunopen.android.data.newlyDownloadSummaryText
+import com.tuxunopen.android.data.newlyDownloadButtonText
+import com.tuxunopen.android.data.newlyDownloadConfirmText
+import com.tuxunopen.android.data.newlyDownloadConfirmButtonText
+import com.tuxunopen.android.data.newlyDownloadQueuedText
+import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.recordOfflineText
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.getValueEntry
@@ -229,6 +235,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.327.0 · 7069" to "新收录日志能一次下载这一页还没装的，先确认个数与总大小，已在路上的不重复排。",
     "v10.326.0 · 7069" to "存储占用管理能复制占用清单，七项分项和总数对得上。",
     "v10.325.0 · 7069" to "下载队列清除已结束先确认个数，待安装和没下成分开写清。",
     "v10.324.0 · 7069" to "更新页整批先不更新或全部恢复提醒先确认个数，搜索过滤时不误伤没显示的。",
@@ -2769,6 +2776,9 @@ private fun NewlyScreen(
     var newlyQuery by rememberSaveableEmptyStringStateEntry()
     var newlyDownloadableOnly by
         rememberSaveableFalseStateEntry()
+    // newly-download-page-missing (v10.327.0)
+    var confirmNewlyDownload by
+        rememberSaveableFalseStateEntry()
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsByIdEntry()
@@ -2846,6 +2856,108 @@ private fun NewlyScreen(
     } else {
         visibleNewly.takeCachedEntry(15)
     }
+    // newly-download-page-missing (v10.327.0):
+    // whole shown page batch download, same
+    // missing test as search/category/
+    // favorites (in-store, not installed, not
+    // already queued/downloading/verifying/
+    // ready); the log may record one app
+    // twice, dedupe by id so it queues and
+    // counts once. Active is the mutually
+    // exclusive remainder of this page.
+    val newlyPageLists = rememberEntry(
+        shownNewly, appById, state.installedTick,
+        state.downloads,
+    ) {
+        val missing = arrayListEntry<CatalogApp>(
+            shownNewly.sizeEntry()
+        )
+        val seen = linkedHashSetEntry<String>(
+            shownNewly.sizeEntry() * 2
+        )
+        var active = 0
+        var bytes = 0L
+        for (entry in shownNewly) {
+            val app = appById[entry.appId] ?: continue
+            if (!seen.addEntry(app.id)) continue
+            if (app.isExternal ||
+                state.installedEntry(app) != null
+            ) {
+                continue
+            }
+            val dl = state.downloads[app.id]
+            if (dl == null ||
+                dl == SharedDownloadIdle ||
+                dl is DownloadState.Failed
+            ) {
+                missing.addEntry(app)
+                bytes += app.apkSize
+            } else {
+                active++
+            }
+        }
+        tripleEntry(missing, active, bytes)
+    }
+    val newlyPageMissing = newlyPageLists.firstEntry()
+    val newlyPageActive = newlyPageLists.secondEntry()
+    val newlyPageMissingBytes = newlyPageLists.third
+    if (confirmNewlyDownload) {
+        val newlyContext = appContextEntry()
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmNewlyDownload = false
+            },
+            title = {
+                AppPlainTextEntry(
+                    "下载这一页还没装的？"
+                )
+            },
+            text = {
+                AppPlainTextEntry(
+                    newlyDownloadConfirmText(
+                        newlyPageMissing.sizeEntry(),
+                        formatSizeEntry(
+                            newlyPageMissingBytes
+                        ),
+                        newlyPageActive,
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val targets = newlyPageMissing
+                        for (app in targets) {
+                            state.downloadEntry(app)
+                        }
+                        toastMakeTextEntry(
+                            newlyContext,
+                            newlyDownloadQueuedText(
+                                targets.sizeEntry(),
+                                newlyPageActive,
+                            ),
+                            SharedToastLengthShort,
+                        ).showEntry()
+                        confirmNewlyDownload = false
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppPlainTextEntry(
+                        newlyDownloadConfirmButtonText(
+                            newlyPageMissing.sizeEntry()
+                        )
+                    )
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmNewlyDownload = false
+                    },
+                ) { AppPlainTextEntry("先不") }
+            }
+        )
+    }
     AppColumnFillMaxSize {
         SubTopBarEntry("新收录日志", onBack)
         if (state.newlyAddedLog.isEmptyEntry()) {
@@ -2919,6 +3031,50 @@ private fun NewlyScreen(
                                     "只看还能下载的（" +
                                         downloadableNewly
                                             .sizeEntry() + "）"
+                                )
+                            }
+                        }
+                    }
+                }
+                // newly-download-page-missing
+                // (v10.327.0): summary + whole-page
+                // batch button under the
+                // downloadable-only toggle; the
+                // numbers follow shownNewly, so
+                // search/expand/filter all count
+                // the page actually on screen.
+                if (newlyPageMissing.isNotEmptyEntry() ||
+                    newlyPageActive > 0
+                ) {
+                    itemEntry(key = "newly-download-page-missing", contentType = "newly-download-page-missing") {
+                        AppColumnEntry {
+                            AppBodyTextEntry(
+                                newlyDownloadSummaryText(
+                                    newlyPageMissing
+                                        .sizeEntry() +
+                                        newlyPageActive,
+                                    newlyPageActive,
+                                ),
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                            SpacerH8Entry()
+                            AppButtonEntry(
+                                onClick = {
+                                    confirmNewlyDownload = true
+                                    hapticsTickEntry()
+                                },
+                                enabled =
+                                    newlyPageMissing
+                                        .isNotEmptyEntry(),
+                                modifier = SharedFillMaxWidth,
+                            ) {
+                                AppIconEntry(IconDownload)
+                                SpacerW8Entry()
+                                AppPlainTextEntry(
+                                    newlyDownloadButtonText(
+                                        newlyPageMissing
+                                            .sizeEntry()
+                                    )
                                 )
                             }
                         }
