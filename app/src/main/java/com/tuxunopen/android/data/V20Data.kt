@@ -2443,3 +2443,93 @@ internal fun starredRowStatusText(
     }
     return sb.toStringEntry()
 }
+
+/**
+ * records-row-status (v10.317.0): per-row
+ * status/button/feedback text for the download
+ * records page. Built here, not in row or
+ * click lambdas (R8 outlined lambda string
+ * building into an unconditional cycle in
+ * v10.313.0). downloadKind: 0 idle/none,
+ * 1 downloading, 2 queued, 3 verifying,
+ * 4 ready to install. Empty status means the
+ * button alone speaks; empty button means
+ * the status line explains why there is none.
+ */
+internal fun recordRowStatusText(
+    ok: Boolean,
+    isInstalled: Boolean,
+    installedVersion: String?,
+    isExternal: Boolean,
+    inCatalog: Boolean,
+    downloadKind: Int,
+    catalogVersion: String,
+): String {
+    val sb = StringBuilder()
+    if (!inCatalog) {
+        sb.appendEntry("已不在目录")
+    } else if (isExternal) {
+        sb.appendEntry("官方外链，去详情页官方页下")
+    } else if (downloadKind == 1) {
+        sb.appendEntry("正在下载")
+    } else if (downloadKind == 2) {
+        sb.appendEntry("排队中")
+    } else if (downloadKind == 3) {
+        sb.appendEntry("校验中")
+    } else if (downloadKind == 4) {
+        sb.appendEntry("待安装")
+    } else if (isInstalled) {
+        sb.appendEntry("已装 ")
+        sb.appendEntry(installedVersion ?: "未知版本")
+        if (installedVersion != catalogVersion) {
+            sb.appendEntry(" · 目录 ")
+            sb.appendEntry(catalogVersion)
+        }
+    }
+    return sb.toStringEntry()
+}
+
+internal fun recordRowButtonText(
+    ok: Boolean,
+    isInstalled: Boolean,
+    isExternal: Boolean,
+    inCatalog: Boolean,
+    downloadKind: Int,
+    catalogVersion: String,
+): String {
+    val sb = StringBuilder()
+    if (inCatalog && !isExternal && downloadKind == 0) {
+        if (isInstalled) {
+            sb.appendEntry("打开")
+        } else if (ok) {
+            sb.appendEntry("再下载（目录 ")
+            sb.appendEntry(catalogVersion)
+            sb.appendEntry("）")
+        } else {
+            sb.appendEntry("重新下载")
+        }
+    }
+    return sb.toStringEntry()
+}
+
+internal fun recordQueuedText(
+    name: String,
+    ok: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (ok) {
+        sb.appendEntry("已排队再下载「")
+    } else {
+        sb.appendEntry("已排队重新下载「")
+    }
+    sb.appendEntry(name)
+    sb.appendEntry("」，去下载队列看进度。")
+    return sb.toStringEntry()
+}
+
+internal fun recordOfflineText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("离线模式开着，没有开始下载。")
+    sb.appendEntry("去「我的 → 设置」关掉离线模式再下。")
+    return sb.toStringEntry()
+}

@@ -48,6 +48,10 @@ import com.tuxunopen.android.data.compareVersionsEntry
 
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
+import com.tuxunopen.android.data.recordRowStatusText
+import com.tuxunopen.android.data.recordRowButtonText
+import com.tuxunopen.android.data.recordQueuedText
+import com.tuxunopen.android.data.recordOfflineText
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.getValueEntry
 import com.tuxunopen.android.data.writeEntry
@@ -217,6 +221,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.317.0 · 7069" to "下载记录每一行能看出装没装，下成过又卸载的能直接再下载。",
     "v10.316.0 · 7069" to "我星标的每一行能看出装没装、装的哪一版，汇总数字也对得上了。",
     "v10.315.0 · 7069" to "分类页能一次下载这一页没装的，不用逐行点下载了。",
     "v10.314.0 · 7069" to "我的收藏每一行能取消收藏，不用点进详情，清旧收藏快多了。",
@@ -3802,25 +3807,114 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                 }
                             )
                             // records-redownload (v10.285.0)
-                            if (!record.ok &&
-                                recordApp != null &&
-                                !recordApp.isExternal
+                            // records-row-status (v10.317.0):
+                            // current-state row: status
+                            // text and/or one action
+                            // button, tap feedback on
+                            // the page-top recordsFeedback
+                            // line. Text built in V20Data.
+                            val recordInfo =
+                                if (recordApp != null) {
+                                    state.installedEntry(
+                                        recordApp
+                                    )
+                                } else {
+                                    null
+                                }
+                            val recordDl =
+                                if (recordApp != null) {
+                                    state.downloads[
+                                        recordApp.id
+                                    ]
+                                } else {
+                                    null
+                                }
+                            val recordKind = when (recordDl) {
+                                is DownloadState
+                                    .Downloading -> 1
+                                DownloadState.Queued -> 2
+                                DownloadState.Verifying -> 3
+                                is DownloadState
+                                    .ReadyToInstall -> 4
+                                else -> 0
+                            }
+                            val recordStatus =
+                                recordRowStatusText(
+                                    record.ok,
+                                    recordInfo != null,
+                                    recordInfo?.versionName,
+                                    recordApp?.isExternal
+                                        ?: false,
+                                    recordApp != null,
+                                    recordKind,
+                                    recordApp?.versionName
+                                        ?: "",
+                                )
+                            val recordButton =
+                                recordRowButtonText(
+                                    record.ok,
+                                    recordInfo != null,
+                                    recordApp?.isExternal
+                                        ?: false,
+                                    recordApp != null,
+                                    recordKind,
+                                    recordApp?.versionName
+                                        ?: "",
+                                )
+                            if (recordStatus
+                                    .isNotEmptyEntry()
+                            ) {
+                                SpacerH8Entry()
+                                AppBodyTextEntry(
+                                    recordStatus,
+                                    color = if (
+                                        recordInfo != null
+                                    ) {
+                                        appPrimaryColorEntry()
+                                    } else {
+                                        appOnSurfaceVariantColorEntry()
+                                    }
+                                )
+                            }
+                            if (recordButton
+                                    .isNotEmptyEntry() &&
+                                recordApp != null
                             ) {
                                 SpacerH8Entry()
                                 AppOutlinedButtonEntry(
                                     onClick = {
-                                        state.downloadEntry(
-                                            recordApp
-                                        )
+                                        if (recordInfo != null) {
+                                            state.openEntry(
+                                                recordApp
+                                            )
+                                        } else if (
+                                            state.offlineMode
+                                        ) {
+                                            recordsFeedback =
+                                                recordOfflineText()
+                                        } else {
+                                            state.downloadEntry(
+                                                recordApp
+                                            )
+                                            recordsFeedback =
+                                                recordQueuedText(
+                                                    recordApp.name,
+                                                    record.ok,
+                                                )
+                                        }
                                         hapticsTickEntry()
                                     },
                                 ) {
                                     AppIconEntry(
-                                        IconRefresh
+                                        if (recordInfo != null) {
+                                            IconPlayArrow
+                                        } else {
+                                            IconRefresh
+                                        }
                                     )
                                     SpacerW8Entry()
                                     AppPlainTextEntry(
-                                        "重新下载"
+                                        recordButton
                                     )
                                 }
                             }
