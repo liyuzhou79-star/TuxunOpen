@@ -389,6 +389,77 @@ internal object FavoriteGroups {
         return landed
     }
 
+    // favorites-ungrouped-move-all (v10.381.0):
+    // move every id in [ids] that is still a
+    // favorite and in no group into [groupId],
+    // one persist. Already-grouped, unfavorited
+    // and duplicate ids are skipped; the member
+    // cap stops the fill and the rest stay
+    // ungrouped. Unknown group moves nothing.
+    // Returns how many really landed.
+    internal fun moveUngrouped(
+        context: Context,
+        ids: List<String>,
+        groupId: String,
+        nowMillis: Long = nowMillisEntry(),
+    ): Int {
+        val groups = loadRaw(context)
+        var target: FavoriteGroup? = null
+        val grouped = hashSetEntry<String>()
+        for (group in groups) {
+            if (group.id == groupId) {
+                target = group
+            }
+            for (id in group.appIds) {
+                grouped.addEntry(id)
+            }
+        }
+        val landing = target ?: return 0
+        val favorites =
+            FavoritesStore.loadFavoritesStoreEntry(context)
+        val room =
+            MAX_MEMBERS - landing.appIds.sizeEntry()
+        if (room <= 0) return 0
+        val moved = arrayListEntry<String>()
+        val seen = hashSetEntry<String>()
+        for (raw in ids) {
+            if (moved.sizeEntry() >= room) break
+            val id = raw.trimEntry()
+            if (id.isEmptyEntry()) continue
+            if (!seen.addEntry(id)) continue
+            if (id !in favorites) continue
+            if (id in grouped) continue
+            moved.addEntry(id)
+        }
+        if (moved.isEmptyEntry()) return 0
+        val next =
+            arrayListEntry<FavoriteGroup>(groups.sizeEntry())
+        for (group in groups) {
+            if (group.id == groupId) {
+                val merged = arrayListEntry<String>(
+                    group.appIds.sizeEntry() +
+                        moved.sizeEntry()
+                )
+                for (id in group.appIds) {
+                    merged.addEntry(id)
+                }
+                for (id in moved) {
+                    merged.addEntry(id)
+                }
+                next.addEntry(
+                    group.copy(
+                        appIds = merged,
+                        updatedAtMillis = nowMillis
+                    )
+                )
+            } else {
+                next.addEntry(group)
+            }
+        }
+        persist(context, next)
+        return moved.sizeEntry()
+    }
+
     /** Add to a group; same move semantics as [moveApp]. */
     internal inline fun addApp(
         context: Context,

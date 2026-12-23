@@ -6834,3 +6834,96 @@ internal fun detailInstalledTimesHelpText(): String {
     sb.appendEntry("这一行就不出现。")
     return sb.toStringEntry()
 }
+
+// favorites-ungrouped-move-all (v10.381.0)
+internal fun ungroupedMoveSummaryText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("未分组的收藏共 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个，可以一次全放进")
+    sb.appendEntry("一个组，不用逐个点移动分组。")
+    return sb.toStringEntry()
+}
+
+internal fun ungroupedMoveButtonText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("一次放进一个组")
+    return sb.toStringEntry()
+}
+
+internal fun ungroupedMoveTitleText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把未分组的 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个放进哪个组？")
+    return sb.toStringEntry()
+}
+
+internal fun ungroupedMoveHintText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("只移未分组的这些：")
+    sb.appendEntry("已在别的组里的、标签和")
+    sb.appendEntry("收藏本身都不动。")
+    sb.appendEntry("一个组最多装 1000 个，")
+    sb.appendEntry("装不下的会留在未分组，")
+    sb.appendEntry("移完回音会写清。")
+    return sb.toStringEntry()
+}
+
+internal fun ungroupedMoveGroupRowText(
+    name: String,
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(name)
+    sb.appendEntry("」组（现在 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个）")
+    return sb.toStringEntry()
+}
+
+internal fun ungroupedMoveNoGroupText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("还没有分组。先建一个组，")
+    sb.appendEntry("再回来把未分组的一次放进去。")
+    return sb.toStringEntry()
+}
+
+internal fun ungroupedMoveFeedbackText(
+    moved: Int,
+    total: Int,
+    groupName: String,
+): String {
+    val sb = StringBuilder()
+    if (moved <= 0) {
+        sb.appendEntry("「")
+        sb.appendEntry(groupName)
+        sb.appendEntry("」组已经装满了，")
+        sb.appendEntry("未分组的 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个一个都没进去，")
+        sb.appendEntry("还留在未分组。")
+        return sb.toStringEntry()
+    }
+    if (moved >= total) {
+        sb.appendEntry("已把未分组的 ")
+        sb.appendEntry(moved)
+        sb.appendEntry(" 个全放进「")
+        sb.appendEntry(groupName)
+        sb.appendEntry("」组。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已放进「")
+    sb.appendEntry(groupName)
+    sb.appendEntry("」组 ")
+    sb.appendEntry(moved)
+    sb.appendEntry(" 个，组装满了，还剩 ")
+    sb.appendEntry(total - moved)
+    sb.appendEntry(" 个留在未分组。")
+    return sb.toStringEntry()
+}

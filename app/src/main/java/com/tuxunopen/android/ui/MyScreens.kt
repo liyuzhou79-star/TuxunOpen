@@ -98,6 +98,13 @@ import com.tuxunopen.android.data.tagDeleteConfirmText
 import com.tuxunopen.android.data.tagDeleteConfirmTitleText
 import com.tuxunopen.android.data.tagDeleteFeedbackText
 import com.tuxunopen.android.data.tagDeleteManageHintText
+import com.tuxunopen.android.data.ungroupedMoveButtonText
+import com.tuxunopen.android.data.ungroupedMoveFeedbackText
+import com.tuxunopen.android.data.ungroupedMoveGroupRowText
+import com.tuxunopen.android.data.ungroupedMoveHintText
+import com.tuxunopen.android.data.ungroupedMoveNoGroupText
+import com.tuxunopen.android.data.ungroupedMoveSummaryText
+import com.tuxunopen.android.data.ungroupedMoveTitleText
 import com.tuxunopen.android.data.staleFavoriteButtonText
 import com.tuxunopen.android.data.staleFavoriteConfirmButtonText
 import com.tuxunopen.android.data.staleFavoriteConfirmText
@@ -300,6 +307,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.381.0 · 7105" to "未分组的收藏能一次全放进一个组，已分组和标签不动。",
     "v10.380.0 · 7105" to "详情信息卡写清已装 App 的首次安装和最近更新时间。",
     "v10.379.0 · 7105" to "管理标签里能整批删掉一个标签，收藏本身、分组和其它标签不动。",
     "v10.378.0 · 7105" to "手机上装了目录里没有的 App 也列出来，点开就能用，还能复制包名。",
@@ -7398,6 +7406,8 @@ private fun FavoritesScreen(
     var renameTagError by rememberNullState<String>()
     // favorite-tag-delete (v10.379.0)
     var deleteTagTarget by rememberNullState<String>()
+    // favorites-ungrouped-move-all (v10.381.0)
+    var showUngroupedMove by rememberFalseStateEntry()
     var showImport by rememberFalseStateEntry()
     var importText by rememberEmptyStringStateEntry()
     var importError by rememberNullState<String>()
@@ -7513,6 +7523,25 @@ private fun FavoritesScreen(
     }
     val ungroupedCount = groupIndex.firstEntry()
     val groupCounts = groupIndex.secondEntry()
+    // favorites-ungrouped-move-all (v10.381.0):
+    // the exact ungrouped ids behind the chip
+    // count (in-catalog favorites in no group);
+    // row count, dialog count and the move
+    // itself all share this one list.
+    val ungroupedIds = arrayListEntry<String>()
+    if (ungroupedCount > 0) {
+        val groupedIds = hashSetEntry<String>()
+        for (group in state.favoriteGroups) {
+            for (id in group.appIds) {
+                groupedIds.addEntry(id)
+            }
+        }
+        for (app in favoritesRaw) {
+            if (app.id !in groupedIds) {
+                ungroupedIds.addEntry(app.id)
+            }
+        }
+    }
     var tagsExpanded by rememberSaveableFalseStateEntry()
     var favoritesQuery by rememberSaveableEmptyStringStateEntry()
     // favorites-sort (v10.275.0): user-picked list
@@ -8313,6 +8342,109 @@ private fun FavoritesScreen(
                         modifier = SharedSize16
                     )
                 }, border = appFilterChipBorderEntry(true, false)
+            )
+        }
+        // favorites-ungrouped-move-all (v10.381.0):
+        // filtered to ungrouped, one row offers
+        // moving them all into a single group.
+        if (groupFilter == "" && ungroupedCount > 0) {
+            AppCenterRowEntry(
+                modifier = SharedFillMaxWidthPaddingH16V4,
+            ) {
+                AppBodyTextEntry(
+                    ungroupedMoveSummaryText(
+                        ungroupedCount
+                    ),
+                    modifier = sharedWeightEntry(1f)
+                )
+                AppButtonEntry(
+                    onClick = {
+                        showUngroupedMove = true
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppPlainTextEntry(
+                        ungroupedMoveButtonText()
+                    )
+                }
+            }
+        }
+        if (showUngroupedMove) {
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    showUngroupedMove = false
+                },
+                title = {
+                    AppPlainTextEntry(
+                        ungroupedMoveTitleText(
+                            ungroupedCount
+                        )
+                    )
+                },
+                text = {
+                    AppColumnEntry(
+                        modifier = Modifier.verticalScrollWithScrollbarEntry(),
+                    ) {
+                        AppBodyTextEntry(
+                            ungroupedMoveHintText()
+                        )
+                        SpacerH8Entry()
+                        for (group in state.favoriteGroups) {
+                            AppCenterRowEntry(
+                                modifier = SharedFillMaxWidth
+                                    .clickableEntry(role = SharedRoleRadioButton) {
+                                        val moved =
+                                            state.moveUngroupedFavoritesEntry(
+                                                ungroupedIds,
+                                                group.id
+                                            )
+                                        favFeedback =
+                                            ungroupedMoveFeedbackText(
+                                                moved,
+                                                ungroupedIds.sizeEntry(),
+                                                group.name
+                                            )
+                                        showUngroupedMove = false
+                                    }
+                                    .thenEntry(SharedPaddingVertical6),
+                            ) {
+                                AppIconEntry(
+                                    IconFolder,
+                                    tint = appPrimaryColorEntry(),
+                                    modifier = SharedSize18
+                                )
+                                SpacerW8Entry()
+                                AppPlainTextEntry(
+                                    ungroupedMoveGroupRowText(
+                                        group.name,
+                                        groupCounts[group.id] ?: 0
+                                    )
+                                )
+                            }
+                        }
+                        if (state.favoriteGroups.isEmptyEntry()) {
+                            AppBodyTextEntry(
+                                ungroupedMoveNoGroupText(),
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    AppTextButtonEntry( onClick = {
+                        showUngroupedMove = false
+                        groupNameText = ""
+                        groupError = null
+                        showCreateGroup = true
+                    }) { AppPlainTextEntry("新建分组") }
+                },
+                dismissButton = {
+                    AppTextButtonEntry( onClick = {
+                        showUngroupedMove = false
+                    }) {
+                        AppPlainTextEntry("取消")
+                    }
+                }
             )
         }
         if (selectedGroup != null) {

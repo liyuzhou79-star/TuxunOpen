@@ -784,6 +784,23 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // favorites-ungrouped-move-all (v10.381.0):
+    // one pass, returns how many really landed
+    // (member cap may leave some ungrouped).
+    internal fun moveUngroupedFavorites(
+        ids: List<String>,
+        groupId: String,
+    ): Int {
+        val moved = FavoriteGroups.moveUngrouped(
+            context, ids, groupId
+        )
+        if (moved > 0) {
+            refreshFavoriteGroups()
+            hapticsTickEntry()
+        }
+        return moved
+    }
+
     /** Saved search conditions (v1.3.0, data store), pinned first. */
     var savedSearches by mutableStateEntry<List<SavedSearch>>(emptyListEntry())
         private set
@@ -3903,6 +3920,13 @@ internal fun StoreState.renameFavoriteTagEntry(
 internal fun StoreState.deleteFavoriteTagEntry(
     tag: String,
 ): Int = deleteFavoriteTag(tag)
+
+// favorites-ungrouped-move-all (v10.381.0):
+// plain (non-inline) entry, zero new inline.
+internal fun StoreState.moveUngroupedFavoritesEntry(
+    ids: List<String>,
+    groupId: String,
+): Int = moveUngroupedFavorites(ids, groupId)
 
 internal inline fun StoreState.setIgnoredEntry(ids: Set<String>) =
     setIgnored(ids)
