@@ -21,6 +21,8 @@ import com.tuxunopen.android.data.publishedAgeDaysEntry
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.favGroupCopyFeedbackText
+import com.tuxunopen.android.data.vizExtremeTitleText
+import com.tuxunopen.android.data.vizExtremeTrailingText
 import com.tuxunopen.android.data.favGroupCopyFailedText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
@@ -1770,15 +1772,54 @@ internal fun CatalogVizScreen(
                             "中间大小 ${formatSizeEntry(stats.medianSizeBytes)}，" +
                             "四分之一在 ${formatSizeEntry(stats.p25SizeBytes)} 以下，" +
                             "四分之三在 ${formatSizeEntry(stats.p75SizeBytes)} 以下，" +
-                            "九成在 ${formatSizeEntry(stats.p90SizeBytes)} 以下。" +
-                            (stats.largestApp?.letEntry {
-                                "最大的是 ${it.name}（${formatSizeEntry(it.apkSize)}），"
-                            } ?: "") +
-                            (stats.smallestApp?.letEntry {
-                                "最小的是 ${it.name}（${formatSizeEntry(it.apkSize)}）。"
-                            } ?: ""),
+                            "九成在 ${formatSizeEntry(stats.p90SizeBytes)} 以下。",
                         color = appOnSurfaceVariantColorEntry()
                     )
+                    // viz-extreme-rows (v10.398.0):
+                    // largest/smallest known-size
+                    // apps as tappable rows into
+                    // detail, same stats values
+                    // the paragraph used to name.
+                    val largestApp = stats.largestApp
+                    val smallestApp = stats.smallestApp
+                    if (largestApp != null ||
+                        smallestApp != null
+                    ) {
+                        SpacerH12Entry()
+                        AppSmallTextEntry(
+                            vizExtremeTitleText(),
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                        if (largestApp != null) {
+                            CompactAppRowEntry(
+                                largestApp,
+                                trailing = vizExtremeTrailingText(
+                                    true,
+                                    smallestApp?.id ==
+                                        largestApp.id,
+                                    formatSizeEntry(
+                                        largestApp.apkSize
+                                    )
+                                ),
+                                onApp = onApp
+                            )
+                        }
+                        if (smallestApp != null &&
+                            smallestApp.id != largestApp?.id
+                        ) {
+                            CompactAppRowEntry(
+                                smallestApp,
+                                trailing = vizExtremeTrailingText(
+                                    false,
+                                    false,
+                                    formatSizeEntry(
+                                        smallestApp.apkSize
+                                    )
+                                ),
+                                onApp = onApp
+                            )
+                        }
+                    }
                     SpacerH12Entry()
                     AppOutlinedButtonEntry(
                         onClick = {

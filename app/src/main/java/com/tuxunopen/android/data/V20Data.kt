@@ -7627,3 +7627,30 @@ internal fun trafficDayDetailText(
     }
     return sb.toStringEntry()
 }
+
+// viz-extreme-rows (v10.398.0)
+internal fun vizExtremeTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry(
+        "包最大和最小的（点一行看详情）"
+    )
+    return sb.toStringEntry()
+}
+
+internal fun vizExtremeTrailingText(
+    isLargest: Boolean,
+    sameApp: Boolean,
+    sizeText: String,
+): String {
+    val sb = StringBuilder()
+    if (sameApp) {
+        sb.appendEntry("最大也是最小包")
+    } else if (isLargest) {
+        sb.appendEntry("最大包")
+    } else {
+        sb.appendEntry("最小包")
+    }
+    sb.appendEntry(" · ")
+    sb.appendEntry(sizeText)
+    return sb.toStringEntry()
+}
