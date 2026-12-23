@@ -2959,6 +2959,19 @@ private fun downloadQueueSnapshot(
     pausedAll
 )
 
+// queue-eta (v10.341.0): plain (non-inline) entry
+// so the queue screen can read the whole-queue
+// snapshot; same numbers as the private builder,
+// queued sizes supplied by the caller from the
+// rows it already resolved.
+internal fun downloadQueueSnapshotEntry(
+    states: Map<String, DownloadState>,
+    queuedSizes: Map<String, Long>,
+    pausedAll: Boolean,
+): DownloadQueueSnapshot = downloadQueueSnapshot(
+    states, queuedSizes, pausedAll,
+)
+
 // v10.105.0 shared entries: constructors,
 // screen components and data helpers written
 // once. Signatures extracted verbatim from

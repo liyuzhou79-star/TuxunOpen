@@ -3501,6 +3501,67 @@ internal fun tagRenameFeedbackText(
 }
 
 /**
+ * queue-eta (v10.341.0):
+ * whole-queue progress line for the
+ * download queue summary card. Built
+ * here, not in the UI lambda (R8
+ * outlined lambda string building into
+ * an unconditional cycle in v10.313.0).
+ * Honest states: paused, speed not
+ * measured yet, nothing transferring
+ * yet, and unknown total size never
+ * show a made-up ETA. ETA rounds up.
+ */
+internal fun queueProgressText(
+    doneBytes: Long,
+    totalBytes: Long,
+    percent: Int,
+    remainingBytes: Long,
+    etaSeconds: Long?,
+    pausedAll: Boolean,
+    downloadingCount: Int,
+): String {
+    val sb = StringBuilder()
+    if (totalBytes <= 0L) {
+        sb.appendEntry("整队大小还没测出来，先不估时间。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("整队已下 ")
+    sb.appendEntry(formatSizeEntry(doneBytes))
+    sb.appendEntry(" / 共 ")
+    sb.appendEntry(formatSizeEntry(totalBytes))
+    sb.appendEntry("（")
+    sb.appendEntry(percent)
+    sb.appendEntry("%），还剩 ")
+    sb.appendEntry(formatSizeEntry(remainingBytes))
+    sb.appendEntry("。")
+    if (pausedAll) {
+        sb.appendEntry("已暂停，继续后才估时间。")
+    } else if (etaSeconds != null) {
+        sb.appendEntry("按当前速度约还要 ")
+        if (etaSeconds < 60L) {
+            sb.appendEntry(etaSeconds)
+            sb.appendEntry(" 秒。")
+        } else if (etaSeconds < 3600L) {
+            sb.appendEntry((etaSeconds + 59L) / 60L)
+            sb.appendEntry(" 分钟。")
+        } else {
+            sb.appendEntry(etaSeconds / 3600L)
+            sb.appendEntry(" 小时 ")
+            sb.appendEntry(
+                (etaSeconds % 3600L + 59L) / 60L
+            )
+            sb.appendEntry(" 分钟。")
+        }
+    } else if (downloadingCount > 0) {
+        sb.appendEntry("速度还没测出来，先不估时间。")
+    } else {
+        sb.appendEntry("还没开始传，先不估时间。")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * category-subscribe-chip (v10.339.0):
  * chip / feedback text for subscribing
  * to the category being browsed, right

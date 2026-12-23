@@ -63,6 +63,8 @@ import com.tuxunopen.android.data.offlineOrphanFeedbackText
 import com.tuxunopen.android.data.tagRenameRowText
 import com.tuxunopen.android.data.tagRenameDialogText
 import com.tuxunopen.android.data.tagRenameFeedbackText
+import com.tuxunopen.android.data.downloadQueueSnapshotEntry
+import com.tuxunopen.android.data.queueProgressText
 import com.tuxunopen.android.data.favDownloadConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmButtonText
 import com.tuxunopen.android.data.favDownloadQueuedText
@@ -244,6 +246,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.341.0 · 7069" to "下载队列汇总卡能看整队进度和约还要多久，已下还剩多少一条看清。",
     "v10.340.0 · 7069" to "批量管理能一次给勾选的开更新提醒，还没开的一次全开，已经开着的不关掉。",
     "v10.339.0 · 7069" to "分类页头部卡能直接订阅本分类，有新收录就提醒，不用绕去订阅管理找开关。",
     "v10.338.0 · 7069" to "收藏标签能整批改名，带这个标签的收藏一次全改，改成已有标签就合并、不重复。",
@@ -3487,6 +3490,61 @@ private fun DownloadQueueScreen(
                                     " · 没下成 $failedCount",
                                 color = appOnSurfaceVariantColorEntry()
                             )
+                            // queue-eta (v10.341.0):
+                            // whole-queue progress from
+                            // the data-layer snapshot,
+                            // fed the same entries the
+                            // counts above came from.
+                            if (active.isNotEmptyEntry()) {
+                                val queueStates =
+                                    linkedHashMapEntry<String, DownloadState>(
+                                        entries.sizeEntry() * 2
+                                    )
+                                val queuedSizes =
+                                    linkedHashMapEntry<String, Long>(
+                                        entries.sizeEntry() * 2
+                                    )
+                                for (entry in entries) {
+                                    queueStates[entry.firstEntry().id] =
+                                        entry.secondEntry()
+                                    if (entry.secondEntry() ==
+                                        DownloadState.Queued
+                                    ) {
+                                        queuedSizes[entry.firstEntry().id] =
+                                            entry.firstEntry().apkSize
+                                    }
+                                }
+                                val queueSnapshot =
+                                    downloadQueueSnapshotEntry(
+                                        queueStates,
+                                        queuedSizes,
+                                        pausedAll,
+                                    )
+                                SpacerH8Entry()
+                                if (queueSnapshot.totalBytes > 0L) {
+                                    AppLinearProgressEntry(
+                                        progress = {
+                                            queueSnapshot.percent / 100f
+                                        },
+                                        modifier = SharedFillMaxWidthHeight8
+                                            .thenEntry(sharedClipModifierEntry(
+                                                appExtraSmallShapeEntry()))
+                                    )
+                                    SpacerH6Entry()
+                                }
+                                AppBodyTextEntry(
+                                    queueProgressText(
+                                        queueSnapshot.doneBytes,
+                                        queueSnapshot.totalBytes,
+                                        queueSnapshot.percent,
+                                        queueSnapshot.remainingBytes,
+                                        queueSnapshot.etaSeconds,
+                                        pausedAll,
+                                        downloadingCount,
+                                    ),
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                            }
                             if (pausedAll && pausable > 0) {
                                 AppBodySemiBoldTextEntry(
                                     "已全部暂停 $pausable 个，" +
