@@ -28404,6 +28404,310 @@
         "repo": "HyePriest/meizizi",
         "type": "github"
       }
+    },
+    {
+      "author": "mouyase",
+      "category": "官方外链",
+      "description": "Pixiv 第三方 Android 客户端（仓库已归档，停止维护；无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-pivisionm",
+      "license": "NOASSERTION",
+      "name": "pivisionM",
+      "packageName": "tech.yojigen.pivisionm",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "mouyase/pivisionM",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "Ruan625Br",
+      "category": "工具系统",
+      "description": "Material Design 风格的 Android 文件管理器。",
+      "iconUrl": "",
+      "id": "file-manager-sphere",
+      "license": "GPL-3.0",
+      "name": "FileManagerSphere",
+      "packageName": "com.etb.filemanager",
+      "source": {
+        "assetInclude": "^FileManagerSphere-v[\\d.]+\\.apk$",
+        "repo": "Ruan625Br/FileManagerSphere",
+        "type": "github"
+      }
+    },
+    {
+      "author": "passwdapp",
+      "category": "生活安全",
+      "description": "跨平台加密密码管理器（仓库已归档，停止维护）。",
+      "iconUrl": "",
+      "id": "passwd",
+      "license": "GPL-3.0",
+      "name": "Passwd",
+      "packageName": "tech.akshit.passwd",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "passwdapp/passwd",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RoBoT095",
+      "category": "生活安全",
+      "description": "受 Google Keep 与 Obsidian 启发的跨平台 Markdown 笔记应用（仓库已归档，停止维护）。",
+      "iconUrl": "",
+      "id": "printnotes",
+      "license": "GPL-3.0",
+      "name": "PrintNotes",
+      "packageName": "com.printnotes.printnotes",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "RoBoT095/printnotes",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Keyspace-cloud",
+      "category": "生活安全",
+      "description": "keyspace.cloud 官方 Android 客户端，安全密码管理器（仓库已归档，停止维护）。",
+      "iconUrl": "",
+      "id": "keyspace",
+      "license": "GPL-3.0",
+      "name": "Keyspace",
+      "packageName": "cloud.keyspace.android",
+      "source": {
+        "assetInclude": "^keyspace-app-[\\d.]+-universal-release\\.apk$",
+        "repo": "Keyspace-cloud/android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ramzan",
+      "category": "生活安全",
+      "description": "使用 Hilt、协程、Retrofit 与 Jetpack 组件的 Android 天气应用。",
+      "iconUrl": "",
+      "id": "atmostate",
+      "license": "GPL-3.0",
+      "name": "Atmostate",
+      "packageName": "ca.ramzan.atmostate",
+      "source": {
+        "assetInclude": "^atmostate-v[\\d-]+\\.apk$",
+        "repo": "ramzan/Atmostate",
+        "type": "github"
+      }
+    },
+    {
+      "author": "avan1235",
+      "category": "生活安全",
+      "description": "Kotlin Multiplatform 一次性密码（OTP）管理器。",
+      "iconUrl": "",
+      "id": "open-otp",
+      "license": "MIT",
+      "name": "OpenOTP",
+      "packageName": "ml.dev.kotlin.openotp.OpenOtp",
+      "source": {
+        "assetInclude": "^OpenOTP-Release-[\\d.]+\\.apk$",
+        "repo": "avan1235/open-otp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "antoniegil",
+      "category": "影音阅读",
+      "description": "轻量现代的 Android M3U8 视频播放器。",
+      "iconUrl": "",
+      "id": "astronia",
+      "license": "GPL-3.0",
+      "name": "Astronia",
+      "packageName": "com.antoniegil.astronia",
+      "source": {
+        "assetInclude": "^Astronia-[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "antoniegil/Astronia",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nivisi",
+      "category": "官方外链",
+      "description": "Flutter 编写的极简 Android 启动器（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-leafy-launcher",
+      "license": "NOASSERTION",
+      "name": "Leafy Launcher",
+      "packageName": "com.nivisi.leafy_launcher",
+      "source": {
+        "assetInclude": "^leafy[\\d.]+\\.apk$",
+        "repo": "nivisi/LeafyLauncher",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "hpp2334",
+      "category": "官方外链",
+      "description": "支持 WebDAV 的轻量音乐播放器，Rust 与 Jetpack Compose 编写（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-ease-music-player",
+      "license": "NOASSERTION",
+      "name": "Ease Music Player",
+      "packageName": "com.kutedev.easemusicplayer",
+      "source": {
+        "assetInclude": "^ease-client-music-arm64-v8a-[\\d.]+\\.apk$",
+        "repo": "hpp2334/ease-music-player",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "Mercandj",
+      "category": "工具系统",
+      "description": "Kotlin 编写的 Android 文件管理器，支持手机与 Android TV。",
+      "iconUrl": "",
+      "id": "mercandj-file-manager",
+      "license": "GPL-3.0",
+      "name": "File Manager",
+      "packageName": "com.mercandalli.android.apps.files",
+      "source": {
+        "assetInclude": "^filespace-app-release-[\\d-]+\\.apk$",
+        "repo": "Mercandj/file-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "opisaac9001",
+      "category": "影音阅读",
+      "description": "本地与自托管书库的有声书、电子书、漫画与播客播放器。",
+      "iconUrl": "",
+      "id": "enve-book-player",
+      "license": "AGPL-3.0",
+      "name": "Enve Book Player",
+      "packageName": "com.enve.app",
+      "source": {
+        "assetInclude": "^Enve-Book-Player-[\\d.]+\\.apk$",
+        "repo": "opisaac9001/Enve-Book-Player",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lucas-pospor",
+      "category": "生活安全",
+      "description": "本地优先的 Markdown 笔记应用，笔记为普通 .md 文件夹，可选端到端加密同步。",
+      "iconUrl": "",
+      "id": "cairn-notes",
+      "license": "MIT",
+      "name": "Cairn Notes",
+      "packageName": "app.cairn.notes",
+      "source": {
+        "assetInclude": "^cairn-[\\d.]+-universal\\.apk$",
+        "repo": "lucas-pospor/cairn",
+        "type": "github"
+      }
+    },
+    {
+      "author": "iMeiji",
+      "category": "影音阅读",
+      "description": "第三方知乎专栏 Android 应用。",
+      "iconUrl": "",
+      "id": "meiji-daily",
+      "license": "Apache-2.0",
+      "name": "Daily",
+      "packageName": "com.meiji.daily",
+      "source": {
+        "assetInclude": "^daily-release-v[\\d.]+\\.apk$",
+        "repo": "iMeiji/Daily",
+        "type": "github"
+      }
+    },
+    {
+      "author": "07-Ansh",
+      "category": "影音阅读",
+      "description": "无广告的 YouTube Music 客户端，支持同步歌词、离线下载与 Android Auto。",
+      "iconUrl": "",
+      "id": "sonique",
+      "license": "GPL-3.0",
+      "name": "Sonique",
+      "packageName": "com.sonique.app",
+      "source": {
+        "assetInclude": "^Sonique-arm64-v8a-release\\.apk$",
+        "repo": "07-Ansh/Sonique",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gxslcl",
+      "category": "影音阅读",
+      "description": "Android 本地音乐播放器，Kotlin、Jetpack Compose 与 Media3 编写。",
+      "iconUrl": "",
+      "id": "sonance",
+      "license": "MIT",
+      "name": "Sonance",
+      "packageName": "com.sonance.player",
+      "source": {
+        "assetInclude": "^Sonance-v[\\d.]+-release\\.apk$",
+        "repo": "gxslcl/Sonance",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BookHeaven",
+      "category": "影音阅读",
+      "description": "面向 Android 墨水屏阅读器的电子书阅读应用，可连接 BookHeaven Server 同步进度。",
+      "iconUrl": "",
+      "id": "bookheaven-reader",
+      "license": "GPL-3.0",
+      "name": "BookHeaven Reader",
+      "packageName": "dev.ggarrido.bookheaven",
+      "source": {
+        "assetInclude": "^dev\\.ggarrido\\.bookheaven-Signed\\.apk$",
+        "repo": "BookHeaven/BookHeaven.Reader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Radixtrator",
+      "category": "影音阅读",
+      "description": "从零编写的 Android Reddit 客户端，以 Sync for Reddit 为蓝本。",
+      "iconUrl": "",
+      "id": "faden",
+      "license": "MIT",
+      "name": "Faden",
+      "packageName": "io.github.radixtrator.resync",
+      "source": {
+        "assetInclude": "^faden-v[\\d.]+\\.apk$",
+        "repo": "Radixtrator/Faden",
+        "type": "github"
+      }
+    },
+    {
+      "author": "swensi17",
+      "category": "影音阅读",
+      "description": "无广告的 IPTV 播放器，支持 Android TV、M3U、Xtream Codes、Stalker 与 EPG。",
+      "iconUrl": "",
+      "id": "skmate-iptv",
+      "license": "GPL-3.0",
+      "name": "SkMate IPTV",
+      "packageName": "uz.skmate.iptv",
+      "source": {
+        "assetInclude": "^SkMate-IPTV-v[\\d.]+-arm64\\.apk$",
+        "repo": "swensi17/skmate-iptv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kulya97",
+      "category": "官方外链",
+      "description": "蓝奏云 Android 第三方客户端，支持文件批量上传与批量下载（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-lanzou-client",
+      "license": "NOASSERTION",
+      "name": "蓝奏云第三方客户端",
+      "packageName": "com.kulya.lanzou",
+      "source": {
+        "assetInclude": "^app\\.apk$",
+        "repo": "kulya97/lanzou",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
