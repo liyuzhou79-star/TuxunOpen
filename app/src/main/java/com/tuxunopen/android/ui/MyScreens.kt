@@ -60,6 +60,9 @@ import com.tuxunopen.android.data.downloadCacheCleanConfirmText
 import com.tuxunopen.android.data.offlineOrphanButtonText
 import com.tuxunopen.android.data.offlineOrphanDialogText
 import com.tuxunopen.android.data.offlineOrphanFeedbackText
+import com.tuxunopen.android.data.offlineInstallButtonText
+import com.tuxunopen.android.data.offlineInstallConfirmText
+import com.tuxunopen.android.data.offlineInstallFeedbackText
 import com.tuxunopen.android.data.tagRenameRowText
 import com.tuxunopen.android.data.tagRenameDialogText
 import com.tuxunopen.android.data.tagRenameFeedbackText
@@ -251,6 +254,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.354.0 · 7103" to "离线安装包还没装的完整包能逐个装，系统逐个弹确认，取消一个就停、剩下的不动。",
     "v10.353.0 · 7103" to "详情页同一作者还没装的 App 能一次全下载，先确认个数与总大小，已装、外链和正在下的不动。",
     "v10.352.0 · 7103" to "GitHub 星标里不在本店目录的项目也列出来，点一下去 GitHub 看，不再只报个数。",
     "v10.351.0 · 7103" to "通知中心下载通知能直接去安装、打开或重新下载，不用点进详情。",
@@ -2064,6 +2068,19 @@ private fun OfflineScreen(
     // longer in the catalog, keep catalog
     // packages and partials untouched.
     var confirmCleanOrphan by rememberFalseStateEntry()
+    // offline-install-missing (v10.354.0):
+    // install complete, in-catalog, not yet
+    // installed packages one by one through
+    // the system installer; returning with
+    // the app still not installed stops the
+    // queue instead of pushing the next one.
+    var confirmInstallMissing by rememberFalseStateEntry()
+    var installQueue by rememberEntry {
+        mutableStateEntry<List<OfflinePackage>>(
+            emptyListEntry()
+        )
+    }
+    var installDoneCount by rememberZeroIntStateEntry()
     var note by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
@@ -2182,6 +2199,85 @@ private fun OfflineScreen(
             orphanPkgBytes += pkg.sizeBytes
         }
     }
+    // offline-install-missing (v10.354.0):
+    // one partition of the whole packages
+    // list, same order as the list itself;
+    // search/sort never change this batch.
+    // Installable = complete + in catalog +
+    // not installed + not downloading.
+    // Already-installed, partial, orphan
+    // and active packages are counted
+    // separately and never queued; orphan
+    // packages keep their per-row install.
+    val installablePkgs =
+        arrayListEntry<OfflinePackage>()
+    var installSkipInstalled = 0
+    var installSkipPartial = 0
+    var installSkipOrphan = 0
+    var installSkipActive = 0
+    for (pkg in packages) {
+        val pkgApp = pkg.app
+        when {
+            pkg.partial -> installSkipPartial++
+            pkgApp == null -> installSkipOrphan++
+            pkgApp.id in activeIds ->
+                installSkipActive++
+            state.installedEntry(pkgApp) != null ->
+                installSkipInstalled++
+            else -> installablePkgs.addEntry(pkg)
+        }
+    }
+    var installLauncher:
+        ActivityResultLauncher<Intent>? = null
+    installLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) {
+        val current = installQueue.firstDirectOrNull()
+        state.refreshInstalledEntry()
+        tick++
+        val currentApp = current?.app
+        if (current == null || currentApp == null) {
+            installQueue = emptyListEntry()
+        } else if (
+            state.installedEntry(currentApp) == null
+        ) {
+            // Cancelled or failed in the system
+            // installer: stop here, the rest
+            // stay untouched in the list.
+            note = offlineInstallFeedbackText(
+                installDoneCount,
+                installQueue.sizeEntry(),
+            )
+            installQueue = emptyListEntry()
+            hapticsDoubleClickEntry()
+        } else {
+            installDoneCount += 1
+            val rest = installQueue.dropEntry(1)
+            installQueue = rest
+            val next = rest.firstDirectOrNull()
+            if (next == null) {
+                note = offlineInstallFeedbackText(
+                    installDoneCount, 0,
+                )
+                hapticsDoubleClickEntry()
+            } else {
+                try {
+                    installLauncher?.launch(
+                        com.tuxunopen.android.data
+                            .Downloader.installIntent(
+                                context, next.file,
+                            )
+                    )
+                } catch (e: Exception) {
+                    note = offlineInstallFeedbackText(
+                        installDoneCount,
+                        rest.sizeEntry(),
+                    )
+                    installQueue = emptyListEntry()
+                }
+            }
+        }
+    }
     AppColumnFillMaxSize {
         SubTopBarEntry("离线安装包", onBack)
         if (packages.isEmptyEntry()) {
@@ -2285,6 +2381,27 @@ private fun OfflineScreen(
                                         AppPlainTextEntry(
                                             offlineOrphanButtonText(
                                                 orphanPkgCount
+                                            )
+                                        )
+                                    }
+                                }
+                                // offline-install-missing
+                                // (v10.354.0)
+                                if (installablePkgs
+                                        .isNotEmptyEntry() &&
+                                    installQueue
+                                        .isEmptyEntry()
+                                ) {
+                                    AppButtonEntry(
+                                        onClick = {
+                                            confirmInstallMissing =
+                                                true
+                                        },
+                                    ) {
+                                        AppPlainTextEntry(
+                                            offlineInstallButtonText(
+                                                installablePkgs
+                                                    .sizeEntry()
                                             )
                                         )
                                     }
@@ -2880,6 +2997,106 @@ private fun OfflineScreen(
                 AppTextButtonEntry(
                     onClick = {
                         confirmCleanOrphan = false
+                    }
+                ) {
+                    AppPlainTextEntry("先不")
+                }
+            }
+        )
+    }
+    // offline-install-missing (v10.354.0)
+    if (confirmInstallMissing) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmInstallMissing = false
+            },
+            title = {
+                AppPlainTextEntry("逐个安装还没装的？")
+            },
+            text = {
+                AppPlainTextEntry(
+                    offlineInstallConfirmText(
+                        installablePkgs.sizeEntry(),
+                        installSkipInstalled,
+                        installSkipPartial,
+                        installSkipOrphan,
+                        installSkipActive,
+                    )
+                )
+            },
+            confirmButton = {
+                AppTextButtonEntry( onClick = {
+                    confirmInstallMissing = false
+                    if (!com.tuxunopen.android.data
+                            .Downloader
+                            .canInstall(context)
+                    ) {
+                        note = "还没允许 " +
+                            "TuxunOpen 安装应用，" +
+                            "去系统设置里允许后" +
+                            "再回来装。"
+                        try {
+                            context.safeStartActivityEntry(
+                                intentEntry(
+                                    android.provider
+                                        .Settings
+                                        .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    uriParseEntry(
+                                        "package:" +
+                                            context
+                                                .packageName,
+                                    ),
+                                ).addFlagsEntry(
+                                    Intent
+                                        .FLAG_ACTIVITY_NEW_TASK,
+                                )
+                            )
+                        } catch (_: Exception) {
+                            note = "还没允许 " +
+                                "TuxunOpen 安装" +
+                                "应用，系统设置" +
+                                "也没打开。请到" +
+                                "系统设置里允许" +
+                                " TuxunOpen " +
+                                "安装应用，再回" +
+                                "来装。"
+                        }
+                    } else {
+                        val first =
+                            installablePkgs
+                                .firstDirectOrNull()
+                        if (first != null) {
+                            installQueue =
+                                installablePkgs
+                            installDoneCount = 0
+                            try {
+                                installLauncher?.launch(
+                                    com.tuxunopen
+                                        .android.data
+                                        .Downloader
+                                        .installIntent(
+                                            context,
+                                            first.file,
+                                        )
+                                )
+                            } catch (e: Exception) {
+                                note =
+                                    offlineInstallFeedbackText(
+                                        0,
+                                        installablePkgs
+                                            .sizeEntry(),
+                                    )
+                                installQueue =
+                                    emptyListEntry()
+                            }
+                        }
+                    }
+                }) { AppPlainTextEntry("开始安装") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmInstallMissing = false
                     }
                 ) {
                     AppPlainTextEntry("先不")

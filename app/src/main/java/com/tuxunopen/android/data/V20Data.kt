@@ -5126,3 +5126,90 @@ internal fun newlyDownloadQueuedText(
     }
     return sb.toStringEntry()
 }
+
+/**
+ * offline-install-missing (v10.354.0):
+ * button / confirm / feedback text for
+ * installing complete, in-catalog, not
+ * yet installed offline packages one by
+ * one through the system installer.
+ * Built here, not in button, dialog or
+ * click lambdas. Feedback counts only
+ * apps verified installed on return;
+ * remaining counts the stopped queue.
+ */
+internal fun offlineInstallButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("逐个安装还没装的（")
+    sb.appendEntry(count)
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
+internal fun offlineInstallConfirmText(
+    count: Int,
+    skipInstalled: Int,
+    skipPartial: Int,
+    skipOrphan: Int,
+    skipActive: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会按名单顺序逐个安装 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个还没装的完整安装包，")
+    sb.appendEntry("系统会逐个弹安装确认，")
+    sb.appendEntry("装好一个自动弹下一个。")
+    sb.appendEntry("在系统安装器里取消或")
+    sb.appendEntry("没装成，就会停在这里，")
+    sb.appendEntry("剩下的不动，之后想装")
+    sb.appendEntry("再点一次就行。")
+    if (skipInstalled > 0) {
+        sb.appendEntry("已经装好的 ")
+        sb.appendEntry(skipInstalled)
+        sb.appendEntry(" 个不重复装；")
+    }
+    if (skipPartial > 0) {
+        sb.appendEntry("没下完的 ")
+        sb.appendEntry(skipPartial)
+        sb.appendEntry(" 个不能装；")
+    }
+    if (skipOrphan > 0) {
+        sb.appendEntry("目录里找不到的 ")
+        sb.appendEntry(skipOrphan)
+        sb.appendEntry(" 个判不了装没装，")
+        sb.appendEntry("不进整批，逐行点")
+        sb.appendEntry("「安装这个包」照旧；")
+    }
+    if (skipActive > 0) {
+        sb.appendEntry("正在下载的 ")
+        sb.appendEntry(skipActive)
+        sb.appendEntry(" 个等下完再说；")
+    }
+    sb.appendEntry("搜索和排序不影响这一批，")
+    sb.appendEntry("名单里全部还没装的都算。")
+    return sb.toStringEntry()
+}
+
+internal fun offlineInstallFeedbackText(
+    done: Int,
+    remaining: Int,
+): String {
+    val sb = StringBuilder()
+    if (remaining <= 0) {
+        sb.appendEntry("逐个安装完了，")
+        sb.appendEntry("这次装好了 ")
+        sb.appendEntry(done)
+        sb.appendEntry(" 个。")
+    } else {
+        sb.appendEntry("逐个安装停在这里：")
+        sb.appendEntry("这次装好了 ")
+        sb.appendEntry(done)
+        sb.appendEntry(" 个，还有 ")
+        sb.appendEntry(remaining)
+        sb.appendEntry(" 个没装，留在名单里，")
+        sb.appendEntry("想继续再点一次。")
+    }
+    return sb.toStringEntry()
+}
