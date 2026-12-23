@@ -5342,7 +5342,9 @@ private fun InstalledScreen(
                         installedFavFeedback != null
                     ) {
                         itemEntry(key = "installed-favorite-all", contentType = "installed-favorite-all") {
-                            AppColumnEntry {
+                            AppColumnEntry(
+                                modifier = SharedFillMaxWidth
+                            ) {
                                 if (installedFavMissingIds
                                         .isNotEmptyEntry()
                                 ) {
