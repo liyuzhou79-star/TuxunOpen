@@ -45,6 +45,9 @@ import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatStarsEntry
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
+import com.tuxunopen.android.data.recentFavoriteButtonText
+import com.tuxunopen.android.data.recentFavoriteConfirmText
+import com.tuxunopen.android.data.recentFavoriteFeedbackText
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
@@ -630,6 +633,11 @@ internal fun HomeScreen(
     onSearch: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    // recent-favorite-missing (v10.355.0)
+    var showRecentFavoriteConfirm by
+        rememberFalseStateEntry()
+    var recentFavoriteFeedback by
+        rememberNullState<String>()
     // Slim (v5.6.0): home category lists expanded every
     // category in full; each now defaults to first 5 like
     // the other home sections, expandable per category.
@@ -1888,6 +1896,99 @@ internal fun HomeScreen(
                             )
                         }
                     }
+                            // recent-favorite-missing
+                            // (v10.355.0): one pass,
+                            // missing + already =
+                            // recent total.
+                            val recentMissingIds =
+                                hashSetEntry<String>(
+                                    recentViewed.sizeEntry() * 2 + 2
+                                )
+                            var recentAlready = 0
+                            for (app in recentViewed) {
+                                if (app.id in state.favorites) {
+                                    recentAlready++
+                                } else {
+                                    recentMissingIds.addEntry(app.id)
+                                }
+                            }
+                            if (recentMissingIds.isNotEmptyEntry()) {
+                                itemEntry(key = "recent-favorite-missing", contentType = "recent-favorite") {
+                                    AppButtonEntry(
+                                        onClick = {
+                                            showRecentFavoriteConfirm =
+                                                true
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppIconEntry(IconFavorite)
+                                        SpacerW8Entry()
+                                        AppPlainTextEntry(
+                                            recentFavoriteButtonText(
+                                                recentMissingIds.sizeEntry()
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                            if (recentFavoriteFeedback != null) {
+                                itemEntry(key = "recent-favorite-feedback", contentType = "recent-favorite") {
+                                    AppBodySemiBoldTextEntry(
+                                        recentFavoriteFeedback ?: "",
+                                        color = appPrimaryColorEntry(),
+                                    )
+                                }
+                            }
+                            if (showRecentFavoriteConfirm) {
+                                itemEntry(key = "recent-favorite-dialog", contentType = "recent-favorite") {
+                                    AppAlertDialogEntry(
+                                        onDismissRequest = {
+                                            showRecentFavoriteConfirm =
+                                                false
+                                        },
+                                        title = {
+                                            AppPlainTextEntry(
+                                                "收藏最近看过的？"
+                                            )
+                                        },
+                                        text = {
+                                            AppPlainTextEntry(
+                                                recentFavoriteConfirmText(
+                                                    recentMissingIds.sizeEntry(),
+                                                    recentAlready,
+                                                )
+                                            )
+                                        },
+                                        confirmButton = {
+                                            AppButtonEntry(
+                                                onClick = {
+                                                    showRecentFavoriteConfirm =
+                                                        false
+                                                    val added =
+                                                        state.importFavoritesEntry(
+                                                            recentMissingIds
+                                                        )
+                                                    recentFavoriteFeedback =
+                                                        recentFavoriteFeedbackText(
+                                                            added
+                                                        )
+                                                    hapticsTickEntry()
+                                                },
+                                            ) {
+                                                AppPlainTextEntry("收藏")
+                                            }
+                                        },
+                                        dismissButton = {
+                                            AppTextButtonEntry(
+                                                onClick = {
+                                                    showRecentFavoriteConfirm =
+                                                        false
+                                                },
+                                            ) { AppPlainTextEntry("先不") }
+                                        }
+                                    )
+                                }
+                            }
                             },
                             SharedHomeSectionCurated to {
                     val curatedTop = homeCuratedTop

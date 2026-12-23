@@ -2864,6 +2864,53 @@ internal fun inboxDownloadFeedbackText(
 }
 
 /**
+ * recent-favorite-missing
+ * (v10.355.0): button, confirm and
+ * feedback words for favoriting the
+ * recently viewed apps that are not
+ * favorited yet, all at once. Built
+ * here, not in click lambdas.
+ */
+internal fun recentFavoriteButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("收藏最近看过还没收藏的（")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个）")
+    return sb.toStringEntry()
+}
+
+internal fun recentFavoriteConfirmText(
+    count: Int,
+    already: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把最近看过里还没收藏的 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个 App 一次收藏起来。")
+    if (already > 0) {
+        sb.appendEntry("已经收藏的 ")
+        sb.appendEntry(already)
+        sb.appendEntry(" 个不动；")
+    }
+    sb.appendEntry("只进收藏，不塞进分组、")
+    sb.appendEntry("不打标签，想整理去收藏页。")
+    sb.appendEntry("最近看过的名单和顺序不变。")
+    return sb.toStringEntry()
+}
+
+internal fun recentFavoriteFeedbackText(
+    added: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已收藏最近看过的 ")
+    sb.appendEntry(added)
+    sb.appendEntry(" 个 App，去「我的收藏」看。")
+    return sb.toStringEntry()
+}
+
+/**
  * same-author-download-missing
  * (v10.353.0): button, confirm and
  * feedback words for downloading the
