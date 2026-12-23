@@ -2905,6 +2905,38 @@ internal fun homeLayoutResetFeedbackText(
 }
 
 /**
+ * download-cache-clean-confirm
+ * (v10.332.0): confirm text for
+ * cleaning the download cache from
+ * settings. Built here, not in row
+ * or dialog lambdas (R8 outlined
+ * lambda string building into an
+ * unconditional cycle in v10.313.0).
+ * Total is the same cacheBytes the
+ * row subtitle shows.
+ */
+internal fun downloadCacheCleanConfirmText(
+    cacheBytes: Long,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已下载安装包和")
+    sb.appendEntry("图标截图缓存共占 ")
+    sb.appendEntry(formatSizeEntry(cacheBytes))
+    sb.appendEntry("。确认后这些都会")
+    sb.appendEntry("删掉，下好的安装包没了")
+    sb.appendEntry("之后没网时装不了，")
+    sb.appendEntry("需要时重新下载。")
+    sb.appendEntry("已经装好的 App、")
+    sb.appendEntry("收藏和下载记录都不动。")
+    sb.appendEntry("只想清图标和截图、")
+    sb.appendEntry("把安装包留着，")
+    sb.appendEntry("就点「先留着」取消，")
+    sb.appendEntry("回去用下面")
+    sb.appendEntry("「清理图标缓存」。")
+    return sb.toStringEntry()
+}
+
+/**
  * batch-group-move (v10.331.0): button /
  * dialog / row / feedback text for
  * putting picked apps into one favorite

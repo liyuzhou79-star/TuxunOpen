@@ -56,6 +56,7 @@ import com.tuxunopen.android.data.favDownloadButtonText
 import com.tuxunopen.android.data.clearFinishedButtonText
 import com.tuxunopen.android.data.clearFinishedConfirmText
 import com.tuxunopen.android.data.clearFinishedConfirmButtonText
+import com.tuxunopen.android.data.downloadCacheCleanConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmButtonText
 import com.tuxunopen.android.data.favDownloadQueuedText
@@ -237,6 +238,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.332.0 · 7069" to "设置清理下载缓存先确认，写清会删下好的安装包，只清图标有更轻的一路。",
     "v10.331.0 · 7069" to "批量管理勾选的一次放进收藏分组，还没收藏的自动收藏，也能新建组整批放进去。",
     "v10.330.0 · 7069" to "首页区块恢复默认先确认，写清显示和藏着几个，顺序不会被误触丢掉。",
     "v10.329.0 · 7069" to "批量管理能一次取消收藏勾选的，先确认个数，没收藏的不误伤，标签分组留着。",
@@ -5470,19 +5472,25 @@ private fun DataManagementCard(state: StoreState) {
         SearchHistoryStore.load(context).sizeEntry()
     }
     GroupCard {
+        // download-cache-clean-confirm
+        // (v10.332.0): ask first with the
+        // total and what goes / stays;
+        // empty cache says so instead.
         MenuRowEntry(
             IconCleaningServices,
             "清理下载缓存",
             "已下载安装包和图标缓存共 " +
                 com.tuxunopen.android.data.formatSize(cacheBytes) +
-                "，点一下清掉",
+                "，点了先确认再清",
         ) {
-            val freed = StorageCleaner
-                .clean(context)
-            feedback = "已清理 " +
-                com.tuxunopen.android.data.formatSize(freed) +
-                "。下好的安装包也删了，需要时重新下载。"
-            tick++
+            if (cacheBytes > 0) {
+                confirm = "cache"
+            } else {
+                feedback = "现在没有可清理的" +
+                    "下载缓存，下好的安装包和" +
+                    "图标缓存都是空的。"
+                tick++
+            }
             hapticsTickEntry()
         }
         MenuRowEntry(
@@ -5586,6 +5594,13 @@ private fun DataManagementCard(state: StoreState) {
                     "「我的收藏」里导出备份。",
                 "清空"
             )
+            // download-cache-clean-confirm
+            // (v10.332.0)
+            "cache" -> tripleEntry(
+                "清理下载缓存？",
+                downloadCacheCleanConfirmText(cacheBytes),
+                "清理"
+            )
             else -> tripleEntry(
                 "恢复默认设置？",
                 "所有开关回到出厂样子。收藏、记录和" +
@@ -5615,6 +5630,17 @@ private fun DataManagementCard(state: StoreState) {
                                 state.clearFavoritesEntry()
                                 feedback = "收藏、标签与分组已清空。"
                             }
+                            // download-cache-clean-
+                            // confirm (v10.332.0):
+                            // same clean + feedback
+                            // as the old direct tap.
+                            "cache" -> {
+                                val freed = StorageCleaner
+                                    .clean(context)
+                                feedback = "已清理 " +
+                                    com.tuxunopen.android.data.formatSize(freed) +
+                                    "。下好的安装包也删了，需要时重新下载。"
+                            }
                             else -> {
                                 state.updateSettingsEntry(
                                     com.tuxunopen.android.data
@@ -5635,7 +5661,13 @@ private fun DataManagementCard(state: StoreState) {
             },
             dismissButton = {
                 AppTextButtonEntry( onClick = { confirm = null }) {
-                    AppPlainTextEntry("取消")
+                    AppPlainTextEntry(
+                        if (confirmKind == "cache") {
+                            "先留着"
+                        } else {
+                            "取消"
+                        }
+                    )
                 }
             }
         )
