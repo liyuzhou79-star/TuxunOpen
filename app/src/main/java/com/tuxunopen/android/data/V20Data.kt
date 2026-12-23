@@ -5248,6 +5248,97 @@ internal fun healthActionFeedbackText(
 }
 
 /**
+ * recommend-taste-profile
+ * (v10.362.0): title, signal counts
+ * and top-author words for the taste
+ * card on the recommend page. Counts
+ * are the profile's own: favorites
+ * and installed only count apps still
+ * in the catalog, ratings count every
+ * 1-5 star score. Built here, not in
+ * click lambdas.
+ */
+internal fun tasteProfileTitleText(
+    isColdStart: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (isColdStart) {
+        sb.appendEntry("还不了解你的口味")
+    } else {
+        sb.appendEntry("你的口味")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun tasteSignalText(
+    favoriteCount: Int,
+    ratedCount: Int,
+    highRatedCount: Int,
+    installedCount: Int,
+): String {
+    val sb = StringBuilder()
+    var wrote = false
+    if (favoriteCount > 0) {
+        sb.appendEntry("根据你的 ")
+        sb.appendEntry(favoriteCount)
+        sb.appendEntry(" 个收藏")
+        wrote = true
+    }
+    if (ratedCount > 0) {
+        if (wrote) {
+            sb.appendEntry("、")
+        } else {
+            sb.appendEntry("根据你的 ")
+        }
+        sb.appendEntry(ratedCount)
+        sb.appendEntry(" 个评分（其中 ")
+        sb.appendEntry(highRatedCount)
+        sb.appendEntry(" 个 4 星以上）")
+        wrote = true
+    }
+    if (installedCount > 0) {
+        if (wrote) {
+            sb.appendEntry("和 ")
+        } else {
+            sb.appendEntry("根据你的 ")
+        }
+        sb.appendEntry(installedCount)
+        sb.appendEntry(" 个已装应用")
+        wrote = true
+    }
+    if (wrote) {
+        sb.appendEntry("推算，")
+    } else {
+        sb.appendEntry(
+            "收藏和评分里的 App 现在都"
+        )
+        sb.appendEntry(
+            "不在目录里，先按质量和活跃度"
+        )
+        sb.appendEntry("推荐。")
+    }
+    sb.appendEntry("全程在本机计算，不上传。")
+    return sb.toStringEntry()
+}
+
+internal fun tasteAuthorsText(
+    authors: List<Pair<String, Int>>,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("常看作者：")
+    var shown = 0
+    for (author in authors) {
+        if (shown >= 3) break
+        if (shown > 0) {
+            sb.appendEntry("、")
+        }
+        sb.appendEntry(author.firstEntry())
+        shown++
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * monthly-top-app-rows
  * (v10.361.0): subtitle and largest-
  * download words for the monthly

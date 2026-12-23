@@ -257,6 +257,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.362.0 · 7105" to "为你推荐顶部多一张你的口味卡，偏爱分类、常看作者和推算依据一眼看清。",
     "v10.361.0 · 7105" to "月报里这个月最费流量的 App 和最大的一次下载能点进详情，不用退回去搜名字。",
     "v10.360.0 · 7105" to "应用健康体检每条问题下面有下一步按钮，去更新、关权限、看替代品一点就到。",
     "v10.359.0 · 7105" to "目录变更中心「这次更新」里已装有新版的能一次全更新，先确认个数与总大小。",

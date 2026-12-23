@@ -27,6 +27,10 @@ import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.healthActionFeedbackText
+import com.tuxunopen.android.data.tasteProfileTitleText
+import com.tuxunopen.android.data.tasteSignalText
+import com.tuxunopen.android.data.tasteAuthorsText
+import com.tuxunopen.android.data.coerceAtLeastEntry
 
 import com.tuxunopen.android.data.hashMapEntry
 import com.tuxunopen.android.data.linkedHashMapEntry
@@ -847,6 +851,93 @@ internal fun SmartRecommendScreen(
             return@AppColumnFillMaxSize
         }
         AppPageList {
+            // recommend-taste-profile
+            // (v10.362.0): the engine's
+            // TasteProfile was computed on
+            // every recommend() and never
+            // shown. Same ranking, same
+            // batches; the card only says
+            // what the ranking is based on.
+            // Category scores are weighted
+            // affinity, labeled as such,
+            // never app counts.
+            itemEntry(key = "recommend-taste-profile", contentType = "recommend-taste-profile") {
+                val profile = result.profile
+                AppCardEntry(
+                    modifier = SharedFillMaxWidth,
+                    shape = appExtraLargeShapeEntry(),
+                    containerColor = appPrimaryContainerColorEntry(),
+                ) {
+                    AppColumnPadding16 {
+                        AppCenterRowEntry() {
+                            AppIconEntry(
+                                IconAutoAwesome,
+                                tint = appOnPrimaryContainerColorEntry(),
+                                modifier = SharedSize28
+                            )
+                            SpacerW10Entry()
+                            AppHeadlineBoldTextEntry(
+                                tasteProfileTitleText(
+                                    profile.isColdStart
+                                ),
+                                color = appOnPrimaryContainerColorEntry()
+                            )
+                        }
+                        SpacerH8Entry()
+                        if (profile.isColdStart) {
+                            AppBodyTextEntry(
+                                "先按质量和活跃度推荐。" +
+                                    "收藏几个 App、给用过的" +
+                                    "打分，推荐会越来越对味。" +
+                                    "全程在本机计算，不上传。",
+                                color = appOnPrimaryContainerColorEntry()
+                            )
+                        } else {
+                            AppBodyTextEntry(
+                                tasteSignalText(
+                                    profile.favoriteCount,
+                                    profile.ratedCount,
+                                    profile.highRatedCount,
+                                    profile.installedCount
+                                ),
+                                color = appOnPrimaryContainerColorEntry()
+                            )
+                            if (profile.topCategories.isNotEmptyEntry()) {
+                                SpacerH10Entry()
+                                AppTitleBoldTextEntry(
+                                    "偏爱分类",
+                                    color = appOnPrimaryContainerColorEntry()
+                                )
+                                SpacerH6Entry()
+                                val topScore = profile.topCategories[0].secondEntry().coerceAtLeastEntry(1)
+                                for (pair in profile.topCategories.takeEntry(3)) {
+                                    StatBarEntry(
+                                        pair.firstEntry(),
+                                        "偏爱度 " + pair.secondEntry(),
+                                        pair.secondEntry().toFloatEntry() / topScore.toFloatEntry()
+                                    )
+                                    SpacerH8Entry()
+                                }
+                                AppSmallTextEntry(
+                                    "偏爱度按收藏、4 星以上" +
+                                        "评分和已装加权，" +
+                                        "不是 App 个数。",
+                                    color = appOnPrimaryContainerColorEntry()
+                                )
+                            }
+                            if (profile.topAuthors.isNotEmptyEntry()) {
+                                SpacerH8Entry()
+                                AppBodyTextEntry(
+                                    tasteAuthorsText(
+                                        profile.topAuthors
+                                    ),
+                                    color = appOnPrimaryContainerColorEntry()
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             val batchCount = (shown.sizeEntry() + 14) / 15
             val batch = if (batchCount > 0) {
                 recBatch % batchCount
