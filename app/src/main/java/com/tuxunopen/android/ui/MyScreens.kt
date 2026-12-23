@@ -237,6 +237,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.331.0 · 7069" to "批量管理勾选的一次放进收藏分组，还没收藏的自动收藏，也能新建组整批放进去。",
     "v10.330.0 · 7069" to "首页区块恢复默认先确认，写清显示和藏着几个，顺序不会被误触丢掉。",
     "v10.329.0 · 7069" to "批量管理能一次取消收藏勾选的，先确认个数，没收藏的不误伤，标签分组留着。",
     "v10.328.0 · 7069" to "导入设置备份前先看清这份备份里有什么，粘错或拿旧备份当场能发现，不用导入完才知道。",

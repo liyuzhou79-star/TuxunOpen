@@ -30,6 +30,11 @@ import com.tuxunopen.android.data.batchUnfavoriteConfirmTitleText
 import com.tuxunopen.android.data.batchUnfavoriteConfirmText
 import com.tuxunopen.android.data.batchUnfavoriteConfirmButtonText
 import com.tuxunopen.android.data.batchUnfavoriteFeedbackText
+import com.tuxunopen.android.data.batchGroupButtonText
+import com.tuxunopen.android.data.batchGroupDialogText
+import com.tuxunopen.android.data.batchGroupRowText
+import com.tuxunopen.android.data.batchGroupFeedbackText
+import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 
@@ -136,6 +141,10 @@ internal fun BatchManageScreen(
     var showUninstallConfirm by rememberFalseStateEntry()
     // batch-unfavorite (v10.329.0)
     var showUnfavoriteConfirm by rememberFalseStateEntry()
+    // batch-group-move (v10.331.0)
+    var showGroupMove by rememberFalseStateEntry()
+    var groupNameText by rememberSaveableEmptyStringStateEntry()
+    var groupError by rememberNullState<String>()
     var showExport by rememberFalseStateEntry()
     // Slim (v6.14.0): operation progress rows scanned the
     // whole catalog per id on every progress tick.
@@ -554,6 +563,33 @@ internal fun BatchManageScreen(
                                     batchUnfavoriteButtonText(
                                         selected.sizeEntry(),
                                         selectedFavoriteCount,
+                                    )
+                                )
+                            }
+                            // batch-group-move
+                            // (v10.331.0): put every
+                            // picked app into one
+                            // favorite group (or a
+                            // new group) in one go;
+                            // not-favorited picks
+                            // auto-favorite on move,
+                            // selection is kept.
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    showGroupMove = true
+                                },
+                                enabled =
+                                    selected.isNotEmptyEntry(),
+                                borderEnabled =
+                                    selected.isNotEmptyEntry(),
+                            ) {
+                                AppIconEntry(
+                                    IconFolder
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    batchGroupButtonText(
+                                        selected.sizeEntry(),
                                     )
                                 )
                             }
@@ -1033,6 +1069,167 @@ internal fun BatchManageScreen(
                         showUnfavoriteConfirm = false
                     },
                 ) { AppPlainTextEntry("先留着") }
+            }
+        )
+    }
+
+    // batch-group-move (v10.331.0): tap a
+    // group to move the whole pick into it
+    // (moveApp auto-favorites and removes
+    // from any other group, same road as
+    // the favorites move-group dialog), or
+    // create a new group inline; a bad
+    // group name errors in place.
+    if (showGroupMove) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                showGroupMove = false
+                groupError = null
+            },
+            title = {
+                AppPlainTextEntry("把勾选的放进哪个组？")
+            },
+            text = {
+                AppColumnEntry(
+                    modifier = Modifier.verticalScrollWithScrollbarEntry(),
+                ) {
+                    AppBodyTextEntry(
+                        batchGroupDialogText(
+                            selected.sizeEntry(),
+                            selectedNewFavoriteCount,
+                            state.favoriteGroups.sizeEntry(),
+                        )
+                    )
+                    SpacerH8Entry()
+                    for (group in state.favoriteGroups) {
+                        var pickedInGroup = 0
+                        for (app in selected) {
+                            if (app.id in group.appIds) {
+                                pickedInGroup++
+                            }
+                        }
+                        val alreadyInGroup = pickedInGroup
+                        AppCenterRowEntry(
+                            modifier = SharedFillMaxWidth
+                                .clickableEntry(role = SharedRoleRadioButton) {
+                                    for (app in selected) {
+                                        state.moveFavoriteToGroupEntry(
+                                            app, group.id
+                                        )
+                                    }
+                                    feedback =
+                                        batchGroupFeedbackText(
+                                            group.name,
+                                            selected.sizeEntry(),
+                                            selectedNewFavoriteCount,
+                                            alreadyInGroup,
+                                        )
+                                    showGroupMove = false
+                                    groupError = null
+                                }
+                                .thenEntry(SharedPaddingVertical6),
+                        ) {
+                            AppRadioButton(
+                                selected =
+                                    selected.isNotEmptyEntry() &&
+                                        alreadyInGroup ==
+                                            selected.sizeEntry(),
+                                onClick = {
+                                    for (app in selected) {
+                                        state.moveFavoriteToGroupEntry(
+                                            app, group.id
+                                        )
+                                    }
+                                    feedback =
+                                        batchGroupFeedbackText(
+                                            group.name,
+                                            selected.sizeEntry(),
+                                            selectedNewFavoriteCount,
+                                            alreadyInGroup,
+                                        )
+                                    showGroupMove = false
+                                    groupError = null
+                                }
+                            )
+                            SpacerW8Entry()
+                            AppIconEntry(
+                                IconFolder,
+                                tint = appPrimaryColorEntry(),
+                                modifier = SharedSize18
+                            )
+                            SpacerW6Entry()
+                            AppPlainTextEntry(
+                                batchGroupRowText(
+                                    group.name,
+                                    group.appIds.sizeEntry(),
+                                    alreadyInGroup,
+                                )
+                            )
+                        }
+                    }
+                    SpacerH8Entry()
+                    AppOutlinedTextFieldEntry(
+                        value = groupNameText,
+                        onValueChange = {
+                            groupNameText = it.takeEntry(100)
+                            groupError = null
+                        },
+                        placeholder = {
+                            AppPlainTextEntry("新分组名字，比如：常用")
+                        },
+                        singleLine = true,
+                        shape = appLargeShapeEntry(),
+                        modifier = SharedFillMaxWidth
+                    )
+                    AppFadeVisibilityEntry(groupError != null) {
+                        AppBodyTextEntry(
+                            groupError ?: "",
+                            color = appErrorColorEntry(),
+                            modifier = SharedPaddingTop8
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        try {
+                            val created =
+                                state.createFavoriteGroupEntry(
+                                    groupNameText
+                                )
+                            for (app in selected) {
+                                state.moveFavoriteToGroupEntry(
+                                    app, created.id
+                                )
+                            }
+                            feedback =
+                                batchGroupFeedbackText(
+                                    created.name,
+                                    selected.sizeEntry(),
+                                    selectedNewFavoriteCount,
+                                    0,
+                                )
+                            groupNameText = ""
+                            groupError = null
+                            showGroupMove = false
+                        } catch (e: IllegalArgumentException) {
+                            groupError = e.messageEntry()
+                        }
+                    },
+                    enabled =
+                        groupNameText.trimEntry().isNotEmptyEntry(),
+                ) {
+                    AppPlainTextEntry("建组并放进去")
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        showGroupMove = false
+                        groupError = null
+                    },
+                ) { AppPlainTextEntry("取消") }
             }
         )
     }

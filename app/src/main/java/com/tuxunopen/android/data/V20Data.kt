@@ -2905,6 +2905,111 @@ internal fun homeLayoutResetFeedbackText(
 }
 
 /**
+ * batch-group-move (v10.331.0): button /
+ * dialog / row / feedback text for
+ * putting picked apps into one favorite
+ * group from batch manage. Built here,
+ * not in button or click lambdas (R8
+ * outlined lambda string building into
+ * an unconditional cycle in v10.313.0).
+ * newFavorite + alreadyFavorited =
+ * picked total (mutually exclusive
+ * buckets from the same selected list).
+ */
+internal fun batchGroupButtonText(
+    selectedCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("放进收藏分组（")
+    if (selectedCount <= 0) {
+        sb.appendEntry("先勾选）")
+    } else {
+        sb.appendEntry(selectedCount)
+        sb.appendEntry(" 个）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun batchGroupDialogText(
+    selectedCount: Int,
+    newFavoriteCount: Int,
+    groupCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("共勾选 ")
+    sb.appendEntry(selectedCount)
+    sb.appendEntry(" 个")
+    if (newFavoriteCount > 0) {
+        sb.appendEntry("，其中 ")
+        sb.appendEntry(newFavoriteCount)
+        sb.appendEntry(" 个还没收藏，")
+        sb.appendEntry("放进组会自动收藏")
+        val favorited = selectedCount - newFavoriteCount
+        if (favorited > 0) {
+            sb.appendEntry("；其余 ")
+            sb.appendEntry(favorited)
+            sb.appendEntry(" 个已收藏")
+        }
+    } else {
+        sb.appendEntry("，都已收藏")
+    }
+    sb.appendEntry("。")
+    if (groupCount <= 0) {
+        sb.appendEntry("还没有收藏分组，")
+        sb.appendEntry("在下面填个名字，")
+        sb.appendEntry("建组并把勾选的整批放进去。")
+    } else {
+        sb.appendEntry("点哪个组就整批放进哪组：")
+        sb.appendEntry("在别的组的会移过来，")
+        sb.appendEntry("已在本组的留着，")
+        sb.appendEntry("一个 App 只能在一个组里。")
+        sb.appendEntry("也可以在下面新建一个组。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun batchGroupRowText(
+    groupName: String,
+    memberCount: Int,
+    pickedInGroup: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(groupName)
+    sb.appendEntry("（现有 ")
+    sb.appendEntry(memberCount)
+    sb.appendEntry(" 个 · 勾选里 ")
+    sb.appendEntry(pickedInGroup)
+    sb.appendEntry(" 个已在组里）")
+    return sb.toStringEntry()
+}
+
+internal fun batchGroupFeedbackText(
+    groupName: String,
+    total: Int,
+    newFavoriteCount: Int,
+    alreadyInGroup: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已把 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个放进「")
+    sb.appendEntry(groupName)
+    sb.appendEntry("」组")
+    if (newFavoriteCount > 0) {
+        sb.appendEntry("，其中新收藏 ")
+        sb.appendEntry(newFavoriteCount)
+        sb.appendEntry(" 个")
+    }
+    if (alreadyInGroup > 0) {
+        sb.appendEntry("；")
+        sb.appendEntry(alreadyInGroup)
+        sb.appendEntry(" 个本来就在这个组里")
+    }
+    sb.appendEntry("。勾选还留着。")
+    return sb.toStringEntry()
+}
+
+/**
  * batch-unfavorite (v10.329.0): button /
  * confirm / feedback text for batch
  * un-favorite in batch manage. Built
