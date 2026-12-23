@@ -779,6 +779,47 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // rating-clear-one (v10.321.0): clear only the
+    // stars (note kept) or only the note (stars
+    // kept), judged on the newest stored entry;
+    // false when the entry is gone or that field
+    // is already empty, never a fake success.
+    // Storage format unchanged: save() already
+    // keeps an entry with one field empty and
+    // preserves createdAt.
+    internal fun clearRatingOrNote(
+        appId: String,
+        clearRating: Boolean,
+    ): Boolean {
+        var current: PersonalAppNote? = null
+        for (note in ratingNotes) {
+            if (note.appId == appId) {
+                current = note
+                break
+            }
+        }
+        val entry = current ?: return false
+        if (clearRating && !entry.hasRating) {
+            return false
+        }
+        if (!clearRating && !entry.hasNote) {
+            return false
+        }
+        return try {
+            PersonalNotesStore.save(
+                context,
+                appId,
+                if (clearRating) 0 else entry.rating,
+                if (clearRating) entry.note else "",
+            )
+            refreshRatingNotes()
+            hapticsTickEntry()
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     /** Download plan (v1.4.0, UI-local store): big packages
      *  only on Wi-Fi, optionally only in a daily window.
      *  Enforced at the top of download(); the data layer's

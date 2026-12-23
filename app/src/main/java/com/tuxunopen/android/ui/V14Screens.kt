@@ -51,6 +51,11 @@ import com.tuxunopen.android.data.downloadRetryBackoffSecondPresets
 import com.tuxunopen.android.data.downloadRetryCountPresets
 import com.tuxunopen.android.data.downloadRetrySummary
 import com.tuxunopen.android.data.personalRatingLabel
+import com.tuxunopen.android.data.ratingClearOneButtonText
+import com.tuxunopen.android.data.ratingClearOneDialogTitleText
+import com.tuxunopen.android.data.ratingClearOneDialogText
+import com.tuxunopen.android.data.ratingClearOneFeedbackText
+import com.tuxunopen.android.data.ratingClearOneFailedText
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.takeLastEntry
@@ -293,6 +298,12 @@ internal fun RatingsScreen(
     val ratingsContext = appContextEntry()
     val ratingsClipboard = appClipboardManagerEntry()
     var deleteTarget by rememberNullState<PersonalAppNote>()
+    // rating-clear-one (v10.321.0): clear-one
+    // confirm target, which field, and the
+    // feedback shown under the summary card.
+    var clearTarget by rememberNullState<PersonalAppNote>()
+    var clearRatingOnly by rememberFalseStateEntry()
+    var clearFeedback by rememberNullState<String>()
     // Slim (v6.21.0): sort chips and the notes-only filter
     // deleted; fixed best-first order (the old default).
     // Default to the first fifteen entries with an expand
@@ -398,6 +409,15 @@ internal fun RatingsScreen(
                             color = appOnPrimaryContainerColorEntry()
                         )
                     }
+                }
+            }
+            val currentClearFeedback = clearFeedback
+            if (currentClearFeedback != null) {
+                itemEntry(key = "ratings-clear-feedback", contentType = "ratings-clear-feedback") {
+                    AppBodyTextEntry(
+                        currentClearFeedback,
+                        color = appPrimaryColorEntry()
+                    )
                 }
             }
             if (sorted.isNotEmptyEntry()) {
@@ -587,6 +607,48 @@ internal fun RatingsScreen(
                                     color = appOnSurfaceVariantColorEntry()
                                 )
                             }
+                            if (entry.hasRating &&
+                                entry.hasNote
+                            ) {
+                                // rating-clear-one
+                                // (v10.321.0): clear
+                                // one field, keep
+                                // the other; the
+                                // trash icon still
+                                // deletes both.
+                                AppFlowRowEntry(
+                                    modifier = SharedFillMaxWidth,
+                                    horizontalArrangement = SpacedBy4,
+                                    verticalArrangement = SpacedBy8,
+                                ) {
+                                    AppTextButtonEntry(
+                                        onClick = {
+                                            clearTarget = entry
+                                            clearRatingOnly = true
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppPlainTextEntry(
+                                            ratingClearOneButtonText(
+                                                true
+                                            )
+                                        )
+                                    }
+                                    AppTextButtonEntry(
+                                        onClick = {
+                                            clearTarget = entry
+                                            clearRatingOnly = false
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppPlainTextEntry(
+                                            ratingClearOneButtonText(
+                                                false
+                                            )
+                                        )
+                                    }
+                                }
+                            }
                         }
                         AppIconButtonEntry(
                             onClick = { deleteTarget = entry },
@@ -652,6 +714,63 @@ internal fun RatingsScreen(
             },
             dismissButton = {
                 AppTextButtonEntry( onClick = { deleteTarget = null }) {
+                    AppPlainTextEntry("先留着")
+                }
+            }
+        )
+    }
+    val clearOneTarget = clearTarget
+    if (clearOneTarget != null) {
+        val clearOneName =
+            appById[clearOneTarget.appId]?.name
+                ?: clearOneTarget.appId
+        AppAlertDialogEntry(
+            onDismissRequest = { clearTarget = null },
+            title = {
+                AppPlainTextEntry(
+                    ratingClearOneDialogTitleText(
+                        clearRatingOnly
+                    )
+                )
+            },
+            text = {
+                AppPlainTextEntry(
+                    ratingClearOneDialogText(
+                        clearOneName,
+                        clearRatingOnly,
+                    )
+                )
+            },
+            confirmButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        clearFeedback = if (
+                            state.clearRatingOrNote(
+                                clearOneTarget.appId,
+                                clearRatingOnly,
+                            )
+                        ) {
+                            ratingClearOneFeedbackText(
+                                clearOneName,
+                                clearRatingOnly,
+                            )
+                        } else {
+                            ratingClearOneFailedText()
+                        }
+                        clearTarget = null
+                    },
+                ) {
+                    AppPlainTextEntry(
+                        ratingClearOneButtonText(
+                            clearRatingOnly
+                        )
+                    )
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = { clearTarget = null }
+                ) {
                     AppPlainTextEntry("先留着")
                 }
             }

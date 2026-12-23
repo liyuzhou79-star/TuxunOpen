@@ -2723,3 +2723,85 @@ internal fun favGroupCopyFailedText(): String {
     sb.appendEntry("改用旁边的分享。")
     return sb.toStringEntry()
 }
+
+/**
+ * rating-clear-one (v10.321.0): per-row clear-one
+ * button/dialog/feedback text for the ratings
+ * list. Built here, not in row or click lambdas
+ * (R8 outlined lambda string building into an
+ * unconditional cycle in v10.313.0). clearRating
+ * true clears the stars and keeps the note;
+ * false clears the note and keeps the stars.
+ */
+internal fun ratingClearOneButtonText(
+    clearRating: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (clearRating) {
+        sb.appendEntry("只清评分，留笔记")
+    } else {
+        sb.appendEntry("只清笔记，留评分")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun ratingClearOneDialogTitleText(
+    clearRating: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (clearRating) {
+        sb.appendEntry("只清掉评分？")
+    } else {
+        sb.appendEntry("只清掉笔记？")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun ratingClearOneDialogText(
+    name: String,
+    clearRating: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(name)
+    if (clearRating) {
+        sb.appendEntry("」的评分会被清掉，")
+        sb.appendEntry("笔记还留着。")
+    } else {
+        sb.appendEntry("」的笔记会被清掉，")
+        sb.appendEntry("评分还留着。")
+    }
+    sb.appendEntry("清掉的找不回来。")
+    return sb.toStringEntry()
+}
+
+internal fun ratingClearOneFeedbackText(
+    name: String,
+    clearRating: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (clearRating) {
+        sb.appendEntry("已清掉「")
+    } else {
+        sb.appendEntry("已清掉「")
+    }
+    if (name.lengthEntry() > 24) {
+        sb.appendEntry(name.takeEntry(24))
+        sb.appendEntry("…")
+    } else {
+        sb.appendEntry(name)
+    }
+    if (clearRating) {
+        sb.appendEntry("」的评分，笔记还留着。")
+    } else {
+        sb.appendEntry("」的笔记，评分还留着。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun ratingClearOneFailedText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这条评分已经不在了，")
+    sb.appendEntry("或者要清的已经是空的，没有清成。")
+    return sb.toStringEntry()
+}
