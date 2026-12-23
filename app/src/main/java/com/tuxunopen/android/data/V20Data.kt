@@ -2966,3 +2966,105 @@ internal fun favDownloadQueuedText(
     }
     return sb.toStringEntry()
 }
+
+/**
+ * updates-ignore-confirm (v10.324.0):
+ * button/confirm text for the updates page
+ * bulk ignore-all / restore-all actions. Built
+ * here, not in click lambdas (R8 outlined
+ * lambda string building into an unconditional
+ * cycle in v10.313.0). total is the unfiltered
+ * list the action acts on; inStore + external
+ * = total, and shown is the search-filtered
+ * count, so shown < total means rows the
+ * search hides are acted on too.
+ */
+internal fun ignoreAllUpdatesButtonText(
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这些都先不更新（")
+    sb.appendEntry(total)
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
+internal fun ignoreAllUpdatesConfirmText(
+    total: Int,
+    inStore: Int,
+    external: Int,
+    shown: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个有新版的先不更新")
+    sb.appendEntry("（店内 ")
+    sb.appendEntry(inStore)
+    sb.appendEntry(" 个、官方外链 ")
+    sb.appendEntry(external)
+    sb.appendEntry(" 个）。")
+    if (shown in 1 until total) {
+        sb.appendEntry("当前搜索只显示 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" 个，没显示的也一起忽略。")
+    }
+    sb.appendEntry("之后在下面「已忽略的更新」")
+    sb.appendEntry("里能逐个或全部恢复提醒；")
+    sb.appendEntry("不下载、不卸载，")
+    sb.appendEntry("已装的版本不动。")
+    return sb.toStringEntry()
+}
+
+internal fun ignoreAllUpdatesConfirmButtonText(
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("先不更新 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun restoreIgnoredButtonText(
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("全部恢复提醒（")
+    sb.appendEntry(total)
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
+internal fun restoreIgnoredConfirmText(
+    total: Int,
+    shown: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("共 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个已忽略的更新，")
+    sb.appendEntry("全部恢复提醒。")
+    if (shown in 1 until total) {
+        sb.appendEntry("当前搜索只显示 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" 个，没显示的也一起恢复。")
+    }
+    sb.appendEntry("恢复后它们回到待更新名单，")
+    sb.appendEntry("忽略名单清空；")
+    sb.appendEntry("不会自动下载，")
+    sb.appendEntry("想更新再逐个或全部更新。")
+    sb.appendEntry("只想恢复一个，取消后用")
+    sb.appendEntry("那一行下面的「恢复提醒」。")
+    return sb.toStringEntry()
+}
+
+internal fun restoreIgnoredConfirmButtonText(
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("恢复 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}

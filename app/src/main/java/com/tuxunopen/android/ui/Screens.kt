@@ -20,6 +20,12 @@ import com.tuxunopen.android.data.categoryDownloadButtonText
 import com.tuxunopen.android.data.categoryDownloadConfirmText
 import com.tuxunopen.android.data.categoryDownloadConfirmButtonText
 import com.tuxunopen.android.data.categoryDownloadQueuedText
+import com.tuxunopen.android.data.ignoreAllUpdatesButtonText
+import com.tuxunopen.android.data.ignoreAllUpdatesConfirmText
+import com.tuxunopen.android.data.ignoreAllUpdatesConfirmButtonText
+import com.tuxunopen.android.data.restoreIgnoredButtonText
+import com.tuxunopen.android.data.restoreIgnoredConfirmText
+import com.tuxunopen.android.data.restoreIgnoredConfirmButtonText
 import com.tuxunopen.android.data.showEntry
 
 import com.tuxunopen.android.data.searchSearchMatchEntry
@@ -4463,6 +4469,11 @@ internal fun UpdatesScreen(
         // still cover everything.
         var showAllUpdates by rememberSaveableFalseStateEntry()
         var updatesQuery by rememberSaveableEmptyStringStateEntry()
+        // updates-ignore-confirm (v10.324.0)
+        var confirmIgnoreAllUpdates by
+            rememberFalseStateEntry()
+        var confirmRestoreIgnored by
+            rememberFalseStateEntry()
         // updates-pull-refresh (v10.263.0):
         // pull down on the updates list to
         // re-detect installed versions and
@@ -4647,6 +4658,116 @@ internal fun UpdatesScreen(
                 }
             }
         }
+        // updates-ignore-confirm (v10.324.0):
+        // both bulk actions confirm the
+        // unfiltered total first; search only
+        // filters the lists, never the scope.
+        if (confirmIgnoreAllUpdates) {
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    confirmIgnoreAllUpdates = false
+                },
+                title = {
+                    AppPlainTextEntry(
+                        "这些都先不更新？"
+                    )
+                },
+                text = {
+                    AppPlainTextEntry(
+                        ignoreAllUpdatesConfirmText(
+                            updates.sizeEntry(),
+                            inStoreUpdates.sizeEntry(),
+                            externalUpdates.sizeEntry(),
+                            shownUpdates.sizeEntry(),
+                        )
+                    )
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            state.setIgnoredEntry(
+                                state.ignoredUpdates +
+                                    runEntry {
+                                        val ids =
+                                            LinkedHashSet<
+                                                String>()
+                                        for (app in
+                                            updates) {
+                                            ids.addEntry(
+                                                app.id
+                                            )
+                                        }
+                                        ids
+                                    }
+                            )
+                            confirmIgnoreAllUpdates =
+                                false
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            ignoreAllUpdatesConfirmButtonText(
+                                updates.sizeEntry()
+                            )
+                        )
+                    }
+                },
+                dismissButton = {
+                    AppTextButtonEntry(
+                        onClick = {
+                            confirmIgnoreAllUpdates =
+                                false
+                        },
+                    ) { AppPlainTextEntry("先不") }
+                }
+            )
+        }
+        if (confirmRestoreIgnored) {
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    confirmRestoreIgnored = false
+                },
+                title = {
+                    AppPlainTextEntry(
+                        "全部恢复提醒？"
+                    )
+                },
+                text = {
+                    AppPlainTextEntry(
+                        restoreIgnoredConfirmText(
+                            ignored.sizeEntry(),
+                            ignoredFiltered.sizeEntry(),
+                        )
+                    )
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            state.setIgnoredEntry(
+                                emptySetEntry()
+                            )
+                            confirmRestoreIgnored =
+                                false
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            restoreIgnoredConfirmButtonText(
+                                ignored.sizeEntry()
+                            )
+                        )
+                    }
+                },
+                dismissButton = {
+                    AppTextButtonEntry(
+                        onClick = {
+                            confirmRestoreIgnored =
+                                false
+                        },
+                    ) { AppPlainTextEntry("先不") }
+                }
+            )
+        }
         when {
             updates.isEmptyEntry() && onlyUpdatable -> {
                 EmptyStateEntry(
@@ -4821,31 +4942,28 @@ internal fun UpdatesScreen(
                                         .isNotEmptyEntry()
                                 ) {
                                     AppFlowRowSpaced8V4(modifier = SharedFillMaxWidth) {
+                                        // updates-ignore-confirm
+                                        // (v10.324.0): count
+                                        // first, confirm
+                                        // before ignoring
+                                        // the whole list.
                                         androidx.compose
                                             .material3.TextButton(
                                             onClick = {
-                                                state.setIgnoredEntry(
-                                                    state
-                                                        .ignoredUpdates +
-                                                        runEntry {
-                                                            val ids =
-                                                                LinkedHashSet<
-                                                                    String>()
-                                                            for (app in
-                                                                updates) {
-                                                                ids.addEntry(
-                                                                    app.id
-                                                                )
-                                                            }
-                                                            ids
-                                                        }
-                                                )
+                                                confirmIgnoreAllUpdates =
+                                                    true
+                                                hapticsTickEntry()
                                             },
                                             shapes =
                                                 ButtonDefaults
                                                     .shapes(),
                                         ) {
-                                            AppPlainTextEntry("这些都先不更新")
+                                            AppPlainTextEntry(
+                                                ignoreAllUpdatesButtonText(
+                                                    updates
+                                                        .sizeEntry()
+                                                )
+                                            )
                                         }
                                         androidx.compose
                                             .material3.TextButton(
@@ -5076,11 +5194,21 @@ internal fun UpdatesScreen(
                                         " 个"
                                 )
                                 TextButton(
-                                    onClick = { state.setIgnoredEntry(emptySetEntry()) },
+                                    onClick = {
+                                        confirmRestoreIgnored =
+                                            true
+                                        hapticsTickEntry()
+                                    },
                                     shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
                                     colors = appTextButtonColorsEntry(),
-                                ) { AppPlainTextEntry("全部恢复提醒") }
+                                ) {
+                                    AppPlainTextEntry(
+                                        restoreIgnoredButtonText(
+                                            ignored.sizeEntry()
+                                        )
+                                    )
+                                }
                             }
                         }
                         if (ignoredFiltered.sizeEntry() > 10) {

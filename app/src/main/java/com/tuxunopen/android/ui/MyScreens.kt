@@ -226,6 +226,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.324.0 · 7069" to "更新页整批先不更新或全部恢复提醒先确认个数，搜索过滤时不误伤没显示的。",
     "v10.323.0 · 7069" to "收藏全部下载先确认个数与总大小，正在下的不重复排。",
     "v10.322.0 · 7069" to "批量管理勾选后能一次把还没收藏的全收藏。",
     "v10.321.0 · 7069" to "我的评分能只清评分留笔记，或只清笔记留评分。",
