@@ -58,6 +58,9 @@ import com.tuxunopen.android.data.ratingClearOneFeedbackText
 import com.tuxunopen.android.data.ratingClearOneFailedText
 import com.tuxunopen.android.data.homeLayoutResetConfirmText
 import com.tuxunopen.android.data.homeLayoutResetFeedbackText
+import com.tuxunopen.android.data.changesFavoriteNewButtonText
+import com.tuxunopen.android.data.changesFavoriteNewFeedbackText
+import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.takeLastEntry
@@ -1028,6 +1031,37 @@ internal fun CatalogChangesScreen(
     // StoreState.appsById; same lookups.
     val appsById = state.appsByIdEntry()
     fun appOf(id: String): CatalogApp? = appsById[id]
+    // changes-favorite-new (v10.334.0):
+    // de-duplicated added ids split into
+    // not-yet-favorited / already
+    // favorited / not in catalog; the
+    // three buckets sum to the distinct
+    // added total. Favoriting reuses the
+    // merge-only importFavorites road, so
+    // nothing is ever removed.
+    var changesFavoriteFeedback by rememberNullState<String>()
+    val addedNewIds = linkedHashSetEntry<String>(
+        (changelog?.addedIds?.sizeEntry() ?: 0) * 2 + 2
+    )
+    var addedAlreadyFavorite = 0
+    var addedMissing = 0
+    if (changelog != null) {
+        val seenAddedIds = linkedHashSetEntry<String>(
+            changelog.addedIds.sizeEntry() * 2 + 2
+        )
+        for (id in changelog.addedIds) {
+            if (!seenAddedIds.addEntry(id)) {
+                continue
+            }
+            if (appOf(id) == null) {
+                addedMissing++
+            } else if (id in state.favorites) {
+                addedAlreadyFavorite++
+            } else {
+                addedNewIds.addEntry(id)
+            }
+        }
+    }
 
     AppColumnFillMaxSize {
         SubTopBarEntry("目录变更中心", onBack)
@@ -1093,7 +1127,50 @@ internal fun CatalogChangesScreen(
             if (changelog != null && !changelog.isEmpty) {
                 if (changelog.addedIds.isNotEmptyEntry()) {
                     itemEntry(key = "title-added", contentType = "title-added") {
-                        SectionTitleEntry("这次新增（${changelog.addedIds.sizeEntry()}）")
+                        Column {
+                            SectionTitleEntry("这次新增（${changelog.addedIds.sizeEntry()}）")
+                            // changes-favorite-new
+                            // (v10.334.0)
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    val addedCount =
+                                        state.importFavoritesEntry(
+                                            addedNewIds
+                                        )
+                                    changesFavoriteFeedback =
+                                        changesFavoriteNewFeedbackText(
+                                            addedCount,
+                                            addedAlreadyFavorite,
+                                            addedMissing,
+                                        )
+                                    hapticsTickEntry()
+                                },
+                                modifier = SharedFillMaxWidth,
+                                enabled = addedNewIds.isNotEmptyEntry(),
+                                borderEnabled = addedNewIds.isNotEmptyEntry(),
+                            ) {
+                                AppIconEntry(
+                                    IconFavorite
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    changesFavoriteNewButtonText(
+                                        addedNewIds.sizeEntry(),
+                                        addedAlreadyFavorite,
+                                        addedMissing,
+                                    )
+                                )
+                            }
+                            val favoriteFeedback =
+                                changesFavoriteFeedback
+                            if (favoriteFeedback != null) {
+                                SpacerH6Entry()
+                                AppBodyTextEntry(
+                                    favoriteFeedback,
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                            }
+                        }
                     }
                     val shownAdded = if (showAllAdded) {
                         changelog.addedIds

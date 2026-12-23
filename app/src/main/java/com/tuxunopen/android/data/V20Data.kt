@@ -3028,6 +3028,62 @@ internal fun detailGroupFeedbackText(
 }
 
 /**
+ * changes-favorite-new (v10.334.0):
+ * button / feedback text for
+ * favoriting every not-yet-favorited
+ * app in the catalog change center's
+ * added list. Built here, not in
+ * button or click lambdas (R8
+ * outlined lambda string building
+ * into an unconditional cycle in
+ * v10.313.0). new + already + missing
+ * = distinct added total (mutually
+ * exclusive buckets from the same
+ * de-duplicated added list).
+ */
+internal fun changesFavoriteNewButtonText(
+    newCount: Int,
+    alreadyCount: Int,
+    missingCount: Int,
+): String {
+    val sb = StringBuilder()
+    if (newCount > 0) {
+        sb.appendEntry("收藏这次新增还没收藏的（")
+        sb.appendEntry(newCount)
+        sb.appendEntry(" 个）")
+    } else if (alreadyCount > 0) {
+        sb.appendEntry("这次新增都收藏过了（")
+        sb.appendEntry(alreadyCount)
+        sb.appendEntry(" 个）")
+    } else {
+        sb.appendEntry("这次新增在目录里都找不到了（")
+        sb.appendEntry(missingCount)
+        sb.appendEntry(" 个）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun changesFavoriteNewFeedbackText(
+    addedCount: Int,
+    alreadyCount: Int,
+    missingCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已新收藏 ")
+    sb.appendEntry(addedCount)
+    sb.appendEntry(" 个，这次新增里原来就收藏了 ")
+    sb.appendEntry(alreadyCount)
+    sb.appendEntry(" 个")
+    if (missingCount > 0) {
+        sb.appendEntry("，目录里找不到 ")
+        sb.appendEntry(missingCount)
+        sb.appendEntry(" 个没动")
+    }
+    sb.appendEntry("。")
+    return sb.toStringEntry()
+}
+
+/**
  * download-cache-clean-confirm
  * (v10.332.0): confirm text for
  * cleaning the download cache from
