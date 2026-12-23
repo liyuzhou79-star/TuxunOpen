@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.306.0 · 6802" to "我的收藏能只看还没装的，和汇总里还没装的个数同一个口径，搜索分组标签排序都能一起用。",
     "v10.305.0 · 6802" to "详情页已装时能直接卸载这个 App，不用绕去已装清单。",
     "v10.304.0 · 6802" to "有新版时「更新」旁也能打开已装的旧版，不用先更新。",
     "v10.303.0 · 6802" to "下载队列全部取消带个数、先确认，校验中的不误取消。",
@@ -5737,6 +5738,8 @@ private fun FavoritesScreen(
     // dropdown like category-sort (v10.273.0).
     var favSortMode by rememberSaveableZeroIntState()
     var favSortMenuOpen by rememberFalseStateEntry()
+    // favorites-only-missing (v10.306.0)
+    var favOnlyMissing by rememberSaveableFalseStateEntry()
     val shownTags = if (tagsExpanded || allTags.sizeEntry() <= 12) {
         allTags
     } else {
@@ -5782,15 +5785,25 @@ private fun FavoritesScreen(
     // Slim (v5.2.0): every favorite used to render as a big
     // card plus its tag/group button row; show the first 20
     // until expanded. Batch actions still cover all of them.
-    var favoritesExpanded by rememberFalseStateEntry(tagFilter, groupFilter, favSortMode)
-    val favoritesFiltered = rememberEntry(favorites, favoritesQuery) {
+    var favoritesExpanded by rememberFalseStateEntry(tagFilter, groupFilter, favSortMode, favOnlyMissing)
+    val favoritesFiltered = rememberEntry(
+        favorites, favoritesQuery, favOnlyMissing,
+        state.installedTick,
+    ) {
         val q = favoritesQuery.trimEntry()
-        if (q.isEmptyEntry()) {
+        if (q.isEmptyEntry() && !favOnlyMissing) {
             favorites
         } else {
             val out = arrayListEntry<CatalogApp>(favorites.sizeEntry())
             for (app in favorites) {
-                if (app.name.containsEntry(q, ignoreCase = true) ||
+                if (favOnlyMissing &&
+                    (state.installedEntry(app) != null ||
+                        app.isExternal)
+                ) {
+                    continue
+                }
+                if (q.isEmptyEntry() ||
+                    app.name.containsEntry(q, ignoreCase = true) ||
                     app.author.containsEntry(q, ignoreCase = true) ||
                     app.packageName.containsEntry(q, ignoreCase = true)
                 ) {
@@ -6709,6 +6722,33 @@ private fun FavoritesScreen(
                         }
                     }
                 }
+                if (notInstalled.isNotEmptyEntry() ||
+                    favOnlyMissing
+                ) {
+                    itemEntry(key = "favorites-only-missing", contentType = "favorites-only-missing") {
+                        AppFilterChipEntry(
+                            selected = favOnlyMissing,
+                            onClick = {
+                                favOnlyMissing = !favOnlyMissing
+                                hapticsTickEntry()
+                            },
+                            label = {
+                                AppPlainTextEntry(
+                                    if (favOnlyMissing) {
+                                        "看全部收藏"
+                                    } else {
+                                        "只看还没装的（" +
+                                            notInstalled.sizeEntry() +
+                                            "）"
+                                    }
+                                )
+                            },
+                            border = appFilterChipBorderEntry(
+                                true, favOnlyMissing
+                            )
+                        )
+                    }
+                }
                 if (favoritesQuery.trimEntry().isNotEmptyEntry()) {
                     itemEntry(key = "favorites-found", contentType = "favorites-found") {
                         AppBodyTextEntry(
@@ -6721,10 +6761,39 @@ private fun FavoritesScreen(
                     itemEntry(key = "favorites-search-empty", contentType = "favorites-search-empty") {
                         EmptyStateEntry(
                             icon = IconSearchOff,
-                            title = "没搜到收藏的",
-                            subtitle = "换个词试试，或者清空搜索看全部收藏。",
-                            actionLabel = "清空搜索",
-                            onAction = { favoritesQuery = "" }
+                            title = when {
+                                favOnlyMissing &&
+                                    favoritesQuery.trimEntry()
+                                        .isEmptyEntry() ->
+                                    "还没装的都装好了"
+                                favOnlyMissing ->
+                                    "没搜到还没装的收藏"
+                                else -> "没搜到收藏的"
+                            },
+                            subtitle = when {
+                                favOnlyMissing &&
+                                    favoritesQuery.trimEntry()
+                                        .isEmptyEntry() ->
+                                    "收藏里店内能下载的都已经装上了，" +
+                                        "点下面看全部收藏。"
+                                favOnlyMissing ->
+                                    "换个词试试，或者清空搜索和筛选" +
+                                        "看全部收藏。"
+                                else ->
+                                    "换个词试试，或者清空搜索看全部收藏。"
+                            },
+                            actionLabel = when {
+                                favOnlyMissing &&
+                                    favoritesQuery.trimEntry()
+                                        .isEmptyEntry() ->
+                                    "看全部收藏"
+                                favOnlyMissing -> "清空搜索和筛选"
+                                else -> "清空搜索"
+                            },
+                            onAction = {
+                                favoritesQuery = ""
+                                favOnlyMissing = false
+                            }
                         )
                     }
                 }
