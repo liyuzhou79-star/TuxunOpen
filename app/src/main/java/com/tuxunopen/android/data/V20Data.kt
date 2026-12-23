@@ -7517,3 +7517,55 @@ internal fun licenseAppsMoreButtonText(
     }
     return sb.toStringEntry()
 }
+
+// stats-summary (v10.395.0)
+internal fun statsSummaryText(
+    total: Int,
+    curated: Int,
+    auto: Int,
+    external: Int,
+    totalStars: Long,
+    screenshot: Int,
+    icon: Int,
+    avgSize: Long,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("TuxunOpen 商店统计：共收录 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个开源 App，人工精选 ")
+    sb.appendEntry(curated)
+    sb.appendEntry(" 个、自动发现 ")
+    sb.appendEntry(auto)
+    sb.appendEntry(" 个、官方外链 ")
+    sb.appendEntry(external)
+    sb.appendEntry(" 个。")
+    if (totalStars > 0) {
+        sb.appendEntry("这些项目在 GitHub 上一共被点了 ")
+        sb.appendEntry(formatStars(totalStars))
+        sb.appendEntry(" 颗星。")
+    }
+    sb.appendEntry("有官方截图的 ")
+    sb.appendEntry(screenshot)
+    sb.appendEntry(" 个，有官方图标的 ")
+    sb.appendEntry(icon)
+    sb.appendEntry(" 个。")
+    if (avgSize > 0) {
+        sb.appendEntry("平均安装包 ")
+        sb.appendEntry(formatSize(avgSize))
+        sb.appendEntry("。")
+    }
+    sb.appendEntry("商店不托管安装包，全部直连作者官方渠道。")
+    return sb.toStringEntry()
+}
+
+internal fun statsSummaryFeedbackText(
+    copied: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (copied) {
+        sb.appendEntry("统计摘要已复制，粘贴到聊天里就能发。")
+    } else {
+        sb.appendEntry("复制失败，剪贴板忙，改用分享统计摘要。")
+    }
+    return sb.toStringEntry()
+}

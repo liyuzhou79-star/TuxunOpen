@@ -148,6 +148,8 @@ import com.tuxunopen.android.data.backupFileNameText
 import com.tuxunopen.android.data.backupFileSaveButtonText
 import com.tuxunopen.android.data.licenseAppsHintText
 import com.tuxunopen.android.data.licenseAppsMoreButtonText
+import com.tuxunopen.android.data.statsSummaryFeedbackText
+import com.tuxunopen.android.data.statsSummaryText
 import com.tuxunopen.android.data.backupFilePickButtonText
 import com.tuxunopen.android.data.backupFileSavedText
 import com.tuxunopen.android.data.backupFileNoPlaceText
@@ -335,6 +337,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.395.0 · 7426" to "商店统计顶部数字能一键复制成摘要，发给朋友不用截图。",
     "v10.394.0 · 7426" to "许可证展开的名单能再看三十个一次往下翻，不再只能看前十五个。",
     "v10.393.0 · 7426" to "设置备份能存成文件、也能从文件选回来恢复。",
     "v10.392.0 · 7426" to "详情页更新前能看新版包比已装的大多少、小多少。",
@@ -9888,6 +9891,11 @@ private fun StatsScreen(
     // Slim (v4.7.0): license/author rankings default to top 5.
     var licensesExpanded by rememberSaveableFalseStateEntry()
     var authorsExpanded by rememberSaveableFalseStateEntry()
+    // stats-summary (v10.395.0): copy result
+    // line under the header card buttons.
+    var statsSummaryFeedback by rememberNullState<String>()
+    val statsClipboard = LocalClipboardManager.current
+    val statsContext = appContextEntry()
     // Slim (v6.1.0): header/distribution numbers used to be
     // about fifteen separate remembers, each scanning the
     // whole catalog; one pass now computes them all.
@@ -10023,6 +10031,80 @@ private fun StatsScreen(
                                 .formatSize(avgSize),
                             color = appOnSurfaceVariantColorEntry()
                         )
+                    }
+                    // stats-summary (v10.395.0):
+                    // copy/share the header numbers
+                    // as one plain-text summary; the
+                    // same variables the card shows.
+                    if (apps.isNotEmptyEntry()) {
+                        SpacerH10Entry()
+                        AppFlowRowFillSpaced8 {
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    statsSummaryFeedback =
+                                        statsSummaryFeedbackText(
+                                            tryCopyTextEntry(
+                                                statsClipboard,
+                                                statsSummaryText(
+                                                    apps.sizeEntry(),
+                                                    curatedCount,
+                                                    autoCount,
+                                                    externalCount,
+                                                    totalStars,
+                                                    screenshotCount,
+                                                    iconCount,
+                                                    avgSize,
+                                                )
+                                            )
+                                        )
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppIconEntry(IconContentCopy)
+                                SpacerW8Entry()
+                                AppPlainTextEntry("复制统计摘要")
+                            }
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    statsContext.safeStartActivityEntry(
+                                        createChooserEntry(
+                                            sendIntentEntry().applyEntry {
+                                                type = "text/plain"
+                                                putExtra(
+                                                    SharedIntentExtraText,
+                                                    statsSummaryText(
+                                                        apps.sizeEntry(),
+                                                        curatedCount,
+                                                        autoCount,
+                                                        externalCount,
+                                                        totalStars,
+                                                        screenshotCount,
+                                                        iconCount,
+                                                        avgSize,
+                                                    )
+                                                )
+                                            },
+                                            "分享统计摘要",
+                                        )
+                                    )
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppIconEntry(IconShare)
+                                SpacerW8Entry()
+                                AppPlainTextEntry("分享统计摘要")
+                            }
+                        }
+                        AppFadeVisibilityEntry(
+                            statsSummaryFeedback != null
+                        ) {
+                            AppBodySemiBoldTextEntry(
+                                statsSummaryFeedback ?: "",
+                                color = appPrimaryColorEntry(),
+                                modifier = Modifier
+                                    .thenEntry(SharedPaddingTop10)
+                            )
+                        }
                     }
                 }
             }
