@@ -788,6 +788,7 @@ internal fun DetailScreen(
                                 installed.permissions
                             )
                         }
+                        PermissionWatchSummary(installedGroups)
                         for (group in installedGroups) {
                             PermissionGroupRow(group)
                         }
@@ -805,6 +806,7 @@ internal fun DetailScreen(
                                 app.permissions
                             )
                         }
+                        PermissionWatchSummary(catalogGroups)
                         for (group in catalogGroups) {
                             PermissionGroupRow(group)
                         }
@@ -1561,6 +1563,48 @@ private fun ScreenshotGallery(
             }
         }
     }
+}
+
+@Composable
+private fun PermissionWatchSummary(
+    groups: List<PermissionGroup>
+) {
+    // v10.289.0 permission-watch-summary: the
+    // permissions worth a second look, named up
+    // front instead of buried across the groups.
+    // Same groups as the rows below; the count
+    // and the names come from this one list.
+    val watch = arrayListEntry<String>(8)
+    for (group in groups) {
+        for (item in group.items) {
+            when (item) {
+                "管理全部文件", "用相机", "用麦克风录音",
+                "精确位置", "后台位置", "安装应用",
+                "查看已装应用", "读通讯录", "改通讯录",
+                "读日历", "改日历", "读短信", "发短信",
+                "打电话", "悬浮窗", "身体传感器",
+                "BIND_ACCESSIBILITY_SERVICE",
+                "BIND_NOTIFICATION_LISTENER_SERVICE",
+                "REQUEST_DELETE_PACKAGES",
+                "ACCESS_MEDIA_LOCATION",
+                "READ_PHONE_NUMBERS", "GET_ACCOUNTS" ->
+                    watch.addEntry(item)
+                else -> Unit
+            }
+        }
+    }
+    if (watch.isNotEmptyEntry()) {
+        AppBodySemiBoldTextEntry(
+            "要留意的 " + watch.sizeEntry() + " 项：" +
+                watch.joinEntry("、")
+        )
+    } else {
+        AppBodyTextEntry(
+            "没有要特别留意的权限。",
+            color = appOnSurfaceVariantColorEntry()
+        )
+    }
+    SpacerH6Entry()
 }
 
 @Composable
