@@ -16542,7 +16542,14 @@ data class InstalledInfo(
     val versionCode: Long,
     val certSha256: String?,
     val apkBytes: Long = 0L,
-    val permissions: List<String> = emptyListEntry()
+    val permissions: List<String> = emptyListEntry(),
+    // detail-installed-times (v10.380.0):
+    // system install record, filled only
+    // by the heavy info() query; the
+    // version-only snapshot leaves 0 and
+    // update checks never read these.
+    val firstInstallMillis: Long = 0L,
+    val lastUpdateMillis: Long = 0L
 )
 
 object InstalledApps {
@@ -16582,7 +16589,10 @@ object InstalledApps {
             perms.addEntry(perm.removePrefixEntry("android.permission."))
         }
         perms.sortEntry()
-        return installedInfoEntry(pkg.versionName, code, cert, apkBytes, perms)
+        return installedInfoEntry(
+            pkg.versionName, code, cert, apkBytes, perms,
+            pkg.firstInstallTime, pkg.lastUpdateTime
+        )
     }
 
     /**
@@ -22299,7 +22309,12 @@ private inline fun installedInfoDirect(
     certSha256: String?,
     apkBytes: Long = 0L,
     permissions: List<String> = emptyListEntry(),
-): InstalledInfo = InstalledInfo(versionName, versionCode, certSha256, apkBytes, permissions)
+    firstInstallMillis: Long = 0L,
+    lastUpdateMillis: Long = 0L,
+): InstalledInfo = InstalledInfo(
+    versionName, versionCode, certSha256, apkBytes,
+    permissions, firstInstallMillis, lastUpdateMillis
+)
 
 private inline fun catalogCountSnapshotDirect(
     dateMillis: Long,
@@ -23048,8 +23063,14 @@ private inline fun installedInfoEntry(
     certSha256: String?,
     apkBytes: Long = 0L,
     permissions: List<String> = emptyListEntry(),
+    firstInstallMillis: Long = 0L,
+    lastUpdateMillis: Long = 0L,
 ): InstalledInfo =
-    installedInfoDirect(versionName, versionCode, certSha256, apkBytes, permissions)
+    installedInfoDirect(
+        versionName, versionCode, certSha256,
+        apkBytes, permissions,
+        firstInstallMillis, lastUpdateMillis
+    )
 
 internal inline fun intArrayEntry(size: Int): IntArray =
     intArrayDirect(size)

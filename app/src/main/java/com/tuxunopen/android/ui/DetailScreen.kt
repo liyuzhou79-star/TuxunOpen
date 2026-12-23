@@ -32,6 +32,8 @@ import com.tuxunopen.android.data.detailPermissionDiffText
 import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.listDownloadRecordsEntry
 import com.tuxunopen.android.data.detailDownloadHistoryText
+import com.tuxunopen.android.data.detailInstalledTimesText
+import com.tuxunopen.android.data.detailInstalledTimesHelpText
 import com.tuxunopen.android.data.hasUpdateEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
@@ -860,6 +862,29 @@ internal fun DetailScreen(
                             helpBody = "这是你在这台手机上用本店下载这个 App 的记录，写的是最近一次的时间、版本和下成没下成。"
                                 + "下载记录只留最近 50 条，清过记录、或者下得太早被挤掉的，就不在里面了，所以没有这一行也不代表你从没下过。"
                                 + "想看全部，去「我的 → 下载记录」。"
+                        )
+                    }
+                    // detail-installed-times
+                    // (v10.380.0): system install
+                    // record for this app on this
+                    // phone. Not installed, or no
+                    // times recorded, no row --
+                    // never a made-up date.
+                    val installedTimesText =
+                        installed?.letEntry {
+                            detailInstalledTimesText(
+                                it.firstInstallMillis,
+                                it.lastUpdateMillis,
+                            )
+                        }
+                    if (installedTimesText != null) {
+                        HelpRowEntry(
+                            label = "装在你手机上",
+                            value = installedTimesText,
+                            helpTitle =
+                                "「装在你手机上」是什么？",
+                            helpBody =
+                                detailInstalledTimesHelpText()
                         )
                     }
                     SpacerH6Entry()

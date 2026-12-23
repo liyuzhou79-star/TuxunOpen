@@ -300,6 +300,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.380.0 · 7105" to "详情信息卡写清已装 App 的首次安装和最近更新时间。",
     "v10.379.0 · 7105" to "管理标签里能整批删掉一个标签，收藏本身、分组和其它标签不动。",
     "v10.378.0 · 7105" to "手机上装了目录里没有的 App 也列出来，点开就能用，还能复制包名。",
     "v10.377.0 · 7105" to "评分里不在当前目录的单独列出来，能一次清掉，目录没加载时不误报。",

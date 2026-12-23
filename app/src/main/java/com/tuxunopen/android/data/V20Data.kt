@@ -6789,3 +6789,48 @@ internal fun tagDeleteFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+// detail-installed-times (v10.380.0)
+internal fun detailInstalledTimesText(
+    firstInstallMillis: Long,
+    lastUpdateMillis: Long,
+): String? {
+    val first = firstInstallMillis > 0L
+    val last = lastUpdateMillis > 0L
+    if (!first && !last) {
+        return null
+    }
+    val sb = StringBuilder()
+    if (first) {
+        sb.appendEntry("首次安装 ")
+        sb.appendEntry(
+            formatDateTimeEntry(firstInstallMillis)
+        )
+    }
+    if (last &&
+        lastUpdateMillis != firstInstallMillis
+    ) {
+        if (first) {
+            sb.appendEntry("，最近更新 ")
+        } else {
+            sb.appendEntry("最近更新 ")
+        }
+        sb.appendEntry(
+            formatDateTimeEntry(lastUpdateMillis)
+        )
+    }
+    return sb.toStringEntry()
+}
+
+internal fun detailInstalledTimesHelpText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这是这台手机的系统记的：")
+    sb.appendEntry("这个 App 第一次装上这台手机、")
+    sb.appendEntry("和最近一次更新的时间。")
+    sb.appendEntry("卸载后重新装，会从重装那次")
+    sb.appendEntry("重新算起；换过手机，旧手机")
+    sb.appendEntry("上的时间也不会带过来。")
+    sb.appendEntry("没装、或者系统没记下时间，")
+    sb.appendEntry("这一行就不出现。")
+    return sb.toStringEntry()
+}
