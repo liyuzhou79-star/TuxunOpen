@@ -28099,6 +28099,311 @@
         "repo": "Gloridust/YetEaseMusic",
         "type": "github"
       }
+    },
+    {
+      "author": "TheCodeMonks",
+      "category": "生活安全",
+      "description": "简洁的笔记应用，基于现代 Android 开发技术栈。",
+      "iconUrl": "",
+      "id": "notzz",
+      "license": "MIT",
+      "name": "Notzz",
+      "packageName": "thecodemonks.org.nottzapp",
+      "source": {
+        "assetInclude": "^Notzz\\.apk$",
+        "repo": "TheCodeMonks/Notzz-App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "duanhong169",
+      "category": "工具系统",
+      "description": "调试 Android GradientDrawable 的小工具，可视化调整渐变参数。",
+      "iconUrl": "",
+      "id": "gradient-drawable-tuner",
+      "license": "Apache-2.0",
+      "name": "GradientDrawableTuner",
+      "packageName": "top.defaults.gradientdrawabletuner",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "duanhong169/GradientDrawableTuner",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LeastAuthority",
+      "category": "工具系统",
+      "description": "Magic Wormhole 图形客户端，跨平台安全传输文件。",
+      "iconUrl": "",
+      "id": "destiny",
+      "license": "MIT",
+      "name": "Destiny",
+      "packageName": "com.leastauthority.destiny",
+      "source": {
+        "assetInclude": "^destiny_android\\.apk$",
+        "repo": "LeastAuthority/destiny",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lincanbin",
+      "category": "生活安全",
+      "description": "Carbon Forum 的 Android 客户端，Material Design 界面。",
+      "iconUrl": "",
+      "id": "carbon-forum",
+      "license": "Apache-2.0",
+      "name": "Carbon Forum",
+      "packageName": "com.lincanbin.carbonforum",
+      "source": {
+        "assetInclude": "^Carbon\\.Forum\\.v[\\d.]+\\.apk$",
+        "repo": "lincanbin/Android-Carbon-Forum",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jinmanji",
+      "category": "影音阅读",
+      "description": "禁漫天堂第三方 Android 客户端。",
+      "iconUrl": "",
+      "id": "jinmanji",
+      "license": "GPL-3.0",
+      "name": "禁漫姬",
+      "packageName": "com.jinmanji.app",
+      "source": {
+        "assetInclude": "^jinmanji-v[\\d.]+\\.apk$",
+        "repo": "jinmanji/jinmanji-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Myzel394",
+      "category": "生活安全",
+      "description": "端到端加密的位置共享应用（仓库已归档，项目已停止维护）。",
+      "iconUrl": "",
+      "id": "locus",
+      "license": "GPL-3.0",
+      "name": "Locus",
+      "packageName": "app.myzel394.locus",
+      "source": {
+        "assetInclude": "^locus-arm64-floss\\.apk$",
+        "repo": "Myzel394/locus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "FredHappyface",
+      "category": "工具系统",
+      "description": "贴纸键盘应用，方便分享贴纸图片。",
+      "iconUrl": "",
+      "id": "ewesticker",
+      "license": "MIT",
+      "name": "EweSticker",
+      "packageName": "com.fredhappyface.ewesticker",
+      "source": {
+        "assetInclude": "^com\\.fredhappyface\\.ewesticker-\\d+-release\\.apk$",
+        "repo": "FredHappyface/Android.EweSticker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bamboostrip",
+      "category": "官方外链",
+      "description": "跨平台第三方音乐客户端，内嵌 Rust 引擎直连酷狗接口（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-shiyin-music",
+      "license": "NOASSERTION",
+      "name": "时音",
+      "packageName": "shiyin.famlife.top",
+      "source": {
+        "assetInclude": "^shiyin-v[\\d.]+-skia-arm64\\.apk$",
+        "repo": "bamboostrip/shiyin-music",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "tommy351",
+      "category": "影音阅读",
+      "description": "Flutter 编写的 E-Hentai 阅读客户端。",
+      "iconUrl": "",
+      "id": "eh-redux",
+      "license": "Apache-2.0",
+      "name": "Eh Redux",
+      "packageName": "app.ehredux",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "tommy351/eh-redux",
+        "type": "github"
+      }
+    },
+    {
+      "author": "matsumo0922",
+      "category": "官方外链",
+      "description": "pixivFANBOX 非官方客户端（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-pixiview",
+      "license": "NOASSERTION",
+      "name": "PixiView",
+      "packageName": "caios.android.fanbox",
+      "source": {
+        "assetInclude": "^composeApp-universal-release\\.apk$",
+        "repo": "matsumo0922/PixiView-KMP",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "Shashwat-CODING",
+      "category": "官方外链",
+      "description": "注重隐私的 YouTube Music 第三方客户端（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-muzo",
+      "license": "NOASSERTION",
+      "name": "Muzo",
+      "packageName": "com.shashwat.Muzo",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "Shashwat-CODING/Muzo",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "xusun0623",
+      "category": "官方外链",
+      "description": "电子科技大学清水河畔论坛第三方客户端（WTFPL 许可证不在店内白名单，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-river-lite",
+      "license": "WTFPL",
+      "name": "河畔Lite",
+      "packageName": "com.xusun000.river_lite_2022",
+      "source": {
+        "assetInclude": "^RiverLite\\.[\\d.]+\\.arm64\\.apk$",
+        "repo": "xusun0623/river_lite",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "IsKenKenYa",
+      "category": "工具系统",
+      "description": "1Panel 服务器面板的第三方全平台客户端。",
+      "iconUrl": "",
+      "id": "onepanel-client",
+      "license": "GPL-3.0",
+      "name": "1Panel Client",
+      "packageName": "com.iskenkenya.onepanel",
+      "source": {
+        "assetInclude": "^kenpanel-release-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "IsKenKenYa/1Panel-Client",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lxchx",
+      "category": "官方外链",
+      "description": "nmbxd 第三方客户端（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-lightdao",
+      "license": "NOASSERTION",
+      "name": "LightDao",
+      "packageName": "com.lxchx.lightdao",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "lxchx/lightdao",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "Shirolin",
+      "category": "生活安全",
+      "description": "Stage1st（S1）论坛第三方客户端，Flutter + Material 3。",
+      "iconUrl": "",
+      "id": "s1er",
+      "license": "GPL-3.0",
+      "name": "s1er",
+      "packageName": "com.stage1st.s1er",
+      "source": {
+        "assetInclude": "^s1er-[\\d.]+\\+\\d+-android-arm64-v8a\\.apk$",
+        "repo": "Shirolin/s1er",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hanerx",
+      "category": "影音阅读",
+      "description": "再漫画／拷贝漫画／热辣漫画第三方客户端。",
+      "iconUrl": "",
+      "id": "dcomic-reborn",
+      "license": "GPL-3.0",
+      "name": "DComicReborn",
+      "packageName": "top.hanerx.dcomic",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "hanerx/DComicReborn",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Awoodwhale",
+      "category": "影音阅读",
+      "description": "哔咔漫画第三方安卓纯净客户端。",
+      "iconUrl": "",
+      "id": "gogopic",
+      "license": "Apache-2.0",
+      "name": "GOGOPic",
+      "packageName": "top.woodwhale.gogopic",
+      "source": {
+        "assetInclude": "^GOGOPic\\.apk$",
+        "repo": "Awoodwhale/GOGOPic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "moying32",
+      "category": "生活安全",
+      "description": "Kotlin / Jetpack Compose 开发的第三方百度贴吧客户端。",
+      "iconUrl": "",
+      "id": "htieba",
+      "license": "GPL-3.0",
+      "name": "氢贴吧",
+      "packageName": "dev.hydrogen.tieba",
+      "source": {
+        "assetInclude": "^HTieBa-[\\d.]+\\.apk$",
+        "repo": "moying32/HTieba",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Metahumanz",
+      "category": "影音阅读",
+      "description": "本地阅读 TXT／EPUB／PDF，支持 WebDAV 同步、听书与阅读统计。",
+      "iconUrl": "",
+      "id": "pacilread",
+      "license": "GPL-3.0",
+      "name": "PacilRead",
+      "packageName": "com.metahumanz.pacilread",
+      "source": {
+        "assetInclude": "^PacilRead-v[\\d.]+-release\\.apk$",
+        "repo": "Metahumanz/PacilReadMobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HyePriest",
+      "category": "生活安全",
+      "description": "简洁的 Flutter 第三方百度贴吧客户端。",
+      "iconUrl": "",
+      "id": "meizizi",
+      "license": "GPL-3.0",
+      "name": "meizizi",
+      "packageName": "com.jknl.tieba",
+      "source": {
+        "assetInclude": "^meizizi-[\\d.]+-arm64\\.apk$",
+        "repo": "HyePriest/meizizi",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
