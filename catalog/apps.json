@@ -26586,6 +26586,309 @@
         "repo": "Main8986/bp-player-android",
         "type": "github"
       }
+    },
+    {
+      "author": "germondai",
+      "category": "工具系统",
+      "description": "跨平台网页抓取工具，含 Android 应用。",
+      "iconUrl": "",
+      "id": "trawl",
+      "license": "AGPL-3.0",
+      "name": "TRAWL",
+      "packageName": "com.trawltools.trawl",
+      "source": {
+        "assetInclude": "^TRAWL_[\\d.]+_android-aarch64\\.apk$",
+        "repo": "germondai/trawl",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dw2lam",
+      "category": "官方外链",
+      "description": "为车载主机打造的离线优先开源桌面（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-openlauncher-car",
+      "license": "NOASSERTION",
+      "name": "OpenLauncher 车机版",
+      "packageName": "com.openlauncher.app",
+      "source": {
+        "assetInclude": "^openlauncher-[\\d.]+\\.apk$",
+        "repo": "dw2lam/openlauncher",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "yafoo",
+      "category": "工具系统",
+      "description": "简单轻量的 Android 消息通知客户端。",
+      "iconUrl": "",
+      "id": "pushme",
+      "license": "Apache-2.0",
+      "name": "PushMe",
+      "packageName": "com.android.pushme",
+      "source": {
+        "assetInclude": "^PushMe-[\\d.]+-arm64\\.apk$",
+        "repo": "yafoo/pushme",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LettuceAI",
+      "category": "生活安全",
+      "description": "隐私优先的 AI 角色扮演与陪伴聊天应用，自备 API Key。",
+      "iconUrl": "",
+      "id": "lettuceai",
+      "license": "AGPL-3.0",
+      "name": "LettuceAI",
+      "packageName": "com.lettuceai.app",
+      "source": {
+        "assetInclude": "^android-universal-release\\.apk$",
+        "repo": "LettuceAI/app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Fu021",
+      "category": "浏览器隐私",
+      "description": "Rust + Slint + mihomo 跨平台原生代理客户端，应用分流与网络诊断。",
+      "iconUrl": "",
+      "id": "clash-of-rust",
+      "license": "GPL-3.0",
+      "name": "Clash of Rust",
+      "packageName": "org.clashofrust.android",
+      "source": {
+        "assetInclude": "^Clash-of-Rust-[\\d.]+-android-arm64\\.apk$",
+        "repo": "Fu021/Clash-of-Rust",
+        "type": "github"
+      }
+    },
+    {
+      "author": "alexandrosnt",
+      "category": "工具系统",
+      "description": "跨平台 SSH 客户端与远程服务器管理工具。",
+      "iconUrl": "",
+      "id": "reach-ssh",
+      "license": "MIT",
+      "name": "Reach",
+      "packageName": "com.reach.desktop",
+      "source": {
+        "assetInclude": "^Reach_[\\d.]+_android_arm64\\.apk$",
+        "repo": "alexandrosnt/Reach",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xiaoniu",
+      "category": "官方外链",
+      "description": "基于小智的 Android AI 实时语音聊天客户端（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-xiaozhi-ai",
+      "license": "NOASSERTION",
+      "name": "小智 AI",
+      "packageName": "com.xiaozhi.ai",
+      "source": {
+        "assetInclude": "^xiaozhi-ai-android-v[\\d.]+\\.apk$",
+        "repo": "xiaoniu/xiaozhi-ai-android",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "kanwox",
+      "category": "浏览器隐私",
+      "description": "基于 Mihomo 内核的 Android 原生通用代理客户端。",
+      "iconUrl": "",
+      "id": "nexus-mihomo",
+      "license": "GPL-3.0",
+      "name": "Nexus",
+      "packageName": "com.github.mihomo.android",
+      "source": {
+        "assetInclude": "^Nexus-arm64-v8a-release\\.apk$",
+        "repo": "kanwox/Nexus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Parabox-App",
+      "category": "生活安全",
+      "description": "界面友好的即时通讯客户端，可扩展多平台消息。",
+      "iconUrl": "",
+      "id": "parabox",
+      "license": "MIT",
+      "name": "Parabox",
+      "packageName": "com.ojhdtapp.parabox",
+      "source": {
+        "assetInclude": "^Parabox-[\\d.]+-alpha\\.\\d+-arm64-v8a\\.apk$",
+        "repo": "Parabox-App/Parabox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Cierra-Runis",
+      "category": "生活安全",
+      "description": "跨平台日记应用。",
+      "iconUrl": "",
+      "id": "mercurius",
+      "license": "GPL-3.0",
+      "name": "Mercurius",
+      "packageName": "pers.cierra_runis.mercurius",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "Cierra-Runis/mercurius",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wxpusher",
+      "category": "官方外链",
+      "description": "WxPusher 消息推送平台客户端（自定义非商业协议，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-wxpusher",
+      "license": "NOASSERTION",
+      "name": "WxPusher",
+      "packageName": "com.smjcco.wxpusher",
+      "source": {
+        "assetInclude": "^wxpusher-app-v[\\d.]+-\\d+\\.apk$",
+        "repo": "wxpusher/wxpusher-app",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "noctiro",
+      "category": "工具系统",
+      "description": "简洁的抖音无水印视频下载工具。",
+      "iconUrl": "",
+      "id": "douyindl",
+      "license": "AGPL-3.0",
+      "name": "DouyinDL",
+      "packageName": "com.noctiro.douyindl",
+      "source": {
+        "assetInclude": "^DouyinDL-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "noctiro/DouyinDL",
+        "type": "github"
+      }
+    },
+    {
+      "author": "codedpool",
+      "category": "工具系统",
+      "description": "免费开源语音听写工具，按住热键说话转文字。",
+      "iconUrl": "",
+      "id": "bulbul",
+      "license": "GPL-3.0",
+      "name": "Bulbul",
+      "packageName": "xyz.bulbultypes.app",
+      "source": {
+        "assetInclude": "^bulbul-[\\d.]+-arm64\\.apk$",
+        "repo": "codedpool/bulbul",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aitvbee",
+      "category": "工具系统",
+      "description": "极轻 Android TV 装机与远程推送助手，口令装机。",
+      "iconUrl": "",
+      "id": "tvbee-sender",
+      "license": "MIT",
+      "name": "TVBee 助手",
+      "packageName": "app.tvbee.send",
+      "source": {
+        "assetInclude": "^TVBee-v[\\d.]+-tv\\.apk$",
+        "repo": "aitvbee/tvbee-sender",
+        "type": "github"
+      }
+    },
+    {
+      "author": "qiqqqqq517",
+      "category": "生活安全",
+      "description": "开源无广告课程表，教务导入、成绩绩点与桌面小组件。",
+      "iconUrl": "",
+      "id": "shangke-schedule",
+      "license": "Apache-2.0",
+      "name": "上课",
+      "packageName": "com.shangkeschedule",
+      "source": {
+        "assetInclude": "^shangke-v[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "qiqqqqq517/shangkeschedule",
+        "type": "github"
+      }
+    },
+    {
+      "author": "halcyra",
+      "category": "工具系统",
+      "description": "本地抖音/TikTok 无水印原图、图集与视频下载工具。",
+      "iconUrl": "",
+      "id": "dydownloader",
+      "license": "GPL-3.0",
+      "name": "DYDownloader",
+      "packageName": "com.hhst.dydownloader",
+      "source": {
+        "assetInclude": "^DYDownloader-v[\\d.]+-release\\.apk$",
+        "repo": "halcyra/DYDownloader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yuuuki-creation",
+      "category": "浏览器隐私",
+      "description": "基于 Rust 核心与原版 mihomo 的三端原生代理客户端。",
+      "iconUrl": "",
+      "id": "po0-clash",
+      "license": "GPL-3.0",
+      "name": "po0-clash",
+      "packageName": "io.github.yuuukicreation.po0clash",
+      "source": {
+        "assetInclude": "^po0-clash-[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "yuuuki-creation/po0-clash",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SMTM-PH",
+      "category": "影音阅读",
+      "description": "飞牛 fnOS 相册 Android TV 客户端，时间线与照片屏保。",
+      "iconUrl": "",
+      "id": "nasphototv",
+      "license": "Apache-2.0",
+      "name": "NasPhotoTV",
+      "packageName": "com.nasphoto.tv",
+      "source": {
+        "assetInclude": "^NasPhotoTV-[\\d.]+-release\\.apk$",
+        "repo": "SMTM-PH/NasPhotoTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "IMSX3D",
+      "category": "生活安全",
+      "description": "免费开源安卓课程表，本地优先、多校教务导入。",
+      "iconUrl": "",
+      "id": "classy-schedule",
+      "license": "GPL-3.0",
+      "name": "Classy 课程表",
+      "packageName": "com.imsx3d.classy.app",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "IMSX3D/Classy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Hang06923",
+      "category": "工具系统",
+      "description": "本地优先媒体保存工具，支持抖音、YouTube、X 链接解析下载。",
+      "iconUrl": "",
+      "id": "shiying-android",
+      "license": "GPL-3.0",
+      "name": "ShiYingAndroid",
+      "packageName": "com.hang.shiying",
+      "source": {
+        "assetInclude": "^ShiYingAndroid-v[\\d.]+-arm64\\.apk$",
+        "repo": "Hang06923/ShiYingAndroid",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
