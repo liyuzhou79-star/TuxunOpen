@@ -25,6 +25,8 @@ import com.tuxunopen.android.data.formatTrafficSizeEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
+import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.healthActionFeedbackText
 
 import com.tuxunopen.android.data.hashMapEntry
 import com.tuxunopen.android.data.linkedHashMapEntry
@@ -383,6 +385,13 @@ private fun HealthEntryCard(
     entry: AppHealthEntry,
     onApp: (CatalogApp) -> Unit,
 ) {
+    // health-issue-actions
+    // (v10.360.0): per-issue next-step
+    // button feedback, keyed by app so
+    // switching cards clears it.
+    val healthContext = appContextEntry()
+    var healthFeedback by
+        rememberNullState<String>(entry.app.id)
     AppCardEntry(
         onClick = { onApp(entry.app) },
         modifier = SharedFillMaxWidth,
@@ -469,8 +478,97 @@ private fun HealthEntryCard(
                                 issue.detail,
                                 color = appOnSurfaceVariantColorEntry()
                             )
+                            // health-issue-
+                            // actions (v10.360.0):
+                            // the data layer's
+                            // own next step,
+                            // finally wired.
+                            SpacerH6Entry()
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    when (issue.kind.name) {
+                                        "UPDATE_OVERDUE",
+                                        "UPDATE_AVAILABLE",
+                                        "SIZE_MISMATCH" -> {
+                                            if (entry.app.isExternal) {
+                                                onApp(entry.app)
+                                            } else {
+                                                val dl =
+                                                    state.downloads[entry.app.id]
+                                                when {
+                                                    dl is DownloadState.ReadyToInstall -> {
+                                                        state.installEntry(entry.app)
+                                                        healthFeedback =
+                                                            healthActionFeedbackText(
+                                                                3,
+                                                                entry.app.name,
+                                                                "",
+                                                            )
+                                                    }
+                                                    dl is DownloadState.Downloading ||
+                                                        dl == DownloadState.Queued ||
+                                                        dl is DownloadState.Verifying -> {
+                                                        healthFeedback =
+                                                            healthActionFeedbackText(
+                                                                1,
+                                                                entry.app.name,
+                                                                "",
+                                                            )
+                                                    }
+                                                    else -> {
+                                                        state.downloadEntry(entry.app)
+                                                        val after =
+                                                            state.downloads[entry.app.id]
+                                                        healthFeedback =
+                                                            if (after is DownloadState.Failed) {
+                                                                healthActionFeedbackText(
+                                                                    2,
+                                                                    entry.app.name,
+                                                                    after.reason,
+                                                                )
+                                                            } else {
+                                                                healthActionFeedbackText(
+                                                                    0,
+                                                                    entry.app.name,
+                                                                    "",
+                                                                )
+                                                            }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        "HIGH_RISK_PERMISSIONS",
+                                        "MANY_PERMISSIONS" -> {
+                                            openAppSettings(
+                                                healthContext,
+                                                entry.app.packageName,
+                                            )
+                                            healthFeedback =
+                                                healthActionFeedbackText(
+                                                    4,
+                                                    entry.app.name,
+                                                    "",
+                                                )
+                                        }
+                                        else -> onApp(entry.app)
+                                    }
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    issue.actionLabel
+                                )
+                            }
                         }
                     }
+                }
+                val feedbackText = healthFeedback
+                if (feedbackText != null) {
+                    SpacerH8Entry()
+                    AppBodyTextEntry(
+                        feedbackText,
+                        color = appPrimaryColorEntry()
+                    )
                 }
             }
             SpacerH12Entry()

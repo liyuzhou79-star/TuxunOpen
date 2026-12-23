@@ -5187,6 +5187,67 @@ internal fun changesUpdateFeedbackText(
 }
 
 /**
+ * health-issue-actions
+ * (v10.360.0): feedback words after
+ * tapping a health issue's next-step
+ * button. Code: 0 queued, 1 already
+ * in the queue, 2 not queued with
+ * the queue's own reason, 3 opening
+ * the installer, 4 opening system
+ * app settings. Built here, not in
+ * click lambdas.
+ */
+internal fun healthActionFeedbackText(
+    code: Int,
+    appName: String,
+    reason: String,
+): String {
+    val sb = StringBuilder()
+    when (code) {
+        0 -> {
+            sb.appendEntry("已把「")
+            sb.appendEntry(appName)
+            sb.appendEntry("」排进下载队列，")
+            sb.appendEntry("去下载队列看进度，")
+            sb.appendEntry("下完点安装。")
+        }
+        1 -> {
+            sb.appendEntry("「")
+            sb.appendEntry(appName)
+            sb.appendEntry("」已经在下载队列里了，")
+            sb.appendEntry("不用重复排，")
+            sb.appendEntry("去下载队列看进度。")
+        }
+        2 -> {
+            sb.appendEntry("「")
+            sb.appendEntry(appName)
+            sb.appendEntry("」这次没排上：")
+            sb.appendEntry(reason)
+        }
+        3 -> {
+            sb.appendEntry("「")
+            sb.appendEntry(appName)
+            sb.appendEntry("」已经下好了，")
+            sb.appendEntry("正在打开安装，")
+            sb.appendEntry("装不装你说了算；")
+            sb.appendEntry("要是先跳到系统设置，")
+            sb.appendEntry("允许安装后回来再点。")
+        }
+        else -> {
+            sb.appendEntry("正在打开「")
+            sb.appendEntry(appName)
+            sb.appendEntry("」的系统应用设置，")
+            sb.appendEntry("去系统设置里关")
+            sb.appendEntry("不需要的权限；")
+            sb.appendEntry("没打开的话去系统")
+            sb.appendEntry("设置里手动找，")
+            sb.appendEntry("关完回来重新检查。")
+        }
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * newly-favorite-page-missing
  * (v10.357.0): button, confirm and
  * feedback words for favoriting this
