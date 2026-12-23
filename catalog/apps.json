@@ -27796,6 +27796,309 @@
         "repo": "huaxianyan/ComebackGooglePinyinInput",
         "type": "github"
       }
+    },
+    {
+      "author": "designDo",
+      "category": "生活安全",
+      "description": "开源习惯打卡应用，可定制跟踪周期并查看完成度报表。",
+      "iconUrl": "",
+      "id": "flutter-checkio",
+      "license": "MIT",
+      "name": "Checkio",
+      "packageName": "com.sia.timefly",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "designDo/flutter-checkio",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kasem-sm",
+      "category": "影音阅读",
+      "description": "文章分享与订阅阅读，支持主题订阅和每日阅读提醒。",
+      "iconUrl": "",
+      "id": "slime",
+      "license": "Apache-2.0",
+      "name": "Slime",
+      "packageName": "kasem.sm.slime",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "kasem-sm/SlimeKT",
+        "type": "github"
+      }
+    },
+    {
+      "author": "moraxs",
+      "category": "官方外链",
+      "description": "第三方音乐播放器，需自行导入音源（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-cyrene-music",
+      "license": "NOASSERTION",
+      "name": "Cyrene Music",
+      "packageName": "com.cyrene.music",
+      "source": {
+        "assetInclude": "^cyrene_music_[\\d.]+\\.apk$",
+        "repo": "moraxs/CyreneMusic",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "WaitFme",
+      "category": "官方外链",
+      "description": "Jetpack Compose 第三方酷安客户端（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-coolbbsyou",
+      "license": "NOASSERTION",
+      "name": "CoolbbsYou",
+      "packageName": "com.anpe.coolbbsyou",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "WaitFme/CoolbbsYou",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "fengqiao57",
+      "category": "影音阅读",
+      "description": "免登录、无广告、专注收听的第三方 B 站有声小说播放器。",
+      "iconUrl": "",
+      "id": "abts",
+      "license": "MIT",
+      "name": "阿B听书",
+      "packageName": "dev.pages.abts",
+      "source": {
+        "assetInclude": "^abts-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "fengqiao57/abts",
+        "type": "github"
+      }
+    },
+    {
+      "author": "1molchuan",
+      "category": "生活安全",
+      "description": "Linux.do 第三方客户端，面向国内网络环境。",
+      "iconUrl": "",
+      "id": "cfluxdo",
+      "license": "GPL-3.0",
+      "name": "CFluxDo",
+      "packageName": "com.github.molchuan.cfluxdo",
+      "source": {
+        "assetInclude": "^cfluxdo-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "1molchuan/CFluxDo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LightNovelShelf",
+      "category": "影音阅读",
+      "description": "轻书架官方 Flutter 客户端，轻小说阅读与书架管理。",
+      "iconUrl": "",
+      "id": "lightnovel-shelf",
+      "license": "AGPL-3.0",
+      "name": "轻书架",
+      "packageName": "app.lightnovel.shelf",
+      "source": {
+        "assetInclude": "^app-android-arm64-v8a\\.apk$",
+        "repo": "LightNovelShelf/Flutter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ashshay",
+      "category": "生活安全",
+      "description": "清爽、无广告的开源微博第三方客户端。",
+      "iconUrl": "",
+      "id": "hobo",
+      "license": "GPL-3.0",
+      "name": "Hobo",
+      "packageName": "com.hobo.app",
+      "source": {
+        "assetInclude": "^hobo-[\\d.]+-universal\\.apk$",
+        "repo": "ashshay/hobo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kongwufang",
+      "category": "生活安全",
+      "description": "第三方酷安客户端，努力做下一代 c001apk。",
+      "iconUrl": "",
+      "id": "c001apk-next",
+      "license": "AGPL-3.0",
+      "name": "c001apk_next",
+      "packageName": "com.example.c001apk",
+      "source": {
+        "assetInclude": "^c001apk_next-V[\\d.]+-release\\.\\d+\\.apk$",
+        "repo": "kongwufang/c001apk_next",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bartek537",
+      "category": "官方外链",
+      "description": "计步应用，步行种树助力环保（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-forest",
+      "license": "NOASSERTION",
+      "name": "Forest",
+      "packageName": "pl.bk20.forest",
+      "source": {
+        "assetInclude": "^trees-v[\\d.]+-release\\.apk$",
+        "repo": "bartek537/forest",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "kerrinz",
+      "category": "影音阅读",
+      "description": "第三方 Pixiv 客户端。",
+      "iconUrl": "",
+      "id": "pixiv-artvier",
+      "license": "GPL-3.0",
+      "name": "Pixiv Artvier",
+      "packageName": "org.augenblick.artvier",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "kerrinz/pixiv-artvier",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hesitation-snow",
+      "category": "影音阅读",
+      "description": "轻之国度第三方阅读客户端。",
+      "iconUrl": "",
+      "id": "yomiru",
+      "license": "MIT",
+      "name": "Yomiru",
+      "packageName": "moe.yutro.yomiru",
+      "source": {
+        "assetInclude": "^yomiru-android-universal-[\\d.]+\\.apk$",
+        "repo": "hesitation-snow/Yomiru",
+        "type": "github"
+      }
+    },
+    {
+      "author": "huangusaki",
+      "category": "影音阅读",
+      "description": "第三方拷贝漫画客户端。",
+      "iconUrl": "",
+      "id": "easycopy",
+      "license": "GPL-3.0",
+      "name": "EasyCopy",
+      "packageName": "com.huangusaki.easycopy",
+      "source": {
+        "assetInclude": "^EasyCopy-[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "huangusaki/EasyCopy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "danmaqua",
+      "category": "影音阅读",
+      "description": "把哔哩哔哩直播间同传弹幕以悬浮字幕形式显示（仓库已归档）。",
+      "iconUrl": "",
+      "id": "danmaqua",
+      "license": "Apache-2.0",
+      "name": "悬浮字幕",
+      "packageName": "moe.feng.danmaqua",
+      "source": {
+        "assetInclude": "^floatingcaption-[\\d.]+-\\d+-github\\.apk$",
+        "repo": "danmaqua/danmaqua-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "muedsa",
+      "category": "影音阅读",
+      "description": "哔哩哔哩直播 Android TV 客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "bilibili-live-tv",
+      "license": "GPL-3.0",
+      "name": "BilibiliLiveTV",
+      "packageName": "com.muedsa.bilibililivetv",
+      "source": {
+        "assetInclude": "^BilibiliLiveTV-release\\.apk$",
+        "repo": "muedsa/BilibiliLiveTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "summerkirakira",
+      "category": "游戏",
+      "description": "星际公民第三方移动端助手。",
+      "iconUrl": "",
+      "id": "refuge-next",
+      "license": "AGPL-3.0",
+      "name": "星河避难所",
+      "packageName": "vip.kirakira.starcitizenlite",
+      "source": {
+        "assetInclude": "^refuge-android\\.apk$",
+        "repo": "summerkirakira/RefugeNext",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Robert-Stackflow",
+      "category": "生活安全",
+      "description": "LOFTER 第三方客户端。",
+      "iconUrl": "",
+      "id": "loftify",
+      "license": "MIT",
+      "name": "Loftify",
+      "packageName": "com.cloudchewie.loftify",
+      "source": {
+        "assetInclude": "^Loftify-[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "Robert-Stackflow/Loftify",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Carinoasd",
+      "category": "生活安全",
+      "description": "天使动漫论坛官方客户端，适配 Discuz! X5。",
+      "iconUrl": "",
+      "id": "tsdm-forum",
+      "license": "MIT",
+      "name": "天使动漫论坛",
+      "packageName": "com.tsdm.tsdm_client",
+      "source": {
+        "assetInclude": "^tsdm_client-arm64_v8a\\.apk$",
+        "repo": "Carinoasd/tsdm_client",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zimya",
+      "category": "工具系统",
+      "description": "自动存档在各平台刷过的内容，支持知乎、微博、贴吧、豆瓣等。",
+      "iconUrl": "",
+      "id": "index-record",
+      "license": "GPL-3.0",
+      "name": "小茵记录",
+      "packageName": "com.melonhu.indexrecord",
+      "source": {
+        "assetInclude": "^index-record-[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "zimya/index_record",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Gloridust",
+      "category": "影音阅读",
+      "description": "快速、干净、好看的网易云音乐第三方客户端，Rust 内核加 Flutter 界面。",
+      "iconUrl": "",
+      "id": "yetease-music",
+      "license": "MIT",
+      "name": "YetEase Music",
+      "packageName": "io.github.gloridust.yetease",
+      "source": {
+        "assetInclude": "^yetease-music-[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "Gloridust/YetEaseMusic",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
