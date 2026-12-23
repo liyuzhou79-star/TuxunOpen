@@ -361,7 +361,14 @@ private data class NavTarget(
     val comparing: Boolean,
     val depthOpen: Boolean,
     val recommendOpen: Boolean,
-    val depthInitial: String?
+    val depthInitial: String?,
+    // detail-return-origin (v10.374.0):
+    // compare opened from a detail page
+    // sits over it; without this the
+    // AnimatedContent target would not
+    // change when detail-over-compare
+    // flips to compare-over-detail.
+    val compareOverDetail: Boolean
 )
 
 @Composable
@@ -392,10 +399,21 @@ private fun StoreRoot(shortcut: String? = null) {
         )
     }
     var comparing by rememberFalseStateEntry()
+    // detail-return-origin (v10.374.0)
+    var compareOverDetail by rememberFalseStateEntry()
     var categoryJump by rememberEntry { mutableStateEntry<String?>(null) }
     // v1.6.0 overlays: category depth + smart recommendations.
     var depthOpen by rememberFalseStateEntry()
     var depthInitial by rememberEntry { mutableStateEntry<String?>(null) }
+    // detail-return-origin (v10.374.0):
+    // last chip pick inside depth, kept
+    // out of NavTarget so a chip tap does
+    // not replay the page transition; it
+    // is folded into depthInitial when a
+    // detail page opens over depth.
+    var depthLastCategory by rememberEntry {
+        mutableStateEntry<String?>(null)
+    }
     var recommendOpen by rememberEntry {
         mutableStateEntry(shortcut == "recommend")
     }
@@ -473,11 +491,22 @@ private fun StoreRoot(shortcut: String? = null) {
         enabled = comparing || detailApp != null || searching ||
             depthOpen || recommendOpen || myPage != SharedMyPageRoot,
     ) {
+        // detail-return-origin (v10.374.0):
+        // back steps one layer only. Compare
+        // over detail closes first, then
+        // the detail page itself (depth /
+        // recommend / compare / search
+        // stay open underneath), then the
+        // origin page.
         when {
+            comparing && compareOverDetail -> {
+                comparing = false
+                compareOverDetail = false
+            }
+            detailApp != null -> detailApp = null
+            comparing -> comparing = false
             depthOpen -> depthOpen = false
             recommendOpen -> recommendOpen = false
-            comparing -> comparing = false
-            detailApp != null -> detailApp = null
             searching -> searching = false
             else -> myPage = SharedMyPageRoot
         }
@@ -619,6 +648,7 @@ private fun StoreRoot(shortcut: String? = null) {
                     targetState = NavTarget(
                         tab, detailApp, searching, comparing,
                         depthOpen, recommendOpen, depthInitial,
+                        compareOverDetail,
                     ),
                     label = "store-nav",
                 transitionSpec = { fadeIn() togetherWith fadeOut() using null },
@@ -630,29 +660,55 @@ private fun StoreRoot(shortcut: String? = null) {
                     val isDepth = nav.depthOpen
                     val isRecommend = nav.recommendOpen
                     val capturedDepthInitial = nav.depthInitial
+                    // detail-return-origin
+                    // (v10.374.0): the origin
+                    // page stays open under the
+                    // detail page; only compare
+                    // opened from detail sits
+                    // over it.
                     when {
-                        isDepth -> CategoryDepthScreen(
-                            state,
-                            initialCategory = capturedDepthInitial,
-                            onApp = {
-                                detailApp = it
-                                depthOpen = false
-                            },
-                        ) { depthOpen = false }
-                        isRecommend -> SmartRecommendScreen(
-                            state,
-                            onApp = {
-                                detailApp = it
-                                recommendOpen = false
-                            },
-                        ) { recommendOpen = false }
-                        isComparing -> CompareScreen(
-                            state,
-                            onApp = {
-                                detailApp = it
+                        isComparing && nav.compareOverDetail ->
+                            CompareScreen(
+                                state,
+                                onApp = {
+                                    detailApp = it
+                                    compareOverDetail = false
+                                },
+                            ) {
                                 comparing = false
-                            },
-                        ) { comparing = false }
+                                compareOverDetail = false
+                            }
+                        isDepth && app == null ->
+                            CategoryDepthScreen(
+                                state,
+                                initialCategory =
+                                    capturedDepthInitial,
+                                onApp = {
+                                    depthInitial =
+                                        depthLastCategory
+                                            ?: capturedDepthInitial
+                                    detailApp = it
+                                },
+                                onCategorySelected = {
+                                    depthLastCategory = it
+                                },
+                            ) { depthOpen = false }
+                        isRecommend && app == null ->
+                            SmartRecommendScreen(
+                                state,
+                                onApp = { detailApp = it },
+                            ) { recommendOpen = false }
+                        isComparing && app == null ->
+                            CompareScreen(
+                                state,
+                                onApp = {
+                                    detailApp = it
+                                    compareOverDetail = false
+                                },
+                            ) {
+                                comparing = false
+                                compareOverDetail = false
+                            }
                         app != null -> {
                             launchedEffectEntry(app.id) {
                                 state.markViewedEntry(app)
@@ -661,7 +717,10 @@ private fun StoreRoot(shortcut: String? = null) {
                                 state,
                                 app,
                                 { detailApp = it },
-                                onCompare = { comparing = true },
+                                onCompare = {
+                                    comparing = true
+                                    compareOverDetail = true
+                                },
                             ) {
                                 detailApp = null
                             }
@@ -712,6 +771,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             initialCategory = categoryJump,
                             onOpenDepth = { category ->
                                 depthInitial = category
+                                depthLastCategory = category
                                 depthOpen = true
                             },
                         ) {
@@ -733,6 +793,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             onCompare = { comparing = true },
                             onCategoryDepth = {
                                 depthInitial = null
+                                depthLastCategory = null
                                 depthOpen = true
                             },
                             onOpenTab = { name ->

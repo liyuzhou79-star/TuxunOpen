@@ -1571,6 +1571,11 @@ internal fun CategoryDepthScreen(
     state: StoreState,
     initialCategory: String? = null,
     onApp: (CatalogApp) -> Unit,
+    // detail-return-origin (v10.374.0):
+    // chip picks are reported up so a
+    // detail round-trip returns to the
+    // same category.
+    onCategorySelected: (String) -> Unit = {},
     onBack: () -> Unit,
 ) {
     @Suppress("UNUSED_EXPRESSION")
@@ -1614,6 +1619,7 @@ internal fun CategoryDepthScreen(
                     selected = selected == cat,
                     onClick = {
                         selected = cat
+                        onCategorySelected(cat)
                         hapticsTickEntry()
                     },
                     label = {
