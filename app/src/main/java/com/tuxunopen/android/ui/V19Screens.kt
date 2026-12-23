@@ -31,6 +31,10 @@ import com.tuxunopen.android.data.orphanSubFeedbackText
 import com.tuxunopen.android.data.subSingleRowStatusText
 import com.tuxunopen.android.data.subSingleQueuedText
 import com.tuxunopen.android.data.subSingleOfflineText
+import com.tuxunopen.android.data.perfPresetCode
+import com.tuxunopen.android.data.perfPresetCurrentText
+import com.tuxunopen.android.data.perfPresetButtonText
+import com.tuxunopen.android.data.perfPresetBalancedFeedbackText
 import com.tuxunopen.android.data.authorAppsButtonText
 import com.tuxunopen.android.data.authorAppsExpandAllText
 import com.tuxunopen.android.data.authorAppRowStatusText
@@ -2088,10 +2092,22 @@ internal fun PerformanceScreen(
                     SpacerH4Entry()
                     AppBodyTextEntry(
                         "流畅优先：打开商店就预加载图标，滑列表" +
-                            "直接显示。省流量：不预加载，滑到哪" +
-                            "加载到哪。两个档位改的都是下面这组" +
-                            "真实设置，随时能再改。",
+                            "直接显示。均衡：仅 Wi-Fi 时预加载，" +
+                            "每次最多 60 张。省流量：不预加载，" +
+                            "滑到哪加载到哪。三个档位改的都是" +
+                            "下面这组真实设置，随时能再改。",
                         color = appOnSurfaceVariantColorEntry()
+                    )
+                    // perf-preset-balanced (v10.389.0)
+                    val presetCode = perfPresetCode(
+                        settings.imagePreloadPolicyOption,
+                        settings.imagePreloadCount,
+                        settings.preloadScreenshots,
+                    )
+                    SpacerH6Entry()
+                    AppBodySemiBoldTextEntry(
+                        perfPresetCurrentText(presetCode),
+                        color = appPrimaryColorEntry()
                     )
                     SpacerH12Entry()
                     AppFlowRowSpaced8 {
@@ -2110,7 +2126,29 @@ internal fun PerformanceScreen(
                                 IconSpeed
                             )
                             SpacerW8Entry()
-                            AppPlainTextEntry("流畅优先")
+                            AppPlainTextEntry(
+                                perfPresetButtonText(presetCode, 1)
+                            )
+                        }
+                        AppOutlinedButtonEntry(
+                            onClick = {
+                                state.updateImagePreloadPolicyEntry(
+                                    ImagePreloadPolicy.WIFI_ONLY
+                                )
+                                state.updateImagePreloadCountEntry(60)
+                                state.updatePreloadScreenshotsEntry(false)
+                                note =
+                                    perfPresetBalancedFeedbackText()
+                                hapticsDoubleClickEntry()
+                            },
+                        ) {
+                            AppIconEntry(
+                                IconTune
+                            )
+                            SpacerW8Entry()
+                            AppPlainTextEntry(
+                                perfPresetButtonText(presetCode, 2)
+                            )
                         }
                         AppOutlinedButtonEntry(
                             onClick = {
@@ -2127,7 +2165,9 @@ internal fun PerformanceScreen(
                                 IconTune
                             )
                             SpacerW8Entry()
-                            AppPlainTextEntry("省流量")
+                            AppPlainTextEntry(
+                                perfPresetButtonText(presetCode, 3)
+                            )
                         }
                     }
                 }

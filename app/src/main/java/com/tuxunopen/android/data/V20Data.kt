@@ -7184,3 +7184,67 @@ internal fun logClearEmptyText(): String {
     sb.appendEntry("现在没有已保存的日志，没什么可清。")
     return sb.toStringEntry()
 }
+
+// perf-preset-balanced (v10.389.0): code by
+// what each preset actually writes; policies
+// are mutually exclusive, custom = 0.
+internal fun perfPresetCode(
+    policy: ImagePreloadPolicy,
+    count: Int,
+    screenshots: Boolean,
+): Int {
+    if (policy == ImagePreloadPolicy.ALWAYS &&
+        count == 120
+    ) {
+        return 1
+    }
+    if (policy == ImagePreloadPolicy.WIFI_ONLY &&
+        count == 60 && !screenshots
+    ) {
+        return 2
+    }
+    if (policy == ImagePreloadPolicy.OFF &&
+        !screenshots
+    ) {
+        return 3
+    }
+    return 0
+}
+internal fun perfPresetCurrentText(code: Int): String {
+    val sb = StringBuilder()
+    sb.appendEntry("现在是：")
+    if (code == 1) {
+        sb.appendEntry("流畅优先")
+    } else if (code == 2) {
+        sb.appendEntry("均衡")
+    } else if (code == 3) {
+        sb.appendEntry("省流量")
+    } else {
+        sb.appendEntry("自定义（下面的设置和整档对不上）")
+    }
+    sb.appendEntry("。")
+    return sb.toStringEntry()
+}
+internal fun perfPresetButtonText(
+    code: Int,
+    which: Int,
+): String {
+    val sb = StringBuilder()
+    if (which == 1) {
+        sb.appendEntry("流畅优先")
+    } else if (which == 2) {
+        sb.appendEntry("均衡")
+    } else {
+        sb.appendEntry("省流量")
+    }
+    if (code == which) {
+        sb.appendEntry("（当前）")
+    }
+    return sb.toStringEntry()
+}
+internal fun perfPresetBalancedFeedbackText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已切到均衡：仅 Wi-Fi 预加载，")
+    sb.appendEntry("每次最多 60 张，不预加载截图。")
+    return sb.toStringEntry()
+}
