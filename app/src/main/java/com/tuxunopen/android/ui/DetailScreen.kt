@@ -1126,7 +1126,7 @@ internal fun DetailScreen(
                     (installed?.permissions
                         ?: app.permissions).sizeEntry(),
                     installed == null &&
-                        app.permissions.isEmptyEntry(),
+                        app.permissions.sizeEntry() == 0,
                 )
             )
             GroupCard {
@@ -1242,7 +1242,7 @@ internal fun DetailScreen(
                             "已装版本没有声明任何权限。"
                         )
                     } else if (
-                        app.permissions.isEmptyEntry()
+                        app.permissions.sizeEntry() == 0
                     ) {
                         AppBodyTextEntry(
                             detailPermissionUnknownText()
