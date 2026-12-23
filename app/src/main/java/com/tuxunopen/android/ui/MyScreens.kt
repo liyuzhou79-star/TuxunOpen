@@ -146,6 +146,8 @@ import com.tuxunopen.android.data.backupImportPreviewInvalidText
 import com.tuxunopen.android.data.arrayOfDirect
 import com.tuxunopen.android.data.backupFileNameText
 import com.tuxunopen.android.data.backupFileSaveButtonText
+import com.tuxunopen.android.data.licenseAppsHintText
+import com.tuxunopen.android.data.licenseAppsMoreButtonText
 import com.tuxunopen.android.data.backupFilePickButtonText
 import com.tuxunopen.android.data.backupFileSavedText
 import com.tuxunopen.android.data.backupFileNoPlaceText
@@ -333,6 +335,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.394.0 · 7426" to "许可证展开的名单能再看三十个一次往下翻，不再只能看前十五个。",
     "v10.393.0 · 7426" to "设置备份能存成文件、也能从文件选回来恢复。",
     "v10.392.0 · 7426" to "详情页更新前能看新版包比已装的大多少、小多少。",
     "v10.391.0 · 7426" to "离线安装包能先验一验，包名和校验值对不对得上目录先看清。",
@@ -10990,6 +10993,10 @@ private fun LicensesScreen(
     }
     var showOthers by rememberFalseStateEntry()
     var expandedLicense by rememberSaveableEmptyStringStateEntry()
+    // license-apps-more (v10.394.0):
+    // extra 30-row steps past the first
+    // fifteen; switching license resets.
+    var licenseMoreSteps by rememberSaveableZeroIntState()
     val expandedApps = rememberEntry(state.apps, expandedLicense) {
         val out = arrayListEntry<CatalogApp>(64)
         if (expandedLicense.isNotBlankEntry()) {
@@ -11052,6 +11059,7 @@ private fun LicensesScreen(
                                         } else {
                                             spdx
                                         }
+                                    licenseMoreSteps = 0
                                     hapticsTickEntry()
                                 },
                             ) {
@@ -11074,17 +11082,26 @@ private fun LicensesScreen(
                     // actual apps, stars high first,
                     // first fifteen; standard rows, so
                     // install/open/external口径 unchanged.
-                    AppBodyTextEntry(
-                        if (expandedApps.sizeEntry() > 15) {
-                            "共 " + expandedApps.sizeEntry() +
-                                " 个，先看星标最高的 15 个，点任意一个看详情。"
+                    // license-apps-more
+                    // (v10.394.0): shown is
+                    // capped by the same list
+                    // total; order untouched.
+                    val licenseShownCount =
+                        if (15 + licenseMoreSteps * 30 <
+                            expandedApps.sizeEntry()
+                        ) {
+                            15 + licenseMoreSteps * 30
                         } else {
-                            "共 " + expandedApps.sizeEntry() +
-                                " 个，点任意一个看详情。"
-                        },
+                            expandedApps.sizeEntry()
+                        }
+                    AppBodyTextEntry(
+                        licenseAppsHintText(
+                            expandedApps.sizeEntry(),
+                            licenseShownCount,
+                        ),
                         color = appOnSurfaceVariantColorEntry()
                     )
-                    for (app in expandedApps.takeCachedEntry(15)) {
+                    for (app in expandedApps.takeCachedEntry(licenseShownCount)) {
                         AppRowEntry(
                             app = app,
                             favorite = app.id in state.favorites,
@@ -11099,6 +11116,28 @@ private fun LicensesScreen(
                             onOpen = { state.openEntry(app) },
                             onCancel = { state.cancelDownloadEntry(app) }
                         )
+                    }
+                    if (expandedApps.sizeEntry() > 15) {
+                        AppOutlinedButtonEntry(
+                            onClick = {
+                                licenseMoreSteps =
+                                    if (licenseShownCount >=
+                                        expandedApps.sizeEntry()
+                                    ) {
+                                        0
+                                    } else {
+                                        licenseMoreSteps + 1
+                                    }
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry(
+                                licenseAppsMoreButtonText(
+                                    expandedApps.sizeEntry(),
+                                    licenseShownCount,
+                                )
+                            )
+                        }
                     }
                 }
             }

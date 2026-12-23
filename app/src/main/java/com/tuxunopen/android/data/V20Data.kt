@@ -7481,3 +7481,39 @@ internal fun backupFileReadFailedText(): String {
     sb.appendEntry("或把备份文本粘贴进来。")
     return sb.toStringEntry()
 }
+
+// license-apps-more (v10.394.0)
+internal fun licenseAppsHintText(
+    total: Int,
+    shown: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("共 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个，")
+    if (total > 15) {
+        sb.appendEntry("按星标从高到低，")
+        sb.appendEntry("现在看到前 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" 个，")
+    }
+    sb.appendEntry("点任意一个看详情。")
+    return sb.toStringEntry()
+}
+
+internal fun licenseAppsMoreButtonText(
+    total: Int,
+    shown: Int,
+): String {
+    val sb = StringBuilder()
+    if (shown >= total) {
+        sb.appendEntry("收起，只看星标最高的 15 个")
+    } else {
+        sb.appendEntry("再看 30 个（已看 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" / 共 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个）")
+    }
+    return sb.toStringEntry()
+}
