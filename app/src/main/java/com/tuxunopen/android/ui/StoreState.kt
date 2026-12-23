@@ -277,6 +277,12 @@ internal class StoreState(private val context: Context, private val scope: Corou
     var refreshNote by mutableStateEntry<String?>(null)
         private set
 
+    // catalog-freshness-fix (v10.343.0): a manual
+    // refresh tap that lands while a silent one is
+    // already running still gets a real result
+    // note when that refresh finishes.
+    private var manualRefreshWanted = false
+
     /** Diff banner close button. */
     internal fun dismissRefreshNote() {
         refreshNote = null
@@ -2423,6 +2429,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 "关掉离线模式（设置里）就能拉最新目录。"
             return
         }
+        if (!silent) manualRefreshWanted = true
         if (!refreshInFlight.compareAndSet(false, true)) {
             // Refresh race (v7.9.0): a manual tap
             // during a silent background refresh used
@@ -2573,6 +2580,10 @@ internal class StoreState(private val context: Context, private val scope: Corou
                     // no-op unless enabled + conditions hold.
                     maybeAutoDownloadUpdates()
                     val sourceNote = when {
+                        fresh.sourceFellBack &&
+                            fresh.source?.isMirror == true ->
+                            "（官方源没拉到，已自动换" +
+                                "${fresh.sourceLabel}）"
                         fresh.sourceFellBack ->
                             "（${catalogSource.label}没拉到，" +
                                 "已自动切回官方源）"
@@ -2580,7 +2591,21 @@ internal class StoreState(private val context: Context, private val scope: Corou
                             "（目录来自${fresh.sourceLabel}）"
                         else -> ""
                     }
+                    val manualDone = manualRefreshWanted
+                    manualRefreshWanted = false
                     refreshNote = when {
+                        manualDone &&
+                            added == 0 && updated == 0 &&
+                            removed == 0 ->
+                            "目录刷新成功：共 " +
+                                "${fresh.catalog.apps.sizeEntry()} 个 App" +
+                                "（${fresh.sourceLabel}），已是最新。" +
+                                sourceNote
+                        manualDone ->
+                            "目录刷新成功：共 " +
+                                "${fresh.catalog.apps.sizeEntry()} 个 App" +
+                                "（${fresh.sourceLabel}）。" +
+                                sourceNote
                         oldEmpty ->
                             sourceNote.ifBlankOrNullDirect()
                         added == 0 && updated == 0 && removed == 0 ->
@@ -2657,17 +2682,31 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 }
                 withMainEntry {
                     val current = catalogState
+                    val failText =
+                        if (!NetworkCheck.isOnlineNetworkCheckEntry(context) &&
+                            current != null) {
+                            "现在没网，显示的是" +
+                                "${originText(current.origin)}目录。"
+                        } else if (!NetworkCheck.isOnlineNetworkCheckEntry(context)) {
+                            "现在没网，目录还没拉到。"
+                        } else {
+                            "目录刷新失败：" +
+                                plainRefreshReason(e as? Exception ?: Exception(e.message)) +
+                                "，显示的是旧目录。"
+                        }
                     if (current != null) {
                         catalogState = current.copy(
-                            refreshError = if (!NetworkCheck.isOnlineNetworkCheckEntry(context)) {
-                                "现在没网，显示的是${originText(current.origin)}目录。"
-                            } else {
-                                "目录刷新失败：" +
-                                    plainRefreshReason(e as? Exception ?: Exception(e.message)) +
-                                    "，显示的是旧目录。"
-                            }
+                            refreshError = failText
                         )
                     }
+                    // catalog-freshness-fix (v10.343.0):
+                    // manual refresh failure is said
+                    // out loud, never swallowed by
+                    // the safe-mode banner.
+                    if (manualRefreshWanted) {
+                        refreshNote = failText
+                    }
+                    manualRefreshWanted = false
                 }
             } finally {
                 refreshInFlight.set(false)

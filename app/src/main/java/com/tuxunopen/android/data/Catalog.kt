@@ -14748,7 +14748,8 @@ enum class CatalogSource(
         url = "https://raw.githubusercontent.com/liyuzhou79-star" +
             "/TuxunOpen/main/catalog/catalog.json",
         isMirror = false,
-        description = "直接从 TuxunOpen 官方仓库拉目录，最新最靠谱。",
+        description = "直接从 TuxunOpen 官方仓库拉目录，最新最靠谱；" +
+            "拉不到会自动换镜像试，并告诉你实际用的哪条。",
     ),
     JSDELIVR(
         id = "jsdelivr",
@@ -15190,10 +15191,109 @@ internal object CatalogRepository {
         }
     }
 
-    /** Best available catalog right now without touching the network. */
-    internal fun loadLocal(context: Context): CatalogState =
-        loadCachedCatalogRepositoryEntry(context)
-            ?: CatalogState(loadBundledCatalogRepositoryEntry(context), SharedCatalogOriginBundled, 0L)
+    // catalog-freshness-fix (v10.343.0): read
+    // only the head of the bundled asset to get
+    // its generatedAt, so a cache that is already
+    // newer never pays a full bundled parse.
+    private fun bundledGeneratedAt(context: Context): String {
+        return try {
+            val input = context.assets.open("catalog-fallback.json")
+            try {
+                val buf = ByteArray(512)
+                var total = 0
+                while (total < buf.size) {
+                    val n = input.read(buf, total, buf.size - total)
+                    if (n < 0) break
+                    total += n
+                }
+                val head = String(buf, 0, total, SharedUtf8)
+                val key = "\"generatedAt\":\""
+                val start = head.indexOfEntry(key)
+                if (start < 0) {
+                    ""
+                } else {
+                    val from = start + key.length
+                    val end = head.indexOfEntry('"', from)
+                    if (end < 0) "" else head.substringEntry(from, end)
+                }
+            } finally {
+                input.close()
+            }
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    /**
+     * Best available catalog right now without
+     * touching the network. catalog-freshness-fix
+     * (v10.343.0): cache and bundled are compared
+     * by generatedAt (count breaks the remaining
+     * ties / guards a truncated bundle); a newer
+     * bundled catalog wins, so upgrading the app
+     * can no longer be shadowed by an old cache.
+     * A poisoned future cache date never wins.
+     */
+    internal fun loadLocal(context: Context): CatalogState {
+        val cached = loadCachedCatalogRepositoryEntry(context)
+            ?: return CatalogState(
+                loadBundledCatalogRepositoryEntry(context),
+                SharedCatalogOriginBundled, 0L
+            )
+        val cacheGen = cached.catalog.generatedAt.trimEntry()
+        val bundledGen = bundledGeneratedAt(context).trimEntry()
+        val todayDay = todayEpochDayEntry()
+        val cacheDay = catalogEpochDayEntry(cacheGen)
+        val bundledDay = catalogEpochDayEntry(bundledGen)
+        val cachePoisoned = cacheGen.isNotBlankEntry() &&
+            (cacheDay == null || cacheDay > todayDay + 2)
+        val bundledSane = bundledGen.isBlankEntry() ||
+            (bundledDay != null && bundledDay <= todayDay + 2)
+        if (!bundledSane) return cached
+        if (!cachePoisoned && bundledGen.isNotBlankEntry() &&
+            cacheGen.isNotBlankEntry() && bundledGen <= cacheGen
+        ) {
+            // Same or older generation: the cache
+            // already holds this catalog (or a
+            // newer one); skip the bundled parse.
+            return cached
+        }
+        if (!cachePoisoned && bundledGen.isBlankEntry() &&
+            cacheGen.isNotBlankEntry()
+        ) {
+            return cached
+        }
+        val bundled = loadBundledCatalogRepositoryEntry(context)
+        if (bundled.apps.isEmptyEntry()) return cached
+        val cachedCount = cached.catalog.apps.sizeEntry()
+        val bundledCount = bundled.apps.sizeEntry()
+        // Count guard: a newer-dated but truncated
+        // bundle must not shrink the store.
+        if (!cachePoisoned && cachedCount >= 100 &&
+            bundledCount * 2 < cachedCount
+        ) {
+            return cached
+        }
+        val bundledWins = when {
+            cachePoisoned -> true
+            bundled.generatedAt.trimEntry() > cacheGen -> true
+            bundled.generatedAt.trimEntry() == cacheGen ->
+                bundledCount > cachedCount
+            bundled.generatedAt.isBlankEntry() &&
+                cacheGen.isBlankEntry() ->
+                bundledCount > cachedCount
+            else -> false
+        }
+        if (!bundledWins) return cached
+        AppLog.logAppLogEntry(
+            context,
+            "包内目录比缓存新（包内 $bundledCount 个 / " +
+                "缓存 $cachedCount 个），先用包内目录"
+        )
+        return CatalogState(
+            bundled, SharedCatalogOriginBundled, 0L
+        )
+    }
 
     /**
      * One fetch attempt against [source]. On success the catalog is
@@ -15296,8 +15396,9 @@ internal object CatalogRepository {
         try {
             if (code == 304) {
                 // Catalog unchanged: reuse cache, save the traffic.
-                val cached = loadCachedCatalogRepositoryEntry(context)
-                if (cached != null && cacheIsFromSource) {
+                val cached = loadLocal(context)
+                if (cached.catalog.apps.isNotEmptyEntry() &&
+                    cacheIsFromSource) {
                     val now = nowMillisEntry()
                     writeCacheMetaCatalogRepositoryEntry(context, now)
                     prefs.editEntry()
@@ -15357,8 +15458,7 @@ internal object CatalogRepository {
             // is a fetch failure, so mirrors fall
             // back to official and an official
             // failure keeps the old catalog on screen.
-            val existing = loadCachedCatalogRepositoryEntry(context)?.catalog
-                ?: loadBundledCatalogRepositoryEntry(context)
+            val existing = loadLocal(context).catalog
             if (existing.apps.sizeEntry() >= 100 &&
                 catalog.apps.sizeEntry() * 2 < existing.apps.sizeEntry()
             ) {
@@ -15465,8 +15565,12 @@ internal object CatalogRepository {
      * ([StoreSettings.catalogSource]). A picked mirror that fails
      * for any reason automatically falls back to the official
      * source, and the returned state says so via
-     * [CatalogState.sourceFellBack]; picking the official source
-     * never silently reroutes through a third-party mirror.
+     * [CatalogState.sourceFellBack]. catalog-freshness-fix
+     * (v10.343.0): picking the official source and failing
+     * now automatically tries gh-proxy then jsDelivr (the
+     * official raw host is often unreachable), also marked
+     * via sourceFellBack with the real source label; the
+     * picked source in settings is never rewritten.
      * Throws only when every attempted source failed, so the
      * caller can keep showing the old catalog with a retry entry.
      * The mirror choice affects the catalog JSON only; APK
@@ -15492,13 +15596,44 @@ internal object CatalogRepository {
         }
         val selected = selectedSource(context)
         if (!selected.isMirror) {
-            return try {
-                fetchFromCatalogRepositoryEntry(context, selected, false)
-            } catch (e: Exception) {
-                throw illegalStateEntry(
-                    plainCatalogErrorCatalogRepositoryEntry(e), e
-                )
+            // catalog-freshness-fix (v10.343.0):
+            // official first, then gh-proxy, then
+            // jsDelivr; every real failure reason
+            // is kept for the final error.
+            var reasons = ""
+            var lastError: Exception? = null
+            val attempts = arrayOfDirect(
+                selected,
+                SharedCatalogSourceGhProxy,
+                SharedCatalogSourceJsDelivr,
+            )
+            for (i in attempts.indices) {
+                val source = attempts[i]
+                try {
+                    return fetchFromCatalogRepositoryEntry(
+                        context, source, i > 0
+                    )
+                } catch (e: Exception) {
+                    lastError = e
+                    AppLog.logAppLogEntry(
+                        context,
+                        "${source.label}拉目录失败（${e.messageEntry()}）" +
+                            if (i + 1 < attempts.size) {
+                                "，自动换下一条"
+                            } else {
+                                ""
+                            }
+                    )
+                    if (reasons.isNotBlankEntry()) reasons += "；"
+                    reasons += source.label + "：" +
+                        plainCatalogErrorCatalogRepositoryEntry(e)
+                }
             }
+            throw illegalStateEntry(
+                "官方源和镜像都没拉到目录（" + reasons +
+                    "）。先用着本地目录，检查网络后再刷新。",
+                lastError
+            )
         }
         return try {
             fetchFromCatalogRepositoryEntry(context, selected, false)
@@ -21480,6 +21615,10 @@ private val SharedCatalogOriginCache = CatalogOrigin.CACHE
 private val SharedCatalogOriginNetwork = CatalogOrigin.NETWORK
 
 private val SharedCatalogSourceOfficial = CatalogSource.OFFICIAL
+
+private val SharedCatalogSourceGhProxy = CatalogSource.GHPROXY
+
+private val SharedCatalogSourceJsDelivr = CatalogSource.JSDELIVR
 
 internal val SharedCatalogSubscriptionKindCategory = CatalogSubscriptionKind.CATEGORY
 

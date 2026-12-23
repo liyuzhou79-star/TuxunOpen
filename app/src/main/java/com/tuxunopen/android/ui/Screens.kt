@@ -571,8 +571,10 @@ internal fun CatalogFreshness(state: StoreState) {
             }
         }
         // Refresh diff banner (v1.1.0): 新增 X · 更新 Y, dismissible.
-        AppFadeVisibilityEntry(state.refreshNote != null &&
-                cs.refreshError == null) {
+        // catalog-freshness-fix (v10.343.0): the
+        // result note shows even when refreshError
+        // is set; manual failure must be visible.
+        AppFadeVisibilityEntry(state.refreshNote != null) {
             AppCenterRowEntry(
                 modifier = SharedFillMaxWidthPaddingStart16End4Bottom8,
             ) {

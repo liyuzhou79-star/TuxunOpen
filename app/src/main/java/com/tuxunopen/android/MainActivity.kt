@@ -585,23 +585,15 @@ private fun StoreRoot(shortcut: String? = null) {
                                 hapticsTickEntry()
                             },
                             icon = {
-                                BadgedBox(
-                                    badge = {
-                                        if (state.inboxUnread > 0) {
-                                            BadgeEntry {
-                                                AppPlainTextEntry(
-                                                    state.inboxUnread
-                                                        .toStringEntry()
-                                                )
-                                            }
-                                        }
-                                    },
-                                ) {
-                                    AppDescribedIconEntry(
-                                        Icons.Filled.Person,
-                                        contentDescription = "我的"
-                                    )
-                                }
+                                // catalog-freshness-fix
+                                // (v10.343.0): no badge on
+                                // the my tab; the inbox
+                                // unread count lives on
+                                // the inbox entry inside.
+                                AppDescribedIconEntry(
+                                    Icons.Filled.Person,
+                                    contentDescription = "我的"
+                                )
                             },
                             label = { AppPlainTextEntry("我的") }
                         )
