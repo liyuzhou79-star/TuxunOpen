@@ -23,6 +23,8 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.inboxToggleButtonText
 import com.tuxunopen.android.data.inboxToggleFeedbackText
 import com.tuxunopen.android.data.inboxToggleFailedText
+import com.tuxunopen.android.data.batchFavoriteButtonText
+import com.tuxunopen.android.data.batchFavoriteFeedbackText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 
@@ -261,6 +263,15 @@ internal fun BatchManageScreen(
     }
     val selected = batchLists.secondEntry()
     val selectedUpdatable = batchLists.third
+    // batch-favorite (v10.322.0): picked apps not
+    // favorited yet, from the same selected list;
+    // already-favorited + this = picked total.
+    var selectedNewFavoriteCount = 0
+    for (app in selected) {
+        if (app.id !in state.favorites) {
+            selectedNewFavoriteCount++
+        }
+    }
     val operation = state.batchOperation
 
     // Drop stale picks (uninstalled / left the catalog) once,
@@ -461,6 +472,50 @@ internal fun BatchManageScreen(
                                 )
                                 SpacerW6Entry()
                                 AppPlainTextEntry("导出清单")
+                            }
+                            // batch-favorite
+                            // (v10.322.0): favorite
+                            // every picked app that
+                            // is not favorited yet;
+                            // already-favorited
+                            // picks stay untouched
+                            // and the selection is
+                            // kept for update/export.
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    val pickedIds =
+                                        linkedHashSetEntry<String>(
+                                            selected.sizeEntry() * 2
+                                        )
+                                    for (app in selected) {
+                                        pickedIds.addEntry(app.id)
+                                    }
+                                    val addedCount =
+                                        state.importFavoritesEntry(
+                                            pickedIds
+                                        )
+                                    feedback =
+                                        batchFavoriteFeedbackText(
+                                            addedCount,
+                                            selected.sizeEntry() -
+                                                addedCount,
+                                        )
+                                },
+                                enabled =
+                                    selectedNewFavoriteCount > 0,
+                                borderEnabled =
+                                    selectedNewFavoriteCount > 0,
+                            ) {
+                                AppIconEntry(
+                                    IconFavorite
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    batchFavoriteButtonText(
+                                        selected.sizeEntry(),
+                                        selectedNewFavoriteCount,
+                                    )
+                                )
                             }
                         }
                         AppFadeVisibilityEntry(feedback != null) {

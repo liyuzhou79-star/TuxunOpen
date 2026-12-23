@@ -221,6 +221,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.322.0 · 7069" to "批量管理勾选后能一次把还没收藏的全收藏。",
     "v10.321.0 · 7069" to "我的评分能只清评分留笔记，或只清笔记留评分。",
     "v10.320.0 · 7069" to "收藏的单个分组能直接复制清单，粘贴给朋友就能导入。",
     "v10.319.0 · 7069" to "通知能逐条标已读，也能标回未读留着回头看。",

@@ -2805,3 +2805,54 @@ internal fun ratingClearOneFailedText(): String {
     sb.appendEntry("或者要清的已经是空的，没有清成。")
     return sb.toStringEntry()
 }
+
+/**
+ * batch-favorite (v10.322.0): batch-favorite
+ * button/feedback text for batch manage. Built
+ * here, not in the button or click lambda (R8
+ * outlined lambda string building into an
+ * unconditional cycle in v10.313.0). newCount is
+ * the picked-but-not-favorited count from the
+ * same selected list the summary counts, so
+ * already-favorited + newCount = picked total.
+ */
+internal fun batchFavoriteButtonText(
+    selectedCount: Int,
+    newCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("批量收藏（")
+    if (selectedCount <= 0) {
+        sb.appendEntry("先勾选）")
+    } else if (newCount <= 0) {
+        sb.appendEntry("都已收藏）")
+    } else {
+        sb.appendEntry(newCount)
+        sb.appendEntry(" 个还没收藏）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun batchFavoriteFeedbackText(
+    added: Int,
+    already: Int,
+): String {
+    val sb = StringBuilder()
+    if (added <= 0) {
+        sb.appendEntry("勾选的都已经收藏过了，")
+        sb.appendEntry("没有新增。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已收藏 ")
+    sb.appendEntry(added)
+    sb.appendEntry(" 个")
+    if (already > 0) {
+        sb.appendEntry("，另有 ")
+        sb.appendEntry(already)
+        sb.appendEntry(" 个本来就收藏着，")
+        sb.appendEntry("没动它们")
+    }
+    sb.appendEntry("。去「我的 → 我的收藏」")
+    sb.appendEntry("就能看到。")
+    return sb.toStringEntry()
+}
