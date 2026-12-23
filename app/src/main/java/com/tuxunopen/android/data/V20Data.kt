@@ -6184,3 +6184,71 @@ internal fun widgetPreviewHintText(
     }
     return sb.toStringEntry()
 }
+
+/**
+ * Starred shelf collect-all (v10.371.0):
+ * button, confirm and feedback words for
+ * collecting every starred-but-not-yet-
+ * favorited app into favorites at once.
+ * Counts come from the same shelf split
+ * the button shows, so they cannot drift.
+ */
+internal fun starredFavoriteButtonText(
+    newCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把还没收藏的 ")
+    sb.appendEntry(newCount)
+    sb.appendEntry(" 个收进我的收藏")
+    return sb.toStringEntry()
+}
+
+internal fun starredFavoriteConfirmTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把星标的收进收藏？")
+    return sb.toStringEntry()
+}
+
+internal fun starredFavoriteConfirmText(
+    newCount: Int,
+    alreadyCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会把星标里还没收藏的 ")
+    sb.appendEntry(newCount)
+    sb.appendEntry(" 个 App 收进「我的收藏」。")
+    if (alreadyCount > 0) {
+        sb.appendEntry("已经收藏的 ")
+        sb.appendEntry(alreadyCount)
+        sb.appendEntry(" 个不动，")
+    }
+    sb.appendEntry("只加不删，分组和标签都不动。")
+    sb.appendEntry("还没收录进目录的星标不在这次里面。")
+    return sb.toStringEntry()
+}
+
+internal fun starredFavoriteConfirmButtonText(
+    newCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("收藏这 ")
+    sb.appendEntry(newCount)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun starredFavoriteFeedbackText(
+    addedCount: Int,
+    alreadyCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已收藏星标的 ")
+    sb.appendEntry(addedCount)
+    sb.appendEntry(" 个 App，去「我的收藏」就能看到。")
+    if (alreadyCount > 0) {
+        sb.appendEntry("之前已经收藏的 ")
+        sb.appendEntry(alreadyCount)
+        sb.appendEntry(" 个没动。")
+    }
+    return sb.toStringEntry()
+}

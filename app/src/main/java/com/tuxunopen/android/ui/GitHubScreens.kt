@@ -26,6 +26,12 @@ import com.tuxunopen.android.data.starredSummaryText
 import com.tuxunopen.android.data.starredRowStatusText
 import com.tuxunopen.android.data.starredUnmatchedHeadText
 import com.tuxunopen.android.data.starredUnmatchedNoteText
+import com.tuxunopen.android.data.starredFavoriteButtonText
+import com.tuxunopen.android.data.starredFavoriteConfirmTitleText
+import com.tuxunopen.android.data.starredFavoriteConfirmText
+import com.tuxunopen.android.data.starredFavoriteConfirmButtonText
+import com.tuxunopen.android.data.starredFavoriteFeedbackText
+import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.emptyListEntry
 
 import com.tuxunopen.android.data.delayEntry
@@ -137,6 +143,9 @@ internal fun GitHubScreen(
         mutableStateEntry<List<String>>(emptyListEntry())
     }
     var pollJob by rememberNullState<Job>()
+    // starred-favorite-all (v10.371.0)
+    var confirmStarredFavorite by
+        rememberFalseStateEntry()
 
     fun stopPolling() {
         pollJob?.cancelEntry()
@@ -464,7 +473,30 @@ internal fun GitHubScreen(
                             var starredInstalledCount = 0
                             var starredMissingCount = 0
                             var starredExternalCount = 0
+                            // starred-favorite-all
+                            // (v10.371.0): the same
+                            // pass splits the shelf
+                            // into not-yet-favorited
+                            // ids and the already-
+                            // favorited count; the
+                            // two sum to the shelf
+                            // total and feed the
+                            // button, the confirm
+                            // and the import alike.
+                            val starredFavMissingIds =
+                                linkedHashSetEntry<String>(
+                                    shelf.sizeEntry() * 2 + 2
+                                )
+                            var starredFavAlready = 0
                             for (app in shelf) {
+                                if (app.id in
+                                    state.favorites
+                                ) {
+                                    starredFavAlready++
+                                } else {
+                                    starredFavMissingIds
+                                        .addEntry(app.id)
+                                }
                                 val dl = state.downloads[app.id]
                                 val starredInfo =
                                     state.installedEntry(app)
@@ -539,6 +571,91 @@ internal fun GitHubScreen(
                                         )
                                     }
                                 }
+                            }
+                            if (starredFavMissingIds
+                                    .isNotEmptyEntry()
+                            ) {
+                                AppOutlinedButtonEntry(
+                                    modifier =
+                                        SharedFillMaxWidth,
+                                    onClick = {
+                                        confirmStarredFavorite =
+                                            true
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppIconEntry(
+                                        IconFavorite,
+                                        modifier =
+                                            SharedSize18
+                                    )
+                                    SpacerW6Entry()
+                                    AppPlainTextEntry(
+                                        starredFavoriteButtonText(
+                                            starredFavMissingIds
+                                                .sizeEntry()
+                                        )
+                                    )
+                                }
+                            }
+                            if (confirmStarredFavorite) {
+                                AppAlertDialogEntry(
+                                    onDismissRequest = {
+                                        confirmStarredFavorite =
+                                            false
+                                    },
+                                    title = {
+                                        AppPlainTextEntry(
+                                            starredFavoriteConfirmTitleText()
+                                        )
+                                    },
+                                    text = {
+                                        AppPlainTextEntry(
+                                            starredFavoriteConfirmText(
+                                                starredFavMissingIds
+                                                    .sizeEntry(),
+                                                starredFavAlready,
+                                            )
+                                        )
+                                    },
+                                    confirmButton = {
+                                        AppButtonEntry(
+                                            onClick = {
+                                                confirmStarredFavorite =
+                                                    false
+                                                val added =
+                                                    state.importFavoritesEntry(
+                                                        starredFavMissingIds
+                                                    )
+                                                message =
+                                                    starredFavoriteFeedbackText(
+                                                        added,
+                                                        starredFavAlready,
+                                                    )
+                                                hapticsTickEntry()
+                                            },
+                                        ) {
+                                            AppPlainTextEntry(
+                                                starredFavoriteConfirmButtonText(
+                                                    starredFavMissingIds
+                                                        .sizeEntry()
+                                                )
+                                            )
+                                        }
+                                    },
+                                    dismissButton = {
+                                        AppTextButtonEntry(
+                                            onClick = {
+                                                confirmStarredFavorite =
+                                                    false
+                                            },
+                                        ) {
+                                            AppPlainTextEntry(
+                                                "先不"
+                                            )
+                                        }
+                                    }
+                                )
                             }
                             GroupCard {
                                 for (app in shelf) {
