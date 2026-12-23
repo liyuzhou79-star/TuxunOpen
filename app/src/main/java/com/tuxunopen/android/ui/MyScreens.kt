@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.290.0 · 6495" to "批量管理能按名称、作者或包名搜已装 App，全选和反选只作用于搜出来的名单。",
     "v10.289.0 · 6474" to "详情页权限卡顶部先汇总要留意的几项，精确位置、读通讯录这类逐项点名，没有就明说。",
     "v10.288.0 · 6474" to "为你推荐可以换一批，每批十五个按原顺序往后看，第一批和以前一样。",
     "v10.287.0 · 6265" to "新收录日志可以只看还能下载的，和搜索能一起用，顺序和收录时间不变。",

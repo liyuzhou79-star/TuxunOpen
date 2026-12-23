@@ -120,6 +120,7 @@ internal fun BatchManageScreen(
     val clipboard = androidx.compose.ui.platform
         .LocalClipboardManager.current
     var filter by rememberSaveableEntry { mutableStateEntry("全部") }
+    var batchQuery by rememberSaveableEmptyStringStateEntry()
     var feedback by rememberNullState<String>()
     var showUpdateConfirm by rememberFalseStateEntry()
     var showUninstallConfirm by rememberFalseStateEntry()
@@ -231,7 +232,30 @@ internal fun BatchManageScreen(
         builtLists
         }
     }
-    val visible = batchLists.firstEntry()
+    // batch-search (v10.290.0): the batch list can
+    // be searched by name/author/package, stacked
+    // on the all/update/latest filter; select-all
+    // and invert act on this same visible list,
+    // while selected counts stay on the full pick.
+    val visible = rememberEntry(batchLists, batchQuery) {
+        val q = batchQuery.trimEntry()
+        if (q.isEmptyEntry()) {
+            batchLists.firstEntry()
+        } else {
+            val out = arrayListEntry<CatalogApp>(
+                batchLists.firstEntry().sizeEntry()
+            )
+            for (app in batchLists.firstEntry()) {
+                if (app.name.containsEntry(q, ignoreCase = true) ||
+                    app.author.containsEntry(q, ignoreCase = true) ||
+                    app.packageName.containsEntry(q, ignoreCase = true)
+                ) {
+                    out.addEntry(app)
+                }
+            }
+            out
+        }
+    }
     val selected = batchLists.secondEntry()
     val selectedUpdatable = batchLists.third
     val operation = state.batchOperation
@@ -447,6 +471,46 @@ internal fun BatchManageScreen(
                     }
                 }
             }
+            itemEntry(key = "batch-search", contentType = "batch-search") {
+                AppOutlinedTextFieldEntry(
+                    value = batchQuery,
+                    onValueChange = {
+                        batchQuery = it.takeEntry(100)
+                    },
+                    modifier = SharedFillMaxWidth,
+                    placeholder = {
+                        AppPlainTextEntry("在批量管理里搜名称、作者或包名")
+                    },
+                    leadingIcon = { AppIconEntry(IconSearch) },
+                    trailingIcon = if (batchQuery.isNotEmptyEntry()) {
+                        {
+                            AppIconButtonEntry(
+                                onClick = {
+                                    batchQuery = ""
+                                    hapticsTickEntry()
+                                }
+                            ) {
+                                AppDescribedIconEntry(
+                                    IconClose,
+                                    contentDescription = "清空搜索"
+                                )
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                    singleLine = true,
+                    shape = appExtraLargeShapeEntry()
+                )
+            }
+            if (batchQuery.trimEntry().isNotEmptyEntry()) {
+                itemEntry(key = "batch-found", contentType = "batch-found") {
+                    AppBodyTextEntry(
+                        "找到 " + visible.sizeEntry() + " 个",
+                        color = appOnSurfaceVariantColorEntry()
+                    )
+                }
+            }
             if (operation != null) {
                 itemEntry(key = "batch-operation", contentType = "batch-operation") {
                     GroupCard {
@@ -599,16 +663,26 @@ internal fun BatchManageScreen(
             }
             if (visible.isEmptyEntry()) {
                 itemEntry(key = "batch-empty", contentType = "batch-empty") {
-                    EmptyStateEntry(
-                        icon = IconCheckCircle,
-                        title = if (filter == "有更新") {
-                            "没有可更新的已装 App"
-                        } else {
-                            "这个筛选下没有 App"
-                        },
-                        subtitle = "换个筛选看看，或者等目录" +
-                            "刷新出新版再回来批量更新。"
-                    )
+                    if (batchQuery.trimEntry().isNotEmptyEntry()) {
+                        EmptyStateEntry(
+                            icon = IconSearchOff,
+                            title = "没搜到已装的",
+                            subtitle = "换个词试试，或者清空搜索看全部已装。",
+                            actionLabel = "清空搜索",
+                            onAction = { batchQuery = "" }
+                        )
+                    } else {
+                        EmptyStateEntry(
+                            icon = IconCheckCircle,
+                            title = if (filter == "有更新") {
+                                "没有可更新的已装 App"
+                            } else {
+                                "这个筛选下没有 App"
+                            },
+                            subtitle = "换个筛选看看，或者等目录" +
+                                "刷新出新版再回来批量更新。"
+                        )
+                    }
                 }
             }
             val shownBatch = if (showAllBatch) {
