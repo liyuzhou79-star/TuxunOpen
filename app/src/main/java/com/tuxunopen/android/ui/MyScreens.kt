@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.286.0 · 6265" to "订阅作者可以只看已订阅的，和搜索能一起用，顺序和开关口径不变。",
     "v10.285.0 · 6224" to "下载记录里没下成的行内就能重新下载，不用再去搜索重找。",
     "v10.284.0 · 6044" to "更新日志聚合的全部更新只更新店内的，外链单独明说去官方页下。",
     "v10.283.0 · 6044" to "我的评分和笔记可以一次复制带走，搜索不影响、复制永远是全部。",

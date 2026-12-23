@@ -382,6 +382,8 @@ internal fun SubscriptionManageScreen(
     }
     val categoryCounts = subIndex.firstEntry()
     var authorsExpanded by rememberSaveableFalseStateEntry()
+    var authorsSubscribedOnly by
+        rememberSaveableFalseStateEntry()
     var authorQuery by rememberSaveableEmptyStringStateEntry()
     var expandedKey by rememberSaveableNullState<String>()
     var confirmClear by rememberFalseStateEntry()
@@ -425,17 +427,49 @@ internal fun SubscriptionManageScreen(
     // searching always shows every match.
     // Perf (v6.37.0): take(12) copied on every
     // recomposition; cache it on its inputs.
+    val subscribedAuthorRows = rememberEntry(
+        authors, checkedAuthors,
+    ) {
+        val out = ArrayList<
+            Triple<String, List<CatalogApp>, String>>()
+        for (author in authors) {
+            if (author.third in checkedAuthors) {
+                out.addEntry(author)
+            }
+        }
+        out
+    }
+    val visibleAuthors = if (!authorsSubscribedOnly) {
+        matchedAuthors
+    } else if (authorQuery.isBlankEntry()) {
+        subscribedAuthorRows
+    } else {
+        val needle = authorQuery.trimEntry()
+        val out = ArrayList<
+            Triple<String, List<CatalogApp>, String>>()
+        for (author in subscribedAuthorRows) {
+            if (author.firstEntry().containsEntry(
+                    needle, ignoreCase = true
+                )
+            ) {
+                out.addEntry(author)
+            }
+        }
+        out
+    }
     val shownAuthors = rememberEntry(
-        matchedAuthors, authorQuery, authorsExpanded,
+        visibleAuthors, authorQuery, authorsExpanded,
+        authorsSubscribedOnly,
     ) {
         // Perf (v10.34.0): first-twelve cached by
         // the author table identity; re-entry no
         // longer re-collects. Searching/expanded
         // still shows the whole table itself.
         shownAuthorsCached(
-            matchedAuthors,
+            visibleAuthors,
             authorQuery.isNotBlankEntry() ||
-                authorsExpanded
+                authorsExpanded ||
+                authorsSubscribedOnly
         )
     }
     // Recent hits: replay stored change-history entries through
@@ -688,7 +722,7 @@ internal fun SubscriptionManageScreen(
             itemEntry(key = "sub-authors-title", contentType = "sub-authors-title") {
                 V19SectionTitleEntry("订阅作者")
             }
-            itemEntry(key = "sub-author-search", contentType = "sub-author-search") {
+            itemEntry(key = "sub-authors-subscribed-only", contentType = "sub-author-search") {
                 AppColumnBareEntry {
                     AppOutlinedTextFieldEntry(
                         value = authorQuery,
@@ -719,16 +753,73 @@ internal fun SubscriptionManageScreen(
                         },
                         color = appOnSurfaceVariantColorEntry()
                     )
+                    if (subscribedAuthorRows.isNotEmptyEntry() ||
+                        authorsSubscribedOnly
+                    ) {
+                        SpacerH8Entry()
+                        if (authorsSubscribedOnly) {
+                            AppButtonEntry(
+                                onClick = {
+                                    authorsSubscribedOnly = false
+                                    hapticsTickEntry()
+                                },
+                                modifier = SharedFillMaxWidth,
+                            ) {
+                                AppIconEntry(
+                                    IconPerson
+                                )
+                                SpacerW8Entry()
+                                AppPlainTextEntry("看全部作者")
+                            }
+                        } else {
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    authorsSubscribedOnly = true
+                                    hapticsTickEntry()
+                                },
+                                modifier = SharedFillMaxWidth,
+                            ) {
+                                AppIconEntry(
+                                    IconPerson
+                                )
+                                SpacerW8Entry()
+                                AppPlainTextEntry(
+                                    "只看已订阅的（" +
+                                        subscribedAuthorRows
+                                            .sizeEntry() + "）"
+                                )
+                            }
+                        }
+                    }
                 }
             }
             if (authors.isNotEmptyEntry() && shownAuthors.isEmptyEntry()) {
                 itemEntry(key = "sub-author-empty", contentType = "sub-author-empty") {
                     EmptyStateEntry(
                         icon = IconSearch,
-                        title = "没找到这位作者",
-                        subtitle = "换个写法再搜，或清空搜索看全部作者。",
-                        actionLabel = "清空搜索",
-                        onAction = { authorQuery = "" }
+                        title = if (authorsSubscribedOnly &&
+                            authorQuery.isBlankEntry()
+                        ) {
+                            "还没有订阅的作者"
+                        } else if (authorsSubscribedOnly) {
+                            "已订阅里没搜到这位作者"
+                        } else {
+                            "没找到这位作者"
+                        },
+                        subtitle = if (authorsSubscribedOnly) {
+                            "点下面看全部作者，订阅后这里就能只看已订阅的。"
+                        } else {
+                            "换个写法再搜，或清空搜索看全部作者。"
+                        },
+                        actionLabel = if (authorsSubscribedOnly) {
+                            "看全部作者"
+                        } else {
+                            "清空搜索"
+                        },
+                        onAction = {
+                            authorsSubscribedOnly = false
+                            authorQuery = ""
+                        }
                     )
                 }
             }
@@ -786,7 +877,10 @@ internal fun SubscriptionManageScreen(
                 }
             }
 
-            if (authorQuery.isBlankEntry() && authors.sizeEntry() > 12) {
+            if (authorQuery.isBlankEntry() &&
+                !authorsSubscribedOnly &&
+                authors.sizeEntry() > 12
+            ) {
                 itemEntry(key = "sub-authors-toggle", contentType = "sub-authors-toggle") {
                     AppTextButtonEntry(
                         onClick = {
