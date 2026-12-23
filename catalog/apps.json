@@ -28708,6 +28708,307 @@
         "type": "github"
       },
       "downloadPolicy": "external"
+    },
+    {
+      "author": "bkhezry",
+      "category": "生活安全",
+      "description": "使用 OpenWeatherMap API 的天气应用。",
+      "iconUrl": "",
+      "id": "bkhezry-weather",
+      "license": "Apache-2.0",
+      "name": "Weather",
+      "packageName": "com.github.bkhezry.weather",
+      "source": {
+        "assetInclude": "^Weather-release-[\\d.]+\\.apk$",
+        "repo": "bkhezry/weather",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tpcstld",
+      "category": "游戏",
+      "description": "2048 游戏的 Android 移植版。",
+      "iconUrl": "",
+      "id": "2048",
+      "license": "MIT",
+      "name": "2048",
+      "packageName": "com.tpcstld.twozerogame",
+      "source": {
+        "assetInclude": "^\\d+-release\\.apk$",
+        "repo": "tpcstld/2048",
+        "type": "github"
+      }
+    },
+    {
+      "author": "DDOneApps",
+      "category": "工具系统",
+      "description": "模拟来电的开源 Android 应用，采用 Material 3 界面并支持 Monet 取色。",
+      "iconUrl": "",
+      "id": "phony",
+      "license": "GPL-3.0",
+      "name": "Phony",
+      "packageName": "com.upnp.fakeCall",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "DDOneApps/Phony",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hackdiaz-dev",
+      "category": "浏览器隐私",
+      "description": "FreeTurn Android 客户端。",
+      "iconUrl": "",
+      "id": "freeturn",
+      "license": "GPL-3.0",
+      "name": "FreeTurn",
+      "packageName": "com.freeturn.app",
+      "source": {
+        "assetInclude": "^freeturn-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "hackdiaz-dev/turn-proxy-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "feeluown",
+      "category": "影音阅读",
+      "description": "基于 FeelUOwn 的开源跨平台音乐播放器。",
+      "iconUrl": "",
+      "id": "fuo-evolve",
+      "license": "GPL-3.0",
+      "name": "FuoEvolve",
+      "packageName": "org.feeluown.mobile",
+      "source": {
+        "assetInclude": "^fuo-evolve-[\\d.]+-android-signed\\.apk$",
+        "repo": "feeluown/FuoEvolve",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TheProjectLumina",
+      "category": "浏览器隐私",
+      "description": "支持跨平台代理的 Android Lumina 客户端。",
+      "iconUrl": "",
+      "id": "lumina-client",
+      "license": "GPL-3.0",
+      "name": "Lumina Client",
+      "packageName": "com.project.lumina.client",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "TheProjectLumina/LuminaClient",
+        "type": "github"
+      }
+    },
+    {
+      "author": "anilibria",
+      "category": "影音阅读",
+      "description": "AniLiberty（原 AniLibria）的 Android 客户端。",
+      "iconUrl": "",
+      "id": "aniliberty",
+      "license": "GPL-3.0",
+      "name": "AniLiberty",
+      "packageName": "ru.radiationx.anilibria.app",
+      "source": {
+        "assetInclude": "^AniLiberty_v[\\d.]+\\.apk$",
+        "repo": "anilibria/anilibria-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Crazy-Marvin",
+      "category": "浏览器隐私",
+      "description": "移除图片元数据的 Android 应用。",
+      "iconUrl": "",
+      "id": "metadata-remover",
+      "license": "Apache-2.0",
+      "name": "Metadata Remover",
+      "packageName": "rocks.poopjournal.metadataremover",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "Crazy-Marvin/MetadataRemover",
+        "type": "github"
+      }
+    },
+    {
+      "author": "artnc",
+      "category": "生活安全",
+      "description": "个人时间追踪应用。",
+      "iconUrl": "",
+      "id": "chronofile",
+      "license": "AGPL-3.0",
+      "name": "chronofile",
+      "packageName": "com.chaidarun.chronofile",
+      "source": {
+        "assetInclude": "^chronofile-[\\d.]+\\.apk$",
+        "repo": "artnc/chronofile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gohoski",
+      "category": "官方外链",
+      "description": "适用于 Android 1.5 及以上、利用多种 API 与实例的 YouTube 客户端（WTFPL，非 OSI 许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-notpipe",
+      "license": "WTFPL",
+      "name": "notPipe",
+      "packageName": "io.github.gohoski.notpipe",
+      "source": {
+        "assetInclude": "^notPipe-[\\d.]+-release\\.apk$",
+        "repo": "gohoski/notPipe",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "snapcast",
+      "category": "影音阅读",
+      "description": "Snapcast 的 Android 客户端。",
+      "iconUrl": "",
+      "id": "snapdroid",
+      "license": "GPL-3.0",
+      "name": "Snapdroid",
+      "packageName": "de.badaix.snapcast",
+      "source": {
+        "assetInclude": "^Snapcast-signed-v[\\d.]+\\.apk$",
+        "repo": "snapcast/snapdroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "5151561",
+      "category": "影音阅读",
+      "description": "NodeSeek 的非官方开源 Android 客户端。",
+      "iconUrl": "",
+      "id": "nodyssey",
+      "license": "GPL-3.0",
+      "name": "Nodyssey",
+      "packageName": "io.github.nodyssey",
+      "source": {
+        "assetInclude": "^nodyssey-v[\\d.]+\\.apk$",
+        "repo": "5151561/nodyssey",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tomfong",
+      "category": "工具系统",
+      "description": "轻量、注重隐私的二维码扫描、创建与整理应用。",
+      "iconUrl": "",
+      "id": "simple-qr",
+      "license": "GPL-3.0",
+      "name": "Simple QR",
+      "packageName": "com.tomfong.simpleqr",
+      "source": {
+        "assetInclude": "^com\\.tomfong\\.simpleqr-\\d+-release\\.apk$",
+        "repo": "tomfong/simple-qr",
+        "type": "github"
+      }
+    },
+    {
+      "author": "citiususc",
+      "category": "生活安全",
+      "description": "个人用药管理的 Android 助手应用。",
+      "iconUrl": "",
+      "id": "calendula",
+      "license": "GPL-3.0",
+      "name": "Calendula",
+      "packageName": "es.usc.citius.servando.calendula",
+      "source": {
+        "assetInclude": "^Calendula-productRelease-[\\d.]+\\.apk$",
+        "repo": "citiususc/calendula",
+        "type": "github"
+      }
+    },
+    {
+      "author": "icylian",
+      "category": "工具系统",
+      "description": "Komari 服务器监控工具的 Material Design 3 Android 客户端。",
+      "iconUrl": "",
+      "id": "yanami",
+      "license": "MIT",
+      "name": "Yanami",
+      "packageName": "com.sekusarisu.yanami",
+      "source": {
+        "assetInclude": "^Yanami-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "icylian/Yanami",
+        "type": "github"
+      }
+    },
+    {
+      "author": "caprado",
+      "category": "工具系统",
+      "description": "易用的 Android 设备 ROM 下载器。",
+      "iconUrl": "",
+      "id": "romgi",
+      "license": "MIT",
+      "name": "romgi",
+      "packageName": "com.caprado.romgi",
+      "source": {
+        "assetInclude": "^romgi-v[\\d.]+\\.apk$",
+        "repo": "caprado/romgi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SecUSo",
+      "category": "生活安全",
+      "description": "可显示城市天气的隐私友好 Android 应用。",
+      "iconUrl": "",
+      "id": "privacy-friendly-weather",
+      "license": "GPL-3.0",
+      "name": "Privacy Friendly Weather",
+      "packageName": "org.secuso.privacyfriendlyweather",
+      "source": {
+        "assetInclude": "^pfa-weather-release-v[\\d.]+\\.apk$",
+        "repo": "SecUSo/privacy-friendly-weather",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kittoku",
+      "category": "浏览器隐私",
+      "description": "基于 SoftEther VPN 协议的开源 Android VPN 客户端。",
+      "iconUrl": "",
+      "id": "minimum-vpn-client",
+      "license": "Apache-2.0",
+      "name": "Minimum VPN Client",
+      "packageName": "kittoku.mvc",
+      "source": {
+        "assetInclude": "^mvc-[\\d.]+\\.apk$",
+        "repo": "kittoku/Minimum-VPN-Client-for-SoftEther-VPN",
+        "type": "github"
+      }
+    },
+    {
+      "author": "j4velin",
+      "category": "工具系统",
+      "description": "在 Google 地图上测量距离的简单 Android 应用。",
+      "iconUrl": "",
+      "id": "maps-measure",
+      "license": "Apache-2.0",
+      "name": "Maps Measure",
+      "packageName": "de.j4velin.mapsmeasure",
+      "source": {
+        "assetInclude": "^MapsMeasure-[\\d.]+\\.apk$",
+        "repo": "j4velin/MapsMeasure",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lopespm",
+      "category": "影音阅读",
+      "description": "搜索、下载与保存 arXiv 科学论文的 Android 应用。",
+      "iconUrl": "",
+      "id": "arxiv-papers",
+      "license": "Apache-2.0",
+      "name": "arXiv Papers",
+      "packageName": "com.rockbyte.arxiv",
+      "source": {
+        "assetInclude": "^arxiv-papers-v[\\d.]+\\.apk$",
+        "repo": "lopespm/arxiv-papers-mobile",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
