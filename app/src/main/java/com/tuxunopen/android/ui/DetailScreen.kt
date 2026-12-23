@@ -183,6 +183,10 @@ internal fun DetailScreen(
     var sameAuthorExpanded by rememberSaveableFalseStateEntry(app.id)
     var relatedExpanded by rememberSaveableFalseStateEntry(app.id)
     var showShareCard by rememberFalseStateEntry(app.id)
+    // detail-uninstall (v10.305.0)
+    var showUninstallConfirm by
+        rememberFalseStateEntry(app.id)
+    val detailContext = appContextEntry()
 
     AppColumnFillMaxSize {
         // Small top bar (v3.4.0): the medium collapsing bar
@@ -260,6 +264,24 @@ internal fun DetailScreen(
                                             "接着下。",
                                         color = appOnSurfaceColorEntry()
                                     )
+                                }
+                                if (installed != null) {
+                                    SpacerH10Entry()
+                                    AppOutlinedButtonEntry(
+                                        modifier =
+                                            SharedFillMaxWidth,
+                                        onClick = {
+                                            showUninstallConfirm =
+                                                true
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppIconEntry(IconDelete)
+                                        SpacerW6Entry()
+                                        AppPlainTextEntry(
+                                            "卸载这个 App"
+                                        )
+                                    }
                                 }
                                 SpacerH8Entry()
                                 AppCenterRowEntry(
@@ -420,6 +442,20 @@ internal fun DetailScreen(
                             },
                             color = appOnSurfaceVariantColorEntry()
                         )
+                    }
+                    if (installed != null) {
+                        SpacerH10Entry()
+                        AppOutlinedButtonEntry(
+                            modifier = SharedFillMaxWidth,
+                            onClick = {
+                                showUninstallConfirm = true
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppIconEntry(IconDelete)
+                            SpacerW6Entry()
+                            AppPlainTextEntry("卸载这个 App")
+                        }
                     }
                 }
             }
@@ -1336,6 +1372,57 @@ internal fun DetailScreen(
             }
             }
         }
+    }
+    if (showUninstallConfirm) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                showUninstallConfirm = false
+            },
+            title = {
+                AppPlainTextEntry("卸载 ${app.name}？")
+            },
+            text = {
+                AppPlainTextEntry(
+                    "会打开系统卸载界面，确认后这个 App " +
+                        "和它的数据都会被删掉。" +
+                        "想装回来随时能在商店里重新下载。"
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        showUninstallConfirm = false
+                        val intent =
+                            uninstallIntentOrNullEntry(
+                                app.packageName
+                            )
+                        if (intent == null) {
+                            toastMakeTextEntry(
+                                detailContext,
+                                "这个 App 记录的包名不对，" +
+                                    "调不起卸载，可以去系统" +
+                                    "设置里手动卸。",
+                                SharedToastLengthShort,
+                            ).showEntry()
+                        } else {
+                            detailContext
+                                .safeStartActivityEntry(
+                                    intent,
+                                    "调不起系统卸载界面，" +
+                                        "可以去系统设置里手动卸。"
+                                )
+                        }
+                    },
+                ) { AppPlainTextEntry("去卸载") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        showUninstallConfirm = false
+                    },
+                ) { AppPlainTextEntry("取消") }
+            }
+        )
     }
 }
 
