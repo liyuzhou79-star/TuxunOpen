@@ -7654,3 +7654,35 @@ internal fun vizExtremeTrailingText(
     sb.appendEntry(sizeText)
     return sb.toStringEntry()
 }
+
+// health-digest-size-gaps (v10.399.0)
+internal fun healthDigestGapTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("缺校验值")
+    return sb.toStringEntry()
+}
+
+internal fun healthDigestGapNoteText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry(
+        "只算店内直下的 App：官方没提供校验值，" +
+            "下载后没法靠校验值核对文件有没有被换过，" +
+            "安装前核对包名与签名。"
+    )
+    return sb.toStringEntry()
+}
+
+internal fun healthSizeGapTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("缺体积信息")
+    return sb.toStringEntry()
+}
+
+internal fun healthSizeGapNoteText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry(
+        "只算店内直下的 App：目录里没标安装包大小，" +
+            "下载前看不到要多少流量，不代表包有问题。"
+    )
+    return sb.toStringEntry()
+}

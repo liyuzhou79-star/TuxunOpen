@@ -118,6 +118,10 @@ import com.tuxunopen.android.data.ungroupedMoveButtonText
 import com.tuxunopen.android.data.ungroupedMoveFeedbackText
 import com.tuxunopen.android.data.ungroupedMoveGroupRowText
 import com.tuxunopen.android.data.ungroupedMoveHintText
+import com.tuxunopen.android.data.healthDigestGapTitleText
+import com.tuxunopen.android.data.healthDigestGapNoteText
+import com.tuxunopen.android.data.healthSizeGapTitleText
+import com.tuxunopen.android.data.healthSizeGapNoteText
 import com.tuxunopen.android.data.ungroupedMoveNoGroupText
 import com.tuxunopen.android.data.ungroupedMoveSummaryText
 import com.tuxunopen.android.data.ungroupedMoveTitleText
@@ -337,6 +341,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.399.0 · 7426" to "目录健康度补上缺校验值和缺体积信息的名单，点一行进详情。",
     "v10.398.0 · 7426" to "目录分布最大包和最小包摆成能点的行，点一行直接进详情。",
     "v10.397.0 · 7426" to "流量统计近 14 天的柱子能点了，点一天看那天下载几次、占多少。",
     "v10.395.0 · 7426" to "商店统计顶部数字能一键复制成摘要，发给朋友不用截图。",
@@ -11276,7 +11281,12 @@ private data class CatalogHealthCounts(
     val inStoreCount: Int,
     val iconGap: List<CatalogApp>,
     val shotsGap: List<CatalogApp>,
-    val permsGap: List<CatalogApp>
+    val permsGap: List<CatalogApp>,
+    // health-digest-size-gaps (v10.399.0):
+    // in-store apps missing digest / size,
+    // same pass as the counts above.
+    val digestGap: List<CatalogApp>,
+    val sizeGap: List<CatalogApp>
 )
 
 /**
@@ -11312,6 +11322,8 @@ private fun CatalogHealthScreen(
         val iconGapList = mutableListOfEntry<CatalogApp>()
         val shotsGapList = mutableListOfEntry<CatalogApp>()
         val permsGapList = mutableListOfEntry<CatalogApp>()
+        val digestGapList = mutableListOfEntry<CatalogApp>()
+        val sizeGapList = mutableListOfEntry<CatalogApp>()
         for (app in apps) {
             if (app.iconUrl.isNullOrBlankEntry()) {
                 iconGapList += app
@@ -11330,8 +11342,16 @@ private fun CatalogHealthScreen(
             }
             if (!app.isExternal) {
                 inStoreTotal++
-                if (app.apkSize > 0) size++
-                if (!app.digest.isNullOrBlankEntry()) digest++
+                if (app.apkSize > 0) {
+                    size++
+                } else {
+                    sizeGapList += app
+                }
+                if (!app.digest.isNullOrBlankEntry()) {
+                    digest++
+                } else {
+                    digestGapList += app
+                }
             }
             if (app.stars != null) stars++
             if (app.history.isNotEmptyEntry()) history++
@@ -11339,7 +11359,8 @@ private fun CatalogHealthScreen(
         CatalogHealthCounts(
             icon, shots, perms, size, digest, stars, history,
             inStoreTotal,
-            iconGapList, shotsGapList, permsGapList
+            iconGapList, shotsGapList, permsGapList,
+            digestGapList, sizeGapList
         )
         }
     }
@@ -11353,6 +11374,8 @@ private fun CatalogHealthScreen(
     val iconGap = health.iconGap
     val shotsGap = health.shotsGap
     val permsGap = health.permsGap
+    val digestGap = health.digestGap
+    val sizeGap = health.sizeGap
     val inStoreCount = health.inStoreCount
     val score = if (total > 0) {
         ((withIcon + withShots + withPerms) * 100) / (total * 3)
@@ -11402,6 +11425,22 @@ private fun CatalogHealthScreen(
                 gap = permsGap,
                 note = "目录里没记录它要哪些权限（可能真不要，" +
                     "也可能还没抓到）。装好后详情页会列出真实权限。",
+                onApp = onApp
+            )
+            // health-digest-size-gaps (v10.399.0):
+            // the top card already counted these
+            // two; now the actual lists sit under
+            // the other gap groups, same rows.
+            HealthGapSectionEntry(
+                title = healthDigestGapTitleText(),
+                gap = digestGap,
+                note = healthDigestGapNoteText(),
+                onApp = onApp
+            )
+            HealthGapSectionEntry(
+                title = healthSizeGapTitleText(),
+                gap = sizeGap,
+                note = healthSizeGapNoteText(),
                 onApp = onApp
             )
             SpacerH24Entry()
