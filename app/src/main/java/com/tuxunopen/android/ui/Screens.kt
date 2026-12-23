@@ -2449,6 +2449,7 @@ internal fun CategoryScreen(
     // dropdown like search-sort (v10.269.0),
     // not the old sub-filter wall.
     var catSortMode by rememberSaveableZeroIntState()
+    var catQuery by rememberSaveableEmptyStringStateEntry()
     var catSortMenuOpen by rememberFalseStateEntry()
     // Fix (v6.94.0): saveable per-category scroll;
     // detail back / tab switch no longer jumps top.
@@ -2500,6 +2501,7 @@ internal fun CategoryScreen(
                     selected = selected == category,
                     onClick = {
                         selected = category
+                        catQuery = ""
                         hapticsTickEntry()
                     },
                     label = {
@@ -2578,8 +2580,31 @@ internal fun CategoryScreen(
             }
             // Perf (v6.37.0): take(20) copied on every
             // recomposition (download ticks included).
-            val shownGroup = rememberEntry(sortedGroup, showAllCat) {
-                if (showAllCat) sortedGroup else sortedGroup.takeCachedEntry(20)
+            // category-search (v10.291.0): search
+            // inside this category by name/author/
+            // package, stacked on the sort order;
+            // plain loop, same rows, same order.
+            val filteredGroup = rememberEntry(sortedGroup, catQuery) {
+                val q = catQuery.trimEntry()
+                if (q.isEmptyEntry()) {
+                    sortedGroup
+                } else {
+                    val out = arrayListEntry<CatalogApp>(
+                        sortedGroup.sizeEntry()
+                    )
+                    for (app in sortedGroup) {
+                        if (app.name.containsEntry(q, ignoreCase = true) ||
+                            app.author.containsEntry(q, ignoreCase = true) ||
+                            app.packageName.containsEntry(q, ignoreCase = true)
+                        ) {
+                            out.addEntry(app)
+                        }
+                    }
+                    out
+                }
+            }
+            val shownGroup = rememberEntry(filteredGroup, showAllCat) {
+                if (showAllCat) filteredGroup else filteredGroup.takeCachedEntry(20)
             }
             // Slim (v5.8.0): featured sort cached on the
             // group instead of re-sorting on every
@@ -2720,7 +2745,60 @@ internal fun CategoryScreen(
                             }
                         }
                     }
-                    if (group.sizeEntry() > 20) {
+                    itemEntry(key = "category-search-$category", contentType = "category-search-$category") {
+                        AppOutlinedTextFieldEntry(
+                            value = catQuery,
+                            onValueChange = {
+                                catQuery = it.takeEntry(100)
+                            },
+                            modifier = SharedFillMaxWidth,
+                            placeholder = {
+                                AppPlainTextEntry("在本分类里搜名称、作者或包名")
+                            },
+                            leadingIcon = { AppIconEntry(IconSearch) },
+                            trailingIcon = if (catQuery.isNotEmptyEntry()) {
+                                {
+                                    AppIconButtonEntry(
+                                        onClick = {
+                                            catQuery = ""
+                                            hapticsTickEntry()
+                                        }
+                                    ) {
+                                        AppDescribedIconEntry(
+                                            IconClose,
+                                            contentDescription = "清空搜索"
+                                        )
+                                    }
+                                }
+                            } else {
+                                null
+                            },
+                            singleLine = true,
+                            shape = appExtraLargeShapeEntry()
+                        )
+                    }
+                    if (catQuery.trimEntry().isNotEmptyEntry()) {
+                        itemEntry(key = "category-found-$category", contentType = "category-found-$category") {
+                            AppBodyTextEntry(
+                                "找到 " + filteredGroup.sizeEntry() + " 个",
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                        }
+                    }
+                    if (filteredGroup.isEmptyEntry() &&
+                        catQuery.trimEntry().isNotEmptyEntry()
+                    ) {
+                        itemEntry(key = "category-search-empty-$category", contentType = "category-search-empty-$category") {
+                            EmptyStateEntry(
+                                icon = IconSearchOff,
+                                title = "本分类里没搜到",
+                                subtitle = "换个词试试，或者清空搜索看本分类全部。",
+                                actionLabel = "清空搜索",
+                                onAction = { catQuery = "" }
+                            )
+                        }
+                    }
+                    if (filteredGroup.sizeEntry() > 20) {
                         itemEntry(key = "category-expand-top-$category", contentType = "category-expand-top-$category") {
                             AppTextButtonEntry(
                                 onClick = {
@@ -2733,7 +2811,7 @@ internal fun CategoryScreen(
                                         "收起，只看前二十个"
                                     } else {
                                         "展开全部 " +
-                                            group.sizeEntry() + " 个"
+                                            filteredGroup.sizeEntry() + " 个"
                                     }
                                 )
                             }
@@ -2756,7 +2834,7 @@ internal fun CategoryScreen(
                             onCancel = { state.cancelDownloadEntry(app) }
                         )
                     }
-                    if (group.sizeEntry() > 20) {
+                    if (filteredGroup.sizeEntry() > 20) {
                         itemEntry(key = "category-expand-$category", contentType = "category-expand-$category") {
                             AppTextButtonEntry(
                                 onClick = {
@@ -2769,7 +2847,7 @@ internal fun CategoryScreen(
                                         "收起，只看前二十个"
                                     } else {
                                         "展开全部 " +
-                                            group.sizeEntry() + " 个"
+                                            filteredGroup.sizeEntry() + " 个"
                                     }
                                 )
                             }
