@@ -93,6 +93,11 @@ import com.tuxunopen.android.data.offlineInstallFeedbackText
 import com.tuxunopen.android.data.tagRenameRowText
 import com.tuxunopen.android.data.tagRenameDialogText
 import com.tuxunopen.android.data.tagRenameFeedbackText
+import com.tuxunopen.android.data.tagDeleteConfirmButtonText
+import com.tuxunopen.android.data.tagDeleteConfirmText
+import com.tuxunopen.android.data.tagDeleteConfirmTitleText
+import com.tuxunopen.android.data.tagDeleteFeedbackText
+import com.tuxunopen.android.data.tagDeleteManageHintText
 import com.tuxunopen.android.data.staleFavoriteButtonText
 import com.tuxunopen.android.data.staleFavoriteConfirmButtonText
 import com.tuxunopen.android.data.staleFavoriteConfirmText
@@ -295,6 +300,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.379.0 · 7105" to "管理标签里能整批删掉一个标签，收藏本身、分组和其它标签不动。",
     "v10.378.0 · 7105" to "手机上装了目录里没有的 App 也列出来，点开就能用，还能复制包名。",
     "v10.377.0 · 7105" to "评分里不在当前目录的单独列出来，能一次清掉，目录没加载时不误报。",
     "v10.376.0 · 7105" to "收藏里不在当前目录的单独列出来，能一次清掉，目录没加载时不误报。",
@@ -7389,6 +7395,8 @@ private fun FavoritesScreen(
     var renameTagTarget by rememberNullState<String>()
     var renameTagText by rememberSaveableEmptyStringStateEntry()
     var renameTagError by rememberNullState<String>()
+    // favorite-tag-delete (v10.379.0)
+    var deleteTagTarget by rememberNullState<String>()
     var showImport by rememberFalseStateEntry()
     var importText by rememberEmptyStringStateEntry()
     var importError by rememberNullState<String>()
@@ -8771,8 +8779,7 @@ private fun FavoritesScreen(
                         modifier = Modifier.verticalScrollWithScrollbarEntry(),
                     ) {
                         AppBodyTextEntry(
-                            "改名一次改全部带这个标签的收藏，" +
-                                "不用逐个 App 改。"
+                            tagDeleteManageHintText()
                         )
                         SpacerH10Entry()
                         for (tag in allTags) {
@@ -8795,6 +8802,16 @@ private fun FavoritesScreen(
                                     }
                                 ) {
                                     AppPlainTextEntry("改名")
+                                }
+                                // favorite-tag-delete
+                                // (v10.379.0)
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        deleteTagTarget = tag
+                                        hapticsTickEntry()
+                                    }
+                                ) {
+                                    AppPlainTextEntry("删除")
                                 }
                             }
                         }
@@ -8911,6 +8928,63 @@ private fun FavoritesScreen(
                     AppTextButtonEntry( onClick = {
                         renameTagTarget = null
                     }) { AppPlainTextEntry("取消") }
+                }
+            )
+        }
+        // favorite-tag-delete (v10.379.0)
+        deleteTagTarget?.letEntry { tag ->
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    deleteTagTarget = null
+                },
+                title = {
+                    AppPlainTextEntry(
+                        tagDeleteConfirmTitleText()
+                    )
+                },
+                text = {
+                    AppPlainTextEntry(
+                        tagDeleteConfirmText(
+                            tag,
+                            tagCounts[tag] ?: 0,
+                        )
+                    )
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            val removed = state
+                                .deleteFavoriteTagEntry(tag)
+                            val filterCleared =
+                                removed > 0 &&
+                                    tagFilter == tag
+                            if (filterCleared) {
+                                tagFilter = null
+                            }
+                            favFeedback =
+                                tagDeleteFeedbackText(
+                                    tag,
+                                    removed,
+                                    filterCleared,
+                                )
+                            deleteTagTarget = null
+                            showTagManage = false
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            tagDeleteConfirmButtonText()
+                        )
+                    }
+                },
+                dismissButton = {
+                    AppTextButtonEntry(
+                        onClick = {
+                            deleteTagTarget = null
+                        },
+                    ) {
+                        AppPlainTextEntry("先不")
+                    }
                 }
             )
         }

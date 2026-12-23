@@ -938,6 +938,51 @@ internal class StoreState(private val context: Context, private val scope: Corou
         return changed
     }
 
+    // favorite-tag-delete (v10.379.0):
+    // strip this one tag from every entry
+    // carrying it in one pass; favorites,
+    // groups and other tags stay untouched,
+    // entries left with no tag drop out
+    // (same口径 as setFavoriteTags).
+    // Returns how many apps really lost
+    // the tag.
+    internal fun deleteFavoriteTag(
+        tag: String,
+    ): Int {
+        var changed = 0
+        val updated =
+            linkedHashMapEntry<String, List<String>>()
+        for ((id, tags) in favoriteTags) {
+            var hasTag = false
+            for (t in tags) {
+                if (t == tag) {
+                    hasTag = true
+                    break
+                }
+            }
+            if (!hasTag) {
+                updated[id] = tags
+                continue
+            }
+            val kept =
+                arrayListEntry<String>(tags.sizeEntry())
+            for (t in tags) {
+                if (t != tag) {
+                    kept.addEntry(t)
+                }
+            }
+            if (kept.isNotEmptyEntry()) {
+                updated[id] = kept
+            }
+            changed++
+        }
+        if (changed == 0) return 0
+        favoriteTags = updated
+        FavoriteTagsStore.save(context, favoriteTags)
+        hapticsTickEntry()
+        return changed
+    }
+
     /** Merge imported tags (backup restore); never wipes existing. */
     internal fun mergeFavoriteTags(incoming: Map<String, List<String>>) {
         if (incoming.isEmptyEntry()) return
@@ -3852,6 +3897,12 @@ internal fun StoreState.renameFavoriteTagEntry(
     oldTag: String,
     newTag: String,
 ): Int = renameFavoriteTag(oldTag, newTag)
+
+// favorite-tag-delete (v10.379.0): plain
+// (non-inline) entry, zero new inline.
+internal fun StoreState.deleteFavoriteTagEntry(
+    tag: String,
+): Int = deleteFavoriteTag(tag)
 
 internal inline fun StoreState.setIgnoredEntry(ids: Set<String>) =
     setIgnored(ids)

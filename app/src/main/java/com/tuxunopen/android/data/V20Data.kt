@@ -6725,3 +6725,67 @@ internal fun nonCatalogInstalledOpenFailedText(
     sb.appendEntry("」，它可能已被卸载或停用。")
     return sb.toStringEntry()
 }
+
+// favorite-tag-delete (v10.379.0)
+internal fun tagDeleteManageHintText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("改名或删除都一次作用到")
+    sb.appendEntry("全部带这个标签的收藏，")
+    sb.appendEntry("不用逐个 App 改。")
+    sb.appendEntry("删标签只摘标签，")
+    sb.appendEntry("收藏本身不动。")
+    return sb.toStringEntry()
+}
+
+internal fun tagDeleteConfirmTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("删掉这个标签？")
+    return sb.toStringEntry()
+}
+
+internal fun tagDeleteConfirmText(
+    tag: String,
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会把标签「")
+    sb.appendEntry(tag)
+    sb.appendEntry("」从 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个收藏上摘掉，")
+    sb.appendEntry("删了找不回来，")
+    sb.appendEntry("想恢复只能重新打。")
+    sb.appendEntry("收藏本身、分组和其它标签")
+    sb.appendEntry("都不动，也不会卸载任何 App。")
+    return sb.toStringEntry()
+}
+
+internal fun tagDeleteConfirmButtonText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("删掉这个标签")
+    return sb.toStringEntry()
+}
+
+internal fun tagDeleteFeedbackText(
+    tag: String,
+    removedCount: Int,
+    filterCleared: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (removedCount <= 0) {
+        sb.appendEntry("这个标签已经不在了，")
+        sb.appendEntry("什么都没删。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已删掉标签「")
+    sb.appendEntry(tag)
+    sb.appendEntry("」，")
+    sb.appendEntry(removedCount)
+    sb.appendEntry(" 个收藏摘掉了它，")
+    sb.appendEntry("收藏本身都在。")
+    if (filterCleared) {
+        sb.appendEntry("刚才正按这个标签筛，")
+        sb.appendEntry("已回到全部收藏。")
+    }
+    return sb.toStringEntry()
+}
