@@ -57,6 +57,9 @@ import com.tuxunopen.android.data.clearFinishedButtonText
 import com.tuxunopen.android.data.clearFinishedConfirmText
 import com.tuxunopen.android.data.clearFinishedConfirmButtonText
 import com.tuxunopen.android.data.downloadCacheCleanConfirmText
+import com.tuxunopen.android.data.offlineOrphanButtonText
+import com.tuxunopen.android.data.offlineOrphanDialogText
+import com.tuxunopen.android.data.offlineOrphanFeedbackText
 import com.tuxunopen.android.data.favDownloadConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmButtonText
 import com.tuxunopen.android.data.favDownloadQueuedText
@@ -238,6 +241,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.337.0 · 7069" to "离线安装包能一次清掉目录里找不到的完整包，个数与占多少先确认，目录里有的一个不动。",
     "v10.336.0 · 7069" to "保存的搜索能在管理里改名，条件、置顶和用过次数都不动，重名当场说清。",
     "v10.335.0 · 7069" to "批量管理能给勾选的一次打上同一个标签，还没收藏的自动收藏，满6个的不挤旧标签。",
     "v10.334.0 · 7069" to "目录变更中心「这次新增」能一次收藏还没收藏的，原来已收藏和找不到的个数写清。",
@@ -2029,6 +2033,11 @@ private fun OfflineScreen(
     // only complete packages whose app is already
     // installed, keep not-installed offline ones.
     var confirmCleanInstalled by rememberFalseStateEntry()
+    // offline-clean-orphan (v10.337.0): clear
+    // only complete packages whose app is no
+    // longer in the catalog, keep catalog
+    // packages and partials untouched.
+    var confirmCleanOrphan by rememberFalseStateEntry()
     var note by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
@@ -2138,6 +2147,15 @@ private fun OfflineScreen(
             installedPkgBytes += pkg.sizeBytes
         }
     }
+    // offline-clean-orphan (v10.337.0)
+    var orphanPkgCount = 0
+    var orphanPkgBytes = 0L
+    for (pkg in packages) {
+        if (!pkg.partial && pkg.app == null) {
+            orphanPkgCount++
+            orphanPkgBytes += pkg.sizeBytes
+        }
+    }
     AppColumnFillMaxSize {
         SubTopBarEntry("离线安装包", onBack)
         if (packages.isEmptyEntry()) {
@@ -2222,6 +2240,26 @@ private fun OfflineScreen(
                                             "清理已装好的（" +
                                                 installedPkgCount +
                                                 "）"
+                                        )
+                                    }
+                                }
+                                // offline-clean-orphan
+                                // (v10.337.0)
+                                if (orphanPkgCount > 0) {
+                                    AppOutlinedButtonEntry(
+                                        onClick = {
+                                            confirmCleanOrphan =
+                                                true
+                                        },
+                                    ) {
+                                        AppIconEntry(
+                                            IconDelete
+                                        )
+                                        SpacerW8Entry()
+                                        AppPlainTextEntry(
+                                            offlineOrphanButtonText(
+                                                orphanPkgCount
+                                            )
                                         )
                                     }
                                 }
@@ -2761,6 +2799,61 @@ private fun OfflineScreen(
                 AppTextButtonEntry(
                     onClick = {
                         confirmCleanInstalled = false
+                    }
+                ) {
+                    AppPlainTextEntry("先不")
+                }
+            }
+        )
+    }
+    // offline-clean-orphan (v10.337.0)
+    if (confirmCleanOrphan) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmCleanOrphan = false
+            },
+            title = {
+                AppPlainTextEntry("清理目录里找不到的？")
+            },
+            text = {
+                AppPlainTextEntry(
+                    offlineOrphanDialogText(
+                        orphanPkgCount,
+                        orphanPkgBytes,
+                    )
+                )
+            },
+            confirmButton = {
+                AppTextButtonEntry( onClick = {
+                    var freed = 0L
+                    var removed = 0
+                    var failed = 0
+                    for (pkg in packages) {
+                        if (!pkg.partial &&
+                            pkg.app == null
+                        ) {
+                            if (pkg.file
+                                    .deleteEntry()
+                            ) {
+                                freed += pkg.sizeBytes
+                                removed++
+                            } else {
+                                failed++
+                            }
+                        }
+                    }
+                    note = offlineOrphanFeedbackText(
+                        removed, freed, failed,
+                    )
+                    confirmCleanOrphan = false
+                    tick++
+                    hapticsDoubleClickEntry()
+                }) { AppPlainTextEntry("清理") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmCleanOrphan = false
                     }
                 ) {
                     AppPlainTextEntry("先不")

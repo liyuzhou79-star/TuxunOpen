@@ -3306,6 +3306,67 @@ internal fun savedSearchRenameDuplicateText(
 }
 
 /**
+ * offline-clean-orphan (v10.337.0):
+ * button / dialog / feedback text for
+ * clearing complete offline packages
+ * whose app is no longer in the
+ * catalog. Built here, not in button,
+ * dialog or click lambdas (R8 outlined
+ * lambda string building into an
+ * unconditional cycle in v10.313.0).
+ * Feedback counts only files whose
+ * delete really returned true.
+ */
+internal fun offlineOrphanButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清理目录里找不到的（")
+    sb.appendEntry(count)
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
+internal fun offlineOrphanDialogText(
+    count: Int,
+    bytes: Long,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会删掉 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个目录里已经找不到")
+    sb.appendEntry("对应 App 的完整安装包，")
+    sb.appendEntry("共占 ")
+    sb.appendEntry(formatSizeEntry(bytes))
+    sb.appendEntry("。这些包在商店里已经")
+    sb.appendEntry("下不回来，删了就没了；")
+    sb.appendEntry("目录里有的离线包、")
+    sb.appendEntry("没下完的包、已经装好的 ")
+    sb.appendEntry("App 都一个不动。")
+    return sb.toStringEntry()
+}
+
+internal fun offlineOrphanFeedbackText(
+    removed: Int,
+    freedBytes: Long,
+    failed: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已清理目录里找不到的 ")
+    sb.appendEntry(removed)
+    sb.appendEntry(" 个，腾出 ")
+    sb.appendEntry(formatSizeEntry(freedBytes))
+    sb.appendEntry("。")
+    if (failed > 0) {
+        sb.appendEntry("还有 ")
+        sb.appendEntry(failed)
+        sb.appendEntry(" 个没删掉，")
+        sb.appendEntry("留在名单里。")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * batch-group-move (v10.331.0): button /
  * dialog / row / feedback text for
  * putting picked apps into one favorite
