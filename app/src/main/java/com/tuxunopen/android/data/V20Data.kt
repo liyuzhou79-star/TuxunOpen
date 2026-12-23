@@ -7150,3 +7150,37 @@ internal fun monthlyComparePrevText(
     }
     return sb.toStringEntry()
 }
+
+// log-clear-confirm (v10.388.0)
+internal fun logClearSubtitleText(bytes: Long): String {
+    val sb = StringBuilder()
+    if (bytes <= 0L) {
+        sb.appendEntry("现在没有已保存的日志")
+    } else {
+        sb.appendEntry("已保存日志共 ")
+        sb.appendEntry(formatSize(bytes))
+        sb.appendEntry("，点了先确认再清")
+    }
+    return sb.toStringEntry()
+}
+internal fun logClearConfirmText(bytes: Long): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会清掉已保存的日志（共 ")
+    sb.appendEntry(formatSize(bytes))
+    sb.appendEntry("），清掉不能恢复。")
+    sb.appendEntry("上次崩溃记录不在这次清的范围，不会动；")
+    sb.appendEntry("想留一份的话，先点上面的「导出日志」。")
+    return sb.toStringEntry()
+}
+internal fun logClearDoneText(bytes: Long): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已清空日志，清了 ")
+    sb.appendEntry(formatSize(bytes))
+    sb.appendEntry("。上次崩溃记录没动。")
+    return sb.toStringEntry()
+}
+internal fun logClearEmptyText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("现在没有已保存的日志，没什么可清。")
+    return sb.toStringEntry()
+}

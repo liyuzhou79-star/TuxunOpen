@@ -34,6 +34,11 @@ import java.net.HttpURLConnection
 import com.tuxunopen.android.data.applyAuthHeaderGitHubAuthEntry
 import com.tuxunopen.android.data.cachedUserGitHubAuthEntry
 import com.tuxunopen.android.data.clearAppLogEntry
+import com.tuxunopen.android.data.logBytesAppLogEntry
+import com.tuxunopen.android.data.logClearSubtitleText
+import com.tuxunopen.android.data.logClearConfirmText
+import com.tuxunopen.android.data.logClearDoneText
+import com.tuxunopen.android.data.logClearEmptyText
 import com.tuxunopen.android.data.clearDownloadRecordsEntry
 import com.tuxunopen.android.data.clearLastCrashAppLogEntry
 import com.tuxunopen.android.data.countDownloadRecordsEntry
@@ -312,6 +317,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.388.0 · 7142" to "关于页侦错清空日志先确认多大，崩溃记录不动，清完有回音。",
     "v10.387.0 · 7142" to "存储与流量月报和上月比一比，流量和次数多了少了一眼看清。",
     "v10.386.0 · 7142" to "下载记录清空全部先确认个数，成功和没下成分开写清，不再一点全没。",
     "v10.385.0 · 7105" to "首页区块能点「置顶」「置底」一次到位了。",
@@ -6896,6 +6902,10 @@ private fun AboutScreen(
     var showCrash by rememberFalseStateEntry()
     var historyQuery by rememberSaveableEmptyStringStateEntry()
     var crashTick by rememberZeroIntStateEntry()
+    // log-clear-confirm (v10.388.0)
+    var confirmClearLog by rememberFalseStateEntry()
+    var logTick by rememberZeroIntStateEntry()
+    var logFeedback by rememberSaveableEmptyStringStateEntry()
     AppColumnFillMaxSize {
         SubTopBarEntry("关于", onBack)
         AppColumnSpaced10Entry(modifier = SharedFillMaxSize
@@ -7260,9 +7270,73 @@ private fun AboutScreen(
                         }
                     }
                 }
-                MenuRowEntry(IconRefresh, "清空日志", "删掉已保存的日志") {
-                    AppLog.clearAppLogEntry(context)
+                // log-clear-confirm (v10.388.0):
+                // size first, confirm, feedback;
+                // crash record is a separate file.
+                @Suppress("UNUSED_EXPRESSION")
+                logTick
+                val logBytes = rememberEntry(logTick) {
+                    AppLog.logBytesAppLogEntry(context)
+                }
+                MenuRowEntry(
+                    IconRefresh, "清空日志",
+                    logClearSubtitleText(logBytes),
+                ) {
+                    if (logBytes > 0L) {
+                        confirmClearLog = true
+                    } else {
+                        logFeedback = logClearEmptyText()
+                    }
                     hapticsTickEntry()
+                }
+                if (logFeedback.isNotEmptyEntry()) {
+                    AppBodySemiBoldTextEntry(
+                        logFeedback,
+                        color = appPrimaryColorEntry(),
+                        modifier = SharedPaddingH18V10
+                    )
+                }
+                if (confirmClearLog) {
+                    AlertDialog(
+                        onDismissRequest = {
+                            confirmClearLog = false
+                        },
+                        title = {
+                            AppPlainTextEntry("清空日志？")
+                        },
+                        text = {
+                            AppPlainTextEntry(
+                                logClearConfirmText(logBytes)
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    AppLog.clearAppLogEntry(
+                                        context
+                                    )
+                                    logFeedback =
+                                        logClearDoneText(logBytes)
+                                    logTick += 1
+                                    confirmClearLog = false
+                                    hapticsTickEntry()
+                                },
+                                colors =
+                                    appTextButtonColorsEntry(),
+                                shapes = appButtonShapesEntry(),
+                            ) { AppPlainTextEntry("清空") }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = {
+                                    confirmClearLog = false
+                                },
+                                colors =
+                                    appTextButtonColorsEntry(),
+                                shapes = appButtonShapesEntry(),
+                            ) { AppPlainTextEntry("先不") }
+                        }
+                    )
                 }
                 // Crash record viewer (v2.8.1): the uncaught-
                 // exception capture is only useful if the user

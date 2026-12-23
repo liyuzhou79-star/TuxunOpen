@@ -16337,6 +16337,14 @@ internal object AppLog {
         } }
     }
 
+    // log-clear-confirm (v10.388.0): size shown
+    // before clearing; missing file reads 0.
+    fun logBytes(context: Context): Long = try {
+        fileAppLogEntry(context).lengthEntry()
+    } catch (_: Exception) {
+        0L
+    }
+
     fun clear(context: Context) {
         // v10.27.0: same lock as log(), so a clear
         // cannot land between an append and its
@@ -22487,6 +22495,9 @@ internal inline fun AppLog.readAppLogEntry(context: Context): String =
 
 internal inline fun AppLog.clearAppLogEntry(context: Context) =
     clear(context = context)
+
+internal inline fun AppLog.logBytesAppLogEntry(context: Context): Long =
+    logBytes(context)
 
 internal inline fun AppLog.lastCrashAppLogEntry(context: Context): String? =
     lastCrash(context)
