@@ -4780,8 +4780,7 @@ internal fun UpdatesScreen(
                                                 )
                                                 for (app in updates) {
                                                     shareText +=
-                                                        "
-· " +
+                                                        "\n· " +
                                                             app.name +
                                                             " 已装 " +
                                                             (state
