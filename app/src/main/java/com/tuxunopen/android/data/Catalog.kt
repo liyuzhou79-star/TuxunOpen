@@ -8625,7 +8625,6 @@ object CatalogParser {
                         '6' -> "ANI-SERVER-MAGIC-SEPARATOR"
                         '5' -> "ERROR_INCOMPATIBLE_CARRIER"
                         '4' -> "o-TXBot-Bridge-2.3.107.zip"
-                        '3' -> "o-TXBot-Bridge-2.3.108.zip"
                         '2' -> "g-the-compromise-of-emudhra-"
                         '1' -> "v1.5.4-0908...v1.5.4-downgrade-"
                         else -> null

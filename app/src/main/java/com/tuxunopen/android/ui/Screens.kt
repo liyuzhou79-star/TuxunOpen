@@ -3640,6 +3640,8 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         var showAllResults by rememberSaveableFalseStateEntry(query, categoryFilter, sortMode)
+        // search-download-page-missing (v10.307.0)
+        var confirmDownloadPage by rememberFalseStateEntry()
         // Perf (v6.37.0): take(30) copied on every
         // recomposition; cache it on its inputs.
         val shownResults = rememberEntry(sortedResults, showAllResults) {
@@ -3660,6 +3662,38 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 out
                 }
             }
+        }
+        // search-download-page-missing (v10.307.0):
+        // the same missing test as favorites bulk
+        // download (in-store, not installed), plus
+        // not already downloading/queued/verifying/
+        // ready, over the shown page only.
+        val pageMissing = rememberEntry(
+            shownResults, state.installedTick,
+            state.downloads,
+        ) {
+            val out = arrayListEntry<CatalogApp>(
+                shownResults.sizeEntry()
+            )
+            for (app in shownResults) {
+                val dl = state.downloads[app.id]
+                if (!app.isExternal &&
+                    state.installedEntry(app) == null &&
+                    (dl == null ||
+                        dl == SharedDownloadIdle ||
+                        dl is DownloadState.Failed)
+                ) {
+                    out.addEntry(app)
+                }
+            }
+            out
+        }
+        val pageMissingBytes = rememberEntry(pageMissing) {
+            var total = 0L
+            for (app in pageMissing) {
+                total += app.apkSize
+            }
+            total
         }
         // "Did you mean" for typo'd queries with no/weak hits.
         val suggestions = rememberEntry(results, query, state.apps) {
@@ -3797,6 +3831,60 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 }
             }
         }
+        // search-download-page-missing (v10.307.0)
+        if (confirmDownloadPage) {
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    confirmDownloadPage = false
+                },
+                title = {
+                    AppPlainTextEntry("下载这一页没装的？")
+                },
+                text = {
+                    AppPlainTextEntry(
+                        "下载 " + pageMissing.sizeEntry() +
+                            " 个，总大小约 " +
+                            formatSizeEntry(pageMissingBytes) +
+                            "。已装的、外链的和正在下的" +
+                            "不动；展开全部后再点会包含" +
+                            "更多。下载走和逐个下载同一" +
+                            "条路，离线模式或流量计划" +
+                            "拦下的会在下载队列里写明" +
+                            "原因。"
+                    )
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            val targets = pageMissing
+                            for (app in targets) {
+                                state.downloadEntry(app)
+                            }
+                            savedFeedback =
+                                "已排队下载 " +
+                                    targets.sizeEntry() +
+                                    " 个，去「我的 → " +
+                                    "下载队列」看进度。"
+                            confirmDownloadPage = false
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            "下载 " +
+                                pageMissing.sizeEntry() +
+                                " 个"
+                        )
+                    }
+                },
+                dismissButton = {
+                    AppTextButtonEntry(
+                        onClick = {
+                            confirmDownloadPage = false
+                        },
+                    ) { AppPlainTextEntry("先不") }
+                }
+            )
+        }
         // search-pull-refresh (v10.265.0):
         // pull down on the search results to
         // refresh the catalog, same action
@@ -3888,6 +3976,24 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         } else {
             AppPageList(state = searchListState) {
+                if (conditionMeaningful &&
+                    pageMissing.isNotEmptyEntry()
+                ) {
+                    itemEntry(key = "search-download-page-missing", contentType = "search-download-page-missing") {
+                        AppButtonEntry(
+                            onClick = {
+                                confirmDownloadPage = true
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry(
+                                "下载这一页没装的（" +
+                                    pageMissing.sizeEntry() +
+                                    "）"
+                            )
+                        }
+                    }
+                }
                 if (results.sizeEntry() > 30) {
                     itemEntry(key = "search-expand-top", contentType = "search-expand-top") {
                         AppTextButtonEntry(

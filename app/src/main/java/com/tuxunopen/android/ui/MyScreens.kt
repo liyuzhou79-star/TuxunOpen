@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.307.0 · 7029" to "搜索结果能一次下载这一页没装的，先确认个数和总大小，已装和外链不动。",
     "v10.306.0 · 6802" to "我的收藏能只看还没装的，和汇总里还没装的个数同一个口径，搜索分组标签排序都能一起用。",
     "v10.305.0 · 6802" to "详情页已装时能直接卸载这个 App，不用绕去已装清单。",
     "v10.304.0 · 6802" to "有新版时「更新」旁也能打开已装的旧版，不用先更新。",
