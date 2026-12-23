@@ -3239,6 +3239,73 @@ internal fun batchTagFeedbackText(
 }
 
 /**
+ * saved-search-rename (v10.336.0):
+ * dialog / feedback / duplicate text
+ * for renaming one saved search from
+ * the manager dialog. Built here, not
+ * in dialog or click lambdas (R8
+ * outlined lambda string building
+ * into an unconditional cycle in
+ * v10.313.0). The summary is the
+ * store's own condition summary, the
+ * feedback name is the persisted name
+ * (40-char cap applied by the store).
+ */
+internal fun savedSearchRenameDialogText(
+    oldName: String,
+    summary: String,
+    pinned: Boolean,
+    useCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("现在叫「")
+    sb.appendEntry(oldName)
+    sb.appendEntry("」，条件是：")
+    sb.appendEntry(summary)
+    sb.appendEntry("。改名只换名字，")
+    sb.appendEntry("关键词、分类、置顶和")
+    sb.appendEntry("用过次数都不动。")
+    if (pinned) {
+        sb.appendEntry("这一条是置顶的，")
+        sb.appendEntry("改完还排在前面。")
+    }
+    if (useCount > 0) {
+        sb.appendEntry("已经用过 ")
+        sb.appendEntry(useCount)
+        sb.appendEntry(" 次，次数留着。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun savedSearchRenameFeedbackText(
+    name: String,
+    changed: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (changed) {
+        sb.appendEntry("已改名为「")
+        sb.appendEntry(name)
+        sb.appendEntry("」，条件、置顶和")
+        sb.appendEntry("用过次数都没动。")
+    } else {
+        sb.appendEntry("名字没变，还是「")
+        sb.appendEntry(name)
+        sb.appendEntry("」。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun savedSearchRenameDuplicateText(
+    name: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已经有保存的搜索叫「")
+    sb.appendEntry(name)
+    sb.appendEntry("」了，换个名字。")
+    return sb.toStringEntry()
+}
+
+/**
  * batch-group-move (v10.331.0): button /
  * dialog / row / feedback text for
  * putting picked apps into one favorite

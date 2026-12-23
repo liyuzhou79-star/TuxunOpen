@@ -3797,6 +3797,14 @@ internal inline fun SavedSearches.markUsedSavedSearchesEntry(
 internal inline fun SavedSearches.deleteSavedSearchesEntry(context: Context, id: String): Boolean =
     delete(context = context, id = id)
 
+// saved-search-rename (v10.336.0): plain
+// (non-inline) entry, zero new inline.
+internal fun SavedSearches.renameSavedSearchesEntry(
+    context: Context,
+    id: String,
+    name: String,
+): SavedSearch? = rename(context, id, name)
+
 internal inline fun SavedSearches.mergeImportedSavedSearchesEntry(
         context: Context,
         imported: List<SavedSearch>,

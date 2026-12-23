@@ -53,6 +53,7 @@ import com.tuxunopen.android.data.markAllReadNotificationInboxStoreEntry
 import com.tuxunopen.android.data.markReadNotificationInboxStoreEntry
 import com.tuxunopen.android.data.setReadNotificationInboxStoreEntry
 import com.tuxunopen.android.data.markUsedSavedSearchesEntry
+import com.tuxunopen.android.data.renameSavedSearchesEntry
 import com.tuxunopen.android.data.mergeUpdateSubscriptionStoreEntry
 import com.tuxunopen.android.data.moveAppFavoriteGroupsEntry
 import com.tuxunopen.android.data.pauseAllDownloaderEntry
@@ -663,6 +664,24 @@ internal class StoreState(private val context: Context, private val scope: Corou
         SavedSearches.togglePinSavedSearchesEntry(context, id)
         refreshSavedSearches()
         hapticsTickEntry()
+    }
+
+    // saved-search-rename (v10.336.0): only
+    // the name changes; the store copy keeps
+    // condition, pin, use count and order.
+    // Null when the entry is already gone,
+    // plain words thrown on a blank name.
+    internal fun renameSavedSearch(
+        id: String,
+        name: String,
+    ): SavedSearch? {
+        val renamed =
+            SavedSearches.renameSavedSearchesEntry(
+                context, id, name
+            )
+        refreshSavedSearches()
+        hapticsTickEntry()
+        return renamed
     }
 
     internal fun deleteSavedSearch(id: String) {
@@ -3191,6 +3210,13 @@ internal inline fun StoreState.deleteInboxEntry(entry: InboxEntry) =
 
 internal inline fun StoreState.deleteSavedSearchEntry(id: String) =
     deleteSavedSearch(id)
+
+// saved-search-rename (v10.336.0): plain
+// (non-inline) entry, zero new inline.
+internal fun StoreState.renameSavedSearchEntry(
+    id: String,
+    name: String,
+): SavedSearch? = renameSavedSearch(id, name)
 
 internal inline fun StoreState.dismissDownloadEntry(app: CatalogApp) =
     dismissDownload(app)

@@ -26,6 +26,9 @@ import com.tuxunopen.android.data.ignoreAllUpdatesConfirmButtonText
 import com.tuxunopen.android.data.restoreIgnoredButtonText
 import com.tuxunopen.android.data.restoreIgnoredConfirmText
 import com.tuxunopen.android.data.restoreIgnoredConfirmButtonText
+import com.tuxunopen.android.data.savedSearchRenameDialogText
+import com.tuxunopen.android.data.savedSearchRenameFeedbackText
+import com.tuxunopen.android.data.savedSearchRenameDuplicateText
 import com.tuxunopen.android.data.showEntry
 
 import com.tuxunopen.android.data.searchSearchMatchEntry
@@ -3349,6 +3352,14 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var savedFeedback by rememberEntry {
             mutableStateEntry<String?>(null)
         }
+        // saved-search-rename (v10.336.0)
+        var renameSavedTarget by rememberEntry {
+            mutableStateEntry<SavedSearch?>(null)
+        }
+        var renameSavedText by rememberEmptyStringStateEntry()
+        var renameSavedError by rememberEntry {
+            mutableStateEntry<String?>(null)
+        }
         val anyFilter = categoryFilter != null
         fun applySavedSearch(saved: SavedSearch) {
             query = saved.query
@@ -3632,6 +3643,12 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         )
                                     }
                                     AppTextButtonEntry( onClick = {
+                                        renameSavedTarget = saved
+                                        renameSavedText = saved.name
+                                        renameSavedError = null
+                                        hapticsTickEntry()
+                                    }) { AppPlainTextEntry("改名") }
+                                    AppTextButtonEntry( onClick = {
                                         state.deleteSavedSearchEntry(
                                             saved.id
                                         )
@@ -3647,6 +3664,133 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 confirmButton = {
                     AppTextButtonEntry( onClick = { showSavedManager = false }) {
                         AppPlainTextEntry("完成")
+                    }
+                }
+            )
+        }
+        val renameSaved = renameSavedTarget
+        if (renameSaved != null) {
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    renameSavedTarget = null
+                    renameSavedError = null
+                },
+                title = {
+                    AppPlainTextEntry("给保存的搜索改名")
+                },
+                text = {
+                    AppColumnEntry(
+                        modifier = Modifier.verticalScrollWithScrollbarEntry(),
+                    ) {
+                        AppBodyTextEntry(
+                            savedSearchRenameDialogText(
+                                renameSaved.name,
+                                renameSaved.summary(),
+                                renameSaved.pinned,
+                                renameSaved.useCount,
+                            )
+                        )
+                        SpacerH10Entry()
+                        AppOutlinedTextFieldEntry(
+                            value = renameSavedText,
+                            onValueChange = {
+                                renameSavedText =
+                                    it.takeEntry(100)
+                                renameSavedError = null
+                            },
+                            placeholder = {
+                                AppPlainTextEntry(
+                                    "新名字，最多 40 个字"
+                                )
+                            },
+                            singleLine = true,
+                            shape = appLargeShapeEntry(),
+                            modifier = SharedFillMaxWidth
+                        )
+                        AppFadeVisibilityEntry(
+                            renameSavedError != null
+                        ) {
+                            AppBodyTextEntry(
+                                renameSavedError ?: "",
+                                color = appErrorColorEntry(),
+                                modifier = SharedPaddingTop8
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            val capped = renameSavedText
+                                .trimEntry().takeEntry(40)
+                            if (capped.isEmptyEntry()) {
+                                renameSavedError =
+                                    "名字不能为空，" +
+                                        "改个名字再保存。"
+                            } else if (capped ==
+                                renameSaved.name
+                            ) {
+                                savedFeedback =
+                                    savedSearchRenameFeedbackText(
+                                        renameSaved.name,
+                                        false,
+                                    )
+                                renameSavedTarget = null
+                                renameSavedError = null
+                            } else {
+                                var duplicate = false
+                                for (other in
+                                    state.savedSearches) {
+                                    if (other.id !=
+                                        renameSaved.id &&
+                                        other.name == capped
+                                    ) {
+                                        duplicate = true
+                                        break
+                                    }
+                                }
+                                if (duplicate) {
+                                    renameSavedError =
+                                        savedSearchRenameDuplicateText(
+                                            capped
+                                        )
+                                } else {
+                                    try {
+                                        val renamed = state
+                                            .renameSavedSearchEntry(
+                                                renameSaved.id,
+                                                capped,
+                                            )
+                                        savedFeedback =
+                                            if (renamed == null) {
+                                                "这条保存的搜索" +
+                                                    "已经不在了，" +
+                                                    "名字没改成。"
+                                            } else {
+                                                savedSearchRenameFeedbackText(
+                                                    renamed.name,
+                                                    true,
+                                                )
+                                            }
+                                        renameSavedTarget = null
+                                        renameSavedError = null
+                                    } catch (
+                                        e: IllegalArgumentException
+                                    ) {
+                                        renameSavedError =
+                                            e.messageEntry()
+                                    }
+                                }
+                            }
+                        },
+                    ) { AppPlainTextEntry("保存新名字") }
+                },
+                dismissButton = {
+                    AppTextButtonEntry( onClick = {
+                        renameSavedTarget = null
+                        renameSavedError = null
+                    }) {
+                        AppPlainTextEntry("取消")
                     }
                 }
             )
