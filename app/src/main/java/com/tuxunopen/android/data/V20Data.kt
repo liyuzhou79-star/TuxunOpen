@@ -6960,3 +6960,84 @@ internal fun detailCertCopiedText(): String {
     sb.appendEntry("签名指纹已复制")
     return sb.toStringEntry()
 }
+
+// batch-unsubscribe (v10.384.0)
+internal fun batchUnsubscribeButtonText(
+    selectedCount: Int,
+    onCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("批量关更新提醒（")
+    if (selectedCount <= 0) {
+        sb.appendEntry("先勾选）")
+    } else if (onCount <= 0) {
+        sb.appendEntry("都没开提醒）")
+    } else {
+        sb.appendEntry(onCount)
+        sb.appendEntry(" 个开着）")
+    }
+    return sb.toStringEntry()
+}
+internal fun batchUnsubscribeConfirmTitleText(
+    onCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("关掉这 ")
+    sb.appendEntry(onCount)
+    sb.appendEntry(" 个的更新提醒？")
+    return sb.toStringEntry()
+}
+internal fun batchUnsubscribeConfirmText(
+    selectedCount: Int,
+    onCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("勾选共 ")
+    sb.appendEntry(selectedCount)
+    sb.appendEntry(" 个，其中开着更新提醒的 ")
+    sb.appendEntry(onCount)
+    sb.appendEntry(" 个将一次全关")
+    if (selectedCount - onCount > 0) {
+        sb.appendEntry("；没开的 ")
+        sb.appendEntry(selectedCount - onCount)
+        sb.appendEntry(" 个不动")
+    }
+    sb.appendEntry("。关掉后不再单独提醒；")
+    sb.appendEntry("全局更新提醒开着时，")
+    sb.appendEntry("仍可能按全局提醒，")
+    sb.appendEntry("想彻底先不更新，")
+    sb.appendEntry("用旁边的「先不更新」。")
+    sb.appendEntry("收藏、标签、分组和勾选都不动。")
+    return sb.toStringEntry()
+}
+internal fun batchUnsubscribeConfirmButtonText(
+    onCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("关掉这 ")
+    sb.appendEntry(onCount)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+internal fun batchUnsubscribeFeedbackText(
+    removed: Int,
+    notOn: Int,
+): String {
+    val sb = StringBuilder()
+    if (removed <= 0) {
+        sb.appendEntry("勾选的都没开着更新提醒，")
+        sb.appendEntry("没有可关的。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已关掉 ")
+    sb.appendEntry(removed)
+    sb.appendEntry(" 个 App 的更新提醒，")
+    sb.appendEntry("不再单独提醒")
+    if (notOn > 0) {
+        sb.appendEntry("；原来就没开的 ")
+        sb.appendEntry(notOn)
+        sb.appendEntry(" 个没动")
+    }
+    sb.appendEntry("。勾选还留着。")
+    return sb.toStringEntry()
+}

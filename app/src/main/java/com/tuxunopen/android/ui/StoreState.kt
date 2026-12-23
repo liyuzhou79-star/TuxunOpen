@@ -517,6 +517,34 @@ internal class StoreState(private val context: Context, private val scope: Corou
     }
 
     /**
+     * batch-unsubscribe (v10.384.0): turn update
+     * reminders off for every picked app that
+     * has one on, in one persist; picks without
+     * a subscription stay untouched. Returns
+     * the real removed count.
+     */
+    internal fun unsubscribeApps(
+        apps: List<CatalogApp>,
+    ): Int {
+        val ids = linkedHashSetEntry<String>(
+            apps.sizeEntry() * 2 + 2
+        )
+        for (app in apps) {
+            if (app.id in subscriptions) {
+                ids.addEntry(app.id)
+            }
+        }
+        if (ids.isEmptyEntry()) return 0
+        val removed = UpdateSubscriptionStore
+            .removeMany(context, ids)
+        if (removed > 0) {
+            subscriptions = UpdateSubscriptionStore
+                .listUpdateSubscriptionStoreEntry(context)
+        }
+        return removed
+    }
+
+    /**
      * orphan-subscriptions (v10.342.0):
      * drop single-app subscriptions whose id
      * is not in [validSingleIds] and author

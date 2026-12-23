@@ -45,6 +45,11 @@ import com.tuxunopen.android.data.batchTagRowText
 import com.tuxunopen.android.data.batchTagFeedbackText
 import com.tuxunopen.android.data.batchSubscribeButtonText
 import com.tuxunopen.android.data.batchSubscribeFeedbackText
+import com.tuxunopen.android.data.batchUnsubscribeButtonText
+import com.tuxunopen.android.data.batchUnsubscribeConfirmTitleText
+import com.tuxunopen.android.data.batchUnsubscribeConfirmText
+import com.tuxunopen.android.data.batchUnsubscribeConfirmButtonText
+import com.tuxunopen.android.data.batchUnsubscribeFeedbackText
 import com.tuxunopen.android.data.batchIgnoreButtonText
 import com.tuxunopen.android.data.batchIgnoreDialogText
 import com.tuxunopen.android.data.batchIgnoreFeedbackText
@@ -158,6 +163,8 @@ internal fun BatchManageScreen(
     var showUnfavoriteConfirm by rememberFalseStateEntry()
     // batch-ignore (v10.345.0)
     var showIgnoreConfirm by rememberFalseStateEntry()
+    // batch-unsubscribe (v10.384.0)
+    var showUnsubscribeConfirm by rememberFalseStateEntry()
     // batch-group-move (v10.331.0)
     var showGroupMove by rememberFalseStateEntry()
     var groupNameText by rememberSaveableEmptyStringStateEntry()
@@ -324,6 +331,12 @@ internal fun BatchManageScreen(
             selectedNewSubscribeCount++
         }
     }
+    // batch-unsubscribe (v10.384.0): picked
+    // apps with reminders on, same selected
+    // list; on + not-on = picked total.
+    val selectedOnSubscribeCount =
+        selected.sizeEntry() -
+            selectedNewSubscribeCount
     // batch-ignore (v10.345.0): picked apps
     // with an in-store update not yet
     // ignored, from the same
@@ -762,6 +775,38 @@ internal fun BatchManageScreen(
                                     batchSubscribeButtonText(
                                         selected.sizeEntry(),
                                         selectedNewSubscribeCount,
+                                    )
+                                )
+                            }
+                            // batch-unsubscribe
+                            // (v10.384.0): turn
+                            // update reminders off
+                            // for every picked app
+                            // that has one on,
+                            // after a confirm with
+                            // counts; not-on picks
+                            // stay untouched and
+                            // the selection is
+                            // kept.
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    showUnsubscribeConfirm =
+                                        true
+                                    hapticsTickEntry()
+                                },
+                                enabled =
+                                    selectedOnSubscribeCount > 0,
+                                borderEnabled =
+                                    selectedOnSubscribeCount > 0,
+                            ) {
+                                AppIconEntry(
+                                    IconNotificationsOff
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    batchUnsubscribeButtonText(
+                                        selected.sizeEntry(),
+                                        selectedOnSubscribeCount,
                                     )
                                 )
                             }
@@ -1323,6 +1368,64 @@ internal fun BatchManageScreen(
                 AppTextButtonEntry(
                     onClick = {
                         showIgnoreConfirm = false
+                    },
+                ) { AppPlainTextEntry("先留着") }
+            }
+        )
+    }
+
+    // batch-unsubscribe (v10.384.0): confirm
+    // counts before turning reminders off;
+    // only picks still subscribed at confirm
+    // time are removed in one persist, the
+    // selection is kept.
+    if (showUnsubscribeConfirm) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                showUnsubscribeConfirm = false
+            },
+            title = {
+                AppPlainTextEntry(
+                    batchUnsubscribeConfirmTitleText(
+                        selectedOnSubscribeCount
+                    )
+                )
+            },
+            text = {
+                AppPlainTextEntry(
+                    batchUnsubscribeConfirmText(
+                        selected.sizeEntry(),
+                        selectedOnSubscribeCount,
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val removedCount =
+                            state.unsubscribeApps(
+                                selected,
+                            )
+                        feedback =
+                            batchUnsubscribeFeedbackText(
+                                removedCount,
+                                selected.sizeEntry() -
+                                    selectedOnSubscribeCount,
+                            )
+                        showUnsubscribeConfirm = false
+                    },
+                ) {
+                    AppPlainTextEntry(
+                        batchUnsubscribeConfirmButtonText(
+                            selectedOnSubscribeCount
+                        )
+                    )
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        showUnsubscribeConfirm = false
                     },
                 ) { AppPlainTextEntry("先留着") }
             }

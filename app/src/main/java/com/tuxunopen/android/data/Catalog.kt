@@ -17968,6 +17968,32 @@ internal object UpdateSubscriptionStore {
         return cur.sizeEntry() - before
     }
 
+    /**
+     * batch-unsubscribe (v10.384.0): drop many
+     * subscriptions in one persist; only ids
+     * actually subscribed count, returns how
+     * many were removed. Others untouched.
+     */
+    internal fun removeMany(
+        context: Context,
+        ids: Collection<String>,
+    ): Int {
+        val cur = entries(context)
+        if (cur.isEmptyEntry()) return 0
+        val drop = linkedHashSetEntry<String>(
+            (ids.sizeEntry() * 2).coerceAtMostEntry(512)
+        )
+        var scanned = 0
+        for (id in ids) {
+            if (++scanned > 10000) break
+            val clean = id.trimEntry()
+            if (clean in cur) drop.addEntry(clean)
+        }
+        if (drop.isEmptyEntry()) return 0
+        persist(context, cur - drop)
+        return drop.sizeEntry()
+    }
+
     /** Replace the whole set; surviving ids keep their timestamps. */
     fun replace(context: Context, ids: Collection<String>): Set<String> {
         val cur = entries(context)
