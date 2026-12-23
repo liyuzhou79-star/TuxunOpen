@@ -24,6 +24,9 @@ import com.tuxunopen.android.data.starredReposGitHubAuthEntry
 import com.tuxunopen.android.data.tokenGitHubAuthEntry
 import com.tuxunopen.android.data.starredSummaryText
 import com.tuxunopen.android.data.starredRowStatusText
+import com.tuxunopen.android.data.starredUnmatchedHeadText
+import com.tuxunopen.android.data.starredUnmatchedNoteText
+import com.tuxunopen.android.data.emptyListEntry
 
 import com.tuxunopen.android.data.delayEntry
 
@@ -61,6 +64,7 @@ import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.substringEntry
 import com.tuxunopen.android.data.indexOfEntry
 import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.isNotBlankEntry
 import kotlinx.coroutines.Job
 
@@ -125,7 +129,13 @@ internal fun GitHubScreen(
     var busy by rememberFalseStateEntry()
     var message by rememberNullState<String>()
     var starredApps by rememberEntry { mutableStateEntry<List<CatalogApp>?>(null) }
-    var unmatchedCount by rememberZeroIntStateEntry()
+    // starred-unmatched-list (v10.352.0):
+    // starred repos with no catalog entry,
+    // in starred order; the count shown
+    // anywhere is this list's size.
+    var unmatchedRepos by rememberEntry {
+        mutableStateEntry<List<String>>(emptyListEntry())
+    }
     var pollJob by rememberNullState<Job>()
 
     fun stopPolling() {
@@ -155,19 +165,19 @@ internal fun GitHubScreen(
                     // matching.
                     val byRepo = repoIndexFor(appsSnapshot)
                     val matched = arrayListEntry<CatalogApp>(repos.sizeEntry())
-                    var unmatched = 0
+                    val unmatched = arrayListEntry<String>()
                     for (repo in repos) {
                         val app = byRepo[repo]
                         if (app != null) {
                             matched.addEntry(app)
                         } else {
-                            unmatched++
+                            unmatched.addEntry(repo)
                         }
                     }
                     matched to unmatched
                 }
                 starredApps = matchPair.firstEntry()
-                unmatchedCount = matchPair.secondEntry()
+                unmatchedRepos = matchPair.secondEntry()
                 message = null
             } catch (e: GitHubAuth.HttpError) {
                 if (e.code == 401) {
@@ -175,6 +185,7 @@ internal fun GitHubScreen(
                     signedIn = false
                     user = null
                     starredApps = null
+                    unmatchedRepos = emptyListEntry()
                     message = "登录过期了，请重新登录"
                 } else {
                     message = "星标名单没拉下来（${e.code}），点重试"
@@ -206,6 +217,7 @@ internal fun GitHubScreen(
                     signedIn = false
                     user = null
                     starredApps = null
+                    unmatchedRepos = emptyListEntry()
                     message = "登录过期了，请重新登录"
                 }
             } catch (_: Exception) {
@@ -426,7 +438,7 @@ internal fun GitHubScreen(
                         ) {
                             AppPlainTextEntry("重试拉星标名单")
                         }
-                        shelf.isEmptyEntry() && unmatchedCount == 0 -> AppLargeTextEntry(
+                        shelf.isEmptyEntry() && unmatchedRepos.isEmptyEntry() -> AppLargeTextEntry(
                             "还没星标过店里的 App。去任意 App 的" +
                                 "详情页点「给它点星标」。",
                             color = appOnSurfaceVariantColorEntry()
@@ -595,13 +607,63 @@ internal fun GitHubScreen(
                                     }
                                 }
                             }
-                            if (unmatchedCount > 0) {
+                            // starred-unmatched-list
+                            // (v10.352.0): starred but
+                            // not collected here; rows
+                            // only open the GitHub repo
+                            // page, never an in-store
+                            // download. First twenty
+                            // shown, header total from
+                            // the same list.
+                            if (unmatchedRepos.isNotEmptyEntry()) {
+                                val unmatchedShown =
+                                    if (unmatchedRepos.sizeEntry() > 20) {
+                                        20
+                                    } else {
+                                        unmatchedRepos.sizeEntry()
+                                    }
+                                SectionTitleEntry(
+                                    starredUnmatchedHeadText(
+                                        unmatchedRepos.sizeEntry(),
+                                        unmatchedShown,
+                                    )
+                                )
                                 AppBodyTextEntry(
-                                    "还有 $unmatchedCount 个星标的" +
-                                        "项目不在本店目录里，这里" +
-                                        "就不列了。",
+                                    starredUnmatchedNoteText(),
                                     color = appOnSurfaceVariantColorEntry()
                                 )
+                                GroupCard {
+                                    var unmatchedIndex = 0
+                                    while (unmatchedIndex < unmatchedShown) {
+                                        val repoName =
+                                            unmatchedRepos[unmatchedIndex]
+                                        AppCenterRowEntry(
+                                            modifier = SharedFillMaxWidth
+                                                .clickableEntry(
+                                                    role = SharedRoleButton,
+                                                ) {
+                                                    context.safeOpenUrlEntry(
+                                                        "https://github.com/" +
+                                                            repoName
+                                                    )
+                                                }
+                                                .thenEntry(SharedPaddingH16V10),
+                                        ) {
+                                            AppDescribedIconEntry(
+                                                IconStar,
+                                                contentDescription = "已星标",
+                                                tint = appPrimaryColorEntry()
+                                            )
+                                            SpacerW12Entry()
+                                            AppTitleSemiBoldTextEntry(
+                                                repoName,
+                                                modifier =
+                                                    sharedWeightEntry(1f)
+                                            )
+                                        }
+                                        unmatchedIndex++
+                                    }
+                                }
                             }
                         }
                     }
@@ -618,7 +680,7 @@ internal fun GitHubScreen(
                             signedIn = false
                             user = null
                             starredApps = null
-                            unmatchedCount = 0
+                            unmatchedRepos = emptyListEntry()
                             message = "已退出登录，本机令牌已删除"
                         },
                         modifier = SharedFillMaxWidth,

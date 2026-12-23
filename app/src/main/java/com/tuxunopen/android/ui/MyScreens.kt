@@ -251,6 +251,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.352.0 · 7103" to "GitHub 星标里不在本店目录的项目也列出来，点一下去 GitHub 看，不再只报个数。",
     "v10.351.0 · 7103" to "通知中心下载通知能直接去安装、打开或重新下载，不用点进详情。",
     "v10.350.0 · 7069" to "应用对比选 App 时收藏和最近看过的直接摆在上面选，不用逐个搜名字。",
     "v10.349.0 · 7069" to "通知中心更新通知能直接更新，不用点进详情，已忽略和外链的不催。",

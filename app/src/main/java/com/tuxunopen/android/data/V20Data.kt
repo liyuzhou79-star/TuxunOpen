@@ -2864,6 +2864,43 @@ internal fun inboxDownloadFeedbackText(
 }
 
 /**
+ * starred-unmatched-list (v10.352.0):
+ * header and note words for starred
+ * repos that are not in this catalog.
+ * Built here, not in the UI lambda
+ * (R8 outlined lambda string building
+ * into an unconditional cycle in
+ * v10.313.0). The header total and
+ * the shown count come from the same
+ * unmatched list; capped lists say so.
+ * These projects are not collected
+ * here and cannot be downloaded
+ * in-store; rows only open GitHub.
+ */
+internal fun starredUnmatchedHeadText(
+    total: Int,
+    shown: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("不在本店目录里的星标 · ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个")
+    if (shown < total) {
+        sb.appendEntry("（先列前 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" 个）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun starredUnmatchedNoteText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这些是你星标过、但本店还没收录的项目，")
+    sb.appendEntry("店里下不了；点一行去 GitHub 看这个仓库。")
+    return sb.toStringEntry()
+}
+
+/**
  * compare-quick-pick (v10.350.0):
  * header and row-meta words for the
  * compare picker's favorites /
