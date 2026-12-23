@@ -4420,6 +4420,37 @@ internal fun UpdatesScreen(
                                 )
                                 val batchUpdates =
                                     inStoreUpdates
+                                // updates-small-only
+                                // (v10.295.0): in-store
+                                // updates of 50MB or less,
+                                // same list the batch
+                                // button uses; external
+                                // updates never enter.
+                                val smallUpdates =
+                                    rememberEntry(
+                                        inStoreUpdates
+                                    ) {
+                                        val out =
+                                            arrayListEntry<CatalogApp>(
+                                                inStoreUpdates
+                                                    .sizeEntry()
+                                            )
+                                        for (app in
+                                            inStoreUpdates) {
+                                            if (app.apkSize <=
+                                                50L * 1024L *
+                                                1024L
+                                            ) {
+                                                out.addEntry(app)
+                                            }
+                                        }
+                                        out
+                                    }
+                                var smallUpdateBytes = 0L
+                                for (app in smallUpdates) {
+                                    smallUpdateBytes +=
+                                        app.apkSize
+                                }
                                 if (batchUpdates
                                         .isNotEmptyEntry()
                                 ) {
@@ -4442,6 +4473,47 @@ internal fun UpdatesScreen(
                                                 " 个）"
                                         )
                                     }
+                                }
+                                if (smallUpdates
+                                        .isNotEmptyEntry() &&
+                                    smallUpdates.sizeEntry() <
+                                    batchUpdates.sizeEntry()
+                                ) {
+                                    AppSpacer(
+                                        SharedHeight12
+                                    )
+                                    AppOutlinedButtonFullEntry(
+                                        onClick = {
+                                            smallUpdates
+                                                .forEachEntry {
+                                                    state
+                                                        .download(it)
+                                                }
+                                            hapticsTickEntry()
+                                        },
+                                        modifier =
+                                            SharedFillMaxWidthHeightInMin52,
+                                    ) {
+                                        AppPlainTextEntry(
+                                            "只更新小包（50MB 以内 " +
+                                                smallUpdates
+                                                    .sizeEntry() +
+                                                " 个，共 " +
+                                                formatSizeEntry(
+                                                    smallUpdateBytes
+                                                ) +
+                                                "）"
+                                        )
+                                    }
+                                    AppSmallTextEntry(
+                                        text = "大包先留着，" +
+                                            "连上 Wi-Fi 再点" +
+                                            "全部更新。",
+                                        color =
+                                            appOnSurfaceVariantColorEntry(),
+                                        modifier =
+                                            SharedPaddingStart8Top4
+                                    )
                                 }
                                 if (updates
                                         .isNotEmptyEntry()

@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.295.0 · 6532" to "更新页能只更新 50MB 以内的小包，大包留到 Wi-Fi，全部更新口径不变。",
     "v10.294.0 · 6532" to "已装清单能按占空间、名称或有新版优先排序，默认占空间顺序不变，汇总与批量口径不变。",
     "v10.293.0 · 6532" to "关于页版本历程能按版本号或改动关键词搜，找到几条写清楚，清空回到默认五条。",
     "v10.292.0 · 6495" to "许可证说明里每种许可证能展开看它有哪些 App，按星标从高到低先看十五个，点行进详情。",
