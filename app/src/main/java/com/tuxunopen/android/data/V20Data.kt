@@ -3448,6 +3448,47 @@ internal fun tagRenameFeedbackText(
 }
 
 /**
+ * category-subscribe-chip (v10.339.0):
+ * chip / feedback text for subscribing
+ * to the category being browsed, right
+ * on its header card. Built here, not
+ * in chip or click lambdas (R8 outlined
+ * lambda string building into an
+ * unconditional cycle in v10.313.0).
+ * Feedback wording matches the
+ * subscription-manage category rows:
+ * both entries flip the same store.
+ */
+internal fun categorySubscribeChipText(
+    subscribed: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (subscribed) {
+        sb.appendEntry("已订阅本分类")
+    } else {
+        sb.appendEntry("订阅本分类")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun categorySubscribeFeedbackText(
+    category: String,
+    subscribed: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (subscribed) {
+        sb.appendEntry("已订阅分类「")
+        sb.appendEntry(category)
+        sb.appendEntry("」，有新收录就提醒你。")
+    } else {
+        sb.appendEntry("已取消订阅分类「")
+        sb.appendEntry(category)
+        sb.appendEntry("」。")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * batch-group-move (v10.331.0): button /
  * dialog / row / feedback text for
  * putting picked apps into one favorite

@@ -29,6 +29,9 @@ import com.tuxunopen.android.data.restoreIgnoredConfirmButtonText
 import com.tuxunopen.android.data.savedSearchRenameDialogText
 import com.tuxunopen.android.data.savedSearchRenameFeedbackText
 import com.tuxunopen.android.data.savedSearchRenameDuplicateText
+import com.tuxunopen.android.data.CatalogSubscriptionKind
+import com.tuxunopen.android.data.categorySubscribeChipText
+import com.tuxunopen.android.data.categorySubscribeFeedbackText
 import com.tuxunopen.android.data.showEntry
 
 import com.tuxunopen.android.data.searchSearchMatchEntry
@@ -3042,6 +3045,11 @@ private fun CategoryHeaderStats(
     var lastCatRandomId by rememberSaveableEntry(category) {
         mutableStateEntry<String?>(null)
     }
+    // category-subscribe-chip (v10.339.0):
+    // subscribe feedback for this category
+    // only; keyed remember clears it when
+    // the category chip switches.
+    var catSubFeedback by rememberNullState<String>(category)
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     // Slim (v6.5.0): two uncached counts called installed()
@@ -3151,6 +3159,47 @@ private fun CategoryHeaderStats(
                         }
                     )
                 }
+                // category-subscribe-chip (v10.339.0)
+                if (category != "全部") {
+                    val catSubscribed =
+                        state.isCatalogSubscribedEntry(
+                            CatalogSubscriptionKind.CATEGORY,
+                            category,
+                        )
+                    AppFilterChipEntry(
+                        selected = catSubscribed,
+                        onClick = {
+                            val nowOn = state
+                                .toggleCatalogSubscriptionEntry(
+                                    CatalogSubscriptionKind
+                                        .CATEGORY,
+                                    category,
+                                )
+                            catSubFeedback =
+                                categorySubscribeFeedbackText(
+                                    category, nowOn,
+                                )
+                            hapticsTickEntry()
+                        },
+                        label = {
+                            AppPlainTextEntry(
+                                categorySubscribeChipText(
+                                    catSubscribed,
+                                )
+                            )
+                        }, border = appFilterChipBorderEntry(
+                            true, catSubscribed,
+                        )
+                    )
+                }
+            }
+            // category-subscribe-chip (v10.339.0)
+            if (catSubFeedback != null) {
+                SpacerH6Entry()
+                AppBodyTextEntry(
+                    catSubFeedback ?: "",
+                    color = appOnPrimaryContainerColorEntry()
+                )
             }
         }
     }
