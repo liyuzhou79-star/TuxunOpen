@@ -246,6 +246,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.344.0 · 7069" to "详情页信息卡能看链接状态，目录检查发现的问题点下载之前就写清。",
     "v10.343.0 · 7069" to "紧急修复：升级后目录数不再被旧缓存压住，官方源拉不到自动换镜像，手动刷新必有回音，我的页签去掉通知数字。",
     "v10.342.0 · 7069" to "订阅管理能一次清掉失效订阅，目录里找不到的单应用和作者订阅清掉、还在的一个不动。",
     "v10.341.0 · 7069" to "下载队列汇总卡能看整队进度和约还要多久，已下还剩多少一条看清。",

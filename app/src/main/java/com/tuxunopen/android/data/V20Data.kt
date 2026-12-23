@@ -3577,6 +3577,102 @@ internal fun orphanSubFeedbackText(
 }
 
 /**
+ * detail-link-health (v10.344.0):
+ * plain-words line for the catalog
+ * link-check flags on the detail info
+ * card. Built here, not in the UI
+ * lambda (R8 outlined lambda string
+ * building into an unconditional cycle
+ * in v10.313.0). Fixed order, deduped;
+ * unknown flags never invent a fault.
+ * Honest: last catalog check, may have
+ * recovered since.
+ */
+internal fun detailLinkHealthHas(
+    flags: List<String>,
+    name: String,
+): Boolean {
+    for (flag in flags) {
+        if (flag == name) return true
+    }
+    return false
+}
+
+internal fun detailLinkHealthText(
+    flags: List<String>,
+): String {
+    val sb = StringBuilder()
+    var shown = 0
+    if (detailLinkHealthHas(
+            flags, "missing-download-link"
+        )
+    ) {
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry("下载链接没了")
+        shown++
+    }
+    if (detailLinkHealthHas(
+            flags, "dead-download-link"
+        )
+    ) {
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry("下载链接已经打不开了")
+        shown++
+    }
+    if (detailLinkHealthHas(
+            flags, "missing-source-link"
+        )
+    ) {
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry("官方页面链接没了")
+        shown++
+    }
+    if (detailLinkHealthHas(
+            flags, "dead-source-link"
+        )
+    ) {
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry("官方页面链接已经打不开了")
+        shown++
+    }
+    if (detailLinkHealthHas(flags, "dead-icon-link")) {
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry("图标链接坏了")
+        shown++
+    }
+    if (detailLinkHealthHas(
+            flags, "dead-screenshot-link"
+        )
+    ) {
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry("截图链接坏了")
+        shown++
+    }
+    if (detailLinkHealthHas(flags, "bad-screenshot")) {
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry("截图看着不对劲")
+        shown++
+    }
+    if (detailLinkHealthHas(flags, "apk-size-zero")) {
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry("安装包大小记的是 0")
+        shown++
+    }
+    if (detailLinkHealthHas(flags, "apk-size-huge")) {
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry("安装包特别大，下载会比较久")
+        shown++
+    }
+    if (shown == 0) {
+        sb.appendEntry("目录检查发现链接问题，")
+        sb.appendEntry("具体哪项没记清")
+    }
+    sb.appendEntry("（目录上次检查的结果，")
+    sb.appendEntry("现在可能已经恢复）")
+    return sb.toStringEntry()
+}
+
+/**
  * queue-eta (v10.341.0):
  * whole-queue progress line for the
  * download queue summary card. Built

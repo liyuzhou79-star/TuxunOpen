@@ -24,6 +24,7 @@ import com.tuxunopen.android.data.detailGroupButtonText
 import com.tuxunopen.android.data.detailGroupDialogText
 import com.tuxunopen.android.data.detailGroupRowText
 import com.tuxunopen.android.data.detailGroupFeedbackText
+import com.tuxunopen.android.data.detailLinkHealthText
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
@@ -799,6 +800,28 @@ internal fun DetailScreen(
                             "本店只从作者自己的官方渠道拿包，不从第三方网站转存，" +
                             "这样能保证包没被别人动过手脚。"
                     )
+                    // detail-link-health (v10.344.0):
+                    // catalog link-check flags were
+                    // never shown; say them in plain
+                    // words before download is tapped.
+                    // No flags, no row.
+                    if (app.healthFlags.isNotEmptyEntry()) {
+                        HelpRowEntry(
+                            label = "链接状态",
+                            value = detailLinkHealthText(
+                                app.healthFlags
+                            ),
+                            helpTitle = "链接状态是什么？",
+                            helpBody = "商店每天检查目录时会"
+                                + "顺手看一遍每个 App 的链接，"
+                                + "这行就是上次检查发现的问题。"
+                                + "现在可能已经恢复了，所以下载"
+                                + "按钮照旧能点：店内 App 还是"
+                                + "从官方链接下，外链还是去官方"
+                                + "页。要是真下不成，下载队列里"
+                                + "会写清原因。"
+                        )
+                    }
                     SpacerH6Entry()
                     val linkContext =
                         appContextEntry()
