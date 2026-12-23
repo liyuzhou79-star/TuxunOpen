@@ -23,6 +23,10 @@ import com.tuxunopen.android.data.categoryDownloadQueuedText
 import com.tuxunopen.android.data.ignoreAllUpdatesButtonText
 import com.tuxunopen.android.data.ignoreAllUpdatesConfirmText
 import com.tuxunopen.android.data.ignoreAllUpdatesConfirmButtonText
+import com.tuxunopen.android.data.updatesAllButtonText
+import com.tuxunopen.android.data.updatesAllConfirmText
+import com.tuxunopen.android.data.updatesAllConfirmButtonText
+import com.tuxunopen.android.data.updatesAllQueuedText
 import com.tuxunopen.android.data.restoreIgnoredButtonText
 import com.tuxunopen.android.data.restoreIgnoredConfirmText
 import com.tuxunopen.android.data.restoreIgnoredConfirmButtonText
@@ -4770,6 +4774,13 @@ internal fun UpdatesScreen(
             rememberFalseStateEntry()
         var confirmRestoreIgnored by
             rememberFalseStateEntry()
+        // updates-all-confirm (v10.363.0)
+        var confirmAllUpdates by
+            rememberFalseStateEntry()
+        var confirmSmallUpdates by
+            rememberFalseStateEntry()
+        var updatesQueuedFeedback by
+            rememberNullState<String>()
         // updates-pull-refresh (v10.263.0):
         // pull down on the updates list to
         // re-detect installed versions and
@@ -4953,6 +4964,155 @@ internal fun UpdatesScreen(
                 out
                 }
             }
+        }
+        // updates-all-confirm (v10.363.0):
+        // one pass splits in-store updates
+        // into target (idle/none/failed,
+        // same pending test as 347) and
+        // active (queued/downloading/
+        // verifying/ready). Button counts,
+        // confirm words and the queue loop
+        // share the same target set;
+        // external and ignored never enter.
+        val updatesAllBuckets = rememberEntry(
+            inStoreUpdates, state.downloads,
+        ) {
+            val target =
+                arrayListEntry<CatalogApp>(
+                    inStoreUpdates.sizeEntry()
+                )
+            var active = 0
+            var bytes = 0L
+            for (app in inStoreUpdates) {
+                val dl = state.downloads[app.id]
+                if (dl == null ||
+                    dl == SharedDownloadIdle ||
+                    dl is DownloadState.Failed
+                ) {
+                    target.addEntry(app)
+                    bytes += app.apkSize
+                } else {
+                    active++
+                }
+            }
+            tripleEntry(target, active, bytes)
+        }
+        val updatesAllTarget =
+            updatesAllBuckets.firstEntry()
+        val updatesAllActive =
+            updatesAllBuckets.secondEntry()
+        val updatesSmall = rememberEntry(
+            updatesAllTarget,
+        ) {
+            val out =
+                arrayListEntry<CatalogApp>(
+                    updatesAllTarget.sizeEntry()
+                )
+            for (app in updatesAllTarget) {
+                if (app.apkSize <=
+                    50L * 1024L * 1024L
+                ) {
+                    out.addEntry(app)
+                }
+            }
+            out
+        }
+        var updatesSmallBytes = 0L
+        for (app in updatesSmall) {
+            updatesSmallBytes += app.apkSize
+        }
+        if (confirmAllUpdates ||
+            confirmSmallUpdates
+        ) {
+            val smallOnly = confirmSmallUpdates
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    confirmAllUpdates = false
+                    confirmSmallUpdates = false
+                },
+                title = {
+                    AppPlainTextEntry(
+                        if (smallOnly) {
+                            "只更新小包？"
+                        } else {
+                            "全部更新？"
+                        }
+                    )
+                },
+                text = {
+                    AppPlainTextEntry(
+                        updatesAllConfirmText(
+                            smallOnly,
+                            if (smallOnly) {
+                                updatesSmall
+                                    .sizeEntry()
+                            } else {
+                                updatesAllTarget
+                                    .sizeEntry()
+                            },
+                            formatSizeEntry(
+                                if (smallOnly) {
+                                    updatesSmallBytes
+                                } else {
+                                    updatesAllBuckets
+                                        .third
+                                }
+                            ),
+                            updatesAllActive,
+                            externalUpdates
+                                .sizeEntry(),
+                            ignored.sizeEntry(),
+                        )
+                    )
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            val targets =
+                                if (smallOnly) {
+                                    updatesSmall
+                                } else {
+                                    updatesAllTarget
+                                }
+                            for (app in targets) {
+                                state
+                                    .downloadEntry(app)
+                            }
+                            updatesQueuedFeedback =
+                                updatesAllQueuedText(
+                                    targets.sizeEntry(),
+                                    updatesAllActive,
+                                )
+                            confirmAllUpdates = false
+                            confirmSmallUpdates =
+                                false
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            updatesAllConfirmButtonText(
+                                if (smallOnly) {
+                                    updatesSmall
+                                        .sizeEntry()
+                                } else {
+                                    updatesAllTarget
+                                        .sizeEntry()
+                                }
+                            )
+                        )
+                    }
+                },
+                dismissButton = {
+                    AppTextButtonEntry(
+                        onClick = {
+                            confirmAllUpdates =
+                                false
+                            confirmSmallUpdates =
+                                false
+                        },
+                    ) { AppPlainTextEntry("先不") }
+                }
+            )
         }
         // updates-ignore-confirm (v10.324.0):
         // both bulk actions confirm the
@@ -5145,31 +5305,17 @@ internal fun UpdatesScreen(
                                 // same list the batch
                                 // button uses; external
                                 // updates never enter.
+                                // updates-all-confirm
+                                // (v10.363.0): small
+                                // list is the target
+                                // set's 50MB subset,
+                                // computed above;
+                                // active apps are in
+                                // neither list.
                                 val smallUpdates =
-                                    rememberEntry(
-                                        inStoreUpdates
-                                    ) {
-                                        val out =
-                                            arrayListEntry<CatalogApp>(
-                                                inStoreUpdates
-                                                    .sizeEntry()
-                                            )
-                                        for (app in
-                                            inStoreUpdates) {
-                                            if (app.apkSize <=
-                                                50L * 1024L *
-                                                1024L
-                                            ) {
-                                                out.addEntry(app)
-                                            }
-                                        }
-                                        out
-                                    }
-                                var smallUpdateBytes = 0L
-                                for (app in smallUpdates) {
-                                    smallUpdateBytes +=
-                                        app.apkSize
-                                }
+                                    updatesSmall
+                                val smallUpdateBytes =
+                                    updatesSmallBytes
                                 if (batchUpdates
                                         .isNotEmptyEntry()
                                 ) {
@@ -5178,36 +5324,37 @@ internal fun UpdatesScreen(
                                     )
                                     AppButtonFullEntry(
                                         onClick = {
-                                            batchUpdates
-                                                .forEachEntry {
-                                                    state
-                                                        .download(it)
-                                                }
+                                            confirmAllUpdates =
+                                                true
+                                            hapticsTickEntry()
                                         },
                                         modifier = SharedFillMaxWidthHeightInMin52,
+                                        enabled =
+                                            updatesAllTarget
+                                                .isNotEmptyEntry(),
                                     ) {
                                         AppPlainTextEntry(
-                                            "全部更新（店内 " +
-                                                batchUpdates.sizeEntry() +
-                                                " 个）"
+                                            updatesAllButtonText(
+                                                updatesAllTarget
+                                                    .sizeEntry(),
+                                                updatesAllActive,
+                                            )
                                         )
                                     }
                                 }
                                 if (smallUpdates
                                         .isNotEmptyEntry() &&
                                     smallUpdates.sizeEntry() <
-                                    batchUpdates.sizeEntry()
+                                    updatesAllTarget
+                                        .sizeEntry()
                                 ) {
                                     AppSpacer(
                                         SharedHeight12
                                     )
                                     AppOutlinedButtonFullEntry(
                                         onClick = {
-                                            smallUpdates
-                                                .forEachEntry {
-                                                    state
-                                                        .download(it)
-                                                }
+                                            confirmSmallUpdates =
+                                                true
                                             hapticsTickEntry()
                                         },
                                         modifier =
@@ -5232,6 +5379,20 @@ internal fun UpdatesScreen(
                                             appOnSurfaceVariantColorEntry(),
                                         modifier =
                                             SharedPaddingStart8Top4
+                                    )
+                                }
+                                val queuedFeedback =
+                                    updatesQueuedFeedback
+                                if (!queuedFeedback
+                                        .isNullOrBlankEntry()
+                                ) {
+                                    AppSpacer(
+                                        SharedHeight12
+                                    )
+                                    AppBodySemiBoldTextEntry(
+                                        queuedFeedback,
+                                        color =
+                                            appPrimaryColorEntry()
                                     )
                                 }
                                 if (updates

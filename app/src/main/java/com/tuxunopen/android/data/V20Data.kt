@@ -5339,6 +5339,105 @@ internal fun tasteAuthorsText(
 }
 
 /**
+ * updates-all-confirm
+ * (v10.363.0): button, confirm and
+ * queued words for the updates tab
+ * batch buttons. Count is the target
+ * set only (in-store, not ignored,
+ * idle/none/failed); active, external
+ * and ignored are reported, never
+ * queued. Built here, not in click
+ * lambdas.
+ */
+internal fun updatesAllButtonText(
+    count: Int,
+    active: Int,
+): String {
+    val sb = StringBuilder()
+    if (count > 0) {
+        sb.appendEntry("全部更新（店内 ")
+        sb.appendEntry(count)
+        sb.appendEntry(" 个）")
+    } else {
+        sb.appendEntry("全部更新（")
+        sb.appendEntry(active)
+        sb.appendEntry(" 个都在路上了）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun updatesAllConfirmText(
+    smallOnly: Boolean,
+    count: Int,
+    sizeText: String,
+    active: Int,
+    external: Int,
+    ignored: Int,
+): String {
+    val sb = StringBuilder()
+    if (smallOnly) {
+        sb.appendEntry("只更新 50MB 以内的 ")
+    } else {
+        sb.appendEntry("更新店内的 ")
+    }
+    sb.appendEntry(count)
+    sb.appendEntry(" 个 App，安装包合计约 ")
+    sb.appendEntry(sizeText)
+    sb.appendEntry("。确认后把它们排进")
+    sb.appendEntry("下载队列，下完自己点安装，")
+    sb.appendEntry("不会自动装。")
+    if (active > 0) {
+        sb.appendEntry("另有 ")
+        sb.appendEntry(active)
+        sb.appendEntry(" 个已经在排队、")
+        sb.appendEntry("下载、校验或待安装，")
+        sb.appendEntry("不会重复排；")
+    }
+    if (external > 0) {
+        sb.appendEntry(external)
+        sb.appendEntry(" 个是官方外链，")
+        sb.appendEntry("要去官方页下，不动；")
+    }
+    if (ignored > 0) {
+        sb.appendEntry(ignored)
+        sb.appendEntry(" 个被你忽略了更新，")
+        sb.appendEntry("不动；")
+    }
+    sb.appendEntry("离线模式或流量计划")
+    sb.appendEntry("拦下的会在下载队列")
+    sb.appendEntry("里写明原因。")
+    return sb.toStringEntry()
+}
+
+internal fun updatesAllConfirmButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("更新 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun updatesAllQueuedText(
+    count: Int,
+    active: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已排队更新 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个，去下载队列")
+    sb.appendEntry("看进度，下完点安装。")
+    if (active > 0) {
+        sb.appendEntry("另有 ")
+        sb.appendEntry(active)
+        sb.appendEntry(" 个已在路上，")
+        sb.appendEntry("没重复排。")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * monthly-top-app-rows
  * (v10.361.0): subtitle and largest-
  * download words for the monthly
