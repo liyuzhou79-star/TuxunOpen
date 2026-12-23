@@ -20,6 +20,9 @@ import com.tuxunopen.android.data.summarizeInstalledListExportEntry
 import com.tuxunopen.android.data.hasUpdateEntry
 
 import com.tuxunopen.android.data.formatDateTimeEntry
+import com.tuxunopen.android.data.inboxToggleButtonText
+import com.tuxunopen.android.data.inboxToggleFeedbackText
+import com.tuxunopen.android.data.inboxToggleFailedText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 
@@ -1413,6 +1416,43 @@ internal fun NotificationCenterScreen(
                                     },
                                 color = appOnSurfaceVariantColorEntry()
                             )
+                            // inbox-row-toggle-read
+                            // (v10.319.0): flip this
+                            // row read/unread without
+                            // opening it; feedback on
+                            // the page-top line. Text
+                            // built in V20Data.
+                            SpacerH8Entry()
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    feedback = if (
+                                        state.toggleInboxReadEntry(
+                                            entry
+                                        )
+                                    ) {
+                                        inboxToggleFeedbackText(
+                                            !entry.read,
+                                            entry.title,
+                                        )
+                                    } else {
+                                        inboxToggleFailedText()
+                                    }
+                                },
+                            ) {
+                                AppIconEntry(
+                                    if (entry.read) {
+                                        IconNotifications
+                                    } else {
+                                        IconCheckCircle
+                                    }
+                                )
+                                SpacerW8Entry()
+                                AppPlainTextEntry(
+                                    inboxToggleButtonText(
+                                        entry.read
+                                    )
+                                )
+                            }
                         }
                         AppIconButtonEntry(
                             onClick = {

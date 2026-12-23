@@ -51,6 +51,7 @@ import com.tuxunopen.android.data.loadSettingsStoreEntry
 import com.tuxunopen.android.data.logAppLogEntry
 import com.tuxunopen.android.data.markAllReadNotificationInboxStoreEntry
 import com.tuxunopen.android.data.markReadNotificationInboxStoreEntry
+import com.tuxunopen.android.data.setReadNotificationInboxStoreEntry
 import com.tuxunopen.android.data.markUsedSavedSearchesEntry
 import com.tuxunopen.android.data.mergeUpdateSubscriptionStoreEntry
 import com.tuxunopen.android.data.moveAppFavoriteGroupsEntry
@@ -1096,6 +1097,20 @@ internal class StoreState(private val context: Context, private val scope: Corou
         if (entry.read) return
         NotificationInboxStore.markReadNotificationInboxStoreEntry(context, entry.id)
         refreshInbox()
+    }
+
+    // inbox-row-toggle-read (v10.319.0): flip
+    // one entry read/unread in place; false
+    // when it is already gone, so the row can
+    // say so instead of pretending success.
+    internal fun toggleInboxRead(entry: InboxEntry): Boolean {
+        val ok = NotificationInboxStore
+            .setReadNotificationInboxStoreEntry(
+                context, entry.id, !entry.read
+            )
+        if (ok) refreshInbox()
+        hapticsTickEntry()
+        return ok
     }
 
     internal fun markAllInboxRead(kind: InboxKind? = null): Int {
@@ -3192,6 +3207,12 @@ internal inline fun StoreState.markBatchStatusEntry(appId: String, status: Batch
 
 internal inline fun StoreState.markInboxReadEntry(entry: InboxEntry) =
     markInboxRead(entry)
+
+// inbox-row-toggle-read (v10.319.0): plain
+// (non-inline) entry, zero new inline.
+internal fun StoreState.toggleInboxReadEntry(
+    entry: InboxEntry,
+): Boolean = toggleInboxRead(entry)
 
 internal inline fun StoreState.markSavedSearchUsedEntry(id: String) =
     markSavedSearchUsed(id)

@@ -2641,3 +2641,56 @@ internal fun subSingleOfflineText(): String {
     sb.appendEntry("去「我的 → 设置」关掉离线模式再下。")
     return sb.toStringEntry()
 }
+
+/**
+ * inbox-row-toggle-read (v10.319.0): per-row
+ * button/feedback text for the notification
+ * center. Built here, not in row or click
+ * lambdas (R8 outlined lambda string building
+ * into an unconditional cycle in v10.313.0).
+ * The feedback title is display-truncated;
+ * the stored entry is never touched.
+ */
+internal fun inboxToggleButtonText(
+    read: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (read) {
+        sb.appendEntry("留着回头看（标未读）")
+    } else {
+        sb.appendEntry("标已读")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun inboxToggleFeedbackText(
+    nowRead: Boolean,
+    title: String,
+): String {
+    val sb = StringBuilder()
+    if (nowRead) {
+        sb.appendEntry("已标已读「")
+    } else {
+        sb.appendEntry("已标回未读「")
+    }
+    if (title.lengthEntry() > 24) {
+        sb.appendEntry(title.takeEntry(24))
+        sb.appendEntry("…")
+    } else {
+        sb.appendEntry(title)
+    }
+    if (nowRead) {
+        sb.appendEntry("」。")
+    } else {
+        sb.appendEntry("」，留着回头看，")
+        sb.appendEntry("清掉已读时不会清它。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun inboxToggleFailedText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这条通知已经不在了，")
+    sb.appendEntry("没有切换成。")
+    return sb.toStringEntry()
+}

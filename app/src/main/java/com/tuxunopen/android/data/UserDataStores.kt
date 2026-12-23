@@ -3885,6 +3885,16 @@ internal inline fun NotificationInboxStore.addCatalogChangeNotificationInboxStor
 internal inline fun NotificationInboxStore.markReadNotificationInboxStoreEntry(context: Context, id: String): Boolean =
     markRead(context, id)
 
+// inbox-row-toggle-read (v10.319.0): plain
+// (non-inline) wrapper so a row can also go
+// back to unread; setRead already supported
+// read=false, storage format unchanged.
+internal fun NotificationInboxStore.setReadNotificationInboxStoreEntry(
+    context: Context,
+    id: String,
+    read: Boolean,
+): Boolean = setRead(context, id, read)
+
 internal inline fun NotificationInboxStore.markAllReadNotificationInboxStoreEntry(
         context: Context,
         kind: InboxKind? = null,
