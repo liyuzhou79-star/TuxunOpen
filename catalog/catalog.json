@@ -1,29 +1,29 @@
 {
-  "generatedAt": "2026-12-23T05:01:31Z",
-  "appCount": 7067,
+  "generatedAt": "2026-12-23T05:13:07Z",
+  "appCount": 7069,
   "featuredCount": 12,
   "staleCount": 640,
   "gapCounts": {
     "icon": 1610,
-    "screenshots": 4420,
-    "permissions": 832,
-    "history": 3462,
-    "digest": 3357,
+    "screenshots": 4419,
+    "permissions": 838,
+    "history": 3463,
+    "digest": 3358,
     "intro": 164
   },
   "countsByOrigin": {
-    "auto": 5141,
-    "curated": 1926
+    "auto": 5137,
+    "curated": 1932
   },
   "countsByPolicy": {
     "external": 985,
-    "in-store": 6082
+    "in-store": 6084
   },
   "countsByCategory": {
     "官方外链": 988,
-    "工具系统": 2992,
-    "影音阅读": 1199,
-    "浏览器隐私": 853,
+    "工具系统": 2994,
+    "影音阅读": 1200,
+    "浏览器隐私": 852,
     "游戏": 188,
     "生活安全": 847
   },
@@ -401,7 +401,7 @@
     {
       "name": "zhanghai",
       "count": 3,
-      "totalStars": 15023
+      "totalStars": 15031
     },
     {
       "name": "getActivity",
@@ -1039,6 +1039,11 @@
       "totalStars": 6914
     },
     {
+      "name": "PaulWoitaschek",
+      "count": 2,
+      "totalStars": 6859
+    },
+    {
       "name": "komikku-app",
       "count": 2,
       "totalStars": 6409
@@ -1154,6 +1159,11 @@
       "totalStars": 2979
     },
     {
+      "name": "jellyfin",
+      "count": 2,
+      "totalStars": 2936
+    },
+    {
       "name": "nonbili",
       "count": 2,
       "totalStars": 2936
@@ -1237,6 +1247,11 @@
       "name": "twofas",
       "count": 2,
       "totalStars": 1958
+    },
+    {
+      "name": "Waboodoo",
+      "count": 2,
+      "totalStars": 1897
     },
     {
       "name": "parallelcc",
@@ -2229,11 +2244,6 @@
       "totalStars": 0
     },
     {
-      "name": "bitfire web engineering",
-      "count": 2,
-      "totalStars": 0
-    },
-    {
       "name": "Boris Timofeev",
       "count": 2,
       "totalStars": 0
@@ -2550,11 +2560,6 @@
     },
     {
       "name": "Jean-Luc Makiola",
-      "count": 2,
-      "totalStars": 0
-    },
-    {
-      "name": "Jellyfin",
       "count": 2,
       "totalStars": 0
     },
@@ -3024,11 +3029,6 @@
       "totalStars": 0
     },
     {
-      "name": "Waboodoo",
-      "count": 2,
-      "totalStars": 0
-    },
-    {
       "name": "Wian Broes",
       "count": 2,
       "totalStars": 0
@@ -3062,6 +3062,11 @@
       "name": "RustDesk",
       "count": 1,
       "totalStars": 136887
+    },
+    {
+      "name": "immich-app",
+      "count": 1,
+      "totalStars": 123647
     },
     {
       "name": "LocalSend",
@@ -4229,11 +4234,6 @@
       "totalStars": 3442
     },
     {
-      "name": "PaulWoitaschek",
-      "count": 1,
-      "totalStars": 3427
-    },
-    {
       "name": "YenalyLiew",
       "count": 1,
       "totalStars": 3422
@@ -4347,6 +4347,11 @@
       "name": "JackyAndroid",
       "count": 1,
       "totalStars": 3138
+    },
+    {
+      "name": "bitfireAT",
+      "count": 1,
+      "totalStars": 3123
     },
     {
       "name": "tailscale",
@@ -5424,12 +5429,22 @@
       "totalStars": 1557
     },
     {
+      "name": "CatimaLoyalty",
+      "count": 1,
+      "totalStars": 1555
+    },
+    {
       "name": "dominostars",
       "count": 1,
       "totalStars": 1555
     },
     {
       "name": "gotify",
+      "count": 1,
+      "totalStars": 1555
+    },
+    {
+      "name": "nextcloud",
       "count": 1,
       "totalStars": 1555
     },
@@ -6304,6 +6319,11 @@
       "totalStars": 917
     },
     {
+      "name": "Delta-Icons",
+      "count": 1,
+      "totalStars": 915
+    },
+    {
       "name": "fosrl",
       "count": 1,
       "totalStars": 915
@@ -6312,11 +6332,6 @@
       "name": "Sxuan-Coder",
       "count": 1,
       "totalStars": 915
-    },
-    {
-      "name": "Delta-Icons",
-      "count": 1,
-      "totalStars": 914
     },
     {
       "name": "VoltiusApp",
@@ -19979,6 +19994,11 @@
       "totalStars": 0
     },
     {
+      "name": "bitfire web engineering",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
       "name": "Bjorn99",
       "count": 1,
       "totalStars": 0
@@ -21765,11 +21785,6 @@
     },
     {
       "name": "FurtherSecrets24680",
-      "count": 1,
-      "totalStars": 0
-    },
-    {
-      "name": "FUTO",
       "count": 1,
       "totalStars": 0
     },
@@ -25319,11 +25334,6 @@
       "totalStars": 0
     },
     {
-      "name": "Paul Woitaschek",
-      "count": 1,
-      "totalStars": 0
-    },
-    {
       "name": "Pavel Rojtberg",
       "count": 1,
       "totalStars": 0
@@ -28340,76 +28350,45 @@
     }
   ],
   "changelog": {
-    "previousGeneratedAt": "2026-12-23T03:59:08Z",
+    "previousGeneratedAt": "2026-12-23T05:01:31Z",
     "added": [
-      "ext-pivisionm",
-      "file-manager-sphere",
-      "passwd",
-      "printnotes",
-      "keyspace",
-      "atmostate",
-      "open-otp",
-      "astronia",
-      "ext-leafy-launcher",
-      "ext-ease-music-player",
-      "mercandj-file-manager",
-      "enve-book-player",
-      "cairn-notes",
-      "meiji-daily",
-      "sonique",
-      "sonance",
-      "bookheaven-reader",
-      "faden",
-      "skmate-iptv",
-      "ext-lanzou-client",
-      "bkhezry-weather",
-      "2048",
-      "phony",
-      "freeturn",
-      "fuo-evolve",
-      "lumina-client",
-      "aniliberty",
-      "metadata-remover",
-      "chronofile",
-      "ext-notpipe",
-      "snapdroid",
-      "nodyssey",
-      "simple-qr",
-      "calendula",
-      "yanami",
-      "romgi",
-      "privacy-friendly-weather",
-      "minimum-vpn-client",
-      "maps-measure",
-      "arxiv-papers"
+      "immich",
+      "jellyfin-android",
+      "voice-audiobook",
+      "davx5",
+      "material-files",
+      "http-shortcuts"
     ],
-    "removed": [],
-    "updated": [
-      "auto-mayhem-mobile",
-      "ext-kiduyutv-final",
-      "auto-doujin-audio"
+    "removed": [
+      "auto-fd-app-alextran-immich",
+      "auto-fd-at-bitfire-davdroid",
+      "auto-fd-ch-rmy-android-http-shortcuts",
+      "auto-fd-de-ph1b-audiobook",
+      "auto-fd-org-jellyfin-mobile",
+      "auto-materialfiles"
     ],
-    "addedCount": 40,
-    "removedCount": 0,
-    "updatedCount": 3
+    "updated": [],
+    "addedCount": 6,
+    "removedCount": 6,
+    "updatedCount": 0
   },
   "changelogSummary": {
-    "previousGeneratedAt": "2026-12-23T03:59:08Z",
-    "previousAppCount": 7026,
-    "appCount": 7067,
-    "netChange": 41,
-    "addedCount": 40,
-    "removedCount": 0,
-    "updatedCount": 3,
-    "unchangedCount": 7024,
-    "text": "新增 40 个，更新 3 个，移除 0 个"
+    "previousGeneratedAt": "2026-12-23T05:01:31Z",
+    "previousAppCount": 7066,
+    "appCount": 7069,
+    "netChange": 3,
+    "addedCount": 6,
+    "removedCount": 6,
+    "updatedCount": 0,
+    "unchangedCount": 7063,
+    "text": "新增 6 个，更新 0 个，移除 6 个"
   },
   "gapBackfill": {
     "cap": 20,
     "attemptedCount": 20,
     "attemptedScreenshotCount": 20,
-    "gapEntryCount": 5102,
-    "screenshotGapCount": 4420,
+    "gapEntryCount": 5101,
+    "screenshotGapCount": 4419,
     "thinScreenshotCount": 614,
     "thinScreenshotLimit": 4,
     "cappedOut": [
@@ -28738,6 +28717,7 @@
       "purelive",
       "auto-clippy",
       "auto-speak-gpt",
+      "2048",
       "clipper-adb",
       "auto-halcyon",
       "auto-zafiro",
@@ -28832,6 +28812,7 @@
       "ext-screenoff",
       "memoflow",
       "mock-my-gps",
+      "aniliberty",
       "auto-jiotv-go-app",
       "auto-relay",
       "ext-thor-wayfinder",
@@ -28843,6 +28824,7 @@
       "swifttv",
       "ext-navo",
       "decentpaste",
+      "ext-notpipe",
       "reappzuku",
       "chinastudyfree",
       "duofold",
@@ -28880,6 +28862,7 @@
       "vd-infos",
       "auto-istanpdf",
       "auto-miuibackgesturehook",
+      "calendula",
       "nfcspy",
       "ext-ncnn-android-ppocrv5",
       "simplicity-connect",
@@ -29081,6 +29064,7 @@
       "auto-muchtoman",
       "auto-oneui-sample-app",
       "auto-owlmic",
+      "ext-leafy-launcher",
       "auto-disad",
       "auto-rawr",
       "ext-def-jam-android-native-port",
@@ -29141,6 +29125,7 @@
       "auto-youtubelocalproxy",
       "douyin-tv",
       "ext-kiduyutv-final",
+      "mercandj-file-manager",
       "sdcard-cleaner",
       "yukari",
       "auto-atrainingtracker",
@@ -29163,6 +29148,8 @@
       "auto-mascot",
       "auto-pricelens",
       "auto-xiaomi-hyperos-pickup-code-grabber",
+      "cairn-notes",
+      "enve-book-player",
       "prysm-iptv",
       "auto-gameport-app",
       "auto-md3-agent",
@@ -29249,6 +29236,7 @@
       "auto-overwatch",
       "auto-yomu",
       "monitor-root",
+      "sonance",
       "auto-ghostty-android-terminal",
       "auto-palmnote",
       "auto-soundvisualizer",
@@ -29290,9 +29278,11 @@
       "auto-static-internet-radio",
       "auto-wallhavend-android",
       "auto-woo-todo",
+      "bookheaven-reader",
       "daoban-assistant",
       "ext-solcube",
       "nas-ktv-tv",
+      "skmate-iptv",
       "sys-proxy",
       "xodos-ark",
       "auto-betterauto",
@@ -29304,6 +29294,7 @@
       "auto-sonavelt",
       "ext-hamedvpns",
       "ext-kinotrek-tv",
+      "faden",
       "nibnya",
       "superstar-checkin",
       "auto-aa-mods",
@@ -30346,6 +30337,7 @@
       "auto-android-camswap-opensource",
       "pocket-llm",
       "auto-picquery",
+      "bkhezry-weather",
       "ext-otter-music",
       "iris-player",
       "opendocument-reader",
@@ -30547,7 +30539,9 @@
       "ushio-md",
       "omni-downloader",
       "ext-aetherlink",
+      "freeturn",
       "auto-localviewer",
+      "fuo-evolve",
       "auto-xiaomiao-player",
       "auto-cloudotp",
       "auto-tiebaapp",
@@ -30558,6 +30552,7 @@
       "cfluxdo",
       "lightnovel-shelf",
       "android-media-converter",
+      "lumina-client",
       "ext-forest",
       "auto-vx",
       "aria",
@@ -30569,6 +30564,7 @@
       "auto-vrka-android",
       "pensum",
       "portal-fakelocation",
+      "chronofile",
       "slide",
       "e-ink-launcher",
       "auto-emucorev",
@@ -30603,6 +30599,7 @@
       "auto-outify",
       "maxlock",
       "jetispot",
+      "snapdroid",
       "dex-editor-android",
       "auto-anitrend-app",
       "comine",
@@ -30618,6 +30615,7 @@
       "c001apk-next",
       "auto-nextep",
       "hash-checker",
+      "nodyssey",
       "pdfreaderpro",
       "hidedroid",
       "auto-verifin",
@@ -30667,6 +30665,7 @@
       "auto-suwayomi-tsumiru",
       "auto-voice-teleprompter-android",
       "auto-zhanziyuan-ehviewer",
+      "ext-pivisionm",
       "auto-top",
       "auto-hongguo-watch",
       "auto-ghost",
@@ -30679,6 +30678,7 @@
       "auto-pdf-tools",
       "auto-recordingstudio",
       "grayscaler",
+      "yanami",
       "auto-securify",
       "auto-jm-mobile",
       "frp-android",
@@ -30692,6 +30692,7 @@
       "auto-tails-adventure",
       "auto-xinyi-relay",
       "mooic",
+      "passwd",
       "pixel-meter",
       "uninstall-system-apps",
       "auto-hyperlyrics-enhanced",
@@ -30751,6 +30752,7 @@
       "auto-lifttrace",
       "auto-rwkv-app",
       "fun-reader",
+      "keyspace",
       "auto-antunes",
       "danmaqua",
       "unapkm",
@@ -30760,6 +30762,7 @@
       "bilibili-live-tv",
       "ext-universal-ambient-light",
       "jianyin",
+      "romgi",
       "auto-ipabox",
       "auto-safe-wallet",
       "auto-pi-hole-client",
@@ -30867,6 +30870,7 @@
       "auto-alleq",
       "auto-ripdpi",
       "auto-vibesdr",
+      "open-otp",
       "tsdm-forum",
       "auto-hackertube-tv",
       "auto-hookecho",
@@ -30925,12 +30929,14 @@
       "ext-lumora",
       "ext-meloplay",
       "index-record",
+      "minimum-vpn-client",
       "auto-compose-pager-demo",
       "auto-mahdi-mortazavi-flow",
       "auto-mg4-360-camera-app",
       "auto-rix-aether",
       "csc-ble-bridge",
       "ext-paqetng",
+      "maps-measure",
       "auto-komgarot",
       "auto-pi-phone",
       "auto-android-editor-buildenv-app",
@@ -31004,6 +31010,7 @@
       "auto-rom-shifter",
       "auto-sono-new",
       "batared",
+      "ext-ease-music-player",
       "ext-tvbox-android4",
       "auto-inlay",
       "auto-mobile-passbolt-android",
@@ -31072,6 +31079,7 @@
       "blive",
       "ext-corebuildsapps",
       "ext-origin-isle",
+      "meiji-daily",
       "termphin",
       "yamibo-reader-pro",
       "auto-perfmtk-manager",
@@ -31094,6 +31102,7 @@
       "ext-tachyon-proxy",
       "ext-tombed-monitor",
       "nps-client",
+      "sonique",
       "auto-night-reader",
       "auto-zemer-app",
       "ext-lightdao",
@@ -31214,6 +31223,7 @@
       "auto-vivid",
       "auto-yuanbao-dailyhelper",
       "ext-auto-freeze",
+      "ext-lanzou-client",
       "jebytv",
       "one-step",
       "auto-keestone",
@@ -31527,7 +31537,6 @@
       "auto-fd-ace-software-pocketsense",
       "auto-fd-acidburn-stims",
       "auto-fd-adb-captain",
-      "auto-fd-app-alextran-immich",
       "auto-fd-app-auriel-nocean",
       "auto-fd-app-canapestudio-webmote",
       "auto-fd-app-cbdm-qrcodedisplayer",
@@ -32074,7 +32083,6 @@
       "auto-fd-de-nulide-findmydevice",
       "auto-fd-de-nulide-findmydevice-edge",
       "auto-fd-de-paradox-screenshotassistant",
-      "auto-fd-de-ph1b-audiobook",
       "auto-fd-de-qso-again",
       "auto-fd-de-quavon-jackpoll",
       "auto-fd-de-qwerty287-ftpclient",
@@ -32400,7 +32408,6 @@
       "auto-fd-org-handmadeideas-floccus",
       "auto-fd-org-hlwd-bible",
       "auto-fd-org-hlwd-bible-multi-the-life",
-      "auto-fd-org-jellyfin-mobile",
       "auto-fd-org-jimvixx-smsecure",
       "auto-fd-org-jitsi-meet",
       "auto-fd-org-jpi59-ethiccompass",
@@ -32895,37 +32902,8 @@
       "your-local-weather",
       "zen-music",
       "zhihu-plus-android",
-      "2048",
-      "aniliberty",
-      "ext-notpipe",
-      "calendula",
-      "ext-leafy-launcher",
-      "mercandj-file-manager",
-      "cairn-notes",
-      "enve-book-player",
-      "sonance",
-      "bookheaven-reader",
-      "skmate-iptv",
-      "faden",
-      "bkhezry-weather",
-      "freeturn",
-      "fuo-evolve",
-      "lumina-client",
-      "chronofile",
-      "snapdroid",
-      "nodyssey",
-      "ext-pivisionm",
-      "yanami",
-      "passwd",
-      "keyspace",
-      "romgi",
-      "open-otp",
-      "minimum-vpn-client",
-      "maps-measure",
-      "ext-ease-music-player",
-      "meiji-daily",
-      "sonique",
-      "ext-lanzou-client",
+      "immich",
+      "voice-audiobook",
       "smarttube",
       "ext-ehviewer-cn-sxj",
       "lawnchair",
@@ -33496,7 +33474,7 @@
       "lsp-store",
       "retroarch"
     ],
-    "cappedOutCount": 5082,
+    "cappedOutCount": 5081,
     "skippedNoSourceCount": 0,
     "filledIcon": [],
     "filledIconCount": 0,
@@ -33851,6 +33829,7 @@
       "purelive",
       "auto-clippy",
       "auto-speak-gpt",
+      "2048",
       "clipper-adb",
       "auto-halcyon",
       "auto-zafiro",
@@ -33945,6 +33924,7 @@
       "ext-screenoff",
       "memoflow",
       "mock-my-gps",
+      "aniliberty",
       "auto-jiotv-go-app",
       "auto-relay",
       "ext-thor-wayfinder",
@@ -33956,6 +33936,7 @@
       "swifttv",
       "ext-navo",
       "decentpaste",
+      "ext-notpipe",
       "reappzuku",
       "chinastudyfree",
       "duofold",
@@ -33993,6 +33974,7 @@
       "vd-infos",
       "auto-istanpdf",
       "auto-miuibackgesturehook",
+      "calendula",
       "nfcspy",
       "ext-ncnn-android-ppocrv5",
       "simplicity-connect",
@@ -34194,6 +34176,7 @@
       "auto-muchtoman",
       "auto-oneui-sample-app",
       "auto-owlmic",
+      "ext-leafy-launcher",
       "auto-disad",
       "auto-rawr",
       "ext-def-jam-android-native-port",
@@ -34254,6 +34237,7 @@
       "auto-youtubelocalproxy",
       "douyin-tv",
       "ext-kiduyutv-final",
+      "mercandj-file-manager",
       "sdcard-cleaner",
       "yukari",
       "auto-atrainingtracker",
@@ -34276,6 +34260,8 @@
       "auto-mascot",
       "auto-pricelens",
       "auto-xiaomi-hyperos-pickup-code-grabber",
+      "cairn-notes",
+      "enve-book-player",
       "prysm-iptv",
       "auto-gameport-app",
       "auto-md3-agent",
@@ -34362,6 +34348,7 @@
       "auto-overwatch",
       "auto-yomu",
       "monitor-root",
+      "sonance",
       "auto-ghostty-android-terminal",
       "auto-palmnote",
       "auto-soundvisualizer",
@@ -34403,9 +34390,11 @@
       "auto-static-internet-radio",
       "auto-wallhavend-android",
       "auto-woo-todo",
+      "bookheaven-reader",
       "daoban-assistant",
       "ext-solcube",
       "nas-ktv-tv",
+      "skmate-iptv",
       "sys-proxy",
       "xodos-ark",
       "auto-betterauto",
@@ -34417,6 +34406,7 @@
       "auto-sonavelt",
       "ext-hamedvpns",
       "ext-kinotrek-tv",
+      "faden",
       "nibnya",
       "superstar-checkin",
       "auto-aa-mods",
@@ -35103,19 +35093,7 @@
       "ext-fd-net-yumicoradio-android",
       "ext-fd-omnibeat-app",
       "ext-fd-org-osservatorionessuno-bugbane-beta",
-      "ext-fd-sitavi-seenema",
-      "2048",
-      "aniliberty",
-      "ext-notpipe",
-      "calendula",
-      "ext-leafy-launcher",
-      "mercandj-file-manager",
-      "cairn-notes",
-      "enve-book-player",
-      "sonance",
-      "bookheaven-reader",
-      "skmate-iptv",
-      "faden"
+      "ext-fd-sitavi-seenema"
     ],
     "stillMissingIconCount": 1610,
     "stillMissingScreenshots": [
@@ -35464,6 +35442,7 @@
       "purelive",
       "auto-clippy",
       "auto-speak-gpt",
+      "2048",
       "clipper-adb",
       "auto-halcyon",
       "auto-zafiro",
@@ -35558,6 +35537,7 @@
       "ext-screenoff",
       "memoflow",
       "mock-my-gps",
+      "aniliberty",
       "auto-jiotv-go-app",
       "auto-relay",
       "ext-thor-wayfinder",
@@ -35569,6 +35549,7 @@
       "swifttv",
       "ext-navo",
       "decentpaste",
+      "ext-notpipe",
       "reappzuku",
       "chinastudyfree",
       "duofold",
@@ -35606,6 +35587,7 @@
       "vd-infos",
       "auto-istanpdf",
       "auto-miuibackgesturehook",
+      "calendula",
       "nfcspy",
       "ext-ncnn-android-ppocrv5",
       "simplicity-connect",
@@ -35807,6 +35789,7 @@
       "auto-muchtoman",
       "auto-oneui-sample-app",
       "auto-owlmic",
+      "ext-leafy-launcher",
       "auto-disad",
       "auto-rawr",
       "ext-def-jam-android-native-port",
@@ -35867,6 +35850,7 @@
       "auto-youtubelocalproxy",
       "douyin-tv",
       "ext-kiduyutv-final",
+      "mercandj-file-manager",
       "sdcard-cleaner",
       "yukari",
       "auto-atrainingtracker",
@@ -35889,6 +35873,8 @@
       "auto-mascot",
       "auto-pricelens",
       "auto-xiaomi-hyperos-pickup-code-grabber",
+      "cairn-notes",
+      "enve-book-player",
       "prysm-iptv",
       "auto-gameport-app",
       "auto-md3-agent",
@@ -35975,6 +35961,7 @@
       "auto-overwatch",
       "auto-yomu",
       "monitor-root",
+      "sonance",
       "auto-ghostty-android-terminal",
       "auto-palmnote",
       "auto-soundvisualizer",
@@ -36016,9 +36003,11 @@
       "auto-static-internet-radio",
       "auto-wallhavend-android",
       "auto-woo-todo",
+      "bookheaven-reader",
       "daoban-assistant",
       "ext-solcube",
       "nas-ktv-tv",
+      "skmate-iptv",
       "sys-proxy",
       "xodos-ark",
       "auto-betterauto",
@@ -36030,6 +36019,7 @@
       "auto-sonavelt",
       "ext-hamedvpns",
       "ext-kinotrek-tv",
+      "faden",
       "nibnya",
       "superstar-checkin",
       "auto-aa-mods",
@@ -37051,6 +37041,7 @@
       "auto-android-camswap-opensource",
       "pocket-llm",
       "auto-picquery",
+      "bkhezry-weather",
       "ext-otter-music",
       "iris-player",
       "opendocument-reader",
@@ -37246,7 +37237,9 @@
       "ushio-md",
       "omni-downloader",
       "ext-aetherlink",
+      "freeturn",
       "auto-localviewer",
+      "fuo-evolve",
       "auto-xiaomiao-player",
       "auto-cloudotp",
       "auto-tiebaapp",
@@ -37256,6 +37249,7 @@
       "cfluxdo",
       "lightnovel-shelf",
       "android-media-converter",
+      "lumina-client",
       "ext-forest",
       "auto-vx",
       "aria",
@@ -37267,6 +37261,7 @@
       "auto-vrka-android",
       "pensum",
       "portal-fakelocation",
+      "chronofile",
       "slide",
       "e-ink-launcher",
       "auto-emucorev",
@@ -37301,6 +37296,7 @@
       "auto-outify",
       "maxlock",
       "jetispot",
+      "snapdroid",
       "dex-editor-android",
       "auto-anitrend-app",
       "comine",
@@ -37316,6 +37312,7 @@
       "c001apk-next",
       "auto-nextep",
       "hash-checker",
+      "nodyssey",
       "pdfreaderpro",
       "hidedroid",
       "auto-verifin",
@@ -37363,6 +37360,7 @@
       "fudge",
       "auto-suwayomi-tsumiru",
       "auto-zhanziyuan-ehviewer",
+      "ext-pivisionm",
       "auto-top",
       "auto-hongguo-watch",
       "auto-ghost",
@@ -37375,6 +37373,7 @@
       "auto-pdf-tools",
       "auto-recordingstudio",
       "grayscaler",
+      "yanami",
       "auto-securify",
       "auto-jm-mobile",
       "frp-android",
@@ -37386,6 +37385,7 @@
       "cumulus",
       "auto-tails-adventure",
       "mooic",
+      "passwd",
       "pixel-meter",
       "uninstall-system-apps",
       "auto-hyperlyrics-enhanced",
@@ -37444,6 +37444,7 @@
       "auto-lifttrace",
       "auto-rwkv-app",
       "fun-reader",
+      "keyspace",
       "auto-antunes",
       "danmaqua",
       "unapkm",
@@ -37453,6 +37454,7 @@
       "bilibili-live-tv",
       "ext-universal-ambient-light",
       "jianyin",
+      "romgi",
       "auto-ipabox",
       "auto-safe-wallet",
       "auto-pi-hole-client",
@@ -37559,6 +37561,7 @@
       "auto-alleq",
       "auto-ripdpi",
       "auto-vibesdr",
+      "open-otp",
       "tsdm-forum",
       "auto-hackertube-tv",
       "auto-hookecho",
@@ -37616,12 +37619,14 @@
       "ext-lumora",
       "ext-meloplay",
       "index-record",
+      "minimum-vpn-client",
       "auto-compose-pager-demo",
       "auto-mahdi-mortazavi-flow",
       "auto-mg4-360-camera-app",
       "auto-rix-aether",
       "csc-ble-bridge",
       "ext-paqetng",
+      "maps-measure",
       "auto-komgarot",
       "auto-pi-phone",
       "auto-android-editor-buildenv-app",
@@ -37695,6 +37700,7 @@
       "auto-rom-shifter",
       "auto-sono-new",
       "batared",
+      "ext-ease-music-player",
       "ext-tvbox-android4",
       "auto-inlay",
       "auto-mobile-passbolt-android",
@@ -37763,6 +37769,7 @@
       "blive",
       "ext-corebuildsapps",
       "ext-origin-isle",
+      "meiji-daily",
       "termphin",
       "yamibo-reader-pro",
       "auto-perfmtk-manager",
@@ -37785,6 +37792,7 @@
       "ext-tachyon-proxy",
       "ext-tombed-monitor",
       "nps-client",
+      "sonique",
       "auto-night-reader",
       "auto-zemer-app",
       "ext-lightdao",
@@ -37902,6 +37910,7 @@
       "auto-vivid",
       "auto-yuanbao-dailyhelper",
       "ext-auto-freeze",
+      "ext-lanzou-client",
       "jebytv",
       "one-step",
       "auto-keestone",
@@ -38212,7 +38221,6 @@
       "auto-fd-ace-software-pocketsense",
       "auto-fd-acidburn-stims",
       "auto-fd-adb-captain",
-      "auto-fd-app-alextran-immich",
       "auto-fd-app-auriel-nocean",
       "auto-fd-app-canapestudio-webmote",
       "auto-fd-app-cbdm-qrcodedisplayer",
@@ -38723,7 +38731,6 @@
       "auto-fd-de-nulide-findmydevice",
       "auto-fd-de-nulide-findmydevice-edge",
       "auto-fd-de-paradox-screenshotassistant",
-      "auto-fd-de-ph1b-audiobook",
       "auto-fd-de-qso-again",
       "auto-fd-de-quavon-jackpoll",
       "auto-fd-de-qwerty287-ftpclient",
@@ -39037,7 +39044,6 @@
       "auto-fd-org-handmadeideas-floccus",
       "auto-fd-org-hlwd-bible",
       "auto-fd-org-hlwd-bible-multi-the-life",
-      "auto-fd-org-jellyfin-mobile",
       "auto-fd-org-jimvixx-smsecure",
       "auto-fd-org-jitsi-meet",
       "auto-fd-org-jpi59-ethiccompass",
@@ -39508,39 +39514,10 @@
       "your-local-weather",
       "zen-music",
       "zhihu-plus-android",
-      "2048",
-      "aniliberty",
-      "ext-notpipe",
-      "calendula",
-      "ext-leafy-launcher",
-      "mercandj-file-manager",
-      "cairn-notes",
-      "enve-book-player",
-      "sonance",
-      "bookheaven-reader",
-      "skmate-iptv",
-      "faden",
-      "bkhezry-weather",
-      "freeturn",
-      "fuo-evolve",
-      "lumina-client",
-      "chronofile",
-      "snapdroid",
-      "nodyssey",
-      "ext-pivisionm",
-      "yanami",
-      "passwd",
-      "keyspace",
-      "romgi",
-      "open-otp",
-      "minimum-vpn-client",
-      "maps-measure",
-      "ext-ease-music-player",
-      "meiji-daily",
-      "sonique",
-      "ext-lanzou-client"
+      "immich",
+      "voice-audiobook"
     ],
-    "stillMissingScreenshotsCount": 4420,
+    "stillMissingScreenshotsCount": 4419,
     "stillThinScreenshots": [
       "ext-seriesguide",
       "ext-vega",
@@ -40159,16 +40136,16 @@
     ],
     "stillThinScreenshotsCount": 614,
     "screenshotCoverageBefore": {
-      "appsWithScreenshots": 2647,
-      "totalApps": 7067,
+      "appsWithScreenshots": 2650,
+      "totalApps": 7069,
       "percent": 37.5,
-      "totalScreenshots": 12333
+      "totalScreenshots": 12349
     },
     "screenshotCoverageAfter": {
-      "appsWithScreenshots": 2647,
-      "totalApps": 7067,
+      "appsWithScreenshots": 2650,
+      "totalApps": 7069,
       "percent": 37.5,
-      "totalScreenshots": 12333
+      "totalScreenshots": 12349
     },
     "deadIconRemoved": [],
     "deadScreenshotsRemoved": [],
@@ -40181,12 +40158,12 @@
     "levels": {
       "very-active": 1540,
       "active": 902,
-      "quiet": 787,
+      "quiet": 788,
       "dormant": 294,
       "stale": 639,
-      "unknown": 2905
+      "unknown": 2906
     },
-    "unknownCount": 2905,
+    "unknownCount": 2906,
     "bonusByLevel": {
       "very-active": 10,
       "active": 7,
@@ -40200,49 +40177,176 @@
   "duplicates": {
     "samePackage": [
       {
-        "packageName": "com.github.gotify",
+        "packageName": "app.alextran.immich",
         "kept": {
-          "id": "auto-android",
-          "name": "android",
-          "packageName": "com.github.gotify",
-          "origin": "auto",
+          "id": "immich",
+          "name": "Immich",
+          "packageName": "app.alextran.immich",
+          "origin": "curated",
           "downloadPolicy": "in-store",
           "sourceType": "github",
-          "source": "gotify/android",
-          "version": "2.10.1",
-          "stars": 1555,
-          "activityLevel": "quiet"
+          "source": "immich-app/immich",
+          "stars": 123647,
+          "activityLevel": "unknown"
         },
         "dropped": [
           {
-            "id": "auto-android",
-            "name": "android",
-            "packageName": "com.github.gotify",
+            "id": "auto-fd-app-alextran-immich",
+            "name": "Immich",
+            "packageName": "app.alextran.immich",
             "origin": "auto",
             "downloadPolicy": "in-store",
-            "sourceType": "github",
-            "source": "gotify/android",
-            "version": "2.10.1",
-            "stars": 1555,
-            "activityLevel": "quiet"
-          },
+            "sourceType": "fdroid",
+            "source": "app.alextran.immich",
+            "version": "3.4.3",
+            "activityLevel": "unknown"
+          }
+        ],
+        "droppedCount": 1
+      },
+      {
+        "packageName": "at.bitfire.davdroid",
+        "kept": {
+          "id": "davx5",
+          "name": "DAVx⁵",
+          "packageName": "at.bitfire.davdroid",
+          "origin": "curated",
+          "downloadPolicy": "in-store",
+          "sourceType": "github",
+          "source": "bitfireAT/davx5-ose",
+          "stars": 3123,
+          "activityLevel": "unknown"
+        },
+        "dropped": [
           {
-            "id": "auto-android",
-            "name": "android",
-            "packageName": "com.github.gotify",
+            "id": "auto-fd-at-bitfire-davdroid",
+            "name": "DAVx⁵",
+            "packageName": "at.bitfire.davdroid",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "fdroid",
+            "source": "at.bitfire.davdroid",
+            "version": "4.5.23-ose",
+            "activityLevel": "unknown"
+          }
+        ],
+        "droppedCount": 1
+      },
+      {
+        "packageName": "ch.rmy.android.http_shortcuts",
+        "kept": {
+          "id": "http-shortcuts",
+          "name": "HTTP Shortcuts",
+          "packageName": "ch.rmy.android.http_shortcuts",
+          "origin": "curated",
+          "downloadPolicy": "in-store",
+          "sourceType": "github",
+          "source": "Waboodoo/HTTP-Shortcuts",
+          "stars": 1897,
+          "activityLevel": "unknown"
+        },
+        "dropped": [
+          {
+            "id": "auto-fd-ch-rmy-android-http-shortcuts",
+            "name": "HTTP Request Shortcuts",
+            "packageName": "ch.rmy.android.http_shortcuts",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "fdroid",
+            "source": "ch.rmy.android.http_shortcuts",
+            "version": "4.10.0",
+            "activityLevel": "unknown"
+          }
+        ],
+        "droppedCount": 1
+      },
+      {
+        "packageName": "de.ph1b.audiobook",
+        "kept": {
+          "id": "voice-audiobook",
+          "name": "Voice 有声书",
+          "packageName": "de.ph1b.audiobook",
+          "origin": "curated",
+          "downloadPolicy": "in-store",
+          "sourceType": "github",
+          "source": "PaulWoitaschek/Voice",
+          "stars": 3432,
+          "activityLevel": "unknown"
+        },
+        "dropped": [
+          {
+            "id": "auto-fd-de-ph1b-audiobook",
+            "name": "Voice 有声书播放器",
+            "packageName": "de.ph1b.audiobook",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "fdroid",
+            "source": "de.ph1b.audiobook",
+            "version": "26.12.5",
+            "activityLevel": "unknown"
+          }
+        ],
+        "droppedCount": 1
+      },
+      {
+        "packageName": "me.zhanghai.android.files",
+        "kept": {
+          "id": "material-files",
+          "name": "Material Files",
+          "packageName": "me.zhanghai.android.files",
+          "origin": "curated",
+          "downloadPolicy": "in-store",
+          "sourceType": "github",
+          "source": "zhanghai/MaterialFiles",
+          "stars": 9852,
+          "activityLevel": "unknown"
+        },
+        "dropped": [
+          {
+            "id": "auto-materialfiles",
+            "name": "MaterialFiles",
+            "packageName": "me.zhanghai.android.files",
             "origin": "auto",
             "downloadPolicy": "in-store",
             "sourceType": "github",
-            "source": "gotify/android",
-            "version": "2.10.1",
-            "stars": 1555,
+            "source": "zhanghai/MaterialFiles",
+            "version": "1.7.5",
+            "stars": 9844,
             "activityLevel": "quiet"
           }
         ],
-        "droppedCount": 2
+        "droppedCount": 1
+      },
+      {
+        "packageName": "org.jellyfin.mobile",
+        "kept": {
+          "id": "jellyfin-android",
+          "name": "Jellyfin",
+          "packageName": "org.jellyfin.mobile",
+          "origin": "curated",
+          "downloadPolicy": "in-store",
+          "sourceType": "github",
+          "source": "jellyfin/jellyfin-android",
+          "stars": 2936,
+          "activityLevel": "unknown"
+        },
+        "dropped": [
+          {
+            "id": "auto-fd-org-jellyfin-mobile",
+            "name": "Jellyfin",
+            "packageName": "org.jellyfin.mobile",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "fdroid",
+            "source": "org.jellyfin.mobile",
+            "version": "2.7.3",
+            "activityLevel": "unknown"
+          }
+        ],
+        "droppedCount": 1
       }
     ],
-    "samePackageDroppedCount": 2,
+    "samePackageDroppedCount": 6,
     "sameNameDifferentSource": [
       {
         "normalizedName": "2048",
@@ -40537,6 +40641,30 @@
           {
             "id": "auto-android",
             "name": "android",
+            "packageName": "com.owncloud.android",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "github",
+            "source": "nextcloud/android",
+            "version": "2.10.1",
+            "stars": 1555,
+            "activityLevel": "quiet"
+          },
+          {
+            "id": "auto-android",
+            "name": "Android",
+            "packageName": "protect.card_locker",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "github",
+            "source": "CatimaLoyalty/Android",
+            "version": "2.10.1",
+            "stars": 1555,
+            "activityLevel": "quiet"
+          },
+          {
+            "id": "auto-android",
+            "name": "android",
             "packageName": "com.github.gotify",
             "origin": "auto",
             "downloadPolicy": "in-store",
@@ -40567,7 +40695,7 @@
             "sourceType": "github",
             "source": "Delta-Icons/android",
             "version": "2.22.0",
-            "stars": 914,
+            "stars": 915,
             "activityLevel": "active"
           },
           {
@@ -40583,7 +40711,7 @@
             "activityLevel": "active"
           }
         ],
-        "entryCount": 4,
+        "entryCount": 6,
         "differingFields": [
           "packageName",
           "source"
@@ -46234,50 +46362,232 @@
     "confirmationChecklist": [
       {
         "kind": "same-package",
-        "key": "com.github.gotify",
-        "name": "android",
-        "packageName": "com.github.gotify",
+        "key": "app.alextran.immich",
+        "name": "Immich",
+        "packageName": "app.alextran.immich",
         "status": "pending",
         "action": "已自动保留一份上架；确认被丢弃副本确为同一应用的重复来源，无误则无需处理",
         "kept": {
-          "id": "auto-android",
-          "name": "android",
-          "packageName": "com.github.gotify",
-          "origin": "auto",
+          "id": "immich",
+          "name": "Immich",
+          "packageName": "app.alextran.immich",
+          "origin": "curated",
           "downloadPolicy": "in-store",
           "sourceType": "github",
-          "source": "gotify/android",
-          "version": "2.10.1",
-          "stars": 1555,
-          "activityLevel": "quiet"
+          "source": "immich-app/immich",
+          "stars": 123647,
+          "activityLevel": "unknown"
         },
         "dropped": [
           {
-            "id": "auto-android",
-            "name": "android",
-            "packageName": "com.github.gotify",
+            "id": "auto-fd-app-alextran-immich",
+            "name": "Immich",
+            "packageName": "app.alextran.immich",
             "origin": "auto",
             "downloadPolicy": "in-store",
-            "sourceType": "github",
-            "source": "gotify/android",
-            "version": "2.10.1",
-            "stars": 1555,
-            "activityLevel": "quiet"
-          },
+            "sourceType": "fdroid",
+            "source": "app.alextran.immich",
+            "version": "3.4.3",
+            "activityLevel": "unknown"
+          }
+        ],
+        "entryCount": 2,
+        "checks": [
+          "核对包名是否同一应用",
+          "核对签名证书指纹",
+          "核对官方仓库/来源",
+          "核对许可证"
+        ]
+      },
+      {
+        "kind": "same-package",
+        "key": "at.bitfire.davdroid",
+        "name": "DAVx⁵",
+        "packageName": "at.bitfire.davdroid",
+        "status": "pending",
+        "action": "已自动保留一份上架；确认被丢弃副本确为同一应用的重复来源，无误则无需处理",
+        "kept": {
+          "id": "davx5",
+          "name": "DAVx⁵",
+          "packageName": "at.bitfire.davdroid",
+          "origin": "curated",
+          "downloadPolicy": "in-store",
+          "sourceType": "github",
+          "source": "bitfireAT/davx5-ose",
+          "stars": 3123,
+          "activityLevel": "unknown"
+        },
+        "dropped": [
           {
-            "id": "auto-android",
-            "name": "android",
-            "packageName": "com.github.gotify",
+            "id": "auto-fd-at-bitfire-davdroid",
+            "name": "DAVx⁵",
+            "packageName": "at.bitfire.davdroid",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "fdroid",
+            "source": "at.bitfire.davdroid",
+            "version": "4.5.23-ose",
+            "activityLevel": "unknown"
+          }
+        ],
+        "entryCount": 2,
+        "checks": [
+          "核对包名是否同一应用",
+          "核对签名证书指纹",
+          "核对官方仓库/来源",
+          "核对许可证"
+        ]
+      },
+      {
+        "kind": "same-package",
+        "key": "ch.rmy.android.http_shortcuts",
+        "name": "HTTP Shortcuts",
+        "packageName": "ch.rmy.android.http_shortcuts",
+        "status": "pending",
+        "action": "已自动保留一份上架；确认被丢弃副本确为同一应用的重复来源，无误则无需处理",
+        "kept": {
+          "id": "http-shortcuts",
+          "name": "HTTP Shortcuts",
+          "packageName": "ch.rmy.android.http_shortcuts",
+          "origin": "curated",
+          "downloadPolicy": "in-store",
+          "sourceType": "github",
+          "source": "Waboodoo/HTTP-Shortcuts",
+          "stars": 1897,
+          "activityLevel": "unknown"
+        },
+        "dropped": [
+          {
+            "id": "auto-fd-ch-rmy-android-http-shortcuts",
+            "name": "HTTP Request Shortcuts",
+            "packageName": "ch.rmy.android.http_shortcuts",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "fdroid",
+            "source": "ch.rmy.android.http_shortcuts",
+            "version": "4.10.0",
+            "activityLevel": "unknown"
+          }
+        ],
+        "entryCount": 2,
+        "checks": [
+          "核对包名是否同一应用",
+          "核对签名证书指纹",
+          "核对官方仓库/来源",
+          "核对许可证"
+        ]
+      },
+      {
+        "kind": "same-package",
+        "key": "de.ph1b.audiobook",
+        "name": "Voice 有声书",
+        "packageName": "de.ph1b.audiobook",
+        "status": "pending",
+        "action": "已自动保留一份上架；确认被丢弃副本确为同一应用的重复来源，无误则无需处理",
+        "kept": {
+          "id": "voice-audiobook",
+          "name": "Voice 有声书",
+          "packageName": "de.ph1b.audiobook",
+          "origin": "curated",
+          "downloadPolicy": "in-store",
+          "sourceType": "github",
+          "source": "PaulWoitaschek/Voice",
+          "stars": 3432,
+          "activityLevel": "unknown"
+        },
+        "dropped": [
+          {
+            "id": "auto-fd-de-ph1b-audiobook",
+            "name": "Voice 有声书播放器",
+            "packageName": "de.ph1b.audiobook",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "fdroid",
+            "source": "de.ph1b.audiobook",
+            "version": "26.12.5",
+            "activityLevel": "unknown"
+          }
+        ],
+        "entryCount": 2,
+        "checks": [
+          "核对包名是否同一应用",
+          "核对签名证书指纹",
+          "核对官方仓库/来源",
+          "核对许可证"
+        ]
+      },
+      {
+        "kind": "same-package",
+        "key": "me.zhanghai.android.files",
+        "name": "Material Files",
+        "packageName": "me.zhanghai.android.files",
+        "status": "pending",
+        "action": "已自动保留一份上架；确认被丢弃副本确为同一应用的重复来源，无误则无需处理",
+        "kept": {
+          "id": "material-files",
+          "name": "Material Files",
+          "packageName": "me.zhanghai.android.files",
+          "origin": "curated",
+          "downloadPolicy": "in-store",
+          "sourceType": "github",
+          "source": "zhanghai/MaterialFiles",
+          "stars": 9852,
+          "activityLevel": "unknown"
+        },
+        "dropped": [
+          {
+            "id": "auto-materialfiles",
+            "name": "MaterialFiles",
+            "packageName": "me.zhanghai.android.files",
             "origin": "auto",
             "downloadPolicy": "in-store",
             "sourceType": "github",
-            "source": "gotify/android",
-            "version": "2.10.1",
-            "stars": 1555,
+            "source": "zhanghai/MaterialFiles",
+            "version": "1.7.5",
+            "stars": 9844,
             "activityLevel": "quiet"
           }
         ],
-        "entryCount": 3,
+        "entryCount": 2,
+        "checks": [
+          "核对包名是否同一应用",
+          "核对签名证书指纹",
+          "核对官方仓库/来源",
+          "核对许可证"
+        ]
+      },
+      {
+        "kind": "same-package",
+        "key": "org.jellyfin.mobile",
+        "name": "Jellyfin",
+        "packageName": "org.jellyfin.mobile",
+        "status": "pending",
+        "action": "已自动保留一份上架；确认被丢弃副本确为同一应用的重复来源，无误则无需处理",
+        "kept": {
+          "id": "jellyfin-android",
+          "name": "Jellyfin",
+          "packageName": "org.jellyfin.mobile",
+          "origin": "curated",
+          "downloadPolicy": "in-store",
+          "sourceType": "github",
+          "source": "jellyfin/jellyfin-android",
+          "stars": 2936,
+          "activityLevel": "unknown"
+        },
+        "dropped": [
+          {
+            "id": "auto-fd-org-jellyfin-mobile",
+            "name": "Jellyfin",
+            "packageName": "org.jellyfin.mobile",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "fdroid",
+            "source": "org.jellyfin.mobile",
+            "version": "2.7.3",
+            "activityLevel": "unknown"
+          }
+        ],
+        "entryCount": 2,
         "checks": [
           "核对包名是否同一应用",
           "核对签名证书指纹",
@@ -46683,12 +46993,38 @@
         "packageNames": [
           "com.duckduckgo.mobile.android",
           "com.github.gotify",
+          "com.owncloud.android",
           "net.pangolin.Pangolin",
+          "protect.card_locker",
           "website.leifs.delta"
         ],
         "status": "pending",
         "action": "同名但包名/来源不同，全部保留上架；确认是 fork/改名还是不同应用，再决定是否下架或改名区分",
         "entries": [
+          {
+            "id": "auto-android",
+            "name": "android",
+            "packageName": "com.owncloud.android",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "github",
+            "source": "nextcloud/android",
+            "version": "2.10.1",
+            "stars": 1555,
+            "activityLevel": "quiet"
+          },
+          {
+            "id": "auto-android",
+            "name": "Android",
+            "packageName": "protect.card_locker",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "github",
+            "source": "CatimaLoyalty/Android",
+            "version": "2.10.1",
+            "stars": 1555,
+            "activityLevel": "quiet"
+          },
           {
             "id": "auto-android",
             "name": "android",
@@ -46722,7 +47058,7 @@
             "sourceType": "github",
             "source": "Delta-Icons/android",
             "version": "2.22.0",
-            "stars": 914,
+            "stars": 915,
             "activityLevel": "active"
           },
           {
@@ -46738,7 +47074,7 @@
             "activityLevel": "active"
           }
         ],
-        "entryCount": 4,
+        "entryCount": 6,
         "differingFields": [
           "packageName",
           "source"
@@ -54498,36 +54834,36 @@
         ]
       }
     ],
-    "confirmationPendingCount": 171
+    "confirmationPendingCount": 176
   },
   "screenshotQuality": {
-    "totalApps": 7029,
-    "appsWithScreenshots": 2640,
-    "appsWithoutScreenshots": 4389,
-    "totalScreenshots": 12297,
-    "uniqueScreenshots": 12281,
+    "totalApps": 7069,
+    "appsWithScreenshots": 2650,
+    "appsWithoutScreenshots": 4419,
+    "totalScreenshots": 12349,
+    "uniqueScreenshots": 12333,
     "statusCounts": {
-      "ok": 10883,
+      "ok": 10511,
       "bad": 10,
-      "unknown": 1404
+      "unknown": 1828
     },
-    "dimensionKnownCount": 10893,
-    "dimensionCoveragePercent": 88.6,
+    "dimensionKnownCount": 10521,
+    "dimensionCoveragePercent": 85.2,
     "okPercentOfKnown": 99.9,
     "orientationCounts": {
-      "portrait": 10469,
-      "landscape": 421,
+      "portrait": 10100,
+      "landscape": 418,
       "square": 3,
-      "unknown": 1404
+      "unknown": 1828
     },
     "ratioBuckets": {
       "belowMinRatio": 8,
-      "1.15-1.5": 96,
-      "1.5-2.0": 3488,
-      "2.0-2.5": 7286,
-      "2.5-3.0": 15,
+      "1.15-1.5": 97,
+      "1.5-2.0": 3373,
+      "2.0-2.5": 7027,
+      "2.5-3.0": 16,
       "aboveMaxRatio": 0,
-      "unknown": 1404
+      "unknown": 1828
     },
     "shortSide": {
       "min": 229,
@@ -54541,7 +54877,7 @@
     },
     "aspectRatio": {
       "min": 1.0,
-      "median": 2.137,
+      "median": 2.14,
       "max": 2.956
     },
     "gate": {
@@ -54690,60 +55026,60 @@
         "url": "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
       },
       {
-        "id": "open-link-with",
-        "url": "https://f-droid.org/repo/com.tasomaniac.openwith.floss/en-US/phoneScreenshots/3.png"
+        "id": "mindustry",
+        "url": "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/2.png"
       },
       {
-        "id": "red-moon",
-        "url": "https://f-droid.org/repo/com.jmstudios.redmoon/en-US/phoneScreenshots/2.png"
+        "id": "shattered-pixel-dungeon",
+        "url": "https://f-droid.org/repo/com.shatteredpixel.shatteredpixeldungeon/en-US/phoneScreenshots/6.png"
       },
       {
-        "id": "red-moon",
-        "url": "https://f-droid.org/repo/com.jmstudios.redmoon/en-US/phoneScreenshots/3.png"
+        "id": "threema-libre",
+        "url": "https://f-droid.org/repo/ch.threema.app.libre/en-US/phoneScreenshots/2.png"
       },
       {
-        "id": "unlauncher",
-        "url": "https://f-droid.org/repo/com.jkuester.unlauncher/en-US/phoneScreenshots/1.png"
+        "id": "threema-libre",
+        "url": "https://f-droid.org/repo/ch.threema.app.libre/en-US/phoneScreenshots/3.png"
       },
       {
-        "id": "unlauncher",
-        "url": "https://f-droid.org/repo/com.jkuester.unlauncher/en-US/phoneScreenshots/2.png"
+        "id": "threema-libre",
+        "url": "https://f-droid.org/repo/ch.threema.app.libre/en-US/phoneScreenshots/4.png"
       },
       {
-        "id": "databag",
-        "url": "https://f-droid.org/repo/com.databag/en-US/phoneScreenshots/1.png"
+        "id": "threema-libre",
+        "url": "https://f-droid.org/repo/ch.threema.app.libre/en-US/phoneScreenshots/5.png"
       },
       {
-        "id": "databag",
-        "url": "https://f-droid.org/repo/com.databag/en-US/phoneScreenshots/3.png"
+        "id": "auto-fd-co-rorystandley-rune",
+        "url": "https://f-droid.org/repo/co.rorystandley.rune/en-US/phoneScreenshots/3.png"
       },
       {
-        "id": "databag",
-        "url": "https://f-droid.org/repo/com.databag/en-US/phoneScreenshots/4.png"
+        "id": "auto-fd-com-aeidolon-vaultexplorer",
+        "url": "https://f-droid.org/repo/com.aeidolon.vaultexplorer/en-US/phoneScreenshots/1.png"
       },
       {
-        "id": "auto-client",
-        "url": "https://f-droid.org/repo/com.looker.droidify/en-US/phoneScreenshots/4.png"
+        "id": "auto-fd-com-aeidolon-vaultexplorer",
+        "url": "https://f-droid.org/repo/com.aeidolon.vaultexplorer/en-US/phoneScreenshots/2.png"
       },
       {
-        "id": "auto-rethink-app",
-        "url": "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/5.png"
+        "id": "auto-fd-com-aeidolon-vaultexplorer",
+        "url": "https://f-droid.org/repo/com.aeidolon.vaultexplorer/en-US/phoneScreenshots/3.png"
       },
       {
-        "id": "auto-fd-app-atrium",
-        "url": "https://f-droid.org/repo/app.atrium/en-US/phoneScreenshots/6.png"
+        "id": "auto-fd-com-akylas-enforcedoze",
+        "url": "https://f-droid.org/repo/com.akylas.enforcedoze/en-US/phoneScreenshots/1.png"
       },
       {
-        "id": "auto-fd-app-chompass",
-        "url": "https://f-droid.org/repo/app.chompass/en-US/phoneScreenshots/4.png"
+        "id": "auto-fd-com-akylas-enforcedoze",
+        "url": "https://f-droid.org/repo/com.akylas.enforcedoze/en-US/phoneScreenshots/2.png"
       },
       {
-        "id": "auto-fd-app-chompass",
-        "url": "https://f-droid.org/repo/app.chompass/en-US/phoneScreenshots/5.png"
+        "id": "auto-fd-com-conanizer-pockettracker",
+        "url": "https://f-droid.org/repo/com.conanizer.pockettracker/en-US/phoneScreenshots/3.png"
       },
       {
-        "id": "auto-fd-app-fedilab-castlab",
-        "url": "https://f-droid.org/repo/app.fedilab.castlab/en-US/phoneScreenshots/2.png"
+        "id": "auto-fd-com-craxiom-networksurvey",
+        "url": "https://f-droid.org/repo/com.craxiom.networksurvey/en-US/phoneScreenshots/1.png"
       }
     ],
     "unknownTruncated": true
@@ -55977,7 +56313,7 @@
     "promotableCount": 532
   },
   "downloadHealth": {
-    "inStoreCount": 6082,
+    "inStoreCount": 6084,
     "externalCount": 985,
     "hugeThresholdBytes": 536870912,
     "sizeZero": [],
@@ -56155,6 +56491,12 @@
       "file-manager-sphere",
       "open-otp",
       "meiji-daily",
+      "immich",
+      "jellyfin-android",
+      "voice-audiobook",
+      "davx5",
+      "material-files",
+      "http-shortcuts",
       "auto-neriplayer",
       "auto-hermes-relay",
       "auto-lotti",
@@ -56452,6 +56794,12 @@
       "file-manager-sphere",
       "open-otp",
       "meiji-daily",
+      "immich",
+      "jellyfin-android",
+      "voice-audiobook",
+      "davx5",
+      "material-files",
+      "http-shortcuts",
       "auto-neriplayer",
       "auto-hermes-relay",
       "auto-lotti",
@@ -56584,17 +56932,17 @@
       "auto-mobile-app"
     ],
     "digest": {
-      "withDigest": 2725,
-      "withoutDigest": 3357,
+      "withDigest": 2726,
+      "withoutDigest": 3358,
       "coveragePercent": 44.8,
       "bySource": {
         "fdroid": {
-          "total": 2598,
+          "total": 2593,
           "withDigest": 0
         },
         "github": {
-          "total": 3483,
-          "withDigest": 2725
+          "total": 3490,
+          "withDigest": 2726
         },
         "tor": {
           "total": 1,
@@ -285301,9 +285649,9 @@
   },
   "healthSort": {
     "weight": 0.25,
-    "totalApps": 7067,
-    "penalizedCount": 508,
-    "unpenalizedCount": 6559,
+    "totalApps": 7069,
+    "penalizedCount": 514,
+    "unpenalizedCount": 6555,
     "maxHealthSortPenalty": 13.75,
     "penalized": [
       {
@@ -287143,6 +287491,15 @@
         "sortScore": 78.46
       },
       {
+        "id": "davx5",
+        "name": "DAVx⁵",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 72.47,
+        "sortScore": 62.47
+      },
+      {
         "id": "deep-cleaner",
         "name": "Deep Cleaner",
         "healthScore": 60,
@@ -287512,6 +287869,15 @@
         "sortScore": 5.0
       },
       {
+        "id": "http-shortcuts",
+        "name": "HTTP Shortcuts",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 68.39,
+        "sortScore": 58.39
+      },
+      {
         "id": "hydrogen-zhihu",
         "name": "Hydrogen",
         "healthScore": 60,
@@ -287548,6 +287914,15 @@
         "sortScore": 37.0
       },
       {
+        "id": "immich",
+        "name": "Immich",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 60.0,
+        "sortScore": 50.0
+      },
+      {
         "id": "internxt-drive",
         "name": "Internxt Drive",
         "healthScore": 60,
@@ -287582,6 +287957,15 @@
         "healthSortPenalty": 10.0,
         "baseSortScore": 12.0,
         "sortScore": 2.0
+      },
+      {
+        "id": "jellyfin-android",
+        "name": "Jellyfin",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 69.34,
+        "sortScore": 59.34
       },
       {
         "id": "jellystack",
@@ -287780,6 +288164,15 @@
         "healthSortPenalty": 10.0,
         "baseSortScore": 28.82,
         "sortScore": 18.82
+      },
+      {
+        "id": "material-files",
+        "name": "Material Files",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 74.97,
+        "sortScore": 64.97
       },
       {
         "id": "matlog",
@@ -288961,6 +289354,15 @@
         "sortScore": 23.04
       },
       {
+        "id": "voice-audiobook",
+        "name": "Voice 有声书",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 49.68,
+        "sortScore": 39.68
+      },
+      {
         "id": "voicenotify",
         "name": "VoiceNotify",
         "healthScore": 60,
@@ -289879,13 +290281,13 @@
         "sortScore": 67.75
       }
     ],
-    "text": "健康分已接入排序：508 个应用因可证实故障被降权（最多扣 13.75 分）"
+    "text": "健康分已接入排序：514 个应用因可证实故障被降权（最多扣 13.75 分）"
   },
   "catalogHealth": {
     "score": 74.5,
     "grade": "fair",
     "gradeLabel": "一般",
-    "totalApps": 7067,
+    "totalApps": 7069,
     "components": {
       "completeness": {
         "score": 65.4,
@@ -289893,10 +290295,10 @@
         "averageQuality": 65.4,
         "minQuality": 4,
         "qualityBuckets": {
-          "0-39": 627,
-          "40-59": 1947,
-          "60-79": 2842,
-          "80-100": 1651
+          "0-39": 629,
+          "40-59": 1948,
+          "60-79": 2840,
+          "80-100": 1652
         }
       },
       "freshness": {
@@ -289905,13 +290307,13 @@
         "levelCounts": {
           "very-active": 1540,
           "active": 902,
-          "quiet": 787,
+          "quiet": 788,
           "dormant": 294,
           "stale": 639,
-          "unknown": 2905
+          "unknown": 2906
         },
-        "knownCount": 4162,
-        "unknownCount": 2905,
+        "knownCount": 4163,
+        "unknownCount": 2906,
         "staleCount": 639
       },
       "links": {
@@ -289923,13 +290325,13 @@
         "unknownCount": 2820
       },
       "integrity": {
-        "score": 84.1,
+        "score": 84.0,
         "weight": 20,
-        "duplicatePendingCount": 171,
+        "duplicatePendingCount": 176,
         "screenshotBadAppCount": 9,
-        "downloadFlaggedCount": 301,
+        "downloadFlaggedCount": 307,
         "externalFlaggedCount": 641,
-        "affectedCount": 1122
+        "affectedCount": 1133
       }
     },
     "featured": {
@@ -290234,6 +290636,12 @@
         "file-manager-sphere",
         "open-otp",
         "meiji-daily",
+        "immich",
+        "jellyfin-android",
+        "voice-audiobook",
+        "davx5",
+        "material-files",
+        "http-shortcuts",
         "auto-neriplayer",
         "auto-hermes-relay",
         "auto-lotti",
@@ -290369,46 +290777,28 @@
         "auto-fjora",
         "auto-mobile-app"
       ],
-      "healthBlockedCount": 429
+      "healthBlockedCount": 435
     },
     "trend": {
       "current": {
-        "generatedAt": "2026-12-23T05:01:31Z",
+        "generatedAt": "2026-12-23T05:13:07Z",
         "score": 74.5,
         "grade": "fair",
-        "totalApps": 7067,
+        "totalApps": 7069,
         "components": {
           "completeness": 65.4,
           "freshness": 68.9,
           "links": 84.1,
-          "integrity": 84.1
+          "integrity": 84.0
         },
         "deadCount": 74,
         "missingCount": 3658,
         "unknownCount": 2820,
         "repairSuggestionCount": 3732,
         "averageHealthScore": 97.4,
-        "flaggedCount": 508
+        "flaggedCount": 514
       },
       "history": [
-        {
-          "generatedAt": "2026-12-20T21:46:36Z",
-          "score": 79.8,
-          "grade": "good",
-          "totalApps": 3457,
-          "components": {
-            "completeness": 65.1,
-            "freshness": 75.8,
-            "links": 88.9,
-            "integrity": 98.2
-          },
-          "deadCount": 74,
-          "missingCount": 2154,
-          "unknownCount": 0,
-          "repairSuggestionCount": 2228,
-          "averageHealthScore": 99.5,
-          "flaggedCount": 81
-        },
         {
           "generatedAt": "2026-12-20T22:09:21Z",
           "score": 79.7,
@@ -291254,72 +291644,90 @@
           "repairSuggestionCount": 3732,
           "averageHealthScore": 97.4,
           "flaggedCount": 508
+        },
+        {
+          "generatedAt": "2026-12-23T05:13:07Z",
+          "score": 74.5,
+          "grade": "fair",
+          "totalApps": 7069,
+          "components": {
+            "completeness": 65.4,
+            "freshness": 68.9,
+            "links": 84.1,
+            "integrity": 84.0
+          },
+          "deadCount": 74,
+          "missingCount": 3658,
+          "unknownCount": 2820,
+          "repairSuggestionCount": 3732,
+          "averageHealthScore": 97.4,
+          "flaggedCount": 514
         }
       ],
       "pointCount": 48,
       "scoredPointCount": 48,
       "limit": 48,
-      "previousScore": 74.6,
-      "previousGeneratedAt": "2026-12-23T03:59:08Z",
-      "deltaFromPrevious": -0.1,
-      "deltaFromOldest": -5.3,
+      "previousScore": 74.5,
+      "previousGeneratedAt": "2026-12-23T05:01:31Z",
+      "deltaFromPrevious": 0.0,
+      "deltaFromOldest": -5.2,
       "direction": "stable",
       "directionLabel": "基本持平",
       "windowDirection": "declining",
       "componentDeltas": {
         "completeness": 0.0,
-        "freshness": -0.3,
+        "freshness": 0.0,
         "links": 0.0,
         "integrity": -0.1
       },
-      "averageScore": 77.3,
+      "averageScore": 77.2,
       "bestScore": 80.9,
       "bestAt": "2026-12-21T16:15:14Z",
       "worstScore": 74.5,
       "worstAt": "2026-12-23T05:01:31Z",
-      "sparkline": "▇▇▇▅▄████▇▇▆▆▆▆▅▅▅▅▄▄▄▃▃▃▃▂▁▂▂▂▂▂▄▃▃▃▃▃▃▃▂▂▂▁▁▁▁",
-      "text": "目录健康趋势：本轮 74.5 分，较上一轮 -0.1 分（基本持平），共记录 48 轮"
+      "sparkline": "▇▇▅▄████▇▇▆▆▆▆▅▅▅▅▄▄▄▃▃▃▃▂▁▂▂▂▂▂▄▃▃▃▃▃▃▃▂▂▂▁▁▁▁▁",
+      "text": "目录健康趋势：本轮 74.5 分，较上一轮 0.0 分（基本持平），共记录 48 轮"
     },
     "weakestComponent": "completeness",
     "text": "目录健康总分 74.5（一般）"
   },
   "coverage": {
-    "totalApps": 7067,
-    "curatedCount": 1926,
-    "discoveredCount": 5141,
-    "inStoreCount": 6082,
+    "totalApps": 7069,
+    "curatedCount": 1932,
+    "discoveredCount": 5137,
+    "inStoreCount": 6084,
     "externalCount": 985,
     "featuredCount": 12,
     "staleCount": 640,
     "categoryCount": 6,
     "licenseCount": 43,
-    "authorCount": 5662,
+    "authorCount": 5664,
     "countsByOrigin": {
-      "auto": 5141,
-      "curated": 1926
+      "auto": 5137,
+      "curated": 1932
     },
     "countsByPolicy": {
       "external": 985,
-      "in-store": 6082
+      "in-store": 6084
     },
     "countsByCategory": {
       "官方外链": 988,
-      "工具系统": 2992,
-      "影音阅读": 1199,
-      "浏览器隐私": 853,
+      "工具系统": 2994,
+      "影音阅读": 1200,
+      "浏览器隐私": 852,
       "游戏": 188,
       "生活安全": 847
     },
     "countsBySourceType": {
-      "fdroid": 3133,
-      "github": 3933,
+      "fdroid": 3128,
+      "github": 3940,
       "tor": 1
     },
     "countsByLicense": {
       "0BSD": 5,
       "AAL": 1,
-      "AGPL-3.0": 308,
-      "AGPL-3.0-only": 154,
+      "AGPL-3.0": 309,
+      "AGPL-3.0-only": 153,
       "AGPL-3.0-or-later": 120,
       "Apache-2.0": 934,
       "Artistic-2.0": 1,
@@ -291334,12 +291742,12 @@
       "EPL-1.0": 1,
       "EPL-2.0": 3,
       "EUPL-1.2": 13,
-      "GPL-2.0": 69,
+      "GPL-2.0": 71,
       "GPL-2.0-only": 39,
-      "GPL-2.0-or-later": 28,
-      "GPL-3.0": 1650,
-      "GPL-3.0-only": 966,
-      "GPL-3.0-or-later": 615,
+      "GPL-2.0-or-later": 27,
+      "GPL-3.0": 1653,
+      "GPL-3.0-only": 965,
+      "GPL-3.0-or-later": 614,
       "HaloTV 非商业许可": 1,
       "ISC": 11,
       "LGPL-2.1": 4,
@@ -291362,75 +291770,75 @@
     },
     "fieldCoverage": {
       "icon": {
-        "count": 5457,
-        "eligibleCount": 7067,
+        "count": 5459,
+        "eligibleCount": 7069,
         "percent": 77.2
       },
       "screenshots": {
-        "count": 2647,
-        "eligibleCount": 7067,
+        "count": 2650,
+        "eligibleCount": 7069,
         "percent": 37.5
       },
       "permissions": {
-        "count": 6235,
-        "eligibleCount": 7067,
-        "percent": 88.2
+        "count": 6231,
+        "eligibleCount": 7069,
+        "percent": 88.1
       },
       "history": {
-        "count": 6196,
-        "eligibleCount": 7067,
-        "percent": 87.7
+        "count": 6192,
+        "eligibleCount": 7069,
+        "percent": 87.6
       },
       "digest": {
-        "count": 2725,
-        "eligibleCount": 6082,
+        "count": 2726,
+        "eligibleCount": 6084,
         "percent": 44.8
       },
       "releaseNotes": {
-        "count": 3098,
-        "eligibleCount": 7067,
+        "count": 3099,
+        "eligibleCount": 7069,
         "percent": 43.8
       },
       "publishedAt": {
-        "count": 4162,
-        "eligibleCount": 7067,
+        "count": 4163,
+        "eligibleCount": 7069,
         "percent": 58.9
       },
       "stars": {
-        "count": 3821,
-        "eligibleCount": 7067,
-        "percent": 54.1
+        "count": 3828,
+        "eligibleCount": 7069,
+        "percent": 54.2
       },
       "intro": {
-        "count": 7067,
-        "eligibleCount": 7067,
+        "count": 7069,
+        "eligibleCount": 7069,
         "percent": 100.0
       },
       "version": {
-        "count": 6753,
-        "eligibleCount": 7067,
-        "percent": 95.6
+        "count": 6749,
+        "eligibleCount": 7069,
+        "percent": 95.5
       }
     },
     "quality": {
-      "ratedCount": 7067,
+      "ratedCount": 7069,
       "average": 65.4,
       "min": 4,
       "max": 100,
       "buckets": {
-        "0-39": 627,
-        "40-59": 1947,
-        "60-79": 2842,
-        "80-99": 1335,
+        "0-39": 629,
+        "40-59": 1948,
+        "60-79": 2840,
+        "80-99": 1336,
         "100": 316
       }
     },
     "apkSize": {
-      "knownCount": 5787,
-      "unknownInStoreCount": 295,
-      "totalBytes": 176540599704,
-      "averageBytes": 30506411,
-      "medianBytes": 12507929,
+      "knownCount": 5783,
+      "unknownInStoreCount": 301,
+      "totalBytes": 176289905858,
+      "averageBytes": 30484161,
+      "medianBytes": 12472145,
       "largest": {
         "id": "roxum-ide",
         "name": "Roxum IDE",
@@ -291438,225 +291846,23 @@
       }
     },
     "screenshots": {
-      "total": 12333,
-      "appsWith": 2647,
+      "total": 12349,
+      "appsWith": 2650,
       "averagePerAppWith": 4.7
     },
     "officialSourceOnly": true,
     "mirrorAllowed": false,
-    "text": "目录覆盖：共 7067 个（精选 1926/自动发现 5141，店内 6082/外部 985），图标 77.2%、截图 37.5%、权限 88.2%、历史 87.7%、摘要校验 44.8%（店内）"
+    "text": "目录覆盖：共 7069 个（精选 1932/自动发现 5137，店内 6084/外部 985），图标 77.2%、截图 37.5%、权限 88.1%、历史 87.6%、摘要校验 44.8%（店内）"
   },
   "crawlRun": {
     "budgetSeconds": 2400,
-    "elapsedSeconds": 2235,
-    "listedApps": 7069,
-    "newApps": 40,
-    "convertedNewApps": 40,
-    "deferredApps": [
-      "auto-notate",
-      "auto-knotwork",
-      "auto-upnp-explorer",
-      "auto-nyora-android",
-      "auto-fourpage",
-      "auto-expenso",
-      "auto-winboard",
-      "auto-radarrss",
-      "auto-kumo-client",
-      "auto-femto-car-launcher",
-      "auto-multistore",
-      "auto-rom-shifter",
-      "auto-inlay",
-      "auto-sing-box-windows-android",
-      "auto-discord-wearos",
-      "auto-android-device-trust",
-      "auto-algidy",
-      "auto-hush-studio",
-      "auto-sunoh",
-      "auto-hydravion-androidtv",
-      "auto-slopify",
-      "auto-cf-monitor-app",
-      "auto-linked-camera",
-      "auto-filmroom",
-      "auto-dyparse",
-      "auto-musily",
-      "auto-dawn-course",
-      "auto-opendtu-react-native",
-      "auto-xjvpn",
-      "auto-clearclipboard",
-      "auto-service-keeper",
-      "auto-habitized",
-      "auto-countdateapp",
-      "auto-vital-health-app-flutter",
-      "auto-vancamera",
-      "ext-native",
-      "ext-rexpocket",
-      "ext-photon-gallery",
-      "ext-signinhub",
-      "ext-boxlore",
-      "ext-velamirel",
-      "ext-happwner",
-      "ext-yummytv",
-      "ext-universal-ambient-light",
-      "ext-apl-tv",
-      "ext-cerumusic-mobile",
-      "ext-javbrowser",
-      "ext-loopermusic",
-      "ext-vicu-mobile",
-      "ext-openemby-tv",
-      "ext-invoke",
-      "ext-strumok",
-      "ext-meloplay",
-      "ext-android-ffmpeg-rtsp-player",
-      "ext-dumb-panel-app",
-      "ext-mealie-recipes-app",
-      "ext-tvbox-android4",
-      "ext-vgs-cleantv",
-      "ext-gtavi-radio-zh-android",
-      "ext-xiaomibrowsertuner",
-      "ext-editnote",
-      "ext-lectureflow-app",
-      "ext-imsdk-android",
-      "ext-jm-comic-android",
-      "ext-wordly-plus",
-      "ext-xu",
-      "ext-beszel-android",
-      "ext-skiff",
-      "ext-paqetng",
-      "ext-hayaitts",
-      "ext-stremio-android",
-      "auto-speech-android",
-      "auto-uscreen",
-      "auto-kupass",
-      "auto-edgepad",
-      "auto-bilitools",
-      "auto-linuxhub",
-      "auto-tryptify",
-      "auto-kaihatch",
-      "auto-ferrot",
-      "auto-android-tg-ws-proxy",
-      "auto-soundcloud-android",
-      "auto-owlmic",
-      "auto-disad",
-      "auto-tg-ws-proxy-android",
-      "auto-batterywatch",
-      "auto-bugbane",
-      "auto-swiftsense",
-      "auto-wenku8reader",
-      "auto-gps-locator",
-      "auto-flambo",
-      "auto-novela",
-      "auto-zen-fm",
-      "auto-nabu",
-      "ext-pickupcode",
-      "ext-leafflasher",
-      "ext-lumora",
-      "ext-epub-android",
-      "ext-ncnn-android-piper",
-      "auto-podium-music-player",
-      "auto-voice-teleprompter-android",
-      "auto-freeport",
-      "auto-ghost",
-      "auto-nevertoomanybooks",
-      "auto-zhanziyuan-ehviewer",
-      "auto-locationjoystick",
-      "auto-liquidtab",
-      "auto-fcmfix-coloros",
-      "auto-simple-tune",
-      "auto-undeadwallpaper",
-      "auto-tensorfold-android",
-      "auto-aurora",
-      "auto-trierarch-app",
-      "auto-killmyapps",
-      "auto-moviepilot-app",
-      "auto-cl0udly-mobile",
-      "auto-toolz",
-      "auto-auramusic",
-      "auto-jotter",
-      "auto-soundpod",
-      "auto-80bee-app",
-      "auto-antunes",
-      "auto-stable-diffusion-sketch",
-      "auto-periscope",
-      "auto-android-launcher",
-      "auto-gabi",
-      "auto-ramblr",
-      "auto-ipabox",
-      "auto-callshield",
-      "auto-mulin",
-      "auto-bandlock",
-      "auto-hedon-haven",
-      "auto-truehub",
-      "auto-jq-viewer",
-      "auto-yt-auto",
-      "auto-airlyrics",
-      "auto-joycon2android",
-      "auto-nomatune",
-      "auto-amznkiller",
-      "auto-islandify",
-      "auto-guanggoo-android",
-      "auto-stashflow",
-      "auto-aster-android",
-      "auto-saavnmp3-android",
-      "auto-input-leaf",
-      "auto-airbeats",
-      "auto-secure-dialer",
-      "auto-droid-mcp",
-      "auto-multiroute",
-      "auto-blyy",
-      "auto-coffee",
-      "auto-rawlens",
-      "auto-elauncher",
-      "auto-biometric-app-lock",
-      "auto-memoria",
-      "auto-opencode-android",
-      "auto-thor-back-button-hero",
-      "auto-droidputer",
-      "auto-resona",
-      "auto-jm-mobile",
-      "auto-nexfusion",
-      "auto-nostalre-launcher",
-      "auto-handycam",
-      "auto-apk-toolbox",
-      "auto-upcpocket",
-      "auto-dechainer",
-      "auto-radiodroid",
-      "auto-patchit",
-      "auto-gdealz",
-      "auto-aether-aiagent-aether",
-      "auto-huzai",
-      "auto-zcode-mobile-app",
-      "auto-yibubang",
-      "auto-novellibrary",
-      "auto-folio",
-      "auto-mobile-passbolt-android",
-      "auto-unstrap",
-      "auto-chevstrap",
-      "auto-spotifry",
-      "auto-discover-ads-filter",
-      "auto-losslesscut-android",
-      "auto-youtubelocalproxy",
-      "auto-aries-ai",
-      "auto-android-workspace",
-      "auto-miunlockapp",
-      "auto-mascot",
-      "auto-xiaomi-hyperos-pickup-code-grabber",
-      "auto-toki",
-      "auto-polymarketviewer",
-      "auto-b2hwii-android",
-      "auto-gameport-app",
-      "auto-openmemeband",
-      "auto-notes",
-      "auto-echoflow",
-      "auto-pixelplayerolx",
-      "auto-isodroid",
-      "auto-filet",
-      "auto-perfmtk-manager",
-      "auto-mpx-player",
-      "auto-simple-music-player-2"
-    ],
-    "deferredAppCount": 5830,
+    "elapsedSeconds": 2422,
+    "listedApps": 7075,
+    "newApps": 6,
+    "convertedNewApps": 6,
+    "deferredApps": [],
+    "deferredAppCount": 0,
     "deferredPatrols": [
-      "screenshotQuality",
       "linkHealth"
     ]
   },
@@ -340611,42 +340817,24 @@
   },
   "healthTrend": {
     "current": {
-      "generatedAt": "2026-12-23T05:01:31Z",
+      "generatedAt": "2026-12-23T05:13:07Z",
       "score": 74.5,
       "grade": "fair",
-      "totalApps": 7067,
+      "totalApps": 7069,
       "components": {
         "completeness": 65.4,
         "freshness": 68.9,
         "links": 84.1,
-        "integrity": 84.1
+        "integrity": 84.0
       },
       "deadCount": 74,
       "missingCount": 3658,
       "unknownCount": 2820,
       "repairSuggestionCount": 3732,
       "averageHealthScore": 97.4,
-      "flaggedCount": 508
+      "flaggedCount": 514
     },
     "history": [
-      {
-        "generatedAt": "2026-12-20T21:46:36Z",
-        "score": 79.8,
-        "grade": "good",
-        "totalApps": 3457,
-        "components": {
-          "completeness": 65.1,
-          "freshness": 75.8,
-          "links": 88.9,
-          "integrity": 98.2
-        },
-        "deadCount": 74,
-        "missingCount": 2154,
-        "unknownCount": 0,
-        "repairSuggestionCount": 2228,
-        "averageHealthScore": 99.5,
-        "flaggedCount": 81
-      },
       {
         "generatedAt": "2026-12-20T22:09:21Z",
         "score": 79.7,
@@ -341492,31 +341680,49 @@
         "repairSuggestionCount": 3732,
         "averageHealthScore": 97.4,
         "flaggedCount": 508
+      },
+      {
+        "generatedAt": "2026-12-23T05:13:07Z",
+        "score": 74.5,
+        "grade": "fair",
+        "totalApps": 7069,
+        "components": {
+          "completeness": 65.4,
+          "freshness": 68.9,
+          "links": 84.1,
+          "integrity": 84.0
+        },
+        "deadCount": 74,
+        "missingCount": 3658,
+        "unknownCount": 2820,
+        "repairSuggestionCount": 3732,
+        "averageHealthScore": 97.4,
+        "flaggedCount": 514
       }
     ],
     "pointCount": 48,
     "scoredPointCount": 48,
     "limit": 48,
-    "previousScore": 74.6,
-    "previousGeneratedAt": "2026-12-23T03:59:08Z",
-    "deltaFromPrevious": -0.1,
-    "deltaFromOldest": -5.3,
+    "previousScore": 74.5,
+    "previousGeneratedAt": "2026-12-23T05:01:31Z",
+    "deltaFromPrevious": 0.0,
+    "deltaFromOldest": -5.2,
     "direction": "stable",
     "directionLabel": "基本持平",
     "windowDirection": "declining",
     "componentDeltas": {
       "completeness": 0.0,
-      "freshness": -0.3,
+      "freshness": 0.0,
       "links": 0.0,
       "integrity": -0.1
     },
-    "averageScore": 77.3,
+    "averageScore": 77.2,
     "bestScore": 80.9,
     "bestAt": "2026-12-21T16:15:14Z",
     "worstScore": 74.5,
     "worstAt": "2026-12-23T05:01:31Z",
-    "sparkline": "▇▇▇▅▄████▇▇▆▆▆▆▅▅▅▅▄▄▄▃▃▃▃▂▁▂▂▂▂▂▄▃▃▃▃▃▃▃▂▂▂▁▁▁▁",
-    "text": "目录健康趋势：本轮 74.5 分，较上一轮 -0.1 分（基本持平），共记录 48 轮"
+    "sparkline": "▇▇▅▄████▇▇▆▆▆▆▅▅▅▅▄▄▄▃▃▃▃▂▁▂▂▂▂▂▄▃▃▃▃▃▃▃▂▂▂▁▁▁▁▁",
+    "text": "目录健康趋势：本轮 74.5 分，较上一轮 0.0 分（基本持平），共记录 48 轮"
   },
   "apps": [
     {
@@ -375374,7 +375580,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 0,
+        "daysSinceRelease": 1,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -405990,7 +406196,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 751,
+        "daysSinceRelease": 752,
         "level": "stale",
         "levelLabel": "长期未更新",
         "windowDays": 90,
@@ -443614,7 +443820,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 821,
+        "daysSinceRelease": 822,
         "level": "stale",
         "levelLabel": "长期未更新",
         "windowDays": 90,
@@ -470725,7 +470931,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 99,
+        "daysSinceRelease": 100,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -478335,7 +478541,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 82,
+        "daysSinceRelease": 83,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -483442,7 +483648,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 2381,
+        "daysSinceRelease": 2382,
         "level": "stale",
         "levelLabel": "长期未更新",
         "windowDays": 90,
@@ -524473,7 +524679,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 876,
+        "daysSinceRelease": 877,
         "level": "stale",
         "levelLabel": "长期未更新",
         "windowDays": 90,
@@ -530810,7 +531016,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 774,
+        "daysSinceRelease": 775,
         "level": "stale",
         "levelLabel": "长期未更新",
         "windowDays": 90,
@@ -553794,7 +554000,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 22,
+        "daysSinceRelease": 23,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -575954,7 +576160,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 4735,
+        "daysSinceRelease": 4736,
         "level": "stale",
         "levelLabel": "长期未更新",
         "windowDays": 90,
@@ -585951,6 +586157,390 @@
       "featuredScore": 83.43
     },
     {
+      "id": "immich",
+      "name": "Immich",
+      "author": "immich-app",
+      "category": "影音阅读",
+      "description": "自托管照片与视频管理：自动备份、时间线、搜索与共享，Google 相册的开源替代。",
+      "packageName": "app.alextran.immich",
+      "license": "AGPL-3.0",
+      "origin": "curated",
+      "intro": "自托管照片与视频管理：自动备份、时间线、搜索与共享，Google 相册的开源替代。",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/app.alextran.immich/en-US/icon.png",
+      "screenshots": [],
+      "stars": 123647,
+      "forks": 8045,
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "immich-app/immich"
+      },
+      "releaseNotes": "",
+      "quality": 35,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 60.0,
+      "healthSortPenalty": 10.0,
+      "sortScore": 50.0,
+      "featuredScore": 20.0
+    },
+    {
+      "id": "jellyfin-android",
+      "name": "Jellyfin",
+      "author": "jellyfin",
+      "category": "影音阅读",
+      "description": "Jellyfin 媒体服务器官方安卓客户端：电影、剧集、音乐随身看。",
+      "packageName": "org.jellyfin.mobile",
+      "license": "GPL-2.0",
+      "origin": "curated",
+      "intro": "Jellyfin 媒体服务器官方安卓客户端：电影、剧集、音乐随身看。",
+      "licenseName": "GNU General Public License v2.0",
+      "iconUrl": "https://raw.githubusercontent.com/jellyfin/jellyfin-android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/jellyfin/jellyfin-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_phone_1.png",
+        "https://raw.githubusercontent.com/jellyfin/jellyfin-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_phone_2.png",
+        "https://raw.githubusercontent.com/jellyfin/jellyfin-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_phone_3.png",
+        "https://raw.githubusercontent.com/jellyfin/jellyfin-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_phone_4.png",
+        "https://raw.githubusercontent.com/jellyfin/jellyfin-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_phone_5.png",
+        "https://raw.githubusercontent.com/jellyfin/jellyfin-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_phone_6.png"
+      ],
+      "stars": 2936,
+      "forks": 624,
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "jellyfin/jellyfin-android"
+      },
+      "releaseNotes": "",
+      "quality": 52,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 69.34,
+      "healthSortPenalty": 10.0,
+      "sortScore": 59.34,
+      "featuredScore": 29.34
+    },
+    {
+      "id": "voice-audiobook",
+      "name": "Voice 有声书",
+      "author": "PaulWoitaschek",
+      "category": "影音阅读",
+      "description": "干净好用的有声书播放器：章节、倍速、睡眠定时、书签。",
+      "packageName": "de.ph1b.audiobook",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "干净好用的有声书播放器：章节、倍速、睡眠定时、书签。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://raw.githubusercontent.com/PaulWoitaschek/Voice/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "screenshots": [],
+      "stars": 3432,
+      "forks": 526,
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "PaulWoitaschek/Voice"
+      },
+      "releaseNotes": "",
+      "quality": 32,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 49.68,
+      "healthSortPenalty": 10.0,
+      "sortScore": 39.68,
+      "featuredScore": 9.68
+    },
+    {
+      "id": "davx5",
+      "name": "DAVx⁵",
+      "author": "bitfireAT",
+      "category": "工具系统",
+      "description": "CalDAV/CardDAV 同步：把日历、联系人、任务与自建服务器或 Nextcloud 同步。",
+      "packageName": "at.bitfire.davdroid",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "CalDAV/CardDAV 同步：把日历、联系人、任务与自建服务器或 Nextcloud 同步。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/at.bitfire.davdroid/en-US/icon.png",
+      "screenshots": [
+        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/3.png",
+        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/4.png",
+        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/5.png",
+        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/6.png"
+      ],
+      "stars": 3123,
+      "forks": 157,
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "bitfireAT/davx5-ose"
+      },
+      "releaseNotes": "",
+      "quality": 55,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 72.47,
+      "healthSortPenalty": 10.0,
+      "sortScore": 62.47,
+      "featuredScore": 32.47
+    },
+    {
+      "id": "material-files",
+      "name": "Material Files",
+      "author": "zhanghai",
+      "category": "工具系统",
+      "description": "Material Design 文件管理器：双栏、压缩包、Root 与 SMB 支持。",
+      "packageName": "me.zhanghai.android.files",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "Material Design 文件管理器：双栏、压缩包、Root 与 SMB 支持。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
+      "stars": 9852,
+      "forks": 831,
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "zhanghai/MaterialFiles"
+      },
+      "releaseNotes": "",
+      "quality": 55,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 74.97,
+      "healthSortPenalty": 10.0,
+      "sortScore": 64.97,
+      "featuredScore": 34.97
+    },
+    {
+      "id": "http-shortcuts",
+      "name": "HTTP Shortcuts",
+      "author": "Waboodoo",
+      "category": "工具系统",
+      "description": "在桌面放快捷方式，一点触发 HTTP 请求：控制智能家居、调接口、自动化。",
+      "packageName": "ch.rmy.android.http_shortcuts",
+      "license": "MIT",
+      "origin": "curated",
+      "intro": "在桌面放快捷方式，一点触发 HTTP 请求：控制智能家居、调接口、自动化。",
+      "licenseName": "MIT License",
+      "iconUrl": "https://raw.githubusercontent.com/Waboodoo/HTTP-Shortcuts/HEAD/metadata/en-US/images/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Waboodoo/HTTP-Shortcuts/develop/metadata/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/Waboodoo/HTTP-Shortcuts/develop/metadata/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/Waboodoo/HTTP-Shortcuts/develop/metadata/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/Waboodoo/HTTP-Shortcuts/develop/metadata/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/Waboodoo/HTTP-Shortcuts/develop/metadata/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/Waboodoo/HTTP-Shortcuts/develop/metadata/en-US/images/phoneScreenshots/6.png"
+      ],
+      "stars": 1897,
+      "forks": 162,
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "Waboodoo/HTTP-Shortcuts"
+      },
+      "releaseNotes": "",
+      "quality": 52,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 68.39,
+      "healthSortPenalty": 10.0,
+      "sortScore": 58.39,
+      "featuredScore": 28.39
+    },
+    {
       "id": "auto-morphe-manager",
       "name": "morphe-manager",
       "author": "MorpheApp",
@@ -586331,142 +586921,6 @@
       "healthSortPenalty": 0.0,
       "sortScore": 100.17,
       "featuredScore": 100.17
-    },
-    {
-      "id": "auto-materialfiles",
-      "name": "MaterialFiles",
-      "author": "zhanghai",
-      "category": "工具系统",
-      "description": "Material Design file manager for Android",
-      "packageName": "me.zhanghai.android.files",
-      "license": "GPL-3.0",
-      "origin": "auto",
-      "categorySource": "keyword",
-      "intro": "Material Design file manager for Android",
-      "licenseName": "GNU General Public License v3.0",
-      "iconUrl": "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/icon.png",
-      "screenshots": [
-        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
-        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
-        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
-        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
-        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
-        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
-      ],
-      "stars": 9844,
-      "forks": 827,
-      "permissions": [
-        "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.ACCESS_WIFI_STATE",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
-        "android.permission.INTERNET",
-        "android.permission.MANAGE_EXTERNAL_STORAGE",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.QUERY_ALL_PACKAGES",
-        "android.permission.REQUEST_INSTALL_PACKAGES",
-        "android.permission.WAKE_LOCK",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "com.android.launcher.permission.INSTALL_SHORTCUT"
-      ],
-      "downloadPolicy": "in-store",
-      "source": {
-        "type": "github",
-        "repo": "zhanghai/MaterialFiles"
-      },
-      "version": "1.7.5",
-      "versionName": "v1.7.5",
-      "releaseNotes": "- Added support for Shizuku.\n- Added Danish and Galician translation.\n- Changed encryption when creating ZIP archive from ZipCrypto to AES-256.\n- Material Design 2 theme may be removed in the upcoming version 1.8.0.\n- Other bug fixes and improvements.",
-      "publishedAt": "2026-09-20T06:28:21Z",
-      "apk": {
-        "name": "app-release-universal.apk",
-        "size": 13747821,
-        "downloadUrl": "https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.5/app-release-universal.apk",
-        "digest": "sha256:f2e7f028fbddf51d7ee90ace27a1ae4b247511e12514d1def6c9e52435feac40"
-      },
-      "sourceUrl": "https://github.com/zhanghai/MaterialFiles/releases/tag/v1.7.5",
-      "history": [
-        {
-          "version": "1.7.5",
-          "publishedAt": "2026-09-20T06:28:21Z",
-          "notes": "- Added support for Shizuku.\n- Added Danish and Galician translation.\n- Changed encryption when creating ZIP archive from ZipCrypto to AES-256.\n- Material Design 2 theme may be removed in the upcoming version 1.8.0.\n- Other bug fixes and improvements.",
-          "apk": {
-            "name": "app-release-universal.apk",
-            "size": 13747821,
-            "downloadUrl": "https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.5/app-release-universal.apk",
-            "digest": "sha256:f2e7f028fbddf51d7ee90ace27a1ae4b247511e12514d1def6c9e52435feac40"
-          }
-        },
-        {
-          "version": "1.7.4",
-          "publishedAt": "2024-06-30T05:17:48Z",
-          "notes": "- Fixed crash when opening archive files directly.\n- Fixed FTP server Quick Settings tile crash on Android 14.\n- Material Design 2 theme may be removed in the upcoming version 1.8.0.\n- Other bug fixes and improvements.",
-          "apk": {
-            "name": "app-release-universal.apk",
-            "size": 12117315,
-            "downloadUrl": "https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.4/app-release-universal.apk"
-          }
-        },
-        {
-          "version": "1.7.3",
-          "publishedAt": "2024-06-27T04:47:29Z",
-          "notes": "Warning: This release is found to be breaking the FTP server functionality, so please wait for the next patch release if you are using it.\n\n- Fixed crash when opening archive files directly.\n- Fixed FTP server Quick Settings tile crash on Android 14.\n- Material Design 2 theme may be removed in…",
-          "apk": {
-            "name": "app-release-universal.apk",
-            "size": 12064067,
-            "downloadUrl": "https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.3/app-release-universal.apk"
-          }
-        },
-        {
-          "version": "1.7.2",
-          "publishedAt": "2024-04-25T06:22:35Z",
-          "notes": "- Added \"Save as\" functionality.\n- Added \"Checksum\" properties tab.\n- Improved UI to allow easier shortcut into Android/data subfolders.\n- Marked user-installed certificates in system credential storage as trusted for WebDAV with self signed certificate.\n- Fixed SMB issue with guest and anonymous…",
-          "apk": {
-            "name": "app-release-universal.apk",
-            "size": 12854509,
-            "downloadUrl": "https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.2/app-release-universal.apk"
-          }
-        },
-        {
-          "version": "1.7.1",
-          "publishedAt": "2024-03-16T22:04:32Z",
-          "notes": "- Fixed crash upon reading SFTP and SMB files.\n- Fixed black and custom color themes.",
-          "apk": {
-            "name": "app-release-universal.apk",
-            "size": 12711666,
-            "downloadUrl": "https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.1/app-release-universal.apk"
-          }
-        }
-      ],
-      "quality": 100,
-      "gaps": [],
-      "stale": false,
-      "activity": {
-        "releases90d": 0,
-        "releases90dIsMinimum": false,
-        "daysSinceRelease": 93,
-        "level": "quiet",
-        "levelLabel": "较少更新",
-        "windowDays": 90,
-        "datedReleases": 5
-      },
-      "downloadFlags": [],
-      "externalFlags": [],
-      "healthPenalty": 0,
-      "healthScore": 100,
-      "healthFlags": [],
-      "linkRepairSuggestions": [],
-      "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
-      "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0,
-      "featured": false,
-      "activityBonus": 3,
-      "baseSortScore": 122.97,
-      "healthSortPenalty": 0.0,
-      "sortScore": 122.97,
-      "featuredScore": 122.97
     },
     {
       "id": "auto-archivetune",
@@ -587139,7 +587593,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 83,
+        "daysSinceRelease": 84,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -589334,7 +589788,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 300,
+        "daysSinceRelease": 301,
         "level": "dormant",
         "levelLabel": "久未更新",
         "windowDays": 90,
@@ -613886,7 +614340,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 100,
+        "daysSinceRelease": 101,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -615408,6 +615862,272 @@
       "healthSortPenalty": 0.0,
       "sortScore": 93.99,
       "featuredScore": 93.99
+    },
+    {
+      "id": "auto-android",
+      "name": "android",
+      "author": "nextcloud",
+      "category": "工具系统",
+      "description": "Nextcloud Android app",
+      "packageName": "com.owncloud.android",
+      "license": "GPL-2.0",
+      "origin": "auto",
+      "categorySource": "keyword",
+      "intro": "Nextcloud Android app",
+      "licenseName": "GNU General Public License v2.0",
+      "iconUrl": "https://f-droid.org/repo/com.owncloud.android/en-US/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/gotify/android/master/metadata/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/gotify/android/master/metadata/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/gotify/android/master/metadata/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/gotify/android/master/metadata/en-US/images/phoneScreenshots/4.png"
+      ],
+      "stars": 1555,
+      "forks": 225,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
+      ],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "nextcloud/android"
+      },
+      "version": "2.10.1",
+      "versionName": "v2.10.1",
+      "releaseNotes": "* This is a compatibility release for the new Gotify version with backwards compatibility\n* Allow sending messages to Gotify 3.0 (#449)",
+      "publishedAt": "2026-07-06T15:43:42Z",
+      "apk": {
+        "name": "Gotify.apk",
+        "size": 6764847,
+        "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.1/Gotify.apk",
+        "digest": "sha256:65be77a1f037b2066984c6a59e9c418d619f19060f57c224cc20846ec699a7a5"
+      },
+      "sourceUrl": "https://github.com/gotify/android/releases/tag/v2.10.1",
+      "history": [
+        {
+          "version": "2.10.1",
+          "publishedAt": "2026-07-06T15:43:42Z",
+          "notes": "* This is a compatibility release for the new Gotify version with backwards compatibility\n* Allow sending messages to Gotify 3.0 (#449)",
+          "apk": {
+            "name": "Gotify.apk",
+            "size": 6764847,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.1/Gotify.apk",
+            "digest": "sha256:65be77a1f037b2066984c6a59e9c418d619f19060f57c224cc20846ec699a7a5"
+          }
+        },
+        {
+          "version": "2.10.0",
+          "publishedAt": "2026-04-26T17:21:42Z",
+          "notes": "* OIDC support (coming in gotify/server 3.0.0) (#444)\n* Fix duplicate notification (#242)\n* Add configurable reconnect settings (#434)",
+          "apk": {
+            "name": "Gotify.apk",
+            "size": 6762495,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.0/Gotify.apk",
+            "digest": "sha256:27f05933185f0944817a148dc1dbab1e0748ddf8a10155a25bf0f862884dd53f"
+          }
+        },
+        {
+          "version": "2.9.0",
+          "publishedAt": "2025-09-29T18:13:25Z",
+          "notes": "- Improve automatic reconnect when network gets available (#418) by @RobertMe\n- Add setting to start onReceive intents directly without user interaction (#415 via #416) from @Xyndra\n- Update to Android 16 (#414) by @cyb3rko\n- Update dependencies (#414) by @cyb3rko",
+          "apk": {
+            "name": "Gotify.apk",
+            "size": 7075051,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.9.0/Gotify.apk",
+            "digest": "sha256:abde99405a4c2c88ba2f9432ca477fbdb4eddd571c0e9fca1f2485f7f03c0f74"
+          }
+        },
+        {
+          "version": "2.8.2",
+          "publishedAt": "2025-02-15T11:43:02Z",
+          "notes": "* Fix reconnect with outdated credentials after logout (#400 via #401)\n* Add Android 15 support (#372 via #384, #387) by @cyb3rko\n\n---\n\n_internal_:\n* Update CI dependencies (#389) by @cyb3rko\n* Use Kotlin DSL for build.gradle (#388) by @cyb3rko",
+          "apk": {
+            "name": "Gotify.apk",
+            "size": 7006588,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.8.2/Gotify.apk"
+          }
+        },
+        {
+          "version": "2.8.1",
+          "publishedAt": "2024-08-02T13:22:19Z",
+          "notes": "* Refresh relative date-times when re-opening the app (#365 via #366)\n  * This stopped working with the 2.8.0 release.\n* Auto reconnect when the server returns 4xx error (#364 via #368)\n* Fix inline / base64 images (#362 via #367)",
+          "apk": {
+            "name": "Gotify.apk",
+            "size": 6964355,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.8.1/Gotify.apk"
+          }
+        }
+      ],
+      "quality": 97,
+      "gaps": [],
+      "stale": false,
+      "activity": {
+        "releases90d": 0,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": 169,
+        "level": "quiet",
+        "levelLabel": "较少更新",
+        "windowDays": 90,
+        "datedReleases": 5
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 3,
+      "baseSortScore": 115.96,
+      "healthSortPenalty": 0.0,
+      "sortScore": 115.96,
+      "featuredScore": 115.96
+    },
+    {
+      "id": "auto-android",
+      "name": "Android",
+      "author": "CatimaLoyalty",
+      "category": "工具系统",
+      "description": "Catima, a Loyalty Card & Ticket Manager for Android",
+      "packageName": "protect.card_locker",
+      "license": "GPL-3.0",
+      "origin": "auto",
+      "categorySource": "fallback",
+      "intro": "Catima, a Loyalty Card & Ticket Manager for Android",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://raw.githubusercontent.com/CatimaLoyalty/Android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/CatimaLoyalty/Android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-01.png",
+        "https://raw.githubusercontent.com/CatimaLoyalty/Android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-02.png",
+        "https://raw.githubusercontent.com/CatimaLoyalty/Android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-03.png",
+        "https://raw.githubusercontent.com/CatimaLoyalty/Android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-04.png",
+        "https://raw.githubusercontent.com/CatimaLoyalty/Android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-05.png",
+        "https://raw.githubusercontent.com/CatimaLoyalty/Android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-06.png"
+      ],
+      "stars": 1555,
+      "forks": 225,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
+      ],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "CatimaLoyalty/Android"
+      },
+      "version": "2.10.1",
+      "versionName": "v2.10.1",
+      "releaseNotes": "* This is a compatibility release for the new Gotify version with backwards compatibility\n* Allow sending messages to Gotify 3.0 (#449)",
+      "publishedAt": "2026-07-06T15:43:42Z",
+      "apk": {
+        "name": "Gotify.apk",
+        "size": 6764847,
+        "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.1/Gotify.apk",
+        "digest": "sha256:65be77a1f037b2066984c6a59e9c418d619f19060f57c224cc20846ec699a7a5"
+      },
+      "sourceUrl": "https://github.com/gotify/android/releases/tag/v2.10.1",
+      "history": [
+        {
+          "version": "2.10.1",
+          "publishedAt": "2026-07-06T15:43:42Z",
+          "notes": "* This is a compatibility release for the new Gotify version with backwards compatibility\n* Allow sending messages to Gotify 3.0 (#449)",
+          "apk": {
+            "name": "Gotify.apk",
+            "size": 6764847,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.1/Gotify.apk",
+            "digest": "sha256:65be77a1f037b2066984c6a59e9c418d619f19060f57c224cc20846ec699a7a5"
+          }
+        },
+        {
+          "version": "2.10.0",
+          "publishedAt": "2026-04-26T17:21:42Z",
+          "notes": "* OIDC support (coming in gotify/server 3.0.0) (#444)\n* Fix duplicate notification (#242)\n* Add configurable reconnect settings (#434)",
+          "apk": {
+            "name": "Gotify.apk",
+            "size": 6762495,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.0/Gotify.apk",
+            "digest": "sha256:27f05933185f0944817a148dc1dbab1e0748ddf8a10155a25bf0f862884dd53f"
+          }
+        },
+        {
+          "version": "2.9.0",
+          "publishedAt": "2025-09-29T18:13:25Z",
+          "notes": "- Improve automatic reconnect when network gets available (#418) by @RobertMe\n- Add setting to start onReceive intents directly without user interaction (#415 via #416) from @Xyndra\n- Update to Android 16 (#414) by @cyb3rko\n- Update dependencies (#414) by @cyb3rko",
+          "apk": {
+            "name": "Gotify.apk",
+            "size": 7075051,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.9.0/Gotify.apk",
+            "digest": "sha256:abde99405a4c2c88ba2f9432ca477fbdb4eddd571c0e9fca1f2485f7f03c0f74"
+          }
+        },
+        {
+          "version": "2.8.2",
+          "publishedAt": "2025-02-15T11:43:02Z",
+          "notes": "* Fix reconnect with outdated credentials after logout (#400 via #401)\n* Add Android 15 support (#372 via #384, #387) by @cyb3rko\n\n---\n\n_internal_:\n* Update CI dependencies (#389) by @cyb3rko\n* Use Kotlin DSL for build.gradle (#388) by @cyb3rko",
+          "apk": {
+            "name": "Gotify.apk",
+            "size": 7006588,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.8.2/Gotify.apk"
+          }
+        },
+        {
+          "version": "2.8.1",
+          "publishedAt": "2024-08-02T13:22:19Z",
+          "notes": "* Refresh relative date-times when re-opening the app (#365 via #366)\n  * This stopped working with the 2.8.0 release.\n* Auto reconnect when the server returns 4xx error (#364 via #368)\n* Fix inline / base64 images (#362 via #367)",
+          "apk": {
+            "name": "Gotify.apk",
+            "size": 6964355,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.8.1/Gotify.apk"
+          }
+        }
+      ],
+      "quality": 100,
+      "gaps": [],
+      "stale": false,
+      "activity": {
+        "releases90d": 0,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": 169,
+        "level": "quiet",
+        "levelLabel": "较少更新",
+        "windowDays": 90,
+        "datedReleases": 5
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 3,
+      "baseSortScore": 118.96,
+      "healthSortPenalty": 0.0,
+      "sortScore": 118.96,
+      "featuredScore": 118.96
     },
     {
       "id": "auto-android",
@@ -625056,141 +625776,6 @@
       "featuredScore": 56.0
     },
     {
-      "id": "auto-fd-de-ph1b-audiobook",
-      "name": "Voice 有声书播放器",
-      "author": "Paul Woitaschek",
-      "category": "工具系统",
-      "description": "安静的有声书播放器，播放您自己的文件。无需账号，没有广告。",
-      "packageName": "de.ph1b.audiobook",
-      "license": "GPL-3.0-or-later",
-      "origin": "auto",
-      "categorySource": "fallback",
-      "intro": "安静的有声书播放器，播放您自己的文件。",
-      "licenseName": "GNU General Public License v3.0 or later",
-      "iconUrl": "https://f-droid.org/repo/de.ph1b.audiobook/en-US/icon.png",
-      "screenshots": [],
-      "permissions": [
-        "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-        "android.permission.INTERNET",
-        "android.permission.WAKE_LOCK",
-        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
-        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.RECEIVE_BOOT_COMPLETED",
-        "de.ph1b.audiobook.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-      ],
-      "downloadPolicy": "in-store",
-      "source": {
-        "type": "fdroid",
-        "package": "de.ph1b.audiobook"
-      },
-      "version": "26.12.5",
-      "versionName": "26.12.5",
-      "versionCode": 5449966,
-      "releaseNotes": "",
-      "apk": {
-        "name": "de.ph1b.audiobook_5449966.apk",
-        "size": 11833858,
-        "downloadUrl": "https://f-droid.org/repo/de.ph1b.audiobook_5449966.apk"
-      },
-      "sourceUrl": "https://f-droid.org/packages/de.ph1b.audiobook/",
-      "history": [
-        {
-          "version": "26.12.5",
-          "notes": "",
-          "apk": {
-            "name": "de.ph1b.audiobook_5449966.apk",
-            "size": 11833858,
-            "downloadUrl": "https://f-droid.org/repo/de.ph1b.audiobook_5449966.apk"
-          }
-        },
-        {
-          "version": "26.12.4",
-          "notes": "",
-          "apk": {
-            "name": "de.ph1b.audiobook_5448011.apk",
-            "size": 11358664,
-            "downloadUrl": "https://f-droid.org/repo/de.ph1b.audiobook_5448011.apk"
-          }
-        },
-        {
-          "version": "26.12.2",
-          "notes": "",
-          "apk": {
-            "name": "de.ph1b.audiobook_5442810.apk",
-            "size": 11256264,
-            "downloadUrl": "https://f-droid.org/repo/de.ph1b.audiobook_5442810.apk"
-          }
-        }
-      ],
-      "quality": 49,
-      "gaps": [
-        "screenshots",
-        "history",
-        "digest"
-      ],
-      "stale": false,
-      "activity": {
-        "releases90dIsMinimum": false,
-        "level": "unknown",
-        "levelLabel": "未知",
-        "windowDays": 90,
-        "datedReleases": 0
-      },
-      "downloadFlags": [],
-      "externalFlags": [],
-      "healthPenalty": 0,
-      "healthScore": 100,
-      "healthFlags": [],
-      "linkRepairSuggestions": [
-        {
-          "kind": "screenshot",
-          "status": "missing",
-          "action": "backfill-official-screenshots",
-          "priority": "medium",
-          "text": "从F-Droid 官方索引（de.ph1b.audiobook）的官方图片目录补抓截图",
-          "autoFixable": true,
-          "targetField": "screenshots",
-          "autoExecution": {
-            "eligible": true,
-            "status": "queued-next-run",
-            "executor": "image-gap-backfill",
-            "officialSourceOnly": true,
-            "mirrorAllowed": false,
-            "requiresHumanConfirmation": false
-          }
-        }
-      ],
-      "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-fd-de-ph1b-audiobook",
-          "name": "Voice 有声书播放器",
-          "kind": "screenshot",
-          "previousStatus": "missing",
-          "previousAction": "backfill-official-screenshots",
-          "previousPriority": "medium",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "image-gap-backfill",
-          "outcome": "still-open",
-          "currentStatus": "missing",
-          "currentAction": "backfill-official-screenshots",
-          "detail": "仍未修复：同一位置还是失效或缺失"
-        }
-      ],
-      "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 1,
-      "featured": false,
-      "activityBonus": 0,
-      "baseSortScore": 49.0,
-      "healthSortPenalty": 0.0,
-      "sortScore": 49.0,
-      "featuredScore": 49.0
-    },
-    {
       "id": "auto-fd-de-quantumphysique-trale",
       "name": "trale",
       "author": "QuantumPhysique",
@@ -629765,7 +630350,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 303,
+        "daysSinceRelease": 304,
         "level": "dormant",
         "levelLabel": "久未更新",
         "windowDays": 90,
@@ -704282,133 +704867,6 @@
       "featuredScore": 74.0
     },
     {
-      "id": "auto-fd-at-bitfire-davdroid",
-      "name": "DAVx⁵",
-      "author": "bitfire web engineering",
-      "category": "浏览器隐私",
-      "description": "CalDAV/CardDAV Synchronization and Client",
-      "packageName": "at.bitfire.davdroid",
-      "license": "GPL-3.0-only",
-      "origin": "auto",
-      "categorySource": "fdroid",
-      "intro": "CalDAV/CardDAV Synchronization and Client",
-      "licenseName": "GNU General Public License v3.0",
-      "iconUrl": "https://f-droid.org/repo/at.bitfire.davdroid/en-US/icon.png",
-      "screenshots": [
-        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/1.png",
-        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/2.png",
-        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/3.png",
-        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/4.png",
-        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/5.png",
-        "https://f-droid.org/repo/at.bitfire.davdroid/en-US/phoneScreenshots/6.png"
-      ],
-      "permissions": [
-        "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.ACCESS_WIFI_STATE",
-        "android.permission.INTERNET",
-        "android.permission.ACCESS_LOCAL_NETWORK",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.READ_SYNC_SETTINGS",
-        "android.permission.READ_SYNC_STATS",
-        "android.permission.WRITE_SYNC_SETTINGS",
-        "android.permission.RECEIVE_BOOT_COMPLETED",
-        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
-        "android.permission.READ_CALENDAR",
-        "android.permission.WRITE_CALENDAR",
-        "android.permission.READ_CONTACTS",
-        "android.permission.WRITE_CONTACTS",
-        "android.permission.MANAGE_CONTACTS",
-        "org.dmfs.permission.READ_TASKS",
-        "org.dmfs.permission.WRITE_TASKS",
-        "org.tasks.permission.READ_TASKS",
-        "org.tasks.permission.WRITE_TASKS",
-        "at.techbee.jtx.permission.READ",
-        "at.techbee.jtx.permission.WRITE",
-        "android.permission.USE_BIOMETRIC",
-        "android.permission.USE_FINGERPRINT",
-        "android.permission.WAKE_LOCK",
-        "android.permission.FOREGROUND_SERVICE",
-        "at.bitfire.davdroid.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.ACCESS_BACKGROUND_LOCATION"
-      ],
-      "downloadPolicy": "in-store",
-      "source": {
-        "type": "fdroid",
-        "package": "at.bitfire.davdroid"
-      },
-      "version": "4.5.23-ose",
-      "versionName": "4.5.23-ose",
-      "versionCode": 405230001,
-      "releaseNotes": "",
-      "apk": {
-        "name": "at.bitfire.davdroid_405230001.apk",
-        "size": 18458581,
-        "downloadUrl": "https://f-droid.org/repo/at.bitfire.davdroid_405230001.apk"
-      },
-      "sourceUrl": "https://f-droid.org/packages/at.bitfire.davdroid/",
-      "history": [
-        {
-          "version": "4.5.23-ose",
-          "notes": "",
-          "apk": {
-            "name": "at.bitfire.davdroid_405230001.apk",
-            "size": 18458581,
-            "downloadUrl": "https://f-droid.org/repo/at.bitfire.davdroid_405230001.apk"
-          }
-        },
-        {
-          "version": "4.5.22-ose",
-          "notes": "",
-          "apk": {
-            "name": "at.bitfire.davdroid_405220004.apk",
-            "size": 18155033,
-            "downloadUrl": "https://f-droid.org/repo/at.bitfire.davdroid_405220004.apk"
-          }
-        },
-        {
-          "version": "4.5.21-ose",
-          "notes": "",
-          "apk": {
-            "name": "at.bitfire.davdroid_405210002.apk",
-            "size": 17917704,
-            "downloadUrl": "https://f-droid.org/repo/at.bitfire.davdroid_405210002.apk"
-          }
-        }
-      ],
-      "quality": 76,
-      "gaps": [
-        "history",
-        "digest"
-      ],
-      "stale": false,
-      "activity": {
-        "releases90dIsMinimum": false,
-        "level": "unknown",
-        "levelLabel": "未知",
-        "windowDays": 90,
-        "datedReleases": 0
-      },
-      "downloadFlags": [],
-      "externalFlags": [],
-      "healthPenalty": 0,
-      "healthScore": 100,
-      "healthFlags": [],
-      "linkRepairSuggestions": [],
-      "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
-      "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0,
-      "featured": false,
-      "activityBonus": 0,
-      "baseSortScore": 76.0,
-      "healthSortPenalty": 0.0,
-      "sortScore": 76.0,
-      "featuredScore": 76.0
-    },
-    {
       "id": "auto-fd-at-clavierhaus-claviertuner",
       "name": "Clavier Tuner",
       "author": "clavierhaus",
@@ -720387,156 +720845,6 @@
       "featuredScore": 76.0
     },
     {
-      "id": "auto-fd-app-alextran-immich",
-      "name": "Immich",
-      "author": "FUTO",
-      "category": "影音阅读",
-      "description": "This is a client app for the self-hostable Immich Server",
-      "packageName": "app.alextran.immich",
-      "license": "AGPL-3.0-only",
-      "origin": "auto",
-      "categorySource": "fdroid",
-      "intro": "This is a client app for the self-hostable Immich Server",
-      "licenseName": "GNU Affero General Public License v3.0",
-      "iconUrl": "https://f-droid.org/repo/app.alextran.immich/en-US/icon.png",
-      "screenshots": [],
-      "permissions": [
-        "android.permission.INTERNET",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.ACCESS_MEDIA_LOCATION",
-        "android.permission.MANAGE_MEDIA",
-        "android.permission.READ_MEDIA_IMAGES",
-        "android.permission.READ_MEDIA_VIDEO",
-        "android.permission.READ_MEDIA_AUDIO",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-        "android.permission.ACCESS_WIFI_STATE",
-        "android.permission.ACCESS_BACKGROUND_LOCATION",
-        "android.permission.USE_BIOMETRIC",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
-        "android.permission.FOREGROUND_SERVICE_LOCATION",
-        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
-        "android.permission.VIBRATE",
-        "android.permission.WAKE_LOCK",
-        "android.permission.USE_FINGERPRINT",
-        "android.permission.RECEIVE_BOOT_COMPLETED",
-        "app.alextran.immich.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-      ],
-      "downloadPolicy": "in-store",
-      "source": {
-        "type": "fdroid",
-        "package": "app.alextran.immich"
-      },
-      "version": "3.4.3",
-      "versionName": "3.4.3",
-      "versionCode": 3040399,
-      "releaseNotes": "",
-      "apk": {
-        "name": "app.alextran.immich_3040399.apk",
-        "size": 187786509,
-        "downloadUrl": "https://f-droid.org/repo/app.alextran.immich_3040399.apk"
-      },
-      "sourceUrl": "https://f-droid.org/packages/app.alextran.immich/",
-      "history": [
-        {
-          "version": "3.4.3",
-          "notes": "",
-          "apk": {
-            "name": "app.alextran.immich_3040399.apk",
-            "size": 187786509,
-            "downloadUrl": "https://f-droid.org/repo/app.alextran.immich_3040399.apk"
-          }
-        },
-        {
-          "version": "3.4.2",
-          "notes": "",
-          "apk": {
-            "name": "app.alextran.immich_3040299.apk",
-            "size": 187786509,
-            "downloadUrl": "https://f-droid.org/repo/app.alextran.immich_3040299.apk"
-          }
-        },
-        {
-          "version": "3.4.1",
-          "notes": "",
-          "apk": {
-            "name": "app.alextran.immich_3040199.apk",
-            "size": 187786509,
-            "downloadUrl": "https://f-droid.org/repo/app.alextran.immich_3040199.apk"
-          }
-        }
-      ],
-      "quality": 56,
-      "gaps": [
-        "screenshots",
-        "history",
-        "digest"
-      ],
-      "stale": false,
-      "activity": {
-        "releases90dIsMinimum": false,
-        "level": "unknown",
-        "levelLabel": "未知",
-        "windowDays": 90,
-        "datedReleases": 0
-      },
-      "downloadFlags": [],
-      "externalFlags": [],
-      "healthPenalty": 0,
-      "healthScore": 100,
-      "healthFlags": [],
-      "linkRepairSuggestions": [
-        {
-          "kind": "screenshot",
-          "status": "missing",
-          "action": "backfill-official-screenshots",
-          "priority": "medium",
-          "text": "从F-Droid 官方索引（app.alextran.immich）的官方图片目录补抓截图",
-          "autoFixable": true,
-          "targetField": "screenshots",
-          "autoExecution": {
-            "eligible": true,
-            "status": "queued-next-run",
-            "executor": "image-gap-backfill",
-            "officialSourceOnly": true,
-            "mirrorAllowed": false,
-            "requiresHumanConfirmation": false
-          }
-        }
-      ],
-      "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-fd-app-alextran-immich",
-          "name": "Immich",
-          "kind": "screenshot",
-          "previousStatus": "missing",
-          "previousAction": "backfill-official-screenshots",
-          "previousPriority": "medium",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "image-gap-backfill",
-          "outcome": "still-open",
-          "currentStatus": "missing",
-          "currentAction": "backfill-official-screenshots",
-          "detail": "仍未修复：同一位置还是失效或缺失"
-        }
-      ],
-      "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 1,
-      "featured": false,
-      "activityBonus": 0,
-      "baseSortScore": 56.0,
-      "healthSortPenalty": 0.0,
-      "sortScore": 56.0,
-      "featuredScore": 56.0
-    },
-    {
       "id": "auto-fd-app-michaelwuensch-bitbanana",
       "name": "BitBanana",
       "author": "Michael Wünsch",
@@ -735279,128 +735587,6 @@
             "name": "ch.cryptobit.letterbox_9.apk",
             "size": 6030950,
             "downloadUrl": "https://f-droid.org/repo/ch.cryptobit.letterbox_9.apk"
-          }
-        }
-      ],
-      "quality": 76,
-      "gaps": [
-        "history",
-        "digest"
-      ],
-      "stale": false,
-      "activity": {
-        "releases90dIsMinimum": false,
-        "level": "unknown",
-        "levelLabel": "未知",
-        "windowDays": 90,
-        "datedReleases": 0
-      },
-      "downloadFlags": [],
-      "externalFlags": [],
-      "healthPenalty": 0,
-      "healthScore": 100,
-      "healthFlags": [],
-      "linkRepairSuggestions": [],
-      "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
-      "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0,
-      "featured": false,
-      "activityBonus": 0,
-      "baseSortScore": 76.0,
-      "healthSortPenalty": 0.0,
-      "sortScore": 76.0,
-      "featuredScore": 76.0
-    },
-    {
-      "id": "auto-fd-ch-rmy-android-http-shortcuts",
-      "name": "HTTP Request Shortcuts",
-      "author": "Waboodoo",
-      "category": "工具系统",
-      "description": "Submit HTTP Requests from Shortcuts on your Home Screen",
-      "packageName": "ch.rmy.android.http_shortcuts",
-      "license": "MIT",
-      "origin": "auto",
-      "categorySource": "fdroid",
-      "intro": "Submit HTTP Requests from Shortcuts on your Home Screen",
-      "licenseName": "MIT License",
-      "iconUrl": "https://f-droid.org/repo/ch.rmy.android.http_shortcuts/en-US/icon.png",
-      "screenshots": [
-        "https://f-droid.org/repo/ch.rmy.android.http_shortcuts/en-US/phoneScreenshots/1.png",
-        "https://f-droid.org/repo/ch.rmy.android.http_shortcuts/en-US/phoneScreenshots/2.png",
-        "https://f-droid.org/repo/ch.rmy.android.http_shortcuts/en-US/phoneScreenshots/3.png",
-        "https://f-droid.org/repo/ch.rmy.android.http_shortcuts/en-US/phoneScreenshots/4.png",
-        "https://f-droid.org/repo/ch.rmy.android.http_shortcuts/en-US/phoneScreenshots/5.png",
-        "https://f-droid.org/repo/ch.rmy.android.http_shortcuts/en-US/phoneScreenshots/6.png"
-      ],
-      "permissions": [
-        "android.permission.INTERNET",
-        "com.android.launcher.permission.INSTALL_SHORTCUT",
-        "com.android.launcher.permission.UNINSTALL_SHORTCUT",
-        "android.permission.ACCESS_LOCAL_NETWORK",
-        "android.permission.ACCESS_WIFI_STATE",
-        "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.CHANGE_NETWORK_STATE",
-        "android.permission.CHANGE_WIFI_STATE",
-        "android.permission.VIBRATE",
-        "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "net.dinglisch.android.tasker.PERMISSION_RUN_TASKS",
-        "com.wireguard.android.permission.CONTROL_TUNNELS",
-        "com.termux.permission.RUN_COMMAND",
-        "android.permission.WAKE_LOCK",
-        "android.permission.RECEIVE_BOOT_COMPLETED",
-        "android.permission.USE_BIOMETRIC",
-        "android.permission.USE_FINGERPRINT",
-        "ch.rmy.android.http_shortcuts.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
-        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
-      ],
-      "downloadPolicy": "in-store",
-      "source": {
-        "type": "fdroid",
-        "package": "ch.rmy.android.http_shortcuts"
-      },
-      "version": "4.10.0",
-      "versionName": "4.10.0",
-      "versionCode": 1104100001,
-      "releaseNotes": "",
-      "apk": {
-        "name": "ch.rmy.android.http_shortcuts_1104100001.apk",
-        "size": 23431785,
-        "downloadUrl": "https://f-droid.org/repo/ch.rmy.android.http_shortcuts_1104100001.apk"
-      },
-      "sourceUrl": "https://f-droid.org/packages/ch.rmy.android.http_shortcuts/",
-      "history": [
-        {
-          "version": "4.10.0",
-          "notes": "",
-          "apk": {
-            "name": "ch.rmy.android.http_shortcuts_1104100001.apk",
-            "size": 23431785,
-            "downloadUrl": "https://f-droid.org/repo/ch.rmy.android.http_shortcuts_1104100001.apk"
-          }
-        },
-        {
-          "version": "4.9.0",
-          "notes": "",
-          "apk": {
-            "name": "ch.rmy.android.http_shortcuts_1104090001.apk",
-            "size": 23184751,
-            "downloadUrl": "https://f-droid.org/repo/ch.rmy.android.http_shortcuts_1104090001.apk"
-          }
-        },
-        {
-          "version": "4.8.2",
-          "notes": "",
-          "apk": {
-            "name": "ch.rmy.android.http_shortcuts_1104080200.apk",
-            "size": 23074019,
-            "downloadUrl": "https://f-droid.org/repo/ch.rmy.android.http_shortcuts_1104080200.apk"
           }
         }
       ],
@@ -833018,143 +833204,6 @@
       "healthSortPenalty": 0.0,
       "sortScore": 33.0,
       "featuredScore": 33.0
-    },
-    {
-      "id": "auto-fd-org-jellyfin-mobile",
-      "name": "Jellyfin",
-      "author": "Jellyfin",
-      "category": "影音阅读",
-      "description": "Mobile client for Jellyfin, the free software media system",
-      "packageName": "org.jellyfin.mobile",
-      "license": "GPL-2.0-or-later",
-      "origin": "auto",
-      "categorySource": "fdroid",
-      "intro": "Mobile client for Jellyfin, the free software media system",
-      "licenseName": "GNU General Public License v2.0 or later",
-      "iconUrl": "https://f-droid.org/repo/org.jellyfin.mobile/en-US/icon.png",
-      "screenshots": [],
-      "permissions": [
-        "android.permission.ACCESS_WIFI_STATE",
-        "android.permission.INTERNET",
-        "android.permission.BLUETOOTH",
-        "android.permission.BLUETOOTH_CONNECT",
-        "android.permission.RECEIVE_BOOT_COMPLETED",
-        "android.permission.WAKE_LOCK",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.ACCESS_NETWORK_STATE",
-        "org.jellyfin.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-      ],
-      "downloadPolicy": "in-store",
-      "source": {
-        "type": "fdroid",
-        "package": "org.jellyfin.mobile"
-      },
-      "version": "2.7.3",
-      "versionName": "2.7.3",
-      "versionCode": 2070399,
-      "releaseNotes": "",
-      "apk": {
-        "name": "org.jellyfin.mobile_2070399.apk",
-        "size": 8964986,
-        "downloadUrl": "https://f-droid.org/repo/org.jellyfin.mobile_2070399.apk"
-      },
-      "sourceUrl": "https://f-droid.org/packages/org.jellyfin.mobile/",
-      "history": [
-        {
-          "version": "2.7.3",
-          "notes": "",
-          "apk": {
-            "name": "org.jellyfin.mobile_2070399.apk",
-            "size": 8964986,
-            "downloadUrl": "https://f-droid.org/repo/org.jellyfin.mobile_2070399.apk"
-          }
-        },
-        {
-          "version": "2.7.2",
-          "notes": "",
-          "apk": {
-            "name": "org.jellyfin.mobile_2070299.apk",
-            "size": 8962180,
-            "downloadUrl": "https://f-droid.org/repo/org.jellyfin.mobile_2070299.apk"
-          }
-        },
-        {
-          "version": "2.7.1",
-          "notes": "",
-          "apk": {
-            "name": "org.jellyfin.mobile_2070199.apk",
-            "size": 8962431,
-            "downloadUrl": "https://f-droid.org/repo/org.jellyfin.mobile_2070199.apk"
-          }
-        }
-      ],
-      "quality": 56,
-      "gaps": [
-        "screenshots",
-        "history",
-        "digest"
-      ],
-      "stale": false,
-      "activity": {
-        "releases90dIsMinimum": false,
-        "level": "unknown",
-        "levelLabel": "未知",
-        "windowDays": 90,
-        "datedReleases": 0
-      },
-      "downloadFlags": [],
-      "externalFlags": [],
-      "healthPenalty": 0,
-      "healthScore": 100,
-      "healthFlags": [],
-      "linkRepairSuggestions": [
-        {
-          "kind": "screenshot",
-          "status": "missing",
-          "action": "backfill-official-screenshots",
-          "priority": "medium",
-          "text": "从F-Droid 官方索引（org.jellyfin.mobile）的官方图片目录补抓截图",
-          "autoFixable": true,
-          "targetField": "screenshots",
-          "autoExecution": {
-            "eligible": true,
-            "status": "queued-next-run",
-            "executor": "image-gap-backfill",
-            "officialSourceOnly": true,
-            "mirrorAllowed": false,
-            "requiresHumanConfirmation": false
-          }
-        }
-      ],
-      "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-fd-org-jellyfin-mobile",
-          "name": "Jellyfin",
-          "kind": "screenshot",
-          "previousStatus": "missing",
-          "previousAction": "backfill-official-screenshots",
-          "previousPriority": "medium",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "image-gap-backfill",
-          "outcome": "still-open",
-          "currentStatus": "missing",
-          "currentAction": "backfill-official-screenshots",
-          "detail": "仍未修复：同一位置还是失效或缺失"
-        }
-      ],
-      "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 1,
-      "featured": false,
-      "activityBonus": 0,
-      "baseSortScore": 56.0,
-      "healthSortPenalty": 0.0,
-      "sortScore": 56.0,
-      "featuredScore": 56.0
     },
     {
       "id": "auto-fd-acidburn-stims",
@@ -974710,7 +974759,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 15,
+        "daysSinceRelease": 16,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -975476,7 +975525,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 3,
+        "daysSinceRelease": 4,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -980025,7 +980074,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 0,
+        "daysSinceRelease": 1,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -980369,7 +980418,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 12,
+        "daysSinceRelease": 13,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -981848,7 +981897,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 108,
+        "daysSinceRelease": 109,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -988557,7 +988606,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 13,
+        "daysSinceRelease": 14,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -1009972,7 +1010021,7 @@
       "activity": {
         "releases90d": 2,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 16,
+        "daysSinceRelease": 17,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -1058956,7 +1059005,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 19,
+        "daysSinceRelease": 20,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -1081966,7 +1082015,7 @@
       "activity": {
         "releases90d": 4,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 1,
+        "daysSinceRelease": 2,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -1097386,7 +1097435,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 14,
+        "daysSinceRelease": 15,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -1119576,7 +1119625,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 9,
+        "daysSinceRelease": 10,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -1129782,7 +1129831,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 63,
+        "daysSinceRelease": 64,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -1131520,7 +1131569,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 37,
+        "daysSinceRelease": 38,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -1133785,7 +1133834,7 @@
         "https://raw.githubusercontent.com/Delta-Icons/android/master/metadata/en-US/images/phoneScreenshots/5.png",
         "https://raw.githubusercontent.com/Delta-Icons/android/master/metadata/en-US/images/phoneScreenshots/6.png"
       ],
-      "stars": 914,
+      "stars": 915,
       "forks": 147,
       "permissions": [
         "com.android.vending.BILLING",
@@ -1134510,7 +1134559,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 25,
+        "daysSinceRelease": 26,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -1204662,7 +1204711,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 51,
+        "daysSinceRelease": 52,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -1209129,7 +1209178,7 @@
       "activity": {
         "releases90d": 4,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 44,
+        "daysSinceRelease": 45,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
