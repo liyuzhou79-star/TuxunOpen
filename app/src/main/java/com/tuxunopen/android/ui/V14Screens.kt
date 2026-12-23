@@ -56,6 +56,14 @@ import com.tuxunopen.android.data.ratingClearOneDialogTitleText
 import com.tuxunopen.android.data.ratingClearOneDialogText
 import com.tuxunopen.android.data.ratingClearOneFeedbackText
 import com.tuxunopen.android.data.ratingClearOneFailedText
+import com.tuxunopen.android.data.ratingsDistributionTitleText
+import com.tuxunopen.android.data.ratingsDistributionHintText
+import com.tuxunopen.android.data.ratingsDistributionRowLabelText
+import com.tuxunopen.android.data.ratingsDistributionRowValueText
+import com.tuxunopen.android.data.ratingsDistributionFoundText
+import com.tuxunopen.android.data.ratingsDistributionEmptyTitleText
+import com.tuxunopen.android.data.ratingsDistributionEmptySubtitleText
+import com.tuxunopen.android.data.ratingsDistributionEmptyActionText
 import com.tuxunopen.android.data.homeLayoutResetConfirmText
 import com.tuxunopen.android.data.homeLayoutResetFeedbackText
 import com.tuxunopen.android.data.changesFavoriteNewButtonText
@@ -323,6 +331,10 @@ internal fun RatingsScreen(
     // best-first list by app name / app id / note
     // text; summary numbers stay whole-list.
     var ratingsQuery by rememberSaveableEmptyStringStateEntry()
+    // ratings-distribution (v10.364.0):
+    // 0 = all, 1..5 = that many stars,
+    // 6 = note-only. Stacks with search.
+    var ratingsStar by rememberSaveableZeroIntState()
     // Perf (v6.61.0): associateBy and sortedWith built
     // extra tables/lists and take(15) copied on every
     // recomposition; build directly, sort a copy in
@@ -338,18 +350,28 @@ internal fun RatingsScreen(
         ratingsSortedCached(state.ratingNotes)
     }
     val filteredRatings = rememberEntry(
-        sorted, ratingsQuery, appById,
+        sorted, ratingsQuery, appById, ratingsStar,
     ) {
         val q = ratingsQuery.trimEntry()
-        if (q.isEmptyEntry()) {
+        if (q.isEmptyEntry() && ratingsStar == 0) {
             sorted
         } else {
             val out = arrayListEntry<PersonalAppNote>(
                 sorted.sizeEntry()
             )
             for (entry in sorted) {
+                // ratings-distribution
+                // (v10.364.0): bucket test
+                // shares the card encoding;
+                // note-only is rating 0.
+                val starOk = ratingsStar == 0 ||
+                    (ratingsStar == 6 &&
+                        !entry.hasRating) ||
+                    entry.rating == ratingsStar
+                if (!starOk) continue
                 val name = appById[entry.appId]?.name
-                if ((name != null &&
+                if (q.isEmptyEntry() ||
+                    (name != null &&
                         name.containsEntry(q, ignoreCase = true)) ||
                     entry.appId.containsEntry(q, ignoreCase = true) ||
                     entry.note.containsEntry(q, ignoreCase = true)
@@ -358,6 +380,36 @@ internal fun RatingsScreen(
                 }
             }
             out
+        }
+    }
+    // ratings-distribution (v10.364.0): one
+    // pass over the whole list into six
+    // mutually exclusive buckets indexed by
+    // the shared encoding (1..5 stars,
+    // 6 note-only; index 0 stays unused).
+    // Sum of the six is the whole list,
+    // not-in-catalog entries included.
+    val ratingsDistributionCounts =
+        rememberEntry(sorted) {
+            val counts = arrayListEntry<Int>(7)
+            for (i in 0..6) {
+                counts.addEntry(0)
+            }
+            for (entry in sorted) {
+                val bucket = if (entry.hasRating) {
+                    entry.rating
+                } else {
+                    6
+                }
+                counts[bucket] = counts[bucket] + 1
+            }
+            counts
+        }
+    var ratingsDistributionMax = 0
+    for (bucket in 1..6) {
+        val c = ratingsDistributionCounts[bucket]
+        if (c > ratingsDistributionMax) {
+            ratingsDistributionMax = c
         }
     }
     val shownRatings = rememberEntry(
@@ -418,6 +470,101 @@ internal fun RatingsScreen(
                             },
                             color = appOnPrimaryContainerColorEntry()
                         )
+                    }
+                }
+            }
+            if (sorted.isNotEmptyEntry()) {
+                itemEntry(key = "ratings-distribution", contentType = "ratings-distribution") {
+                    // ratings-distribution
+                    // (v10.364.0): six tappable
+                    // bucket rows with official
+                    // M3 progress bars, fullest
+                    // bucket as full scale; zero
+                    // rows stay visible but do
+                    // not respond.
+                    AppCardEntry(
+                        modifier = SharedFillMaxWidth,
+                        shape = appExtraLargeShapeEntry(),
+                        containerColor = appSurfaceContainerLowColorEntry(),
+                    ) {
+                        AppColumnPadding18 {
+                            AppTitleBoldTextEntry(
+                                ratingsDistributionTitleText()
+                            )
+                            SpacerH4Entry()
+                            AppBodyTextEntry(
+                                ratingsDistributionHintText(
+                                    ratingsStar
+                                ),
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                            for (bucket in listOf(5, 4, 3, 2, 1, 6)) {
+                                val bucketCount =
+                                    ratingsDistributionCounts[bucket]
+                                val bucketSelected =
+                                    ratingsStar == bucket
+                                SpacerH10Entry()
+                                AppColumnEntry(
+                                    modifier = SharedFillMaxWidth
+                                        .clickableEntry(
+                                            enabled = bucketCount > 0,
+                                            role = SharedRoleButton,
+                                        ) {
+                                            ratingsStar =
+                                                if (bucketSelected) {
+                                                    0
+                                                } else {
+                                                    bucket
+                                                }
+                                            hapticsTickEntry()
+                                        }
+                                        .semanticsEntry {
+                                            selected =
+                                                bucketSelected
+                                            contentDescription =
+                                                ratingsDistributionRowLabelText(bucket) +
+                                                    "，" +
+                                                    ratingsDistributionRowValueText(bucketCount) +
+                                                    if (bucketSelected) {
+                                                        "，正在看这一档，点按恢复全部"
+                                                    } else if (bucketCount > 0) {
+                                                        "，点按只看这一档"
+                                                    } else {
+                                                        "，这一档暂时没有"
+                                                    }
+                                        },
+                                ) {
+                                    AppCenterRowEntry() {
+                                        AppBodyTextEntry(
+                                            ratingsDistributionRowLabelText(bucket),
+                                            color = if (bucketSelected) {
+                                                appPrimaryColorEntry()
+                                            } else {
+                                                appOnSurfaceColorEntry()
+                                            },
+                                            modifier = sharedWeightEntry(1f)
+                                        )
+                                        AppBodySemiBoldTextEntry(
+                                            ratingsDistributionRowValueText(bucketCount),
+                                            color = appPrimaryColorEntry()
+                                        )
+                                    }
+                                    SpacerH4Entry()
+                                    AppLinearProgressEntry(
+                                        progress = {
+                                            if (ratingsDistributionMax > 0) {
+                                                (bucketCount.toFloat() /
+                                                    ratingsDistributionMax.toFloat())
+                                                    .coerceInEntry(0f, 1f)
+                                            } else {
+                                                0f
+                                            }
+                                        },
+                                        modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry())
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -529,10 +676,17 @@ internal fun RatingsScreen(
                         shape = appExtraLargeShapeEntry()
                     )
                 }
-                if (ratingsQuery.trimEntry().isNotEmptyEntry()) {
+                if (ratingsQuery.trimEntry().isNotEmptyEntry() ||
+                    ratingsStar != 0
+                ) {
                     itemEntry(key = "ratings-found", contentType = "ratings-found") {
                         AppBodyTextEntry(
-                            "找到 " + filteredRatings.sizeEntry() + " 个",
+                            ratingsDistributionFoundText(
+                                filteredRatings.sizeEntry(),
+                                ratingsStar,
+                                ratingsQuery.trimEntry()
+                                    .isNotEmptyEntry(),
+                            ),
                             color = appOnSurfaceVariantColorEntry()
                         )
                     }
@@ -541,10 +695,19 @@ internal fun RatingsScreen(
                     itemEntry(key = "ratings-search-empty", contentType = "ratings-search-empty") {
                         EmptyStateEntry(
                             icon = IconSearchOff,
-                            title = "没搜到评分",
-                            subtitle = "换个词试试，或者清空搜索看全部评分。",
-                            actionLabel = "清空搜索",
-                            onAction = { ratingsQuery = "" }
+                            title = ratingsDistributionEmptyTitleText(
+                                ratingsStar
+                            ),
+                            subtitle = ratingsDistributionEmptySubtitleText(
+                                ratingsStar
+                            ),
+                            actionLabel = ratingsDistributionEmptyActionText(
+                                ratingsStar
+                            ),
+                            onAction = {
+                                ratingsQuery = ""
+                                ratingsStar = 0
+                            }
                         )
                     }
                 }

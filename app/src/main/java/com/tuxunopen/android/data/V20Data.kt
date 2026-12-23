@@ -2725,6 +2725,120 @@ internal fun favGroupCopyFailedText(): String {
 }
 
 /**
+ * ratings-distribution (v10.364.0): title,
+ * hint, row and empty-state words for the
+ * star distribution card. Bucket encoding
+ * shared with the screen: 0 = all,
+ * 1..5 = that many stars, 6 = note-only
+ * (rating 0 with a note). Counts are the
+ * same six mutually exclusive buckets the
+ * rows and the filter use; their sum is
+ * the whole ratings list, entries no
+ * longer in the catalog included. Built
+ * here, not in row or click lambdas.
+ */
+internal fun ratingsDistributionTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("星级分布")
+    return sb.toStringEntry()
+}
+
+internal fun ratingsDistributionHintText(
+    selected: Int,
+): String {
+    val sb = StringBuilder()
+    if (selected == 0) {
+        sb.appendEntry("点一行只看这一档，")
+        sb.appendEntry("再点同一行恢复全部。")
+    } else {
+        sb.appendEntry("正在看这一档，")
+        sb.appendEntry("再点同一行恢复全部；")
+        sb.appendEntry("和上面的搜索一起筛。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun ratingsDistributionRowLabelText(
+    bucket: Int,
+): String {
+    val sb = StringBuilder()
+    when (bucket) {
+        5 -> sb.appendEntry("5 星 · 非常喜欢")
+        4 -> sb.appendEntry("4 星 · 喜欢")
+        3 -> sb.appendEntry("3 星 · 还行")
+        2 -> sb.appendEntry("2 星 · 一般")
+        1 -> sb.appendEntry("1 星 · 不喜欢")
+        else -> sb.appendEntry("没打分，只写了笔记")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun ratingsDistributionRowValueText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(count)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun ratingsDistributionFoundText(
+    count: Int,
+    selected: Int,
+    hasQuery: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (selected != 0 && hasQuery) {
+        sb.appendEntry("这一档里搜到 ")
+    } else if (selected != 0) {
+        sb.appendEntry("这一档有 ")
+    } else {
+        sb.appendEntry("找到 ")
+    }
+    sb.appendEntry(count)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun ratingsDistributionEmptyTitleText(
+    selected: Int,
+): String {
+    val sb = StringBuilder()
+    if (selected != 0) {
+        sb.appendEntry("两个条件一起筛空了")
+    } else {
+        sb.appendEntry("没搜到评分")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun ratingsDistributionEmptySubtitleText(
+    selected: Int,
+): String {
+    val sb = StringBuilder()
+    if (selected != 0) {
+        sb.appendEntry("这一档里没有符合搜索词的，")
+        sb.appendEntry("清掉搜索和星级就能看全部。")
+    } else {
+        sb.appendEntry("换个词试试，")
+        sb.appendEntry("或者清空搜索看全部评分。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun ratingsDistributionEmptyActionText(
+    selected: Int,
+): String {
+    val sb = StringBuilder()
+    if (selected != 0) {
+        sb.appendEntry("清掉搜索和星级")
+    } else {
+        sb.appendEntry("清空搜索")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * rating-clear-one (v10.321.0): per-row clear-one
  * button/dialog/feedback text for the ratings
  * list. Built here, not in row or click lambdas
