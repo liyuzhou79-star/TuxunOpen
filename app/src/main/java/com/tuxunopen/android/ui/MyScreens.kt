@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.308.0 · 7029" to "离线安装包能按占空间最大或名称排序，默认最近下载顺序不变，清空间先删最大的。",
     "v10.307.0 · 7029" to "搜索结果能一次下载这一页没装的，先确认个数和总大小，已装和外链不动。",
     "v10.306.0 · 6802" to "我的收藏能只看还没装的，和汇总里还没装的个数同一个口径，搜索分组标签排序都能一起用。",
     "v10.305.0 · 6802" to "详情页已装时能直接卸载这个 App，不用绕去已装清单。",
@@ -1988,7 +1989,10 @@ private fun OfflineScreen(
     // catalog change, or a newly finished download.
     // Default to fifteen packages with an expand toggle;
     // clean-all still clears every package, not just shown.
-    var offlineExpanded by rememberSaveableFalseStateEntry()
+    // offline-sort (v10.308.0)
+    var offlineSortMode by rememberSaveableZeroIntState()
+    var offlineSortMenuOpen by rememberFalseStateEntry()
+    var offlineExpanded by rememberSaveableFalseStateEntry(offlineSortMode)
     var offlineQuery by rememberSaveableEmptyStringStateEntry()
     // Slim (v6.7.0): the ready count and the active-id set
     // below were two uncached passes over the downloads on
@@ -2026,10 +2030,42 @@ private fun OfflineScreen(
             out
         }
     }
+    // offline-sort (v10.308.0): order the filtered
+    // list only; summary/clean counts stay on the
+    // whole packages list. Stable sorts keep the
+    // newest-first relative order on ties.
+    val packagesSorted = rememberEntry(
+        packagesFiltered, offlineSortMode,
+    ) {
+        when (offlineSortMode) {
+            1 -> {
+                val out = arrayListEntry<OfflinePackage>(
+                    packagesFiltered.sizeEntry()
+                )
+                out.addAllEntry(packagesFiltered)
+                out.sortByDescendingEntry {
+                    it.sizeBytes
+                }
+                out
+            }
+            2 -> {
+                val out = arrayListEntry<OfflinePackage>(
+                    packagesFiltered.sizeEntry()
+                )
+                out.addAllEntry(packagesFiltered)
+                out.sortByEntry {
+                    (it.app?.name ?: it.file.name)
+                        .lowercaseEntry()
+                }
+                out
+            }
+            else -> packagesFiltered
+        }
+    }
     val shownPackages = if (offlineExpanded) {
-        packagesFiltered
+        packagesSorted
     } else {
-        packagesFiltered.takeCachedEntry(15)
+        packagesSorted.takeCachedEntry(15)
     }
     val activeIds: Set<String> = activeIdSet
     var partialCount = 0
@@ -2172,6 +2208,95 @@ private fun OfflineScreen(
                         singleLine = true,
                         shape = appExtraLargeShapeEntry()
                     )
+                }
+                itemEntry(key = "offline-sort", contentType = "offline-sort") {
+                    AppCenterRowEntry(
+                        modifier = SharedFillMaxWidth,
+                    ) {
+                        AppBoxEntry(modifier = sharedWeightEntry(1f)) {
+                            AppTextEntry(
+                                "名单 · " + packagesFiltered.sizeEntry() + " 个",
+                                style = appLabelLargeStyleEntry(),
+                                color = appOnSurfaceVariantColorEntry(),
+                                modifier = SharedPaddingH16V2
+                            )
+                        }
+                        AppBoxEntry(modifier = SharedPaddingH16V2) {
+                            TextButton(
+                                onClick = { offlineSortMenuOpen = true },
+                                shapes = appButtonShapesEntry(),
+                                contentPadding = SharedButtonContentPadding,
+                                colors = appTextButtonColorsEntry(),
+                            ) {
+                                AppPlainTextEntry(
+                                    "排序：" + when (offlineSortMode) {
+                                        1 -> "占空间最大"
+                                        2 -> "名称"
+                                        else -> "最近下载"
+                                    }
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = offlineSortMenuOpen,
+                                onDismissRequest = { offlineSortMenuOpen = false },
+                            ) {
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("最近下载") },
+                                    leadingIcon = if (offlineSortMode == 0) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        offlineSortMode = 0
+                                        offlineSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("占空间最大") },
+                                    leadingIcon = if (offlineSortMode == 1) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        offlineSortMode = 1
+                                        offlineSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("名称") },
+                                    leadingIcon = if (offlineSortMode == 2) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        offlineSortMode = 2
+                                        offlineSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                            }
+                        }
+                    }
                 }
                 if (offlineQuery.trimEntry().isNotEmptyEntry()) {
                     itemEntry(key = "offline-found", contentType = "offline-found") {
