@@ -3189,6 +3189,64 @@ internal fun storageUsageCopyFailedText(): String {
 }
 
 /**
+ * backup-import-preview (v10.328.0):
+ * preview text for the settings-backup
+ * import dialog, built here, not in
+ * composable lambdas (R8 outlined lambda
+ * string building into an unconditional
+ * cycle in v10.313.0). Counts are what
+ * the backup file itself records, not a
+ * promise of newly added items: merges
+ * dedupe existing entries and favorites
+ * missing from the catalog do not come
+ * in, and the text says so.
+ */
+internal fun backupImportPreviewText(
+    settingsCount: Int,
+    favorites: Int,
+    taggedFavorites: Int,
+    groups: Int,
+    searches: Int,
+    notes: Int,
+    catalogSubs: Int,
+    singleSubs: Int,
+    ignored: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这份备份里记了：设置 ")
+    sb.appendEntry(settingsCount)
+    sb.appendEntry(" 项、收藏 ")
+    sb.appendEntry(favorites)
+    sb.appendEntry(" 个、带标签的收藏 ")
+    sb.appendEntry(taggedFavorites)
+    sb.appendEntry(" 个、收藏分组 ")
+    sb.appendEntry(groups)
+    sb.appendEntry(" 个、保存的搜索 ")
+    sb.appendEntry(searches)
+    sb.appendEntry(" 个、评分笔记 ")
+    sb.appendEntry(notes)
+    sb.appendEntry(" 条、分类/作者订阅 ")
+    sb.appendEntry(catalogSubs)
+    sb.appendEntry(" 个、单应用订阅 ")
+    sb.appendEntry(singleSubs)
+    sb.appendEntry(" 个、忽略更新 ")
+    sb.appendEntry(ignored)
+    sb.appendEntry(" 个。点「导入」后设置按备份恢复，")
+    sb.appendEntry("收藏这些是合并进来、")
+    sb.appendEntry("已有的不会重复加、")
+    sb.appendEntry("现有的收藏不会被删；")
+    sb.appendEntry("目录里找不到的收藏不会进来。")
+    return sb.toStringEntry()
+}
+
+internal fun backupImportPreviewInvalidText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这段还读不出备份内容，")
+    sb.appendEntry("确认粘贴的是导出的那段文本再导入。")
+    return sb.toStringEntry()
+}
+
+/**
  * newly-download-page-missing (v10.327.0):
  * summary/button/confirm/feedback text for
  * downloading this page of the newly-added

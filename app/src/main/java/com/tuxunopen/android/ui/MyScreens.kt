@@ -59,6 +59,8 @@ import com.tuxunopen.android.data.clearFinishedConfirmButtonText
 import com.tuxunopen.android.data.favDownloadConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmButtonText
 import com.tuxunopen.android.data.favDownloadQueuedText
+import com.tuxunopen.android.data.backupImportPreviewText
+import com.tuxunopen.android.data.backupImportPreviewInvalidText
 import com.tuxunopen.android.data.newlyDownloadSummaryText
 import com.tuxunopen.android.data.newlyDownloadButtonText
 import com.tuxunopen.android.data.newlyDownloadConfirmText
@@ -235,6 +237,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.328.0 · 7069" to "导入设置备份前先看清这份备份里有什么，粘错或拿旧备份当场能发现，不用导入完才知道。",
     "v10.327.0 · 7069" to "新收录日志能一次下载这一页还没装的，先确认个数与总大小，已在路上的不重复排。",
     "v10.326.0 · 7069" to "存储占用管理能复制占用清单，七项分项和总数对得上。",
     "v10.325.0 · 7069" to "下载队列清除已结束先确认个数，待安装和没下成分开写清。",
@@ -9189,6 +9192,17 @@ private fun SettingsBackupCard(state: StoreState) {
     var importText by rememberEmptyStringStateEntry()
     var importError by rememberNullState<String>()
     var feedback by rememberNullState<String>()
+    // backup-import-preview (v10.328.0):
+    // read-only counts of the pasted backup,
+    // recomputed when the text changes;
+    // nothing is imported by looking.
+    val backupPreviewCounts = rememberEntry(importText) {
+        if (importText.isBlankEntry()) {
+            null
+        } else {
+            settingsBackupPreviewCounts(importText)
+        }
+    }
     GroupCard {
         AppColumnPadding18 {
             AppTitleBoldTextEntry(
@@ -9280,6 +9294,37 @@ private fun SettingsBackupCard(state: StoreState) {
                         shape = appLargeShapeEntry(),
                         modifier = SharedFillMaxWidth
                     )
+                    // backup-import-preview
+                    // (v10.328.0): what this backup
+                    // holds, before importing
+                    // overwrites settings; empty
+                    // text shows nothing.
+                    if (importText.isNotBlankEntry()) {
+                        val counts = backupPreviewCounts
+                        SpacerH8Entry()
+                        AppBodyTextEntry(
+                            if (counts != null) {
+                                backupImportPreviewText(
+                                    counts[0],
+                                    counts[1],
+                                    counts[2],
+                                    counts[3],
+                                    counts[4],
+                                    counts[5],
+                                    counts[6],
+                                    counts[7],
+                                    counts[8],
+                                )
+                            } else {
+                                backupImportPreviewInvalidText()
+                            },
+                            color = if (counts != null) {
+                                appOnSurfaceVariantColorEntry()
+                            } else {
+                                appErrorColorEntry()
+                            }
+                        )
+                    }
                     AppTextButtonEntry( onClick = {
                         val clip = clipboard.getText()?.text
                         if (clip.isNullOrBlankEntry()) {
@@ -9435,6 +9480,58 @@ private fun settingsBackupText(
                 .exportJsonObject(context) ?: SharedJsonNull
         )
         .toStringEntry()
+}
+
+/**
+ * backup-import-preview (v10.328.0):
+ * read-only section counts of a pasted
+ * backup, parsed with the same bounds
+ * and type check applySettingsBackup
+ * uses. Returns settings, favorites,
+ * tagged favorites, groups, saved
+ * searches, notes, catalog subscriptions,
+ * single-app subscriptions and ignored
+ * updates as recorded in the file, or
+ * null when the text is not a backup.
+ * Looking never imports anything.
+ */
+private fun settingsBackupPreviewCounts(
+    raw: String,
+): IntArray? {
+    val start = raw.indexOfEntry('{')
+    val end = raw.lastIndexOfEntry('}')
+    if (start < 0 || end <= start) return null
+    val root = try {
+        jsonObjectEntry(raw.substringEntry(start, end + 1))
+    } catch (_: Exception) {
+        return null
+    }
+    val type = root.optStringEntry("type")
+    if (type.isNotEmptyEntry() &&
+        type != "settings-backup"
+    ) {
+        return null
+    }
+    val settings = root.optJSONObjectEntry("settings")
+    val tags = root.optJSONObjectEntry("favoriteTags")
+    return intArrayOf(
+        settings?.lengthEntry() ?: 0,
+        root.optJSONArrayEntry("favorites")
+            ?.lengthEntry() ?: 0,
+        tags?.lengthEntry() ?: 0,
+        root.optJSONArrayEntry("favoriteGroups")
+            ?.lengthEntry() ?: 0,
+        root.optJSONArrayEntry("savedSearches")
+            ?.lengthEntry() ?: 0,
+        root.optJSONArrayEntry("personalNotes")
+            ?.lengthEntry() ?: 0,
+        root.optJSONArrayEntry("catalogSubscriptions")
+            ?.lengthEntry() ?: 0,
+        root.optJSONArrayEntry("subscriptions")
+            ?.lengthEntry() ?: 0,
+        root.optJSONArrayEntry("ignoredUpdates")
+            ?.lengthEntry() ?: 0,
+    )
 }
 
 /** Returns a plain-words summary, or null when nothing parsed. */
