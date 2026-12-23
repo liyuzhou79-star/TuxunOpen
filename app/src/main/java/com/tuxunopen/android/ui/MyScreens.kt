@@ -266,6 +266,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.366.0 · 7105" to "订阅管理作者行能展开看他的全部 App，不用只看前三个名字猜，点一行进详情。",
     "v10.365.0 · 7105" to "下载记录多一张结果分布卡，下成了和没下成各几条一眼看清，点一行只看这一类。",
     "v10.364.0 · 7105" to "我的评分多一张星级分布卡，几星各有几个一眼看清，点一行只看这一星。",
     "v10.363.0 · 7105" to "更新页全部更新和只更新小包先确认个数与总大小，已在路上的不重复排、排完有回音。",

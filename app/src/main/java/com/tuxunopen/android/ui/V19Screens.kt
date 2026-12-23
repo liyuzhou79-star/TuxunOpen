@@ -31,6 +31,9 @@ import com.tuxunopen.android.data.orphanSubFeedbackText
 import com.tuxunopen.android.data.subSingleRowStatusText
 import com.tuxunopen.android.data.subSingleQueuedText
 import com.tuxunopen.android.data.subSingleOfflineText
+import com.tuxunopen.android.data.authorAppsButtonText
+import com.tuxunopen.android.data.authorAppsExpandAllText
+import com.tuxunopen.android.data.authorAppRowStatusText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
 
@@ -395,6 +398,13 @@ internal fun SubscriptionManageScreen(
         rememberSaveableFalseStateEntry()
     var authorQuery by rememberSaveableEmptyStringStateEntry()
     var expandedKey by rememberSaveableNullState<String>()
+    // author-apps-expand (v10.366.0):
+    // which author's full list is open
+    // (exact name) and whether it shows
+    // past the first fifteen.
+    var expandedAuthor by rememberSaveableNullState<String>()
+    var authorAppsShowAll by
+        rememberSaveableFalseStateEntry()
     var confirmClear by rememberFalseStateEntry()
     var confirmOrphan by rememberFalseStateEntry()
     var note by rememberNullState<String>()
@@ -934,6 +944,126 @@ internal fun SubscriptionManageScreen(
                             "已订阅作者「$author」，有新收录就提醒你。"
                         } else {
                             "已取消订阅作者「$author」。"
+                        }
+                    }
+                    // author-apps-expand
+                    // (v10.366.0): browse this
+                    // author's whole in-catalog
+                    // list in place; the switch
+                    // above stays subscribe-only.
+                    val authorExpanded =
+                        expandedAuthor == author
+                    AppTextButtonEntry(
+                        onClick = {
+                            expandedAuthor =
+                                if (authorExpanded) {
+                                    null
+                                } else {
+                                    author
+                                }
+                            authorAppsShowAll = false
+                            note = null
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppIconEntry(
+                            if (authorExpanded) {
+                                IconExpandLess
+                            } else {
+                                IconExpandMore
+                            },
+                            modifier = SharedSize18
+                        )
+                        SpacerW6Entry()
+                        AppPlainTextEntry(
+                            authorAppsButtonText(
+                                apps.sizeEntry(),
+                                authorExpanded,
+                            )
+                        )
+                    }
+                    if (authorExpanded) {
+                        val shownAuthorApps =
+                            if (authorAppsShowAll) {
+                                apps
+                            } else {
+                                apps.takeCachedEntry(15)
+                            }
+                        for (app in shownAuthorApps) {
+                            val authorAppInfo =
+                                state.installedEntry(app)
+                            val authorAppUpdate =
+                                authorAppInfo != null &&
+                                    hasUpdateEntry(
+                                        app, authorAppInfo
+                                    )
+                            AppCenterRowEntry(
+                                modifier = SharedFillMaxWidth
+                                    .clickableEntry(
+                                        role = SharedRoleButton
+                                    ) {
+                                        onApp(app)
+                                    }
+                                    .thenEntry(
+                                        SharedPaddingH18V10
+                                    ),
+                            ) {
+                                AppIconEntry(app, size = 44)
+                                SpacerW14Entry()
+                                AppColumnEntry(
+                                    modifier =
+                                        sharedWeightEntry(1f)
+                                ) {
+                                    AppTitleTextEntry(
+                                        app.name,
+                                        maxLines = 1,
+                                        overflow =
+                                            SharedOverflowEllipsis
+                                    )
+                                    AppBodyTextEntry(
+                                        authorAppRowStatusText(
+                                            app.category,
+                                            app.versionName,
+                                            authorAppInfo
+                                                ?.versionName,
+                                            authorAppInfo != null,
+                                            authorAppUpdate,
+                                            app.isExternal,
+                                        ),
+                                        color =
+                                            if (authorAppUpdate) {
+                                                appPrimaryColorEntry()
+                                            } else {
+                                                appOnSurfaceVariantColorEntry()
+                                            }
+                                    )
+                                }
+                            }
+                        }
+                        if (apps.sizeEntry() > 15) {
+                            AppTextButtonEntry(
+                                onClick = {
+                                    authorAppsShowAll =
+                                        !authorAppsShowAll
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppIconEntry(
+                                    if (authorAppsShowAll) {
+                                        IconExpandLess
+                                    } else {
+                                        IconExpandMore
+                                    },
+                                    modifier = SharedSize18
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    authorAppsExpandAllText(
+                                        apps.sizeEntry(),
+                                        authorAppsShowAll,
+                                    )
+                                )
+                            }
                         }
                     }
                 }

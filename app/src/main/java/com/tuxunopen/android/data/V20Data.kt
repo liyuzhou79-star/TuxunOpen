@@ -2950,6 +2950,77 @@ internal fun recordsDistributionEmptyActionText(
 }
 
 /**
+ * author-apps-expand (v10.366.0): button and
+ * row words for expanding an author's full
+ * in-catalog app list under the subscription
+ * author row. The count is the same apps
+ * list the row subtitle already counts;
+ * the expanded list shows its first fifteen
+ * until expanded all, cap and total from
+ * that same list. Row status shares the
+ * updates-page hasUpdate reading. Built
+ * here, not in row or click lambdas.
+ */
+internal fun authorAppsButtonText(
+    count: Int,
+    expanded: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (expanded) {
+        sb.appendEntry("收起他的 ")
+    } else {
+        sb.appendEntry("看他的 ")
+    }
+    sb.appendEntry(count)
+    sb.appendEntry(" 个 App，点一行看详情")
+    return sb.toStringEntry()
+}
+
+internal fun authorAppsExpandAllText(
+    count: Int,
+    showAll: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (showAll) {
+        sb.appendEntry("收起，只看前十五个")
+    } else {
+        sb.appendEntry("展开全部 ")
+        sb.appendEntry(count)
+        sb.appendEntry(" 个")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun authorAppRowStatusText(
+    category: String,
+    catalogVersion: String,
+    installedVersion: String?,
+    isInstalled: Boolean,
+    hasUpdate: Boolean,
+    isExternal: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(category)
+    sb.appendEntry(" · 目录 ")
+    sb.appendEntry(catalogVersion)
+    sb.appendEntry(" · ")
+    if (isInstalled) {
+        sb.appendEntry("已装 ")
+        sb.appendEntry(installedVersion ?: "未知版本")
+        if (hasUpdate) {
+            sb.appendEntry("，有新版")
+        } else {
+            sb.appendEntry("，已是最新")
+        }
+    } else if (isExternal) {
+        sb.appendEntry("官方外链，去官方页下")
+    } else {
+        sb.appendEntry("还没装")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * rating-clear-one (v10.321.0): per-row clear-one
  * button/dialog/feedback text for the ratings
  * list. Built here, not in row or click lambdas
