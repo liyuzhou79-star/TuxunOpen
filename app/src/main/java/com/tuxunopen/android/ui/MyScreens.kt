@@ -84,6 +84,14 @@ import com.tuxunopen.android.data.offlineInstallFeedbackText
 import com.tuxunopen.android.data.tagRenameRowText
 import com.tuxunopen.android.data.tagRenameDialogText
 import com.tuxunopen.android.data.tagRenameFeedbackText
+import com.tuxunopen.android.data.staleFavoriteButtonText
+import com.tuxunopen.android.data.staleFavoriteConfirmButtonText
+import com.tuxunopen.android.data.staleFavoriteConfirmText
+import com.tuxunopen.android.data.staleFavoriteConfirmTitleText
+import com.tuxunopen.android.data.staleFavoriteFeedbackText
+import com.tuxunopen.android.data.staleFavoriteHintText
+import com.tuxunopen.android.data.staleFavoriteListText
+import com.tuxunopen.android.data.staleFavoriteTitleText
 import com.tuxunopen.android.data.downloadQueueSnapshotEntry
 import com.tuxunopen.android.data.queueProgressText
 import com.tuxunopen.android.data.queuePositionText
@@ -278,6 +286,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.376.0 · 7105" to "收藏里不在当前目录的单独列出来，能一次清掉，目录没加载时不误报。",
     "v10.375.0 · 7105" to "订阅命中的新应用还没收藏的一次全收进我的收藏，先确认个数、已收藏的不动。",
     "v10.374.0 · 7105" to "从分类深度、为你推荐或应用对比点进详情，返回回到来处，不再掉回页签重新找入口。",
     "v10.373.0 · 7105" to "已装清单里还没收藏的一次全收进我的收藏，先确认个数、已收藏的不动，换机前好导出。",
@@ -7212,6 +7221,9 @@ private fun FavoritesScreen(
     var importText by rememberEmptyStringStateEntry()
     var importError by rememberNullState<String>()
     var favFeedback by rememberNullState<String>()
+    // favorites-stale-cleanup (v10.376.0)
+    var confirmStaleFavorite by
+        rememberFalseStateEntry()
     val favContext = appContextEntry()
     val favClipboard = LocalClipboardManager.current
     // Slim (v5.2.0): filter/sort/tag summary used to re-run
@@ -7221,6 +7233,30 @@ private fun FavoritesScreen(
         favoritesRawCached(state.apps, state.favorites)
     }
     val favoritesSorted = favoritesRaw
+    // favorites-stale-cleanup (v10.376.0):
+    // favorites the current catalog cannot
+    // find; card count, confirm count and
+    // the cleanup share this one id set,
+    // kept + stale = favorites total. An
+    // empty catalog (not loaded yet) never
+    // reports stale.
+    val staleFavoriteIds =
+        arrayListEntry<String>()
+    if (state.apps.isNotEmptyEntry()) {
+        val inCatalogIds =
+            hashSetEntry<String>(
+                favoritesRaw.sizeEntry() * 2 + 2
+            )
+        for (app in favoritesRaw) {
+            inCatalogIds.addEntry(app.id)
+        }
+        for (id in state.favorites) {
+            if (id !in inCatalogIds) {
+                staleFavoriteIds.addEntry(id)
+            }
+        }
+        staleFavoriteIds.sortEntry()
+    }
     // Slim (v5.9.0): tag counts cached once (each chip used
     // to recount every favorite on every recomposition) and
     // the chip wall defaults to the first 12 tags; the
@@ -7482,6 +7518,110 @@ private fun FavoritesScreen(
                 color = appPrimaryColorEntry(),
                 modifier = SharedPaddingH16V2
             )
+        }
+        // favorites-stale-cleanup (v10.376.0)
+        if (staleFavoriteIds.isNotEmptyEntry()) {
+            AppBoxEntry(modifier = SharedPaddingH16V2) {
+                GroupCard {
+                    AppColumnPadding16 {
+                        AppTitleBoldTextEntry(
+                            staleFavoriteTitleText(
+                                staleFavoriteIds
+                                    .sizeEntry()
+                            )
+                        )
+                        SpacerH6Entry()
+                        AppBodyTextEntry(
+                            staleFavoriteHintText(),
+                            color =
+                                appOnSurfaceVariantColorEntry()
+                        )
+                        SpacerH6Entry()
+                        AppBodyTextEntry(
+                            staleFavoriteListText(
+                                staleFavoriteIds
+                            ),
+                            color =
+                                appOnSurfaceVariantColorEntry()
+                        )
+                        SpacerH10Entry()
+                        AppOutlinedButtonFullEntry(
+                            onClick = {
+                                confirmStaleFavorite =
+                                    true
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppIconEntry(
+                                IconDeleteSweep,
+                                modifier = SharedSize18
+                            )
+                            SpacerW6Entry()
+                            AppPlainTextEntry(
+                                staleFavoriteButtonText(
+                                    staleFavoriteIds
+                                        .sizeEntry()
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+            if (confirmStaleFavorite) {
+                AppAlertDialogEntry(
+                    onDismissRequest = {
+                        confirmStaleFavorite = false
+                    },
+                    title = {
+                        AppPlainTextEntry(
+                            staleFavoriteConfirmTitleText()
+                        )
+                    },
+                    text = {
+                        AppPlainTextEntry(
+                            staleFavoriteConfirmText(
+                                staleFavoriteIds
+                                    .sizeEntry(),
+                                favoritesRaw.sizeEntry(),
+                            )
+                        )
+                    },
+                    confirmButton = {
+                        AppButtonEntry(
+                            onClick = {
+                                confirmStaleFavorite =
+                                    false
+                                val removed =
+                                    state.removeFavoriteIds(
+                                        staleFavoriteIds
+                                    )
+                                favFeedback =
+                                    staleFavoriteFeedbackText(
+                                        removed
+                                    )
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry(
+                                staleFavoriteConfirmButtonText(
+                                    staleFavoriteIds
+                                        .sizeEntry()
+                                )
+                            )
+                        }
+                    },
+                    dismissButton = {
+                        AppTextButtonEntry(
+                            onClick = {
+                                confirmStaleFavorite =
+                                    false
+                            },
+                        ) {
+                            AppPlainTextEntry("先不")
+                        }
+                    }
+                )
+            }
         }
         if (showImport) {
             AppAlertDialogEntry(

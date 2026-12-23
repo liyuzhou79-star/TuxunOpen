@@ -6443,3 +6443,98 @@ internal fun hitsFavoriteFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+// favorites-stale-cleanup (v10.376.0)
+internal fun staleFavoriteTitleText(
+    staleCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(staleCount)
+    sb.appendEntry(" 个收藏不在当前目录里")
+    return sb.toStringEntry()
+}
+
+internal fun staleFavoriteHintText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这些是以前收藏、现在目录里")
+    sb.appendEntry("找不到的，所以收藏个数比")
+    sb.appendEntry("下面的名单多。目录刷新后")
+    sb.appendEntry("可能回来，不清也不影响使用；")
+    sb.appendEntry("清掉只是移出收藏，")
+    sb.appendEntry("不会卸载任何 App。")
+    return sb.toStringEntry()
+}
+
+internal fun staleFavoriteListText(
+    staleIds: List<String>,
+): String {
+    val sb = StringBuilder()
+    var shown = 0
+    for (id in staleIds) {
+        if (shown >= 10) break
+        if (shown > 0) sb.appendEntry("、")
+        sb.appendEntry(id)
+        shown++
+    }
+    if (staleIds.sizeEntry() > shown) {
+        sb.appendEntry(" 等 ")
+        sb.appendEntry(staleIds.sizeEntry())
+        sb.appendEntry(" 个，只列前十个")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun staleFavoriteButtonText(
+    staleCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清掉这 ")
+    sb.appendEntry(staleCount)
+    sb.appendEntry(" 个不在目录的收藏")
+    return sb.toStringEntry()
+}
+
+internal fun staleFavoriteConfirmTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清掉不在目录的收藏？")
+    return sb.toStringEntry()
+}
+
+internal fun staleFavoriteConfirmText(
+    staleCount: Int,
+    keptCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会把不在当前目录里的 ")
+    sb.appendEntry(staleCount)
+    sb.appendEntry(" 个收藏移出「我的收藏」，")
+    sb.appendEntry("收藏个数就和名单对上了。")
+    sb.appendEntry("在目录里的 ")
+    sb.appendEntry(keptCount)
+    sb.appendEntry(" 个收藏一个不动，")
+    sb.appendEntry("标签和分组里的记录也留着，")
+    sb.appendEntry("以后目录里回来、重新收藏还在。")
+    sb.appendEntry("不会卸载任何 App。")
+    return sb.toStringEntry()
+}
+
+internal fun staleFavoriteConfirmButtonText(
+    staleCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清掉这 ")
+    sb.appendEntry(staleCount)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun staleFavoriteFeedbackText(
+    removedCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已清掉 ")
+    sb.appendEntry(removedCount)
+    sb.appendEntry(" 个不在目录的收藏，")
+    sb.appendEntry("收藏个数和名单对上了。")
+    return sb.toStringEntry()
+}

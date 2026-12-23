@@ -1877,6 +1877,30 @@ internal class StoreState(private val context: Context, private val scope: Corou
         return added.sizeEntry()
     }
 
+    // favorites-stale-cleanup (v10.376.0):
+    // drop exactly these ids from the
+    // favorites set, same口径 as the
+    // per-row unfavorite; tags and group
+    // records stay for a later re-favorite.
+    internal fun removeFavoriteIds(
+        ids: List<String>,
+    ): Int {
+        val removed =
+            linkedHashSetEntry<String>(ids.sizeEntry() * 2 + 2)
+        for (id in ids) {
+            if (id in favorites) {
+                removed.addEntry(id)
+            }
+        }
+        if (removed.isNotEmptyEntry()) {
+            favorites = favorites - removed
+            FavoritesStore
+                .saveFavoritesStoreEntry(context, favorites)
+            hapticsTickEntry()
+        }
+        return removed.sizeEntry()
+    }
+
     /** Re-read favorites + groups after a data-layer import
      *  (replace mode writes the stores directly). */
     internal fun refreshFavorites() {
