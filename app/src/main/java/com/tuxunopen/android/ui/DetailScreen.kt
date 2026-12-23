@@ -24,6 +24,9 @@ import com.tuxunopen.android.data.detailGroupButtonText
 import com.tuxunopen.android.data.detailGroupDialogText
 import com.tuxunopen.android.data.detailGroupRowText
 import com.tuxunopen.android.data.detailGroupFeedbackText
+import com.tuxunopen.android.data.sameAuthorDownloadButtonText
+import com.tuxunopen.android.data.sameAuthorDownloadConfirmText
+import com.tuxunopen.android.data.sameAuthorDownloadFeedbackText
 import com.tuxunopen.android.data.detailLinkHealthText
 import com.tuxunopen.android.data.detailPermissionDiffText
 import com.tuxunopen.android.data.DownloadRecords
@@ -207,6 +210,12 @@ internal fun DetailScreen(
     var detailGroupError by
         rememberNullState<String>()
     var detailGroupFeedback by
+        rememberNullState<String>()
+    // same-author-download-missing
+    // (v10.353.0)
+    var showSameAuthorDownloadConfirm by
+        rememberFalseStateEntry(app.id)
+    var sameAuthorDownloadFeedback by
         rememberNullState<String>()
     val detailContext = appContextEntry()
 
@@ -1435,6 +1444,38 @@ internal fun DetailScreen(
                 }
             }
             val sameAuthor = detailRelated.firstEntry()
+            // same-author-download-missing
+            // (v10.353.0): one pass, buckets
+            // mutually exclusive and summing
+            // to the shelf total.
+            val sameAuthorMissing =
+                arrayListEntry<CatalogApp>()
+            var sameAuthorInstalled = 0
+            var sameAuthorExternal = 0
+            var sameAuthorBusy = 0
+            var sameAuthorMissingBytes = 0L
+            for (rel in sameAuthor) {
+                val relDownload =
+                    state.downloads[rel.id]
+                if (state.installedEntry(rel) != null) {
+                    sameAuthorInstalled++
+                } else if (rel.isExternal) {
+                    sameAuthorExternal++
+                } else if (relDownload == null ||
+                    relDownload ==
+                        DownloadState.Idle ||
+                    relDownload is
+                        DownloadState.Failed
+                ) {
+                    sameAuthorMissing.addEntry(rel)
+                    if (rel.apkSize > 0) {
+                        sameAuthorMissingBytes +=
+                            rel.apkSize
+                    }
+                } else {
+                    sameAuthorBusy++
+                }
+            }
             if (sameAuthor.isNotEmptyEntry()) {
                 SectionTitleEntry(
                     "同一作者 · " +
@@ -1466,6 +1507,90 @@ internal fun DetailScreen(
                         }
                     }
                 }
+            }
+            if (sameAuthorMissing.isNotEmptyEntry()) {
+                AppButtonEntry(
+                    onClick = {
+                        showSameAuthorDownloadConfirm =
+                            true
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppIconEntry(IconDownload)
+                    SpacerW8Entry()
+                    AppPlainTextEntry(
+                        sameAuthorDownloadButtonText(
+                            sameAuthorMissing.sizeEntry()
+                        )
+                    )
+                }
+            }
+            if (sameAuthorDownloadFeedback != null) {
+                AppBodySemiBoldTextEntry(
+                    sameAuthorDownloadFeedback ?: "",
+                    color = appPrimaryColorEntry(),
+                )
+            }
+            if (showSameAuthorDownloadConfirm) {
+                AppAlertDialogEntry(
+                    onDismissRequest = {
+                        showSameAuthorDownloadConfirm =
+                            false
+                    },
+                    title = {
+                        AppPlainTextEntry(
+                            "下载同一作者还没装的？"
+                        )
+                    },
+                    text = {
+                        AppPlainTextEntry(
+                            sameAuthorDownloadConfirmText(
+                                app.author,
+                                sameAuthorMissing
+                                    .sizeEntry(),
+                                if (sameAuthorMissingBytes > 0) {
+                                    formatSizeEntry(
+                                        sameAuthorMissingBytes
+                                    )
+                                } else {
+                                    ""
+                                },
+                                sameAuthorInstalled,
+                                sameAuthorExternal,
+                                sameAuthorBusy,
+                            )
+                        )
+                    },
+                    confirmButton = {
+                        AppButtonEntry(
+                            onClick = {
+                                showSameAuthorDownloadConfirm =
+                                    false
+                                for (rel in
+                                    sameAuthorMissing) {
+                                    state.downloadEntry(rel)
+                                }
+                                sameAuthorDownloadFeedback =
+                                    sameAuthorDownloadFeedbackText(
+                                        sameAuthorMissing
+                                            .sizeEntry(),
+                                        app.author,
+                                    )
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry("开始下载")
+                        }
+                    },
+                    dismissButton = {
+                        AppTextButtonEntry(
+                            onClick = {
+                                showSameAuthorDownloadConfirm =
+                                    false
+                            },
+                        ) { AppPlainTextEntry("先不") }
+                    }
+                )
             }
             if (sameAuthor.sizeEntry() > 4) {
                 AppTextButtonEntry(

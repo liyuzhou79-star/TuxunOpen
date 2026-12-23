@@ -2864,6 +2864,86 @@ internal fun inboxDownloadFeedbackText(
 }
 
 /**
+ * same-author-download-missing
+ * (v10.353.0): button, confirm and
+ * feedback words for downloading the
+ * same-author apps that are not
+ * installed yet, all at once. Built
+ * here, not in click lambdas (R8
+ * outlined lambda string building
+ * into an unconditional cycle in
+ * v10.313.0). Counts come from one
+ * pass over the same-author list:
+ * missing (queued), installed,
+ * external and already on its way
+ * (all three left alone, said so).
+ */
+internal fun sameAuthorDownloadButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("下载同一作者还没装的（")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个）")
+    return sb.toStringEntry()
+}
+
+internal fun sameAuthorDownloadConfirmText(
+    author: String,
+    count: Int,
+    sizeText: String,
+    installed: Int,
+    external: Int,
+    busy: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("下载作者「")
+    sb.appendEntry(author)
+    sb.appendEntry("」还没装的 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个 App")
+    if (sizeText != "") {
+        sb.appendEntry("，总大小约 ")
+        sb.appendEntry(sizeText)
+    } else {
+        sb.appendEntry("，大小目录里没记全")
+    }
+    sb.appendEntry("。")
+    if (installed > 0) {
+        sb.appendEntry("已经装好的 ")
+        sb.appendEntry(installed)
+        sb.appendEntry(" 个不动；")
+    }
+    if (external > 0) {
+        sb.appendEntry("官方外链的 ")
+        sb.appendEntry(external)
+        sb.appendEntry(" 个要去官方页下、不算进来；")
+    }
+    if (busy > 0) {
+        sb.appendEntry("正在下载或待安装的 ")
+        sb.appendEntry(busy)
+        sb.appendEntry(" 个不重复排；")
+    }
+    sb.appendEntry("下载走和逐个下载同一条路，")
+    sb.appendEntry("离线模式或流量计划拦下的")
+    sb.appendEntry("会在下载队列里写明原因。")
+    return sb.toStringEntry()
+}
+
+internal fun sameAuthorDownloadFeedbackText(
+    count: Int,
+    author: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已排队下载作者「")
+    sb.appendEntry(author)
+    sb.appendEntry("」还没装的 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个 App，去「我的 → 下载队列」看进度。")
+    return sb.toStringEntry()
+}
+
+/**
  * starred-unmatched-list (v10.352.0):
  * header and note words for starred
  * repos that are not in this catalog.
