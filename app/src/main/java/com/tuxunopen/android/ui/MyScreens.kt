@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.287.0 · 6265" to "新收录日志可以只看还能下载的，和搜索能一起用，顺序和收录时间不变。",
     "v10.286.0 · 6265" to "订阅作者可以只看已订阅的，和搜索能一起用，顺序和开关口径不变。",
     "v10.285.0 · 6224" to "下载记录里没下成的行内就能重新下载，不用再去搜索重找。",
     "v10.284.0 · 6044" to "更新日志聚合的全部更新只更新店内的，外链单独明说去官方页下。",
@@ -2438,6 +2439,8 @@ private fun NewlyScreen(
     // entries no longer in the catalog match by
     // the name recorded in the log.
     var newlyQuery by rememberSaveableEmptyStringStateEntry()
+    var newlyDownloadableOnly by
+        rememberSaveableFalseStateEntry()
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsByIdEntry()
@@ -2464,10 +2467,56 @@ private fun NewlyScreen(
             out
         }
     }
-    val shownNewly = if (newlyExpanded) {
+    val downloadableNewly = rememberEntry(
+        state.newlyAddedLog, appById,
+        state.installedTick,
+    ) {
+        val out = arrayListEntry<NewlyAddedEntry>(
+            state.newlyAddedLog.sizeEntry()
+        )
+        for (entry in state.newlyAddedLog) {
+            val app = appById[entry.appId]
+            if (app != null && !app.isExternal &&
+                state.installedEntry(app) == null
+            ) {
+                out.addEntry(entry)
+            }
+        }
+        out
+    }
+    val visibleNewly = if (!newlyDownloadableOnly) {
         filteredNewly
+    } else if (newlyQuery.trimEntry().isEmptyEntry()) {
+        downloadableNewly
     } else {
-        filteredNewly.takeCachedEntry(15)
+        val q = newlyQuery.trimEntry()
+        val out = arrayListEntry<NewlyAddedEntry>(
+            downloadableNewly.sizeEntry()
+        )
+        for (entry in downloadableNewly) {
+            val app = appById[entry.appId]
+            if (entry.appName.containsEntry(
+                    q, ignoreCase = true
+                ) ||
+                (app != null &&
+                    (app.name.containsEntry(
+                        q, ignoreCase = true
+                    ) ||
+                        app.author.containsEntry(
+                            q, ignoreCase = true
+                        )))
+            ) {
+                out.addEntry(entry)
+            }
+        }
+        out
+    }
+    val shownNewly = if (newlyExpanded ||
+        newlyDownloadableOnly
+    ) {
+        visibleNewly
+    } else {
+        visibleNewly.takeCachedEntry(15)
     }
     AppColumnFillMaxSize {
         SubTopBarEntry("新收录日志", onBack)
@@ -2480,7 +2529,7 @@ private fun NewlyScreen(
             )
         } else {
             AppPageList {
-                itemEntry(key = "newly-search", contentType = "newly-search") {
+                itemEntry(key = "newly-downloadable-only", contentType = "newly-search") {
                     AppOutlinedTextFieldEntry(
                         value = newlyQuery,
                         onValueChange = {
@@ -2512,22 +2561,77 @@ private fun NewlyScreen(
                         shape = appExtraLargeShapeEntry()
                     )
                 }
+                if (downloadableNewly.isNotEmptyEntry() ||
+                    newlyDownloadableOnly
+                ) {
+                    itemEntry(key = "newly-downloadable-toggle", contentType = "newly-downloadable-toggle") {
+                        if (newlyDownloadableOnly) {
+                            AppButtonEntry(
+                                onClick = {
+                                    newlyDownloadableOnly = false
+                                    hapticsTickEntry()
+                                },
+                                modifier = SharedFillMaxWidth,
+                            ) {
+                                AppIconEntry(IconDownload)
+                                SpacerW8Entry()
+                                AppPlainTextEntry("看全部新收录")
+                            }
+                        } else {
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    newlyDownloadableOnly = true
+                                    hapticsTickEntry()
+                                },
+                                modifier = SharedFillMaxWidth,
+                            ) {
+                                AppIconEntry(IconDownload)
+                                SpacerW8Entry()
+                                AppPlainTextEntry(
+                                    "只看还能下载的（" +
+                                        downloadableNewly
+                                            .sizeEntry() + "）"
+                                )
+                            }
+                        }
+                    }
+                }
                 if (newlyQuery.trimEntry().isNotEmptyEntry()) {
                     itemEntry(key = "newly-found", contentType = "newly-found") {
                         AppBodyTextEntry(
-                            "找到 " + filteredNewly.sizeEntry() + " 条",
+                            "找到 " + visibleNewly.sizeEntry() + " 条",
                             color = appOnSurfaceVariantColorEntry()
                         )
                     }
                 }
-                if (filteredNewly.isEmptyEntry()) {
+                if (visibleNewly.isEmptyEntry()) {
                     itemEntry(key = "newly-search-empty", contentType = "newly-search-empty") {
                         EmptyStateEntry(
                             icon = IconSearchOff,
-                            title = "没搜到新收录",
-                            subtitle = "换个词试试，或者清空搜索看全部新收录。",
-                            actionLabel = "清空搜索",
-                            onAction = { newlyQuery = "" }
+                            title = if (newlyDownloadableOnly &&
+                                newlyQuery.trimEntry()
+                                    .isEmptyEntry()
+                            ) {
+                                "新收录的都装好了"
+                            } else if (newlyDownloadableOnly) {
+                                "还能下载的里没搜到"
+                            } else {
+                                "没搜到新收录"
+                            },
+                            subtitle = if (newlyDownloadableOnly) {
+                                "点下面看全部新收录，已装的和外链的都在里面。"
+                            } else {
+                                "换个词试试，或者清空搜索看全部新收录。"
+                            },
+                            actionLabel = if (newlyDownloadableOnly) {
+                                "看全部新收录"
+                            } else {
+                                "清空搜索"
+                            },
+                            onAction = {
+                                newlyDownloadableOnly = false
+                                newlyQuery = ""
+                            }
                         )
                     }
                 }
@@ -2587,7 +2691,9 @@ private fun NewlyScreen(
                         }
                     }
                 }
-                if (filteredNewly.sizeEntry() > 15) {
+                if (!newlyDownloadableOnly &&
+                    visibleNewly.sizeEntry() > 15
+                ) {
                     itemEntry(key = "newly-toggle", contentType = "newly-toggle") {
                         AppTextButtonEntry(
                             onClick = {
@@ -2609,7 +2715,7 @@ private fun NewlyScreen(
                                     "收起，只看最近十五条"
                                 } else {
                                     "展开全部 " +
-                                        filteredNewly.sizeEntry() +
+                                        visibleNewly.sizeEntry() +
                                         " 条"
                                 }
                             )
