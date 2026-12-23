@@ -172,6 +172,21 @@ object DownloadRecords {
         return true
     }
 
+    // records-clear-failed (v10.299.0): drop only
+    // the not-downloaded records, keep every
+    // success; returns how many really went.
+    internal fun clearFailed(context: Context): Int {
+        val rows = listIdleEntry(context)
+        val kept = arrayListEntry<DownloadRecord>(rows.sizeEntry())
+        var removed = 0
+        for (row in rows) {
+            if (row.ok) kept.addEntry(row) else removed++
+        }
+        if (removed == 0) return 0
+        persistIdleEntry(context, kept)
+        return removed
+    }
+
     private fun persist(context: Context, rows: List<DownloadRecord>) {
         if (rows.isEmptyEntry()) {
             clear(context)

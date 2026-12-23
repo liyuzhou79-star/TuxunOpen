@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.299.0 · 6532" to "下载记录能只清没下成的，成功的历史一条不丢。",
     "v10.298.0 · 6532" to "应用对比能只看不一样的项，一样的项先藏起来，找差别不用逐行对。",
     "v10.297.0 · 6532" to "离线安装包能只清理已装好的完整包腾空间，还没装的离线包和没下完的包不动。",
     "v10.296.0 · 6532" to "首页区块能一次全部显示回来，自己排的顺序保留，恢复默认原样。",
@@ -3290,6 +3291,8 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // recent downloads hard to reach; show the newest 15 first.
     var recordsExpanded by rememberSaveableFalseStateEntry()
     var recordsQuery by rememberSaveableEmptyStringStateEntry()
+    // records-clear-failed (v10.299.0)
+    var confirmClearFailed by rememberFalseStateEntry()
     val okCount = rememberEntry(records) {
         // Perf (v10.33.0): re-entry cache keyed by
         // the records identity; same number.
@@ -3309,6 +3312,9 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsByIdEntry()
+    // records-clear-failed (v10.299.0): same
+    // numbers the summary line already shows.
+    val failedCount = records.sizeEntry() - okCount
     val recordsFiltered = rememberEntry(records, recordsQuery) {
         val q = recordsQuery.trimEntry()
         if (q.isEmptyEntry()) {
@@ -3329,6 +3335,17 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         SubTopBarEntry("下载记录", onBack)
         val recordsContext = appContextEntry()
         AppRowEnd(modifier = SharedFillMaxWidthPaddingH16V2) {
+            // records-clear-failed (v10.299.0)
+            if (failedCount > 0) {
+                TextButton(onClick = {
+                    confirmClearFailed = true
+                    hapticsTickEntry()
+                }, shapes = appButtonShapesEntry(), contentPadding = SharedButtonContentPadding, colors = appTextButtonColorsEntry()) {
+                    AppPlainTextEntry(
+                        "只清没下成的（" + failedCount + "）"
+                    )
+                }
+            }
             TextButton(onClick = {
                 DownloadRecords
                     .clear(recordsContext)
@@ -3521,6 +3538,43 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
             }
         }
         }
+    }
+    // records-clear-failed (v10.299.0)
+    if (confirmClearFailed) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmClearFailed = false
+            },
+            title = {
+                AppPlainTextEntry("只清没下成的？")
+            },
+            text = {
+                AppPlainTextEntry(
+                    "会清掉 " + failedCount +
+                        " 条没下成的记录，成功的 " +
+                        okCount + " 条不动。" +
+                        "清掉的记录不能恢复，" +
+                        "App 本身和离线安装包都不受影响。"
+                )
+            },
+            confirmButton = {
+                AppTextButtonEntry( onClick = {
+                    DownloadRecords.clearFailed(context)
+                    confirmClearFailed = false
+                    recordsTick++
+                    hapticsTickEntry()
+                }) { AppPlainTextEntry("清掉") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmClearFailed = false
+                    }
+                ) {
+                    AppPlainTextEntry("先不")
+                }
+            }
+        )
     }
 }
 
