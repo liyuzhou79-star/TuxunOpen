@@ -7070,3 +7070,36 @@ internal fun homeSectionEdgeFeedbackText(
     sb.appendEntry("和显示、隐藏都没动。")
     return sb.toStringEntry()
 }
+
+// records-clear-all-confirm (v10.386.0)
+internal fun recordsClearAllButtonText(total: Int): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清空全部记录（"); sb.appendEntry(total); sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+internal fun recordsClearAllTitleText(): String {
+    val sb = StringBuilder(); sb.appendEntry("清空全部下载记录？")
+    return sb.toStringEntry()
+}
+internal fun recordsClearAllConfirmText(total: Int, ok: Int, failed: Int): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会清掉全部 "); sb.appendEntry(total)
+    sb.appendEntry(" 条记录：成功 "); sb.appendEntry(ok)
+    sb.appendEntry(" 条、没下成 "); sb.appendEntry(failed); sb.appendEntry(" 条。")
+    sb.appendEntry("不管现在筛着看哪一类，"); sb.appendEntry("清的都是全部。")
+    sb.appendEntry("清掉的记录不能恢复，"); sb.appendEntry("App 本身和离线安装包")
+    sb.appendEntry("都不受影响。")
+    return sb.toStringEntry()
+}
+internal fun recordsClearAllConfirmButtonText(): String {
+    val sb = StringBuilder(); sb.appendEntry("全部清掉")
+    return sb.toStringEntry()
+}
+internal fun recordsClearAllFeedbackText(total: Int, ok: Int, failed: Int): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已清空全部 "); sb.appendEntry(total)
+    sb.appendEntry(" 条下载记录（成功 "); sb.appendEntry(ok)
+    sb.appendEntry(" 条、没下成 "); sb.appendEntry(failed); sb.appendEntry(" 条）。")
+    sb.appendEntry("App 本身和离线安装包"); sb.appendEntry("都没动。")
+    return sb.toStringEntry()
+}
