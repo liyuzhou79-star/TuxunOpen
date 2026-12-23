@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.292.0 · 6495" to "许可证说明里每种许可证能展开看它有哪些 App，按星标从高到低先看十五个，点行进详情。",
     "v10.291.0 · 6495" to "分类页能在本分类里按名称、作者或包名搜，和四种排序叠加，展开个数按搜到的算。",
     "v10.290.0 · 6495" to "批量管理能按名称、作者或包名搜已装 App，全选和反选只作用于搜出来的名单。",
     "v10.289.0 · 6474" to "详情页权限卡顶部先汇总要留意的几项，精确位置、读通讯录这类逐项点名，没有就明说。",
@@ -1317,7 +1318,7 @@ internal fun MyScreen(
         MyPage.HEALTH -> CatalogHealthScreen(state, onApp) {
             onPage(SharedMyPageRoot)
         }
-        MyPage.LICENSES -> LicensesScreen(state) { onPage(SharedMyPageRoot) }
+        MyPage.LICENSES -> LicensesScreen(state, onApp) { onPage(SharedMyPageRoot) }
         MyPage.SETTINGS -> SettingsScreen(
             state,
             onBack = { onPage(SharedMyPageRoot) },
@@ -7509,7 +7510,11 @@ private fun StatRow(label: String, count: Int, total: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
+private fun LicensesScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
     // Slim (v4.6.0): only licenses actually in the catalog show
     // by default (most-used first); the other common ones fold
     // behind a toggle instead of twenty-plus full cards.
@@ -7539,6 +7544,21 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
         rest
     }
     var showOthers by rememberFalseStateEntry()
+    var expandedLicense by rememberSaveableEmptyStringStateEntry()
+    val expandedApps = rememberEntry(state.apps, expandedLicense) {
+        val out = arrayListEntry<CatalogApp>(64)
+        if (expandedLicense.isNotBlankEntry()) {
+            for (app in state.apps) {
+                if (app.license == expandedLicense) {
+                    out.addEntry(app)
+                }
+            }
+            out.sortByDescendingEntry {
+                it.stars ?: -1L
+            }
+        }
+        out
+    }
     val shown = rememberEntry(present, others, showOthers) {
         if (showOthers) {
             val all = arrayListEntry<String>(
@@ -7576,6 +7596,63 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                         SpacerH6Entry()
                         AppBodyTextEntry(
                             licenseExplanationEntry(spdx)
+                        )
+                        if (count > 0 && spdx.isNotBlankEntry()) {
+                            SpacerH10Entry()
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    expandedLicense =
+                                        if (expandedLicense == spdx) {
+                                            ""
+                                        } else {
+                                            spdx
+                                        }
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppIconEntry(IconGavel)
+                                SpacerW8Entry()
+                                AppPlainTextEntry(
+                                    if (expandedLicense == spdx) {
+                                        "收起这 $count 个"
+                                    } else {
+                                        "看这 $count 个 App"
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+                if (expandedLicense == spdx && count > 0) {
+                    // license-apps-expand (v10.292.0):
+                    // the count on the card opens the
+                    // actual apps, stars high first,
+                    // first fifteen; standard rows, so
+                    // install/open/external口径 unchanged.
+                    AppBodyTextEntry(
+                        if (expandedApps.sizeEntry() > 15) {
+                            "共 " + expandedApps.sizeEntry() +
+                                " 个，先看星标最高的 15 个，点任意一个看详情。"
+                        } else {
+                            "共 " + expandedApps.sizeEntry() +
+                                " 个，点任意一个看详情。"
+                        },
+                        color = appOnSurfaceVariantColorEntry()
+                    )
+                    for (app in expandedApps.takeCachedEntry(15)) {
+                        AppRowEntry(
+                            app = app,
+                            favorite = app.id in state.favorites,
+                            compareSelected = app.id in state.compareIds,
+                            onToggleCompare = { state.toggleCompareEntry(app) },
+                            installed = state.installedEntry(app),
+                            download = state.downloads[app.id]
+                                ?: SharedDownloadIdle,
+                            onClick = { onApp(app) },
+                            onDownload = { state.downloadEntry(app) },
+                            onInstall = { state.installEntry(app) },
+                            onOpen = { state.openEntry(app) },
+                            onCancel = { state.cancelDownloadEntry(app) }
                         )
                     }
                 }
