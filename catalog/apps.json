@@ -26889,6 +26889,307 @@
         "repo": "Hang06923/ShiYingAndroid",
         "type": "github"
       }
+    },
+    {
+      "author": "Big-Fig",
+      "category": "生活安全",
+      "description": "Pleroma 与 Mastodon 联邦宇宙客户端。",
+      "iconUrl": "",
+      "id": "fediverse-app",
+      "license": "AGPL-3.0",
+      "name": "Fediverse.app",
+      "packageName": "com.fediverse.app",
+      "source": {
+        "assetInclude": "^fedi_prod_3_2_0_release_arm64_v8a_for_some_highend_devices\\.apk$",
+        "repo": "Big-Fig/Fediverse.app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "shibafu528",
+      "category": "生活安全",
+      "description": "Mastodon 第三方客户端。",
+      "iconUrl": "",
+      "id": "yukari",
+      "license": "Apache-2.0",
+      "name": "Yukari",
+      "packageName": "shibafu.yukari",
+      "source": {
+        "assetInclude": "^Yukari\\-stable\\-[\\d.]+\\.apk$",
+        "repo": "shibafu528/Yukari",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Sandlie101G12B",
+      "category": "影音阅读",
+      "description": "开源本地音乐播放器。",
+      "iconUrl": "",
+      "id": "lost-music",
+      "license": "GPL-3.0",
+      "name": "Lost",
+      "packageName": "code.name.monkey.lost",
+      "source": {
+        "assetInclude": "^Lost\\-Music\\-Player\\.apk$",
+        "repo": "Sandlie101G12B/Lost",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OffRange",
+      "category": "生活安全",
+      "description": "开源密码管理器，注重透明与本地存储。",
+      "iconUrl": "",
+      "id": "keygo",
+      "license": "GPL-3.0",
+      "name": "KeyGo",
+      "packageName": "de.davis.passwordmanager",
+      "source": {
+        "assetInclude": "^KeyGo\\-v[\\d.]+\\-github_with_exclusive_updater\\.apk$",
+        "repo": "OffRange/KeyGo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zhaohuaxs",
+      "category": "影音阅读",
+      "description": "安卓弹幕播放器，支持渐变弹幕与短视频滑动模式。",
+      "iconUrl": "",
+      "id": "dylike",
+      "license": "MIT",
+      "name": "DyLike",
+      "packageName": "me.lingci.dy.player",
+      "source": {
+        "assetInclude": "^DyLike\\-arm64\\-v8a\\-v[\\d.]+\\-release\\.apk$",
+        "repo": "zhaohuaxs/DyLike",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hanzeroe-lang",
+      "category": "影音阅读",
+      "description": "开源无损与 FLAC 音乐播放器。",
+      "iconUrl": "",
+      "id": "nottify",
+      "license": "MIT",
+      "name": "Nottify",
+      "packageName": "com.hanzeroe.kisetsupro",
+      "source": {
+        "assetInclude": "^Nottify\\-[\\d.]+\\-arm64\\-v8a\\.apk$",
+        "repo": "hanzeroe-lang/nottify",
+        "type": "github"
+      }
+    },
+    {
+      "author": "termoso",
+      "category": "工具系统",
+      "description": "免费开源 SSH/SFTP 客户端，零知识同步。",
+      "iconUrl": "",
+      "id": "termoso",
+      "license": "AGPL-3.0",
+      "name": "Termoso",
+      "packageName": "com.termoso.android",
+      "source": {
+        "assetInclude": "^termoso\\-[\\d.]+\\-arm64\\-v8a\\.apk$",
+        "repo": "termoso/termoso",
+        "type": "github"
+      }
+    },
+    {
+      "author": "DinonowDev",
+      "category": "浏览器隐私",
+      "description": "跨平台 VPN/代理客户端，含 Android 版。",
+      "iconUrl": "",
+      "id": "v2open",
+      "license": "MIT",
+      "name": "V2Open",
+      "packageName": "app.v2open",
+      "source": {
+        "assetInclude": "^V2Open\\-[\\d.]+\\-build20\\-android\\-arm64\\-v8a\\.apk$",
+        "repo": "DinonowDev/v2open",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sachit1751-art",
+      "category": "影音阅读",
+      "description": "开源音乐播放器，支持 Android TV 与 Wear OS。",
+      "iconUrl": "",
+      "id": "audify",
+      "license": "GPL-3.0",
+      "name": "Audify",
+      "packageName": "com.music.audify",
+      "source": {
+        "assetInclude": "^Audify\\-prod\\-arm64\\-v8a\\-release\\.apk$",
+        "repo": "sachit1751-art/Audify",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Termphin",
+      "category": "工具系统",
+      "description": "免费开源 SSH 客户端，会话不易丢失。",
+      "iconUrl": "",
+      "id": "termphin",
+      "license": "GPL-3.0",
+      "name": "Termphin",
+      "packageName": "dev.termphin.termphin",
+      "source": {
+        "assetInclude": "^termphin\\-[\\d.]+\\.apk$",
+        "repo": "Termphin/Termphin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "itning",
+      "category": "生活安全",
+      "description": "开源课程表，上下课提醒与上课自动静音（仓库已归档）。",
+      "iconUrl": "",
+      "id": "yunshu-schedule",
+      "license": "Apache-2.0",
+      "name": "云舒课程表",
+      "packageName": "top.itning.yunshuclassschedule",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "itning/YunShuClassSchedule",
+        "type": "github"
+      }
+    },
+    {
+      "author": "saltymaccas",
+      "category": "生活安全",
+      "description": "Lemmy 第三方客户端，注重易用与隐私（仓库已归档）。",
+      "iconUrl": "",
+      "id": "muffed",
+      "license": "AGPL-3.0",
+      "name": "Muffed",
+      "packageName": "com.freshfieldreds.muffed",
+      "source": {
+        "assetInclude": "^muffed\\-v[\\d.]+\\.apk$",
+        "repo": "saltymaccas/muffed",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Lucian-Wang",
+      "category": "官方外链",
+      "description": "短信转发应用，支持企业微信、钉钉、飞书与 Webhook（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-smsforwarder",
+      "license": "NOASSERTION",
+      "name": "短信转发助手",
+      "packageName": "wang.lucian.smsforwarder",
+      "source": {
+        "assetInclude": "^smsforwarder\\-release\\.apk$",
+        "repo": "Lucian-Wang/smsforwarder",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "BurgerK1ng16",
+      "category": "工具系统",
+      "description": "开源语音、离线拼音与智能润色输入法。",
+      "iconUrl": "",
+      "id": "vertick-ime",
+      "license": "GPL-3.0",
+      "name": "Vertick IME",
+      "packageName": "com.weike.ime",
+      "source": {
+        "assetInclude": "^Android[\\d.]+\\.apk$",
+        "repo": "BurgerK1ng16/Vertick-IME",
+        "type": "github"
+      }
+    },
+    {
+      "author": "m4coding",
+      "category": "工具系统",
+      "description": "开源 GitHub Android 客户端。",
+      "iconUrl": "",
+      "id": "coolhub",
+      "license": "GPL-3.0",
+      "name": "CoolHub",
+      "packageName": "com.m4coding.coolhub",
+      "source": {
+        "assetInclude": "^CoolHub\\-v[\\d.]+\\-Default\\.apk$",
+        "repo": "m4coding/CoolHub",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SeCherkasov",
+      "category": "工具系统",
+      "description": "开源跨平台 SSH 客户端，含 Android 版。",
+      "iconUrl": "",
+      "id": "skerry-ssh",
+      "license": "GPL-3.0",
+      "name": "SkerrySSH",
+      "packageName": "app.skerry",
+      "source": {
+        "assetInclude": "^Skerry\\-[\\d.]+\\.apk$",
+        "repo": "SeCherkasov/SkerrySSH",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Darkatek7",
+      "category": "影音阅读",
+      "description": "Jellyfin 与 Seerr 原生 Android 客户端。",
+      "iconUrl": "",
+      "id": "jellystack",
+      "license": "GPL-3.0",
+      "name": "Jellystack",
+      "packageName": "app.jellystack.mobile",
+      "source": {
+        "assetInclude": "^app\\-android\\-release\\.apk$",
+        "repo": "Darkatek7/jellystack",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Alec-WangLi",
+      "category": "生活安全",
+      "description": "本地离线倒班助手，排班模板与班次联动闹钟。",
+      "iconUrl": "",
+      "id": "daoban-assistant",
+      "license": "MIT",
+      "name": "倒班助手Pro",
+      "packageName": "com.daoban.shiftassistantpro",
+      "source": {
+        "assetInclude": "^DaoBanAssistantPro\\-v[\\d.]+\\.apk$",
+        "repo": "Alec-WangLi/DaoBanAssistantPro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "liixnglinb",
+      "category": "生活安全",
+      "description": "学习通自动签到应用，位置与消息推送。",
+      "iconUrl": "",
+      "id": "superstar-checkin",
+      "license": "GPL-3.0",
+      "name": "学习通签到助手",
+      "packageName": "com.liixnglinb.chaoxingcheckin",
+      "source": {
+        "assetInclude": "^SuperstarCheckin\\-[\\d.]+\\-stable\\-android\\.apk$",
+        "repo": "liixnglinb/Superstar-checkin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NZNMC",
+      "category": "游戏",
+      "description": "免费开源 Galgame 游戏库，查找作品与安卓移植资讯。",
+      "iconUrl": "",
+      "id": "galaether",
+      "license": "GPL-2.0",
+      "name": "GalAether",
+      "packageName": "com.galstruo.app",
+      "source": {
+        "assetInclude": "^GalAether\\-[\\d.]+\\.apk$",
+        "repo": "NZNMC/GalAether",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
