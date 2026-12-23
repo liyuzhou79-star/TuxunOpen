@@ -5122,6 +5122,60 @@ internal fun backupImportPreviewInvalidText(): String {
 }
 
 /**
+ * newly-favorite-page-missing
+ * (v10.357.0): button, confirm and
+ * feedback words for favoriting this
+ * page of the newly-added log that is
+ * not favorited yet, all at once.
+ * Built here, not in click lambdas.
+ */
+internal fun newlyFavoriteButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("收藏这一页还没收藏的（")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个）")
+    return sb.toStringEntry()
+}
+
+internal fun newlyFavoriteConfirmText(
+    count: Int,
+    already: Int,
+    missing: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把这一页新收录里还没收藏的 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个 App 一次收藏起来。")
+    if (already > 0) {
+        sb.appendEntry("已经收藏的 ")
+        sb.appendEntry(already)
+        sb.appendEntry(" 个不动；")
+    }
+    if (missing > 0) {
+        sb.appendEntry("目录里找不到的 ")
+        sb.appendEntry(missing)
+        sb.appendEntry(" 个不动；")
+    }
+    sb.appendEntry("只进收藏，不塞进分组、")
+    sb.appendEntry("不打标签，也不会开始下载，")
+    sb.appendEntry("想整理去收藏页。")
+    sb.appendEntry("新收录名单和顺序不变。")
+    return sb.toStringEntry()
+}
+
+internal fun newlyFavoriteFeedbackText(
+    added: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已收藏这一页新收录的 ")
+    sb.appendEntry(added)
+    sb.appendEntry(" 个 App，去「我的收藏」看。")
+    return sb.toStringEntry()
+}
+
+/**
  * newly-download-page-missing (v10.327.0):
  * summary/button/confirm/feedback text for
  * downloading this page of the newly-added

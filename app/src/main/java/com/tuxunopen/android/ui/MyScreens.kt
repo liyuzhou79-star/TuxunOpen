@@ -78,6 +78,9 @@ import com.tuxunopen.android.data.favUpdateConfirmButtonText
 import com.tuxunopen.android.data.favUpdateQueuedText
 import com.tuxunopen.android.data.backupImportPreviewText
 import com.tuxunopen.android.data.backupImportPreviewInvalidText
+import com.tuxunopen.android.data.newlyFavoriteButtonText
+import com.tuxunopen.android.data.newlyFavoriteConfirmText
+import com.tuxunopen.android.data.newlyFavoriteFeedbackText
 import com.tuxunopen.android.data.newlyDownloadSummaryText
 import com.tuxunopen.android.data.newlyDownloadButtonText
 import com.tuxunopen.android.data.newlyDownloadConfirmText
@@ -254,6 +257,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.357.0 · 7105" to "新收录日志这一页还没收藏的 App 能一次全收藏，先确认个数，已收藏和目录里找不到的不动。",
     "v10.356.0 · 7105" to "截图全屏页能把正在看的这张原图存到相册，存的是原图不是缩略图，没存上会写清原因。",
     "v10.355.0 · 7105" to "首页最近看过还没收藏的 App 能一次全收藏，先确认个数，已收藏的不动、不塞分组不打标签。",
     "v10.354.0 · 7103" to "离线安装包还没装的完整包能逐个装，系统逐个弹确认，取消一个就停、剩下的不动。",
@@ -3129,6 +3133,11 @@ private fun NewlyScreen(
     // newly-download-page-missing (v10.327.0)
     var confirmNewlyDownload by
         rememberSaveableFalseStateEntry()
+    // newly-favorite-page-missing (v10.357.0)
+    var confirmNewlyFavorite by
+        rememberSaveableFalseStateEntry()
+    var newlyFavoriteFeedback by
+        rememberNullState<String>()
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsByIdEntry()
@@ -3251,6 +3260,33 @@ private fun NewlyScreen(
     val newlyPageMissing = newlyPageLists.firstEntry()
     val newlyPageActive = newlyPageLists.secondEntry()
     val newlyPageMissingBytes = newlyPageLists.third
+    // newly-favorite-page-missing (v10.357.0):
+    // same shown page, deduped by app id;
+    // external apps are favorited only,
+    // never downloaded from here.
+    val newlyFavMissingIds =
+        hashSetEntry<String>(
+            shownNewly.sizeEntry() * 2 + 2
+        )
+    var newlyFavAlready = 0
+    var newlyFavGone = 0
+    val newlyFavSeen =
+        linkedHashSetEntry<String>(
+            shownNewly.sizeEntry() * 2 + 2
+        )
+    for (entry in shownNewly) {
+        if (!newlyFavSeen.addEntry(entry.appId)) {
+            continue
+        }
+        val favApp = appById[entry.appId]
+        if (favApp == null) {
+            newlyFavGone++
+        } else if (favApp.id in state.favorites) {
+            newlyFavAlready++
+        } else {
+            newlyFavMissingIds.addEntry(favApp.id)
+        }
+    }
     if (confirmNewlyDownload) {
         val newlyContext = appContextEntry()
         AppAlertDialogEntry(
@@ -3303,6 +3339,52 @@ private fun NewlyScreen(
                 AppTextButtonEntry(
                     onClick = {
                         confirmNewlyDownload = false
+                    },
+                ) { AppPlainTextEntry("先不") }
+            }
+        )
+    }
+    if (confirmNewlyFavorite) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmNewlyFavorite = false
+            },
+            title = {
+                AppPlainTextEntry(
+                    "收藏这一页新收录？"
+                )
+            },
+            text = {
+                AppPlainTextEntry(
+                    newlyFavoriteConfirmText(
+                        newlyFavMissingIds.sizeEntry(),
+                        newlyFavAlready,
+                        newlyFavGone,
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        confirmNewlyFavorite = false
+                        val added =
+                            state.importFavoritesEntry(
+                                newlyFavMissingIds
+                            )
+                        newlyFavoriteFeedback =
+                            newlyFavoriteFeedbackText(
+                                added
+                            )
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppPlainTextEntry("收藏")
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmNewlyFavorite = false
                     },
                 ) { AppPlainTextEntry("先不") }
             }
@@ -3430,6 +3512,36 @@ private fun NewlyScreen(
                                 )
                             }
                         }
+                    }
+                }
+                // newly-favorite-page-missing
+                // (v10.357.0)
+                if (newlyFavMissingIds.isNotEmptyEntry()) {
+                    itemEntry(key = "newly-favorite-page-missing", contentType = "newly-favorite") {
+                        AppButtonEntry(
+                            onClick = {
+                                confirmNewlyFavorite = true
+                                hapticsTickEntry()
+                            },
+                            modifier = SharedFillMaxWidth,
+                        ) {
+                            AppIconEntry(IconFavorite)
+                            SpacerW8Entry()
+                            AppPlainTextEntry(
+                                newlyFavoriteButtonText(
+                                    newlyFavMissingIds
+                                        .sizeEntry()
+                                )
+                            )
+                        }
+                    }
+                }
+                if (newlyFavoriteFeedback != null) {
+                    itemEntry(key = "newly-favorite-feedback", contentType = "newly-favorite") {
+                        AppBodySemiBoldTextEntry(
+                            newlyFavoriteFeedback ?: "",
+                            color = appPrimaryColorEntry(),
+                        )
                     }
                 }
                 if (newlyQuery.trimEntry().isNotEmptyEntry()) {
