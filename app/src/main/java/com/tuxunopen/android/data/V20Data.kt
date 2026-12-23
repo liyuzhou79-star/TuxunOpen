@@ -7924,3 +7924,72 @@ internal fun compareLinkHealthText(
     return score.toStringEntry() + " 分，" +
         detailLinkHealthText(flags)
 }
+
+// detail-category-size (v10.405.0): the detail
+// page showed the absolute package size but
+// never where it stands among its category.
+// Counts only same-category apps with a
+// catalog size (apkSize > 0, self included);
+// unsized peers are not counted as 0. External
+// apps and unsized apps get no row (null).
+internal fun detailCategorySizeText(
+    app: CatalogApp,
+    apps: List<CatalogApp>,
+): String? {
+    if (app.isExternal || app.apkSize <= 0L) {
+        return null
+    }
+    var total = 0
+    var greater = 0
+    var smaller = 0
+    for (other in apps) {
+        if (other.category != app.category) {
+            continue
+        }
+        if (other.apkSize <= 0L) {
+            continue
+        }
+        total++
+        if (other.apkSize > app.apkSize) {
+            greater++
+        }
+        if (other.apkSize < app.apkSize) {
+            smaller++
+        }
+    }
+    if (total < 2) {
+        return null
+    }
+    if (greater == 0) {
+        return "在「" + app.category +
+            "」里是最大的一档（共 " + total +
+            " 个标了大小）"
+    }
+    if (smaller == 0) {
+        return "在「" + app.category +
+            "」里是最小的一档（共 " + total +
+            " 个标了大小）"
+    }
+    val percent = smaller * 100 / total
+    if (percent == 0) {
+        return "在「" + app.category +
+            "」里排第 " + (greater + 1) +
+            " 大（共 " + total + " 个标了大小）"
+    }
+    return "在「" + app.category +
+        "」里排第 " + (greater + 1) +
+        " 大，比 " + percent +
+        "% 的同类包大（共 " + total +
+        " 个标了大小）"
+}
+
+internal fun detailCategorySizeHelpText(): String {
+    return "这一行是拿这个包和同分类的包比大小：" +
+        "只数同分类里目录标了大小的包，" +
+        "没标大小的不算进来、也不按 0 算。" +
+        "名次按目录标的安装包大小排，" +
+        "一样大的算同一档。" +
+        "官方外链的 App 不在店里下，" +
+        "大小口径不一样，所以不摆这一行。" +
+        "实际下载的大小可能和目录标的略有出入。"
+}

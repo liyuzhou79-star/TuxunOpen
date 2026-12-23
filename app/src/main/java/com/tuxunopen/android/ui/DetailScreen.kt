@@ -41,6 +41,8 @@ import com.tuxunopen.android.data.detailUpdateVerdictText
 import com.tuxunopen.android.data.detailUpdateVerdictHelpText
 import com.tuxunopen.android.data.detailPermissionTitleText
 import com.tuxunopen.android.data.detailPermissionUnknownText
+import com.tuxunopen.android.data.detailCategorySizeText
+import com.tuxunopen.android.data.detailCategorySizeHelpText
 import com.tuxunopen.android.data.detailCategoryChipText
 import com.tuxunopen.android.data.detailCopyDigestText
 import com.tuxunopen.android.data.detailCopyCertText
@@ -983,6 +985,27 @@ internal fun DetailScreen(
                                 "「更新怎么判」是什么？",
                             helpBody =
                                 detailUpdateVerdictHelpText()
+                        )
+                    }
+                    // detail-category-size
+                    // (v10.405.0): where this
+                    // package size stands in
+                    // its category; external
+                    // or unsized, no row.
+                    val categorySizeText =
+                        rememberEntry(app, state.apps) {
+                            detailCategorySizeText(
+                                app, state.apps
+                            )
+                        }
+                    if (categorySizeText != null) {
+                        HelpRowEntry(
+                            label = "同分类里算大算小",
+                            value = categorySizeText,
+                            helpTitle =
+                                "「同分类里算大算小」是什么？",
+                            helpBody =
+                                detailCategorySizeHelpText()
                         )
                     }
                     SpacerH6Entry()
