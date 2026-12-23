@@ -37,6 +37,8 @@ import com.tuxunopen.android.data.detailInstalledTimesText
 import com.tuxunopen.android.data.detailInstalledTimesHelpText
 import com.tuxunopen.android.data.detailUpdateSizeText
 import com.tuxunopen.android.data.detailUpdateSizeHelpText
+import com.tuxunopen.android.data.detailUpdateVerdictText
+import com.tuxunopen.android.data.detailUpdateVerdictHelpText
 import com.tuxunopen.android.data.detailCategoryChipText
 import com.tuxunopen.android.data.detailCopyDigestText
 import com.tuxunopen.android.data.detailCopyCertText
@@ -952,6 +954,33 @@ internal fun DetailScreen(
                                 "「新版包大小」是什么？",
                             helpBody =
                                 detailUpdateSizeHelpText()
+                        )
+                    }
+                    // detail-update-verdict
+                    // (v10.402.0): installed only;
+                    // the basis behind the update
+                    // verdict, same hasUpdate road
+                    // as the updates page. Not
+                    // installed, no row.
+                    if (installed != null) {
+                        HelpRowEntry(
+                            label = "更新怎么判",
+                            value =
+                                detailUpdateVerdictText(
+                                    app.versionCode,
+                                    installed.versionCode,
+                                    app.version,
+                                    installed.versionName,
+                                    hasUpdateEntry(
+                                        app, installed
+                                    ),
+                                    app.id in
+                                        state.ignoredUpdates,
+                                ),
+                            helpTitle =
+                                "「更新怎么判」是什么？",
+                            helpBody =
+                                detailUpdateVerdictHelpText()
                         )
                     }
                     SpacerH6Entry()

@@ -7801,3 +7801,75 @@ internal fun pendingSizeBreakdownText(
     }
     return sb.toStringEntry()
 }
+
+// detail-update-verdict (v10.402.0): why the store
+// does or does not call this installed app updatable.
+// hasUpdate compares versionCode first when the
+// catalog carries one, version names otherwise; the
+// verdict boolean arrives from that same road, this
+// only words the basis. Installed-only row, the
+// caller gates on installed != null.
+internal fun detailUpdateVerdictText(
+    catalogCode: Long?,
+    installedCode: Long,
+    catalogVersion: String,
+    installedVersionName: String?,
+    update: Boolean,
+    ignored: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (catalogCode != null && catalogCode > 0L) {
+        sb.appendEntry("目录版本代码 ")
+        sb.appendEntry(catalogCode)
+        sb.appendEntry("，你手机上 ")
+        sb.appendEntry(installedCode)
+        sb.appendEntry("。")
+        if (catalogCode > installedCode) {
+            sb.appendEntry(
+                "代码大的算新版，所以判定有更新。"
+            )
+        } else if (catalogCode == installedCode) {
+            sb.appendEntry(
+                "两个代码一样，所以没判定有更新，" +
+                    "版本名看着不一样也不算。"
+            )
+        } else {
+            sb.appendEntry(
+                "你手机上的代码比目录大，" +
+                    "所以没判定有更新，目录这版代码更小。"
+            )
+        }
+    } else {
+        sb.appendEntry(
+            "目录没给版本代码，这次按版本名比：目录 "
+        )
+        sb.appendEntry(catalogVersion)
+        sb.appendEntry("，你手机上 ")
+        if (installedVersionName.isNullOrBlankEntry()) {
+            sb.appendEntry("版本名没记录到")
+        } else {
+            sb.appendEntry(installedVersionName)
+        }
+        sb.appendEntry("。")
+        if (update) {
+            sb.appendEntry("所以判定有更新。")
+        } else {
+            sb.appendEntry("所以没判定有更新。")
+        }
+    }
+    if (update && ignored) {
+        sb.appendEntry(
+            "但你忽略了这个更新，所以不提醒。"
+        )
+    }
+    return sb.toStringEntry()
+}
+
+internal fun detailUpdateVerdictHelpText(): String {
+    return "商店判有没有更新，先比版本代码：" +
+        "目录和你手机上两边都有代码时，代码大的算新版，" +
+        "代码一样就不算有更新，哪怕版本名看着不一样。" +
+        "目录没给版本代码时，才退回去比版本名。" +
+        "这一行写的就是这次判定的依据，和「更新」页用的是同一套口径。" +
+        "你忽略过的更新判定照样成立，只是不会再提醒你。"
+}
