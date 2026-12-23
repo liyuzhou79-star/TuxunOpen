@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.294.0 · 6532" to "已装清单能按占空间、名称或有新版优先排序，默认占空间顺序不变，汇总与批量口径不变。",
     "v10.293.0 · 6532" to "关于页版本历程能按版本号或改动关键词搜，找到几条写清楚，清空回到默认五条。",
     "v10.292.0 · 6495" to "许可证说明里每种许可证能展开看它有哪些 App，按星标从高到低先看十五个，点行进详情。",
     "v10.291.0 · 6495" to "分类页能在本分类里按名称、作者或包名搜，和四种排序叠加，展开个数按搜到的算。",
@@ -3450,7 +3451,13 @@ private fun InstalledScreen(
     // Slim (v5.7.0): the size-ranked installed list was
     // shown in full; default to first 15. Select-all and
     // batch uninstall still cover everything.
-    var showAllInstalled by rememberSaveableFalseStateEntry()
+    // installed-sort (v10.294.0): user-picked list
+    // order; 0 = size (today's order, untouched),
+    // 1 = name, 2 = updates first. Same apps, same
+    // count. One dropdown like favorites-sort.
+    var installedSortMode by rememberSaveableZeroIntState()
+    var installedSortMenuOpen by rememberFalseStateEntry()
+    var showAllInstalled by rememberSaveableFalseStateEntry(installedSortMode)
     var installedQuery by rememberSaveableEmptyStringStateEntry()
     // installed-updates-only (v10.280.0): summary
     // already says how many have a new version;
@@ -3558,6 +3565,52 @@ private fun InstalledScreen(
                 }
             }
             out
+        }
+    }
+    // installed-sort (v10.294.0): order the filtered
+    // list only; updates-first uses the same verdict
+    // as the summary count (hasUpdate + not ignored)
+    // and stays stable within both groups.
+    val installedSortedShown = rememberEntry(
+        installedFiltered, installedSortMode,
+        state.ignoredUpdates, state.installedTick,
+    ) {
+        when (installedSortMode) {
+            1 -> {
+                val out = arrayListEntry<CatalogApp>(
+                    installedFiltered.sizeEntry()
+                )
+                out.addAllEntry(installedFiltered)
+                out.sortByEntry {
+                    it.name.lowercaseEntry()
+                }
+                out
+            }
+            2 -> {
+                val out = arrayListEntry<CatalogApp>(
+                    installedFiltered.sizeEntry()
+                )
+                for (app in installedFiltered) {
+                    val info = state.installedEntry(app)
+                    if (info != null &&
+                        hasUpdateEntry(app, info) &&
+                        app.id !in state.ignoredUpdates
+                    ) {
+                        out.addEntry(app)
+                    }
+                }
+                for (app in installedFiltered) {
+                    val info = state.installedEntry(app)
+                    if (info == null ||
+                        !hasUpdateEntry(app, info) ||
+                        app.id in state.ignoredUpdates
+                    ) {
+                        out.addEntry(app)
+                    }
+                }
+                out
+            }
+            else -> installedFiltered
         }
     }
     AppColumnFillMaxSize {
@@ -3738,6 +3791,95 @@ private fun InstalledScreen(
                         shape = appExtraLargeShapeEntry()
                     )
                 }
+                itemEntry(key = "installed-sort", contentType = "installed-sort") {
+                    AppCenterRowEntry(
+                        modifier = SharedFillMaxWidth,
+                    ) {
+                        AppBoxEntry(modifier = sharedWeightEntry(1f)) {
+                            AppTextEntry(
+                                "名单 · " + installedFiltered.sizeEntry() + " 个",
+                                style = appLabelLargeStyleEntry(),
+                                color = appOnSurfaceVariantColorEntry(),
+                                modifier = SharedPaddingH16V2
+                            )
+                        }
+                        AppBoxEntry(modifier = SharedPaddingH16V2) {
+                            TextButton(
+                                onClick = { installedSortMenuOpen = true },
+                                shapes = appButtonShapesEntry(),
+                                contentPadding = SharedButtonContentPadding,
+                                colors = appTextButtonColorsEntry(),
+                            ) {
+                                AppPlainTextEntry(
+                                    "排序：" + when (installedSortMode) {
+                                        1 -> "名称"
+                                        2 -> "有新版优先"
+                                        else -> "占空间"
+                                    }
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = installedSortMenuOpen,
+                                onDismissRequest = { installedSortMenuOpen = false },
+                            ) {
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("占空间") },
+                                    leadingIcon = if (installedSortMode == 0) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        installedSortMode = 0
+                                        installedSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("名称") },
+                                    leadingIcon = if (installedSortMode == 1) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        installedSortMode = 1
+                                        installedSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("有新版优先") },
+                                    leadingIcon = if (installedSortMode == 2) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        installedSortMode = 2
+                                        installedSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
                 if (installedQuery.trimEntry().isNotEmptyEntry() ||
                     updatesOnly
                 ) {
@@ -3778,9 +3920,9 @@ private fun InstalledScreen(
                     }
                 }
                 val shownInstalled = if (showAllInstalled) {
-                    installedFiltered
+                    installedSortedShown
                 } else {
-                    installedFiltered.takeCachedEntry(15)
+                    installedSortedShown.takeCachedEntry(15)
                 }
                 itemsIndexedEntry(
                     shownInstalled,
