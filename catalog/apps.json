@@ -25682,6 +25682,307 @@
         "repo": "funwukong/iDuanJuTV",
         "type": "github"
       }
+    },
+    {
+      "author": "HarmonyHoney",
+      "category": "游戏",
+      "description": "重力弯曲的方块解谜平台游戏（Godot）。",
+      "iconUrl": "",
+      "id": "rota-game",
+      "license": "MIT",
+      "name": "ROTA",
+      "packageName": "harmonyhoney.rota",
+      "source": {
+        "assetInclude": "^ROTA\\.apk$",
+        "repo": "HarmonyHoney/ROTA",
+        "type": "github"
+      }
+    },
+    {
+      "author": "seekstars306",
+      "category": "工具系统",
+      "description": "Muse.ai 多账号 Android 启动器，账号隔离、每账号独立代理、全屏沉浸。",
+      "iconUrl": "",
+      "id": "muse-launcher",
+      "license": "MIT",
+      "name": "Muse Launcher",
+      "packageName": "com.seekstars.muselauncher",
+      "source": {
+        "assetInclude": "^MuseLauncher-v[\\d.]+\\.apk$",
+        "repo": "seekstars306/muse-launcher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aoxzh",
+      "category": "影音阅读",
+      "description": "本地与 NAS 无损音乐播放器，支持 SMB/WebDAV/NFS、Navidrome/Jellyfin/Plex 与同步歌词。",
+      "iconUrl": "",
+      "id": "lekis-music",
+      "license": "MPL-2.0",
+      "name": "月兔音乐 Lekis",
+      "packageName": "dev.lekis.music",
+      "source": {
+        "assetInclude": "^lekis-[\\d.]+-android-arm64\\.apk$",
+        "repo": "aoxzh/lekis-music",
+        "type": "github"
+      }
+    },
+    {
+      "author": "feelime",
+      "category": "工具系统",
+      "description": "离线优先 Android 输入法：全拼/双拼、离线语音、常用语与剪贴板，数据不出设备。",
+      "iconUrl": "",
+      "id": "feelime",
+      "license": "GPL-3.0",
+      "name": "Feelime 输入法",
+      "packageName": "com.feelime.ime",
+      "source": {
+        "assetInclude": "^feelime-v[\\d.]+-full\\.apk$",
+        "repo": "feelime/feelime",
+        "type": "github"
+      }
+    },
+    {
+      "author": "differance-dfhs",
+      "category": "影音阅读",
+      "description": "纯离线阅读器，支持 EPUB、PDF 等本地文件。",
+      "iconUrl": "",
+      "id": "jianshan-offline",
+      "license": "MIT",
+      "name": "见山阅读器",
+      "packageName": "org.jianshan.reader.open",
+      "source": {
+        "assetInclude": "^Jianshan-Offline-[\\d.]+\\.apk$",
+        "repo": "differance-dfhs/Jianshan-Offline",
+        "type": "github"
+      }
+    },
+    {
+      "author": "itning",
+      "category": "影音阅读",
+      "description": "Flutter 构建的音乐播放器。",
+      "iconUrl": "",
+      "id": "yunshu-music",
+      "license": "Apache-2.0",
+      "name": "云舒音乐",
+      "packageName": "top.itning.yunshu_music",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "itning/yunshu_music",
+        "type": "github"
+      }
+    },
+    {
+      "author": "heng30",
+      "category": "影音阅读",
+      "description": "Android 音乐播放器，可下载 Bilibili 音频（仓库已归档）。",
+      "iconUrl": "",
+      "id": "musicbox-heng30",
+      "license": "MIT",
+      "name": "MusicBox",
+      "packageName": "xyz.heng30.musicbox",
+      "source": {
+        "assetInclude": "^musicbox-arm64-v[\\d.]+\\.apk$",
+        "repo": "heng30/musicbox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ZiRunHua",
+      "category": "生活安全",
+      "description": "Flutter 记账工具客户端（前后端分离）。",
+      "iconUrl": "",
+      "id": "leapledger",
+      "license": "AGPL-3.0",
+      "name": "LeapLedger 记账",
+      "packageName": "com.example.leap_ledger_app",
+      "source": {
+        "assetInclude": "^LeapLedger\\.apk$",
+        "repo": "ZiRunHua/LeapLedger-App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HyperionHXH",
+      "category": "影音阅读",
+      "description": "轻之国度与轻书架双源聚合 Android 阅读器。",
+      "iconUrl": "",
+      "id": "mixn-lightnovel",
+      "license": "MIT",
+      "name": "Mixn 轻小说",
+      "packageName": "io.github.jiangyuyi.lightnovel",
+      "source": {
+        "assetInclude": "^Mixn-[\\d.]+\\.apk$",
+        "repo": "HyperionHXH/lightnovel-android-aggregator",
+        "type": "github"
+      }
+    },
+    {
+      "author": "joeseesun",
+      "category": "影音阅读",
+      "description": "海外播客与 YouTube 双语字幕、精读和 AI 问答手机 App。",
+      "iconUrl": "",
+      "id": "subcast",
+      "license": "AGPL-3.0",
+      "name": "SubCast",
+      "packageName": "ai.qiaomu.subcast.mobile",
+      "source": {
+        "assetInclude": "^SubCast_[\\d.]+_arm64\\.apk$",
+        "repo": "joeseesun/subcast-mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gighi-947",
+      "category": "影音阅读",
+      "description": "NGA/Gululu 安科一站式阅读器，支持帖子下载、连载热更新与 EPUB 导出。",
+      "iconUrl": "",
+      "id": "anke-shelf",
+      "license": "AGPL-3.0",
+      "name": "安科书架 AnkeShelf",
+      "packageName": "io.github.gighi947.ankeshelf",
+      "source": {
+        "assetInclude": "^AnkeShelf-v[\\d.]+-android\\.apk$",
+        "repo": "gighi-947/anke-shelf",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cyq114514",
+      "category": "影音阅读",
+      "description": "面向低配手机/手表的轻量 B站第三方客户端，可与原版共存安装。",
+      "iconUrl": "",
+      "id": "re-biliterminal",
+      "license": "GPL-3.0",
+      "name": "Re：哔哩终端",
+      "packageName": "com.RobinNotBad.BiliClient.re",
+      "source": {
+        "assetInclude": "^Re-BiliTerminal-v[\\d.]+-release\\.apk$",
+        "repo": "cyq114514/Re-BiliTerminal",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AaronHvang",
+      "category": "影音阅读",
+      "description": "面向 Android TV 的原生 IPTV 直播播放器，Kotlin + Media3。",
+      "iconUrl": "",
+      "id": "bolt-iptv",
+      "license": "GPL-3.0",
+      "name": "Bolt IPTV",
+      "packageName": "io.opentv.live",
+      "source": {
+        "assetInclude": "^Bolt-IPTV\\.apk$",
+        "repo": "AaronHvang/Bolt-IPTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kongweiguang",
+      "category": "工具系统",
+      "description": "nnDesk 官方原生移动端，远程桌面、终端与文件传输。",
+      "iconUrl": "",
+      "id": "nndesk-mobile",
+      "license": "GPL-3.0",
+      "name": "nnDesk Mobile",
+      "packageName": "com.nndesk.mobile",
+      "source": {
+        "assetInclude": "^nnDesk-Mobile-v[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "kongweiguang/nndesk-mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OpenXPlay",
+      "category": "工具系统",
+      "description": "接收 iPhone 的 CarPlay 并转给车机的 Android 中继应用。",
+      "iconUrl": "",
+      "id": "openxplay-relay",
+      "license": "AGPL-3.0",
+      "name": "OpenXPlay Relay",
+      "packageName": "org.openxplay.direlay",
+      "source": {
+        "assetInclude": "^openxplay-relay-[\\d.]+\\.apk$",
+        "repo": "OpenXPlay/OpenXPlay-Relay",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LuckyWDGS",
+      "category": "影音阅读",
+      "description": "为电视和电视盒子遥控器设计的影视播放器，兼容 TVBox 配置，支持点播、直播、弹幕与网盘。",
+      "iconUrl": "",
+      "id": "yingshicang",
+      "license": "GPL-3.0",
+      "name": "影视仓",
+      "packageName": "com.yingshicang.player",
+      "source": {
+        "assetInclude": "^YingShiCang-[\\d.]+-tv-arm64-v8a\\.apk$",
+        "repo": "LuckyWDGS/YingShiCang",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lipengzhou",
+      "category": "影音阅读",
+      "description": "面向 Android TV 和触屏设备的全屏官方直播网页播放器，支持 GeckoView/WebView 双内核。",
+      "iconUrl": "",
+      "id": "webtvlive",
+      "license": "MIT",
+      "name": "WebTvLive",
+      "packageName": "com.lipengzhou.webtvlive",
+      "source": {
+        "assetInclude": "^webtvlive-gecko-[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "lipengzhou/WebTvLive",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GoodOldWorks",
+      "category": "影音阅读",
+      "description": "让智能电视回归老电视的简单：打开即播、遥控器上下换台、每个频道独立续播。",
+      "iconUrl": "",
+      "id": "tv2000",
+      "license": "Apache-2.0",
+      "name": "TV2000",
+      "packageName": "com.tv2000.app",
+      "source": {
+        "assetInclude": "^TV2000\\.apk$",
+        "repo": "GoodOldWorks/tv2000",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Everaine0",
+      "category": "影音阅读",
+      "description": "为老人做的 Android TV 播放器：SMB 直连自家 NAS，只有方向键与 OK 五个键。",
+      "iconUrl": "",
+      "id": "firefly-tv",
+      "license": "Apache-2.0",
+      "name": "FireflyTV 萤火电视",
+      "packageName": "com.firefly.tv",
+      "source": {
+        "assetInclude": "^FireflyTV-v[\\d.]+\\.apk$",
+        "repo": "Everaine0/FireflyTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zyq0270",
+      "category": "官方外链",
+      "description": "TV/手机/平板通用音乐播放器，聚合 NAS 与网络音乐源（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-nasmusic-tv",
+      "license": "NOASSERTION",
+      "name": "NASMusicTV",
+      "packageName": "com.nasmusic.tv",
+      "source": {
+        "assetInclude": "^NASMusicTV-release-v[\\d-]+\\.apk$",
+        "repo": "zyq0270/NASMusicTV",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
