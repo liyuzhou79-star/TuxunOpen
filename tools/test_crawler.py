@@ -280,6 +280,79 @@ class GateAndGuardTest(unittest.TestCase):
         self.assertTrue(any("license" in r for r in reasons))
         self.assertTrue(any("365" in r for r in reasons))
 
+    def test_izzyondroid_gates(self):
+        # IzzyOnDroid: same gates as F-Droid, dedup by package,
+        # Xposed modules skipped, sole-anti external-only, and
+        # crawl picks the newest official binary with its digest.
+        import io, json as _json
+        fresh = int(NOW.timestamp() * 1000)
+        def pkg(name, license_id="MIT", cats=None, anti=None):
+            meta = {"license": license_id,
+                    "name": {"en-US": name},
+                    "summary": {"en-US": f"{name} does a useful thing"},
+                    "authorName": "Dev",
+                    "categories": cats or ["System"],
+                    "lastUpdated": fresh,
+                    "icon": {"en-US": {
+                        "name": f"/{name}/en-US/icon.png"}},
+                    "screenshots": {"phone": {"en-US": [
+                        {"name": f"/{name}/en-US/phoneScreenshots/1.png"}]}}}
+            if anti:
+                meta["antiFeatures"] = {anti: {}}
+            return {"metadata": meta, "versions": {"aa": {
+                "added": fresh,
+                "file": {"name": f"/{name}_2.apk", "size": 42,
+                         "sha256": "ab" * 32},
+                "manifest": {"versionName": "2.0", "versionCode": 2,
+                             "nativecode": ["arm64-v8a"],
+                             "usesPermission": [
+                                 {"name": "android.permission.INTERNET"}]}}}}
+        index = {"packages": {
+            "com.good": pkg("Good"),
+            "com.known": pkg("Known"),
+            "com.mod": pkg("Mod", cats=["Xposed"]),
+            "com.anti": pkg("Anti", anti="NonFreeNet"),
+            "com.prop": pkg("Prop", license_id="Proprietary"),
+        }}
+        payload = _json.dumps(index).encode()
+        class Resp(io.BytesIO):
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        with mock.patch.object(
+                discover.urllib.request, "urlopen",
+                return_value=Resp(payload)):
+            passed, held = discover.discover_izzyondroid(
+                {"com.known"}, NOW, existing=[])
+        by_pkg = {e["packageName"]: e for e in passed}
+        self.assertEqual(set(by_pkg), {"com.good", "com.anti"})
+        self.assertEqual(by_pkg["com.good"]["source"]["type"],
+                         "izzyondroid")
+        self.assertEqual(
+            by_pkg["com.good"]["_fdroidIconCandidates"],
+            ["https://apt.izzysoft.de/fdroid/repo/Good/en-US/icon.png"])
+        self.assertEqual(by_pkg["com.anti"]["downloadPolicy"],
+                         "external")
+        held_reasons = {h["packageName"]: h["reasons"] for h in held}
+        self.assertTrue(any("Xposed" in r
+                            for r in held_reasons["com.mod"]))
+        self.assertTrue(any("license" in r
+                            for r in held_reasons["com.prop"]))
+        crawl._izzy_index_cache.update(
+            {"index": index, "failed": False})
+        try:
+            fresh_entry = crawl.crawl_izzyondroid(
+                {"source": {"type": "izzyondroid",
+                            "package": "com.good"}}, {}, None)
+        finally:
+            crawl._izzy_index_cache.update(
+                {"index": None, "failed": False})
+        self.assertEqual(fresh_entry["version"], "2.0")
+        self.assertEqual(
+            fresh_entry["apk"]["downloadUrl"],
+            "https://apt.izzysoft.de/fdroid/repo/Good_2.apk")
+        self.assertTrue(
+            fresh_entry["apk"]["digest"].startswith("sha256:"))
+
     def test_no_mirror_stamps(self):
         entry = full_entry()
         for kind in crawl.LINK_KINDS:

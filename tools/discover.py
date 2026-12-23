@@ -7874,7 +7874,8 @@ FDROID_CATEGORY_MAP = {
     "sports & health": "生活安全", "health": "生活安全",
     "time": "生活安全", "science & education": "生活安全",
     "education": "生活安全", "phone & sms": "生活安全",
-    "social": "生活安全", "shopping": "生活安全",
+    "social": "生活安全", "social network": "生活安全",
+    "religion": "生活安全", "shopping": "生活安全",
     "travel": "生活安全", "weather": "生活安全",
     "food & drink": "生活安全", "lifestyle": "生活安全",
     "home": "生活安全", "parenting": "生活安全",
@@ -8485,6 +8486,218 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
           f"held {len(held)}")
     return out, held
 
+
+
+IZZY_INDEX_URL = "https://apt.izzysoft.de/fdroid/repo/index-v2.json"
+IZZY_REPO_BASE = "https://apt.izzysoft.de/fdroid/repo"
+# IzzyOnDroid (user approved 2026-12-24): official developer
+# binaries from a second F-Droid-format repo. Same gates as
+# F-Droid (OSI license, fresh, description, no anti-features
+# in-store; sole-anti external-only), dedup by package against
+# everything already listed, Xposed modules skipped (managers
+# are fine, modules are not store apps). Own per-run cap so
+# the first import is not starved by the GitHub/F-Droid pools.
+IZZY_MAX_ADD_PER_RUN = 300
+
+
+def izzy_screenshot_groups(meta):
+    """Ordered [[official URLs]] from IzzyOnDroid index-v2
+    metadata. Its screenshots shape is kind -> locale -> shots
+    (F-Droid's is locale -> kind), and each shot name is a
+    repo-root path, so URLs are base + name verbatim."""
+    all_shots = (meta or {}).get("screenshots")
+    if not isinstance(all_shots, dict):
+        return []
+    groups = []
+    for kind in ("phone", "sevenInch", "tenInch"):
+        per_locale = all_shots.get(kind)
+        if not isinstance(per_locale, dict):
+            continue
+        locales = [loc for loc in FDROID_LOCALES
+                   if loc in per_locale]
+        locales += sorted(loc for loc in per_locale
+                          if isinstance(loc, str)
+                          and loc not in FDROID_LOCALES)
+        for locale in locales:
+            urls = []
+            for shot in per_locale.get(locale) or []:
+                name = shot.get("name") \
+                    if isinstance(shot, dict) else None
+                if isinstance(name, str) and name.strip():
+                    urls.append(IZZY_REPO_BASE + "/"
+                                + name.strip().lstrip("/"))
+            if urls:
+                groups.append(_dedupe(urls))
+    return groups
+
+
+def discover_izzyondroid(known_packages, now, existing=None):
+    """New IzzyOnDroid apps passing the F-Droid gates.
+
+    Returns (passed, held) like discover_fdroid: passed entries
+    carry deferred image candidates in the same private fields,
+    sole-anti-feature apps come back external-only (official
+    IzzyOnDroid page jump, never an in-store download), and
+    already-listed IzzyOnDroid apps that gain anti-features (or
+    go stale while external) drop back to held, same as F-Droid.
+    """
+    out, held = [], []
+    try:
+        req = urllib.request.Request(IZZY_INDEX_URL)
+        req.add_header("User-Agent", USER_AGENT)
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            index = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception as e:
+        print(f"WARN izzyondroid index failed: {e}", file=sys.stderr)
+        return out, held
+    packages = index.get("packages", {})
+    existing_by_pkg = {
+        e["packageName"]: e for e in (existing or [])
+        if e.get("packageName")
+        and (e.get("source") or {}).get("type") == "izzyondroid"}
+    dropped = []
+    for pkg, entry in existing_by_pkg.items():
+        info = packages.get(pkg)
+        if info is None:
+            continue
+        anti = fdroid_anti_features(info)
+        entry["antiFeatures"] = anti
+        updated_ms = (info.get("metadata") or {}).get(
+            "lastUpdated") or 0
+        updated = datetime.fromtimestamp(
+            updated_ms / 1000, timezone.utc) if updated_ms else None
+        reason = None
+        if entry.get("downloadPolicy") == "external":
+            if is_stale_release(updated, now):
+                reason = (f"listed app dropped: not updated "
+                          f"within {MAX_RELEASE_AGE_DAYS} days")
+        elif anti:
+            reason = (f"listed app dropped: "
+                      f"{anti_feature_reason(anti)}")
+        if reason:
+            dropped.append(entry)
+            held.append({
+                "repo": f"izzyondroid:{pkg}",
+                "name": entry.get("name"),
+                "author": entry.get("author"),
+                "description": entry.get("description", ""),
+                "license": entry.get("license"),
+                "stars": 0, "packageName": pkg,
+                "antiFeatures": anti,
+                "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "reasons": [reason],
+            })
+    if dropped and existing is not None:
+        dropped_ids = {id(e) for e in dropped}
+        existing[:] = [e for e in existing
+                       if id(e) not in dropped_ids]
+    checked = 0
+    rows = sorted(
+        packages.items(),
+        key=lambda kv: (-((kv[1].get("metadata") or {}).get(
+            "lastUpdated") or 0), kv[0]))
+    for pkg, info in rows:
+        if pkg in known_packages:
+            continue
+        meta = info.get("metadata", {})
+        name, summary, anti, reasons = fdroid_gate_reasons(
+            pkg, info, now)
+        # Modules are not store apps (user rule); the Xposed
+        # category is IzzyOnDroid's module shelf.
+        if "Xposed" in (meta.get("categories") or []):
+            reasons = reasons + ["Xposed module category skipped"]
+        # A build with native code for no ARM ABI cannot install
+        # on the phones this store serves.
+        versions = info.get("versions") or {}
+        if versions:
+            best = max(
+                versions.values(),
+                key=lambda v: (v.get("manifest") or {}).get(
+                    "versionCode") or 0)
+            native = (best.get("manifest") or {}).get("nativecode")
+            if native and not any(
+                    abi in native for abi in
+                    ("arm64-v8a", "armeabi-v7a", "armeabi")):
+                reasons = reasons + [
+                    f"no ARM build: {','.join(native)}"]
+        checked += 1
+        record = {
+            "repo": f"izzyondroid:{pkg}", "name": name,
+            "author": meta.get("authorName") or "IzzyOnDroid",
+            "description": clean_text(summary, DESCRIPTION_LIMIT),
+            "license": meta.get("license"),
+            "stars": 0, "packageName": pkg,
+            "antiFeatures": anti,
+            "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        sole_anti = bool(reasons) and all(
+            r.startswith("anti-features") for r in reasons)
+        if reasons and not sole_anti:
+            record["reasons"] = reasons
+            held.append(record)
+            continue
+        slug = re.sub(r"[^a-z0-9]+", "-", pkg.lower()).strip("-")
+        icon_candidates = []
+        icons = meta.get("icon") or {}
+        if isinstance(icons, dict):
+            for locale in FDROID_LOCALES + tuple(sorted(
+                    loc for loc in icons
+                    if loc not in FDROID_LOCALES)):
+                icon_name = (icons.get(locale) or {}).get("name") \
+                    if isinstance(icons.get(locale), dict) else None
+                if icon_name:
+                    icon_candidates.append(
+                        IZZY_REPO_BASE + "/"
+                        + icon_name.strip().lstrip("/"))
+        _cat = fdroid_store_category(meta.get("categories"))
+        if _cat == "自动发现":
+            _cat, _src = filed_category_or_fallback(
+                None, name, record["description"])
+        else:
+            _src = "izzyondroid"
+        entry_out = {
+            "screenshots": [],
+            "_fdroidIconCandidates": _dedupe(icon_candidates),
+            "_fdroidScreenshotGroups": izzy_screenshot_groups(meta),
+            "id": f"auto-izzy-{slug}", "name": name,
+            "author": record["author"],
+            "category": _cat, "categorySource": _src,
+            "repoCategories": fdroid_category_names(
+                meta.get("categories")),
+            "description": record["description"],
+            "intro": clean_intro(None, summary),
+            "packageName": pkg,
+            "license": meta.get("license"), "iconUrl": None,
+            "antiFeatures": anti,
+            "permissions": fdroid_entry_permissions(info),
+            "origin": "auto",
+            "source": {"type": "izzyondroid", "package": pkg},
+        }
+        if sole_anti:
+            best = max(
+                versions.values(),
+                key=lambda v: (v.get("manifest") or {}).get(
+                    "versionCode") or 0,
+                default={})
+            updated_ms = meta.get("lastUpdated") or 0
+            entry_out.update({
+                "id": f"ext-izzy-{slug}",
+                "category": "官方外链",
+                "suggestedCategory": _cat,
+                "downloadPolicy": "external",
+                "version": (best.get("manifest") or {}).get(
+                    "versionName", ""),
+                "publishedAt": datetime.fromtimestamp(
+                    updated_ms / 1000, timezone.utc).strftime(
+                        "%Y-%m-%dT%H:%M:%SZ")
+                if updated_ms else None,
+                "sourceUrl":
+                    f"https://apt.izzysoft.de/packages/{pkg}/",
+            })
+        out.append(entry_out)
+    print(f"discovery izzyondroid: checked {checked}, "
+          f"passed {len(out)}, held {len(held)}")
+    return out, held
 
 
 def enrich_fdroid_images(entry):
@@ -9581,12 +9794,37 @@ def main():
         known_packages.add(entry["packageName"])
     fd_overflow = fd_in_store[room:] + fd_external[ext_room:]
     lap("fdroid discovery (images deferred)")
+    # IzzyOnDroid discovery, same gates, dedup across sources.
+    # Own in-store cap (first import must not starve behind the
+    # GitHub/F-Droid pools); external listings share the external
+    # cap with the other sources.
+    iz_passed, iz_held = discover_izzyondroid(
+        known_packages, now, existing=discovered)
+    candidates.extend(iz_held)
+    iz_passed.sort(key=lambda e: -sort_score(e, now))
+    iz_in_store = [e for e in iz_passed
+                   if e.get("downloadPolicy") != "external"]
+    iz_external = [e for e in iz_passed
+                   if e.get("downloadPolicy") == "external"]
+    izzy_passed_count = len(iz_in_store)
+    for entry in iz_in_store[:IZZY_MAX_ADD_PER_RUN]:
+        discovered.append(entry)
+        added.append(entry)
+        known_packages.add(entry["packageName"])
+    ext_room = max(0, MAX_EXTERNAL_PER_RUN - len(added_external))
+    for entry in iz_external[:ext_room]:
+        discovered.append(entry)
+        added_external.append(entry)
+        known_packages.add(entry["packageName"])
+    iz_overflow = (iz_in_store[IZZY_MAX_ADD_PER_RUN:]
+                   + iz_external[ext_room:])
+    lap("izzyondroid discovery (images deferred)")
     # Parallel enrichment of ONLY the entries actually added:
     # GitHub icon/screenshots/permissions and deferred F-Droid
     # image verification. Held candidates cost no probes at all.
     def _enrich(entry):
         source = entry.get("source") or {}
-        if source.get("type") == "fdroid":
+        if source.get("type") in ("fdroid", "izzyondroid"):
             return enrich_fdroid_images(entry)
         repo = source.get("repo")
         entry["iconUrl"] = probe_icon(repo, entry.get("packageName"))
@@ -9615,6 +9853,26 @@ def main():
                 else f"passed gates; held by per-run cap {max_add}"],
         })
 
+    for entry in iz_overflow:
+        entry.pop("_fdroidIconCandidates", None)
+        entry.pop("_fdroidScreenshotGroups", None)
+        candidates.append({
+            "repo": f"izzyondroid:{entry['packageName']}",
+            "name": entry["name"],
+            "author": entry["author"],
+            "description": entry["description"],
+            "license": entry["license"], "stars": 0,
+            "packageName": entry["packageName"],
+            "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "suggestedCategory": entry.get("category")
+            if entry.get("category") in STORE_CATEGORIES else None,
+            "reasons": [
+                "anti-features exclude in-store listing; "
+                "held by external per-run cap"
+                if entry.get("downloadPolicy") == "external"
+                else "passed gates; held by izzyondroid "
+                     f"per-run cap {IZZY_MAX_ADD_PER_RUN}"],
+        })
     activity_counts = mark_activity(discovered, now)
     same_name = same_name_report(curated + discovered)
     for group in same_name:

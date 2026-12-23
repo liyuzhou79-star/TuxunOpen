@@ -479,6 +479,8 @@ def _official_source_label(entry):
         return f"官方 GitHub 仓库 {source['repo']}"
     if source.get("type") == "fdroid" and source.get("package"):
         return f"F-Droid 官方索引（{source['package']}）"
+    if source.get("type") == "izzyondroid" and source.get("package"):
+        return f"IzzyOnDroid 官方索引（{source['package']}）"
     if source.get("type") == "tor":
         return "Tor 官方源"
     return "官方源"
@@ -503,6 +505,12 @@ def icon_candidates(repo, package):
         # service) for packages whose locale icon.png is absent.
         candidates.append(
             f"https://f-droid.org/repo/icons-640/{package}.png")
+        # IzzyOnDroid repo icon tree (official binaries repo;
+        # 404s harmlessly for packages it does not carry).
+        for locale in IMAGE_LOCALES:
+            candidates.append(
+                f"https://apt.izzysoft.de/fdroid/repo/{package}"
+                f"/{locale}/icon.png")
     if repo:
         for path in (".github/icon.png", ".github/images/icon.png",
                      "icon.png",
@@ -571,6 +579,9 @@ def screenshot_numeric_bases(repo, package, include_repo=True):
             bases.append(
                 f"https://f-droid.org/repo/{package}/{locale}"
                 "/phoneScreenshots")
+            bases.append(
+                f"https://apt.izzysoft.de/fdroid/repo/{package}"
+                f"/{locale}/phoneScreenshots")
     return _dedupe(bases)
 
 

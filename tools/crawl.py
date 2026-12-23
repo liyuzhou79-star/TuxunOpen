@@ -406,6 +406,12 @@ def backfill_permissions(results, apps_by_id, previous, etags, token):
     if any((app.get("source") or entry.get("source") or {})
            .get("type") == "fdroid" for entry, app in todo):
         fdroid_perms = fetch_fdroid_permissions(etags)
+    izzy_perms = None
+    if any((app.get("source") or entry.get("source") or {})
+           .get("type") == "izzyondroid" for entry, app in todo):
+        index = fetch_izzyondroid_index(etags)
+        if index:
+            izzy_perms = fdroid_index_permissions(index)
 
     def _fetch(item):
         entry, app = item
@@ -414,6 +420,10 @@ def backfill_permissions(results, apps_by_id, previous, etags, token):
             return fetch_github_permissions(source.get("repo"), token)
         if source.get("type") == "fdroid" and fdroid_perms is not None:
             return fdroid_perms.get(
+                source.get("package") or entry.get("packageName"))
+        if source.get("type") == "izzyondroid" \
+                and izzy_perms is not None:
+            return izzy_perms.get(
                 source.get("package") or entry.get("packageName"))
         # tor / unknown sources have no official manifest feed: stay [].
         return None
@@ -598,14 +608,15 @@ def strip_nulls(value):
 def _dedupe_rank(entry):
     """Which copy of a duplicated packageName survives: curated beats
     auto-discovered, in-store beats external-only, developer-signed
-    sources (GitHub/Tor official) beat F-Droid builds; then the more
+    sources (GitHub/Tor/IzzyOnDroid official binaries) beat
+    F-Droid builds; then the more
     complete record, then more stars. Higher is kept."""
     source_type = (entry.get("source") or {}).get("type")
     stars = entry.get("stars")
     return (
         1 if entry.get("origin") == "curated" else 0,
         0 if entry.get("downloadPolicy") == "external" else 1,
-        1 if source_type in ("github", "tor") else 0,
+        1 if source_type in ("github", "tor", "izzyondroid") else 0,
         quality_score(entry),
         stars if isinstance(stars, int)
         and not isinstance(stars, bool) else 0,
@@ -2728,6 +2739,90 @@ def crawl_fdroid(app, etags, token, previous_entry=None):
     }
 
 
+
+IZZY_INDEX_URL = "https://apt.izzysoft.de/fdroid/repo/index-v2.json"
+IZZY_REPO_BASE = "https://apt.izzysoft.de/fdroid/repo"
+_izzy_index_cache = {"index": None, "failed": False}
+import threading as _threading
+_izzy_index_lock = _threading.Lock()
+
+
+def fetch_izzyondroid_index(etags=None):
+    """The IzzyOnDroid index-v2, fetched once per run (15MB; the
+    per-app workers share it). None on failure — callers keep the
+    previous entry, never a fabricated one."""
+    with _izzy_index_lock:
+        if _izzy_index_cache["index"] is not None:
+            return _izzy_index_cache["index"]
+        if _izzy_index_cache["failed"]:
+            return None
+        try:
+            req = urllib.request.Request(IZZY_INDEX_URL)
+            req.add_header("User-Agent", USER_AGENT)
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                index = json.loads(
+                    resp.read().decode("utf-8", "replace"))
+        except Exception:
+            _izzy_index_cache["failed"] = True
+            return None
+        _izzy_index_cache["index"] = index
+        return index
+
+
+def crawl_izzyondroid(app, etags, token, previous_entry=None):
+    """IzzyOnDroid: the developer's own official binary, taken
+    from the repo index (file name, size and sha256 are the
+    index's own; the download URL is the repo file, no mirror
+    of ours). Newest versionCode wins; history keeps the newest
+    HISTORY_LIMIT versions with their real added dates."""
+    pkg = app["source"]["package"]
+    index = fetch_izzyondroid_index(etags)
+    if not index:
+        raise RuntimeError("izzyondroid index unavailable")
+    info = (index.get("packages") or {}).get(pkg)
+    if not info or not info.get("versions"):
+        raise RuntimeError(f"no versions in IzzyOnDroid entry {pkg}")
+    versions = sorted(
+        info["versions"].values(),
+        key=lambda v: (v.get("manifest") or {}).get(
+            "versionCode") or 0,
+        reverse=True)
+    def _apk(version):
+        file = version.get("file") or {}
+        name = (file.get("name") or "").lstrip("/")
+        return {
+            "name": name,
+            "size": file.get("size"),
+            "downloadUrl": f"{IZZY_REPO_BASE}/{name}" if name else "",
+            "digest": (f"sha256:{file['sha256']}"
+                       if file.get("sha256") else None),
+        }
+    def _published(version):
+        added = version.get("added") or 0
+        if not added:
+            return None
+        return datetime.fromtimestamp(
+            added / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    chosen = versions[0]
+    manifest = chosen.get("manifest") or {}
+    history = [{
+        "version": (v.get("manifest") or {}).get("versionName", ""),
+        "publishedAt": _published(v),
+        "notes": "",
+        "apk": _apk(v),
+    } for v in versions[:HISTORY_LIMIT]]
+    return {
+        "version": manifest.get("versionName", ""),
+        "versionName": manifest.get("versionName", ""),
+        "versionCode": manifest.get("versionCode"),
+        "releaseNotes": "",
+        "publishedAt": _published(chosen),
+        "apk": _apk(chosen),
+        "sourceUrl": f"https://apt.izzysoft.de/packages/{pkg}/",
+        "history": history,
+    }
+
+
 def crawl_tor(app, etags, token, previous_entry=None):
     """Tor Browser: official dist only (no GitHub/F-Droid-main APK)."""
     url = "https://aus1.torproject.org/torbrowser/update_3/release/downloads.json"
@@ -2995,6 +3090,9 @@ def main():
                     app, etags, token, previous.get(app["id"]))
             elif app["source"]["type"] == "tor":
                 fresh = crawl_tor(
+                    app, etags, token, previous.get(app["id"]))
+            elif app["source"]["type"] == "izzyondroid":
+                fresh = crawl_izzyondroid(
                     app, etags, token, previous.get(app["id"]))
             else:
                 fresh = crawl_fdroid(
