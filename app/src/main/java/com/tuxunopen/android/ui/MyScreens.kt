@@ -238,6 +238,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.335.0 · 7069" to "批量管理能给勾选的一次打上同一个标签，还没收藏的自动收藏，满6个的不挤旧标签。",
     "v10.334.0 · 7069" to "目录变更中心「这次新增」能一次收藏还没收藏的，原来已收藏和找不到的个数写清。",
     "v10.333.0 · 7069" to "详情页能直接放进收藏分组，没收藏自动收藏，也能新建组，按钮写清现在在哪个组。",
     "v10.332.0 · 7069" to "设置清理下载缓存先确认，写清会删下好的安装包，只清图标有更轻的一路。",

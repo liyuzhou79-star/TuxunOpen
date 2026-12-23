@@ -34,6 +34,11 @@ import com.tuxunopen.android.data.batchGroupButtonText
 import com.tuxunopen.android.data.batchGroupDialogText
 import com.tuxunopen.android.data.batchGroupRowText
 import com.tuxunopen.android.data.batchGroupFeedbackText
+import com.tuxunopen.android.data.batchTagButtonText
+import com.tuxunopen.android.data.batchTagDialogText
+import com.tuxunopen.android.data.batchTagRowText
+import com.tuxunopen.android.data.batchTagFeedbackText
+import com.tuxunopen.android.data.linkedHashMapEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
@@ -145,6 +150,10 @@ internal fun BatchManageScreen(
     var showGroupMove by rememberFalseStateEntry()
     var groupNameText by rememberSaveableEmptyStringStateEntry()
     var groupError by rememberNullState<String>()
+    // batch-tag (v10.335.0)
+    var showBatchTag by rememberFalseStateEntry()
+    var batchTagText by rememberSaveableEmptyStringStateEntry()
+    var batchTagError by rememberNullState<String>()
     var showExport by rememberFalseStateEntry()
     // Slim (v6.14.0): operation progress rows scanned the
     // whole catalog per id on every progress tick.
@@ -293,6 +302,65 @@ internal fun BatchManageScreen(
     // list; this + not-favorited = picked.
     val selectedFavoriteCount =
         selected.sizeEntry() - selectedNewFavoriteCount
+    // batch-tag (v10.335.0): tag every picked
+    // app with one tag. Buckets from the same
+    // selected list: newly tagged + already
+    // had it + already at the 6-tag cap =
+    // picked total. Full picks are excluded
+    // before the merge so the cap never
+    // silently swallows the new tag or
+    // squeezes an old one out. Picks that
+    // get (or already have) the tag but were
+    // not favorited auto-favorite, same road
+    // as group move, so the tag is visible
+    // in favorites right away.
+    fun applyBatchTag(tag: String) {
+        var addedCount = 0
+        var alreadyCount = 0
+        var fullCount = 0
+        var newFavoriteCount = 0
+        val incoming =
+            linkedHashMapEntry<String, List<String>>(
+                selected.sizeEntry() * 2 + 2
+            )
+        val toFavorite =
+            linkedHashSetEntry<String>(
+                selected.sizeEntry() * 2 + 2
+            )
+        for (app in selected) {
+            val tags = state.tagsOfEntry(app)
+            if (tag in tags) {
+                alreadyCount++
+                if (app.id !in state.favorites) {
+                    newFavoriteCount++
+                    toFavorite.addEntry(app.id)
+                }
+            } else if (tags.sizeEntry() >= 6) {
+                fullCount++
+            } else {
+                addedCount++
+                incoming[app.id] = listOfEntry(tag)
+                if (app.id !in state.favorites) {
+                    newFavoriteCount++
+                    toFavorite.addEntry(app.id)
+                }
+            }
+        }
+        state.mergeFavoriteTags(incoming)
+        if (toFavorite.isNotEmptyEntry()) {
+            state.importFavoritesEntry(toFavorite)
+        }
+        feedback = batchTagFeedbackText(
+            tag,
+            addedCount,
+            alreadyCount,
+            fullCount,
+            newFavoriteCount,
+        )
+        showBatchTag = false
+        batchTagError = null
+        hapticsTickEntry()
+    }
     val operation = state.batchOperation
 
     // Drop stale picks (uninstalled / left the catalog) once,
@@ -589,6 +657,33 @@ internal fun BatchManageScreen(
                                 SpacerW6Entry()
                                 AppPlainTextEntry(
                                     batchGroupButtonText(
+                                        selected.sizeEntry(),
+                                    )
+                                )
+                            }
+                            // batch-tag
+                            // (v10.335.0): tag
+                            // every picked app
+                            // with one tag in
+                            // one go; not-
+                            // favorited picks
+                            // auto-favorite,
+                            // selection is kept.
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    showBatchTag = true
+                                },
+                                enabled =
+                                    selected.isNotEmptyEntry(),
+                                borderEnabled =
+                                    selected.isNotEmptyEntry(),
+                            ) {
+                                AppIconEntry(
+                                    IconBookmark
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    batchTagButtonText(
                                         selected.sizeEntry(),
                                     )
                                 )
@@ -1228,6 +1323,142 @@ internal fun BatchManageScreen(
                     onClick = {
                         showGroupMove = false
                         groupError = null
+                    },
+                ) { AppPlainTextEntry("取消") }
+            }
+        )
+    }
+
+    if (showBatchTag) {
+        // batch-tag (v10.335.0): existing tags
+        // with total + picked-already counts,
+        // tap a row to tag the whole pick, or
+        // type a new tag below. One tag per
+        // tap; nothing is removed or replaced.
+        val tagCounts =
+            linkedHashMapEntry<String, Int>(64)
+        for (tags in state.favoriteTags.values) {
+            for (tag in tags) {
+                tagCounts[tag] =
+                    (tagCounts[tag] ?: 0) + 1
+            }
+        }
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                showBatchTag = false
+                batchTagError = null
+            },
+            title = {
+                AppPlainTextEntry("给勾选的打哪个标签？")
+            },
+            text = {
+                AppColumnEntry(
+                    modifier = Modifier.verticalScrollWithScrollbarEntry(),
+                ) {
+                    AppBodyTextEntry(
+                        batchTagDialogText(
+                            selected.sizeEntry(),
+                            selectedNewFavoriteCount,
+                            tagCounts.sizeEntry(),
+                        )
+                    )
+                    SpacerH8Entry()
+                    for ((tag, totalCount) in tagCounts) {
+                        var pickedAlready = 0
+                        for (app in selected) {
+                            if (tag in state.tagsOfEntry(app)) {
+                                pickedAlready++
+                            }
+                        }
+                        val alreadyWithTag = pickedAlready
+                        AppCenterRowEntry(
+                            modifier = SharedFillMaxWidth
+                                .clickableEntry(role = SharedRoleRadioButton) {
+                                    applyBatchTag(tag)
+                                }
+                                .thenEntry(SharedPaddingVertical6),
+                        ) {
+                            AppRadioButton(
+                                selected =
+                                    selected.isNotEmptyEntry() &&
+                                        alreadyWithTag ==
+                                            selected.sizeEntry(),
+                                onClick = {
+                                    applyBatchTag(tag)
+                                }
+                            )
+                            SpacerW8Entry()
+                            AppIconEntry(
+                                IconBookmark,
+                                tint = appPrimaryColorEntry(),
+                                modifier = SharedSize18
+                            )
+                            SpacerW6Entry()
+                            AppPlainTextEntry(
+                                batchTagRowText(
+                                    tag,
+                                    totalCount,
+                                    alreadyWithTag,
+                                )
+                            )
+                        }
+                    }
+                    SpacerH8Entry()
+                    AppOutlinedTextFieldEntry(
+                        value = batchTagText,
+                        onValueChange = {
+                            batchTagText = it.takeEntry(12)
+                            batchTagError = null
+                        },
+                        placeholder = {
+                            AppPlainTextEntry("新标签名字，比如：待试")
+                        },
+                        singleLine = true,
+                        shape = appLargeShapeEntry(),
+                        modifier = SharedFillMaxWidth
+                    )
+                    AppFadeVisibilityEntry(batchTagError != null) {
+                        AppBodyTextEntry(
+                            batchTagError ?: "",
+                            color = appErrorColorEntry(),
+                            modifier = SharedPaddingTop8
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val tag = batchTagText.trimEntry()
+                        var badChar = false
+                        for (ch in tag) {
+                            if (ch == '，' || ch == ',' ||
+                                ch == '、' || ch == ' '
+                            ) {
+                                badChar = true
+                                break
+                            }
+                        }
+                        if (badChar) {
+                            batchTagError =
+                                "一次打一个标签，" +
+                                    "名字里别带逗号和空格。"
+                        } else {
+                            applyBatchTag(tag)
+                            batchTagText = ""
+                        }
+                    },
+                    enabled =
+                        batchTagText.trimEntry().isNotEmptyEntry(),
+                ) {
+                    AppPlainTextEntry("打上这个标签")
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        showBatchTag = false
+                        batchTagError = null
                     },
                 ) { AppPlainTextEntry("取消") }
             }

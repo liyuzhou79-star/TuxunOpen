@@ -3116,6 +3116,129 @@ internal fun downloadCacheCleanConfirmText(
 }
 
 /**
+ * batch-tag (v10.335.0): button /
+ * dialog / row / feedback text for
+ * tagging every picked app with one
+ * tag from batch manage. Built here,
+ * not in button or click lambdas (R8
+ * outlined lambda string building
+ * into an unconditional cycle in
+ * v10.313.0). added + already + full
+ * = picked total (mutually exclusive
+ * buckets from the same selected
+ * list); newFavorite is the subset
+ * of added + already that was not
+ * favorited before the tap.
+ */
+internal fun batchTagButtonText(
+    selectedCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("给勾选的打标签（")
+    if (selectedCount <= 0) {
+        sb.appendEntry("先勾选）")
+    } else {
+        sb.appendEntry(selectedCount)
+        sb.appendEntry(" 个）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun batchTagDialogText(
+    selectedCount: Int,
+    newFavoriteCount: Int,
+    tagCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("共勾选 ")
+    sb.appendEntry(selectedCount)
+    sb.appendEntry(" 个")
+    if (newFavoriteCount > 0) {
+        sb.appendEntry("，其中 ")
+        sb.appendEntry(newFavoriteCount)
+        sb.appendEntry(" 个还没收藏，")
+        sb.appendEntry("打上标签会自动收藏")
+        val favorited = selectedCount - newFavoriteCount
+        if (favorited > 0) {
+            sb.appendEntry("；其余 ")
+            sb.appendEntry(favorited)
+            sb.appendEntry(" 个已收藏")
+        }
+    } else {
+        sb.appendEntry("，都已收藏")
+    }
+    sb.appendEntry("。一个 App 最多 6 个标签、")
+    sb.appendEntry("每个最多 12 个字；")
+    sb.appendEntry("已经有这个标签的不重复打，")
+    sb.appendEntry("标签已满 6 个的跳过、")
+    sb.appendEntry("不挤掉旧标签。")
+    if (tagCount <= 0) {
+        sb.appendEntry("还没有用过的标签，")
+        sb.appendEntry("在下面填个新标签，")
+        sb.appendEntry("整批打上去。")
+    } else {
+        sb.appendEntry("点哪个标签就整批打哪个，")
+        sb.appendEntry("也可以在下面填新标签。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun batchTagRowText(
+    tag: String,
+    totalCount: Int,
+    pickedAlready: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(tag)
+    sb.appendEntry("（现有 ")
+    sb.appendEntry(totalCount)
+    sb.appendEntry(" 个 · 勾选里 ")
+    sb.appendEntry(pickedAlready)
+    sb.appendEntry(" 个已经有）")
+    return sb.toStringEntry()
+}
+
+internal fun batchTagFeedbackText(
+    tag: String,
+    addedCount: Int,
+    alreadyCount: Int,
+    fullCount: Int,
+    newFavoriteCount: Int,
+): String {
+    val sb = StringBuilder()
+    if (addedCount > 0) {
+        sb.appendEntry("已给 ")
+        sb.appendEntry(addedCount)
+        sb.appendEntry(" 个打上「")
+        sb.appendEntry(tag)
+        sb.appendEntry("」标签")
+    } else {
+        sb.appendEntry("没有新打上「")
+        sb.appendEntry(tag)
+        sb.appendEntry("」标签")
+    }
+    if (newFavoriteCount > 0) {
+        sb.appendEntry("，其中新收藏 ")
+        sb.appendEntry(newFavoriteCount)
+        sb.appendEntry(" 个")
+    }
+    if (alreadyCount > 0) {
+        sb.appendEntry("；")
+        sb.appendEntry(alreadyCount)
+        sb.appendEntry(" 个原来就有这个标签，")
+        sb.appendEntry("没重复打")
+    }
+    if (fullCount > 0) {
+        sb.appendEntry("；")
+        sb.appendEntry(fullCount)
+        sb.appendEntry(" 个标签已满 6 个，")
+        sb.appendEntry("跳过没挤掉旧标签")
+    }
+    sb.appendEntry("。勾选还留着。")
+    return sb.toStringEntry()
+}
+
+/**
  * batch-group-move (v10.331.0): button /
  * dialog / row / feedback text for
  * putting picked apps into one favorite
