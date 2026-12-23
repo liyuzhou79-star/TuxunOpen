@@ -56,6 +56,11 @@ import com.tuxunopen.android.data.installedBigSummaryText
 import com.tuxunopen.android.data.installedBigRowText
 import com.tuxunopen.android.data.installedBigHintText
 import com.tuxunopen.android.data.installedBigPickButtonText
+import com.tuxunopen.android.data.installedFavoriteButtonText
+import com.tuxunopen.android.data.installedFavoriteConfirmTitleText
+import com.tuxunopen.android.data.installedFavoriteConfirmText
+import com.tuxunopen.android.data.installedFavoriteConfirmButtonText
+import com.tuxunopen.android.data.installedFavoriteFeedbackText
 import com.tuxunopen.android.data.recordsDistributionTitleText
 import com.tuxunopen.android.data.recordsDistributionHintText
 import com.tuxunopen.android.data.recordsDistributionRowLabelText
@@ -273,6 +278,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.373.0 · 7105" to "已装清单里还没收藏的一次全收进我的收藏，先确认个数、已收藏的不动，换机前好导出。",
     "v10.372.0 · 7105" to "为你推荐不感兴趣就隐藏这个，以后不再推它，能撤销也能全部恢复。",
     "v10.371.0 · 7105" to "我星标的里还没收藏的一次全收进我的收藏，先确认个数、已收藏的不动。",
     "v10.370.0 · 7105" to "桌面小部件预览卡里的更新和推荐逐行能点进详情，不用再往下翻列表找同一行。",
@@ -4988,6 +4994,11 @@ private fun InstalledScreen(
     var selecting by rememberFalseStateEntry()
     var selectedIds by rememberEmptyStringSetStateEntry()
     var showBatchConfirm by rememberFalseStateEntry()
+    // installed-favorite-all (v10.373.0)
+    var confirmInstalledFavorite by
+        rememberFalseStateEntry()
+    var installedFavoriteFeedback by
+        rememberNullState<String>()
     // Slim (v5.7.0): the size-ranked installed list was
     // shown in full; default to first 15. Select-all and
     // batch uninstall still cover everything.
@@ -5297,6 +5308,130 @@ private fun InstalledScreen(
                                         "系统会逐个弹确认，" +
                                         "不是一次全删。",
                                     color = appOnSurfaceVariantColorEntry()
+                                )
+                            }
+                        }
+                    }
+                }
+                // installed-favorite-all
+                // (v10.373.0): installed but
+                // not yet favorited, one
+                // confirmed tap into
+                // favorites; already
+                // favorited untouched.
+                if (!selecting) {
+                    val installedFavMissingIds =
+                        linkedHashSetEntry<String>(
+                            installed.sizeEntry() * 2 + 2
+                        )
+                    var installedFavAlready = 0
+                    for (app in installed) {
+                        if (app.id in
+                            state.favorites
+                        ) {
+                            installedFavAlready++
+                        } else {
+                            installedFavMissingIds
+                                .addEntry(app.id)
+                        }
+                    }
+                    val installedFavFeedback =
+                        installedFavoriteFeedback
+                    if (installedFavMissingIds
+                            .isNotEmptyEntry() ||
+                        installedFavFeedback != null
+                    ) {
+                        itemEntry(key = "installed-favorite-all", contentType = "installed-favorite-all") {
+                            AppColumnEntry {
+                                if (installedFavMissingIds
+                                        .isNotEmptyEntry()
+                                ) {
+                                    AppOutlinedButtonFullEntry(
+                                        onClick = {
+                                            confirmInstalledFavorite =
+                                                true
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppIconEntry(
+                                            IconFavorite,
+                                            modifier =
+                                                SharedSize18
+                                        )
+                                        SpacerW6Entry()
+                                        AppPlainTextEntry(
+                                            installedFavoriteButtonText(
+                                                installedFavMissingIds
+                                                    .sizeEntry()
+                                            )
+                                        )
+                                    }
+                                }
+                                if (installedFavFeedback != null) {
+                                    SpacerH6Entry()
+                                    AppBodyTextEntry(
+                                        installedFavFeedback,
+                                        color = appPrimaryColorEntry()
+                                    )
+                                }
+                            }
+                            if (confirmInstalledFavorite) {
+                                AppAlertDialogEntry(
+                                    onDismissRequest = {
+                                        confirmInstalledFavorite =
+                                            false
+                                    },
+                                    title = {
+                                        AppPlainTextEntry(
+                                            installedFavoriteConfirmTitleText()
+                                        )
+                                    },
+                                    text = {
+                                        AppPlainTextEntry(
+                                            installedFavoriteConfirmText(
+                                                installedFavMissingIds
+                                                    .sizeEntry(),
+                                                installedFavAlready,
+                                            )
+                                        )
+                                    },
+                                    confirmButton = {
+                                        AppButtonEntry(
+                                            onClick = {
+                                                confirmInstalledFavorite =
+                                                    false
+                                                val added =
+                                                    state.importFavoritesEntry(
+                                                        installedFavMissingIds
+                                                    )
+                                                installedFavoriteFeedback =
+                                                    installedFavoriteFeedbackText(
+                                                        added,
+                                                        installedFavAlready,
+                                                    )
+                                                hapticsTickEntry()
+                                            },
+                                        ) {
+                                            AppPlainTextEntry(
+                                                installedFavoriteConfirmButtonText(
+                                                    installedFavMissingIds
+                                                        .sizeEntry()
+                                                )
+                                            )
+                                        }
+                                    },
+                                    dismissButton = {
+                                        AppTextButtonEntry(
+                                            onClick = {
+                                                confirmInstalledFavorite =
+                                                    false
+                                            },
+                                        ) {
+                                            AppPlainTextEntry(
+                                                "先不"
+                                            )
+                                        }
+                                    }
                                 )
                             }
                         }

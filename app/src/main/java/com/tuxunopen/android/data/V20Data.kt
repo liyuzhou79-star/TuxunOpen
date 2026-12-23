@@ -6306,3 +6306,75 @@ internal fun recommendHiddenInCatalogCount(
     }
     return count
 }
+
+/**
+ * Installed collect-all (v10.373.0):
+ * button, confirm and feedback words for
+ * collecting every installed-but-not-yet-
+ * favorited app into favorites at once.
+ * Counts come from the same installed
+ * split the button shows, so they cannot
+ * drift.
+ */
+internal fun installedFavoriteButtonText(
+    newCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把还没收藏的 ")
+    sb.appendEntry(newCount)
+    sb.appendEntry(" 个已装收进我的收藏")
+    return sb.toStringEntry()
+}
+
+internal fun installedFavoriteConfirmTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把已装的收进收藏？")
+    return sb.toStringEntry()
+}
+
+internal fun installedFavoriteConfirmText(
+    newCount: Int,
+    alreadyCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会把已装但还没收藏的 ")
+    sb.appendEntry(newCount)
+    sb.appendEntry(" 个 App 收进「我的收藏」，")
+    sb.appendEntry("收完去收藏里导出就是一份已装清单。")
+    if (alreadyCount > 0) {
+        sb.appendEntry("已经收藏的 ")
+        sb.appendEntry(alreadyCount)
+        sb.appendEntry(" 个不动，")
+    }
+    sb.appendEntry("只加不删，分组和标签都不动，")
+    sb.appendEntry("也不会卸载任何 App。")
+    sb.appendEntry("搜索和只看有新版不影响这次收藏，")
+    sb.appendEntry("数的是全部已装。")
+    return sb.toStringEntry()
+}
+
+internal fun installedFavoriteConfirmButtonText(
+    newCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("收藏这 ")
+    sb.appendEntry(newCount)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun installedFavoriteFeedbackText(
+    addedCount: Int,
+    alreadyCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已收藏已装的 ")
+    sb.appendEntry(addedCount)
+    sb.appendEntry(" 个 App，去「我的收藏」导出就能带走。")
+    if (alreadyCount > 0) {
+        sb.appendEntry("之前已经收藏的 ")
+        sb.appendEntry(alreadyCount)
+        sb.appendEntry(" 个没动。")
+    }
+    return sb.toStringEntry()
+}
