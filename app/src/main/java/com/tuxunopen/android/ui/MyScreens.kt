@@ -61,6 +61,15 @@ import com.tuxunopen.android.data.installedFavoriteConfirmTitleText
 import com.tuxunopen.android.data.installedFavoriteConfirmText
 import com.tuxunopen.android.data.installedFavoriteConfirmButtonText
 import com.tuxunopen.android.data.installedFavoriteFeedbackText
+import com.tuxunopen.android.data.nonCatalogInstalledCollapseText
+import com.tuxunopen.android.data.nonCatalogInstalledCopiedText
+import com.tuxunopen.android.data.nonCatalogInstalledCopyFailedText
+import com.tuxunopen.android.data.nonCatalogInstalledExpandText
+import com.tuxunopen.android.data.nonCatalogInstalledHintText
+import com.tuxunopen.android.data.nonCatalogInstalledMoreText
+import com.tuxunopen.android.data.nonCatalogInstalledOpenFailedText
+import com.tuxunopen.android.data.nonCatalogInstalledRowText
+import com.tuxunopen.android.data.nonCatalogInstalledTitleText
 import com.tuxunopen.android.data.recordsDistributionTitleText
 import com.tuxunopen.android.data.recordsDistributionHintText
 import com.tuxunopen.android.data.recordsDistributionRowLabelText
@@ -286,6 +295,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.378.0 · 7105" to "手机上装了目录里没有的 App 也列出来，点开就能用，还能复制包名。",
     "v10.377.0 · 7105" to "评分里不在当前目录的单独列出来，能一次清掉，目录没加载时不误报。",
     "v10.376.0 · 7105" to "收藏里不在当前目录的单独列出来，能一次清掉，目录没加载时不误报。",
     "v10.375.0 · 7105" to "订阅命中的新应用还没收藏的一次全收进我的收藏，先确认个数、已收藏的不动。",
@@ -5009,6 +5019,13 @@ private fun InstalledScreen(
     // installed-favorite-all (v10.373.0)
     var confirmInstalledFavorite by
         rememberFalseStateEntry()
+    // non-catalog-installed (v10.378.0)
+    var showAllNonCatalog by
+        rememberFalseStateEntry()
+    var nonCatalogFeedback by
+        rememberNullState<String>()
+    val nonCatalogClipboard =
+        LocalClipboardManager.current
     var installedFavoriteFeedback by
         rememberNullState<String>()
     // Slim (v5.7.0): the size-ranked installed list was
@@ -5176,9 +5193,20 @@ private fun InstalledScreen(
             else -> installedFiltered
         }
     }
+    // non-catalog-installed (v10.378.0):
+    // phone-installed apps the catalog
+    // does not carry; recomputed with the
+    // catalog and the installed tick.
+    val nonCatalogInstalled = rememberEntry(
+        state.apps, state.installedTick,
+    ) {
+        state.nonCatalogInstalledApps()
+    }
     AppColumnFillMaxSize {
         SubTopBarEntry("已装清单", onBack)
-        if (installed.isEmptyEntry()) {
+        if (installed.isEmptyEntry() &&
+            nonCatalogInstalled.isEmptyEntry()
+        ) {
             EmptyStateEntry(
                 icon = IconApps,
                 title = "还没装目录里的 App",
@@ -5186,6 +5214,7 @@ private fun InstalledScreen(
             )
         } else {
             AppPageList16 {
+                if (installed.isNotEmptyEntry()) {
                 itemEntry(key = "installed-summary", contentType = "installed-summary") {
                     GroupCard {
                         AppColumnPadding18 {
@@ -5324,6 +5353,7 @@ private fun InstalledScreen(
                             }
                         }
                     }
+                }
                 }
                 // installed-favorite-all
                 // (v10.373.0): installed but
@@ -5559,6 +5589,144 @@ private fun InstalledScreen(
                         }
                     }
                 }
+                // non-catalog-installed
+                // (v10.378.0): installed on the
+                // phone but not in the catalog;
+                // tap opens it, row button copies
+                // the package name. Hidden while
+                // multi-selecting for uninstall.
+                if (!selecting &&
+                    nonCatalogInstalled.isNotEmptyEntry()
+                ) {
+                    itemEntry(key = "non-catalog-installed", contentType = "non-catalog-installed") {
+                        val shownNonCatalog =
+                            if (showAllNonCatalog) {
+                                nonCatalogInstalled
+                            } else {
+                                nonCatalogInstalled
+                                    .takeCachedEntry(15)
+                            }
+                        GroupCard {
+                            AppColumnPadding18 {
+                                AppTitleBoldTextEntry(
+                                    nonCatalogInstalledTitleText(
+                                        nonCatalogInstalled
+                                            .sizeEntry()
+                                    )
+                                )
+                                SpacerH4Entry()
+                                AppBodyTextEntry(
+                                    nonCatalogInstalledHintText(),
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                                for (other in shownNonCatalog) {
+                                    SpacerH10Entry()
+                                    AppCenterRowEntry(
+                                        modifier = SharedFillMaxWidth
+                                            .clickableEntry(
+                                                role = SharedRoleButton
+                                            ) {
+                                                nonCatalogFeedback =
+                                                    if (state.openPackage(
+                                                            other.packageName
+                                                        )
+                                                    ) {
+                                                        null
+                                                    } else {
+                                                        nonCatalogInstalledOpenFailedText(
+                                                            other.label
+                                                        )
+                                                    }
+                                                hapticsTickEntry()
+                                            }
+                                            .thenEntry(SharedPaddingVertical6),
+                                    ) {
+                                        AppColumnEntry(modifier = sharedWeightEntry(1f)) {
+                                            AppTitleSemiBoldTextEntry(other.label)
+                                            AppBodyTextEntry(
+                                                nonCatalogInstalledRowText(
+                                                    other.packageName,
+                                                    other.versionName,
+                                                ),
+                                                color = appOnSurfaceVariantColorEntry()
+                                            )
+                                        }
+                                        AppIconButtonEntry(
+                                            onClick = {
+                                                nonCatalogFeedback =
+                                                    if (tryCopyTextEntry(
+                                                            nonCatalogClipboard,
+                                                            other.packageName
+                                                        )
+                                                    ) {
+                                                        nonCatalogInstalledCopiedText(
+                                                            other.label
+                                                        )
+                                                    } else {
+                                                        nonCatalogInstalledCopyFailedText()
+                                                    }
+                                                hapticsTickEntry()
+                                            }
+                                        ) {
+                                            AppDescribedIconEntry(
+                                                IconContentCopy,
+                                                contentDescription = "复制包名"
+                                            )
+                                        }
+                                    }
+                                }
+                                if (!showAllNonCatalog &&
+                                    nonCatalogInstalled
+                                        .sizeEntry() > 15
+                                ) {
+                                    SpacerH6Entry()
+                                    AppBodyTextEntry(
+                                        nonCatalogInstalledMoreText(
+                                            shownNonCatalog
+                                                .sizeEntry(),
+                                            nonCatalogInstalled
+                                                .sizeEntry(),
+                                        ),
+                                        color = appOnSurfaceVariantColorEntry()
+                                    )
+                                }
+                                if (nonCatalogInstalled
+                                        .sizeEntry() > 15
+                                ) {
+                                    SpacerH10Entry()
+                                    AppOutlinedButtonFullEntry(
+                                        onClick = {
+                                            showAllNonCatalog =
+                                                !showAllNonCatalog
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppPlainTextEntry(
+                                            if (showAllNonCatalog) {
+                                                nonCatalogInstalledCollapseText()
+                                            } else {
+                                                nonCatalogInstalledExpandText(
+                                                    nonCatalogInstalled
+                                                        .sizeEntry()
+                                                )
+                                            }
+                                        )
+                                    }
+                                }
+                                val currentNonCatalogFeedback =
+                                    nonCatalogFeedback
+                                if (currentNonCatalogFeedback != null) {
+                                    SpacerH6Entry()
+                                    AppBodyTextEntry(
+                                        currentNonCatalogFeedback,
+                                        color = appPrimaryColorEntry()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                if (installed.isNotEmptyEntry()) {
                 itemEntry(key = "installed-search", contentType = "installed-search") {
                     AppOutlinedTextFieldEntry(
                         value = installedQuery,
@@ -5677,6 +5845,7 @@ private fun InstalledScreen(
                         }
                     }
                 }
+                }
                 if (installedQuery.trimEntry().isNotEmptyEntry() ||
                     updatesOnly
                 ) {
@@ -5687,7 +5856,9 @@ private fun InstalledScreen(
                         )
                     }
                 }
-                if (installedFiltered.isEmptyEntry()) {
+                if (installed.isNotEmptyEntry() &&
+                    installedFiltered.isEmptyEntry()
+                ) {
                     itemEntry(key = "installed-search-empty", contentType = "installed-search-empty") {
                         EmptyStateEntry(
                             icon = IconSearchOff,

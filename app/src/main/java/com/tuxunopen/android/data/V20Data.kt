@@ -6632,3 +6632,96 @@ internal fun staleRatingFeedbackText(
     sb.appendEntry("名单里只剩目录里找得到的。")
     return sb.toStringEntry()
 }
+
+// non-catalog-installed (v10.378.0)
+internal fun nonCatalogInstalledTitleText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("目录里没有的已装 App（")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个）")
+    return sb.toStringEntry()
+}
+
+internal fun nonCatalogInstalledHintText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这些是手机上装了、目录里")
+    sb.appendEntry("找不到的，只列能在桌面打开的、")
+    sb.appendEntry("非系统自带的。店里管不了")
+    sb.appendEntry("它们的更新，点一行打开它，")
+    sb.appendEntry("行尾按钮复制包名。")
+    sb.appendEntry("搜索和排序不影响这张卡。")
+    return sb.toStringEntry()
+}
+
+internal fun nonCatalogInstalledRowText(
+    packageName: String,
+    versionName: String?,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(packageName)
+    sb.appendEntry(" · 版本 ")
+    if (versionName.isNullOrBlankEntry()) {
+        sb.appendEntry("没写明")
+    } else {
+        sb.appendEntry(versionName)
+    }
+    return sb.toStringEntry()
+}
+
+internal fun nonCatalogInstalledMoreText(
+    shown: Int,
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("只列前 ")
+    sb.appendEntry(shown)
+    sb.appendEntry(" 个，共 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个。")
+    return sb.toStringEntry()
+}
+
+internal fun nonCatalogInstalledExpandText(
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("看全部 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun nonCatalogInstalledCollapseText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("收起，只看前十五个")
+    return sb.toStringEntry()
+}
+
+internal fun nonCatalogInstalledCopiedText(
+    label: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已复制「")
+    sb.appendEntry(label)
+    sb.appendEntry("」的包名。")
+    return sb.toStringEntry()
+}
+
+internal fun nonCatalogInstalledCopyFailedText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("复制失败，剪贴板忙，")
+    sb.appendEntry("再点一次试试。")
+    return sb.toStringEntry()
+}
+
+internal fun nonCatalogInstalledOpenFailedText(
+    label: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("没打开成「")
+    sb.appendEntry(label)
+    sb.appendEntry("」，它可能已被卸载或停用。")
+    return sb.toStringEntry()
+}

@@ -159,6 +159,7 @@ import com.tuxunopen.android.data.Downloader
 import com.tuxunopen.android.data.FavoritesStore
 import com.tuxunopen.android.data.InstalledApps
 import com.tuxunopen.android.data.InstalledInfo
+import com.tuxunopen.android.data.NonCatalogInstalledApp
 import com.tuxunopen.android.data.NetworkCheck
 import com.tuxunopen.android.data.SettingsStore
 import com.tuxunopen.android.data.StoreSettings
@@ -3484,6 +3485,55 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 ).showEntry()
             } catch (_: Exception) {
             }
+        }
+    }
+
+    // non-catalog-installed (v10.378.0):
+    // installed but not in the catalog;
+    // an empty catalog (not loaded yet)
+    // never reports everything as missing.
+    fun nonCatalogInstalledApps(
+    ): List<NonCatalogInstalledApp> {
+        if (apps.isEmptyEntry()) {
+            return emptyListEntry()
+        }
+        val packages =
+            linkedHashSetEntry<String>(
+                apps.sizeEntry() * 2
+            )
+        for (app in apps) {
+            packages.addEntry(app.packageName)
+        }
+        return InstalledApps.nonCatalogInstalled(
+            context, packages
+        )
+    }
+
+    // non-catalog-installed (v10.378.0):
+    // open by package name with the same
+    // plain failure words as open(app).
+    fun openPackage(packageName: String): Boolean {
+        val intent = InstalledApps
+            .launchIntentInstalledAppsEntry(
+                context, packageName
+            )
+        if (intent == null) {
+            return false
+        }
+        Haptics.clickHapticsEntry()
+        return try {
+            context.startActivityEntry(
+                intent.addFlagsEntry(
+                    SharedIntentFlagNewTask
+                )
+            )
+            true
+        } catch (e: Exception) {
+            AppLog.logAppLogEntry(
+                context,
+                "打开已装应用失败：${e.messageEntry()}"
+            )
+            false
         }
     }
 

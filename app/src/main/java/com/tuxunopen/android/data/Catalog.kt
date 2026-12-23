@@ -52,6 +52,7 @@ import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.tuxunopen.android.BuildConfig
 import android.content.SharedPreferences
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.runtime.MutableState
@@ -16526,6 +16527,15 @@ crashFile(context)
 
 /** Installed-state lookup for one catalog package. */
 @Immutable
+// non-catalog-installed (v10.378.0):
+// one installed app the catalog does
+// not carry, as the system names it.
+data class NonCatalogInstalledApp(
+    val label: String,
+    val packageName: String,
+    val versionName: String?,
+)
+
 data class InstalledInfo(
     val versionName: String?,
     val versionCode: Long,
@@ -16622,6 +16632,66 @@ object InstalledApps {
             versionSnapshot = built
         }
         return snap[packageName]
+    }
+
+    // non-catalog-installed (v10.378.0):
+    // installed apps the catalog does not
+    // carry, within the same launcher
+    // visibility the manifest already
+    // declares for installed checks. System
+    // apps and this store itself are left
+    // out, as are packages with no launch
+    // entry; read on-device only.
+    fun nonCatalogInstalled(
+        context: Context,
+        catalogPackages: Set<String>,
+    ): List<NonCatalogInstalledApp> {
+        val pm = context.packageManager
+        val out = arrayListEntry<NonCatalogInstalledApp>()
+        try {
+            for (pkg in pm.getInstalledPackages(0)) {
+                val name = pkg.packageName
+                if (name == context.packageName) {
+                    continue
+                }
+                if (name in catalogPackages) {
+                    continue
+                }
+                val info = pkg.applicationInfo
+                    ?: continue
+                if (info.flags and
+                    ApplicationInfo.FLAG_SYSTEM != 0
+                ) {
+                    continue
+                }
+                if (pm.getLaunchIntentForPackage(name) ==
+                    null
+                ) {
+                    continue
+                }
+                val label = try {
+                    info.loadLabel(pm).toString()
+                } catch (_: Throwable) {
+                    name
+                }
+                out.addEntry(
+                    NonCatalogInstalledApp(
+                        if (label.isBlankEntry()) {
+                            name
+                        } else {
+                            label
+                        },
+                        name,
+                        pkg.versionName,
+                    )
+                )
+            }
+        } catch (_: Throwable) {
+        }
+        out.sortByEntry {
+            it.label.lowercaseEntry()
+        }
+        return out
     }
 
     internal fun signingCertSha256(pkg: PackageInfo): String? {
