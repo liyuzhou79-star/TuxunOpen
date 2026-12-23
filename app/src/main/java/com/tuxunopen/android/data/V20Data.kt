@@ -2533,3 +2533,111 @@ internal fun recordOfflineText(): String {
     sb.appendEntry("去「我的 → 设置」关掉离线模式再下。")
     return sb.toStringEntry()
 }
+
+/**
+ * sub-single-status (v10.318.0): summary and
+ * per-row status text for single-app update
+ * subscriptions. Built here, not in row lambdas
+ * (R8 outlined lambda string building into an
+ * unconditional cycle in v10.313.0). The three
+ * counts are mutually exclusive (update first,
+ * then installed-latest, then not installed)
+ * and sum to the in-catalog total; zero buckets
+ * are omitted, not-in-catalog is separate.
+ */
+internal fun subSingleSummaryText(
+    total: Int,
+    update: Int,
+    latest: Int,
+    missing: Int,
+    notInCatalog: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("共 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个")
+    if (update > 0) {
+        sb.appendEntry(" · 已经有新版 ")
+        sb.appendEntry(update)
+    }
+    if (latest > 0) {
+        sb.appendEntry(" · 已装最新 ")
+        sb.appendEntry(latest)
+    }
+    if (missing > 0) {
+        sb.appendEntry(" · 还没装 ")
+        sb.appendEntry(missing)
+    }
+    if (notInCatalog > 0) {
+        sb.appendEntry("，另有 ")
+        sb.appendEntry(notInCatalog)
+        sb.appendEntry(" 个不在当前目录")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun subSingleRowStatusText(
+    installedVersion: String?,
+    isInstalled: Boolean,
+    hasUpdate: Boolean,
+    isExternal: Boolean,
+    ignored: Boolean,
+    downloadKind: Int,
+    catalogVersion: String,
+): String {
+    val sb = StringBuilder()
+    if (downloadKind != 0) {
+        when (downloadKind) {
+            1 -> sb.appendEntry("正在下载 · 目录 ")
+            2 -> sb.appendEntry("排队中 · 目录 ")
+            3 -> sb.appendEntry("校验中 · 目录 ")
+            else -> sb.appendEntry("待安装 · 目录 ")
+        }
+        sb.appendEntry(catalogVersion)
+    } else if (!isInstalled) {
+        sb.appendEntry("还没装 · 目录 ")
+        sb.appendEntry(catalogVersion)
+        if (isExternal) {
+            sb.appendEntry("，官方外链去官方页下")
+        } else {
+            sb.appendEntry("，装了之后有新版才提醒")
+        }
+    } else if (hasUpdate && isExternal) {
+        sb.appendEntry("已装 ")
+        sb.appendEntry(installedVersion ?: "未知版本")
+        sb.appendEntry(" · 目录 ")
+        sb.appendEntry(catalogVersion)
+        sb.appendEntry("，官方外链去官方页下")
+    } else if (hasUpdate) {
+        sb.appendEntry("已装 ")
+        sb.appendEntry(installedVersion ?: "未知版本")
+        sb.appendEntry(" · 目录 ")
+        sb.appendEntry(catalogVersion)
+        sb.appendEntry("，已经有新版了")
+        if (ignored) {
+            sb.appendEntry("（你忽略了这个更新）")
+        }
+    } else {
+        sb.appendEntry("已装 ")
+        sb.appendEntry(installedVersion ?: "未知版本")
+        sb.appendEntry(" · 目录 ")
+        sb.appendEntry(catalogVersion)
+        sb.appendEntry("，已是最新，有新版再提醒")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun subSingleQueuedText(name: String): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已排队下载「")
+    sb.appendEntry(name)
+    sb.appendEntry("」的新版，去下载队列看进度。")
+    return sb.toStringEntry()
+}
+
+internal fun subSingleOfflineText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("离线模式开着，没有开始下载新版。")
+    sb.appendEntry("去「我的 → 设置」关掉离线模式再下。")
+    return sb.toStringEntry()
+}

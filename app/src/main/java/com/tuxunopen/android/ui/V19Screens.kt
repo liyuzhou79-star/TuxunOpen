@@ -22,6 +22,12 @@ import com.tuxunopen.android.data.usageStorageManagerEntry
 import com.tuxunopen.android.data.formatPerfMillisEntry
 
 import com.tuxunopen.android.data.formatDateTimeEntry
+import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.hasUpdateEntry
+import com.tuxunopen.android.data.subSingleSummaryText
+import com.tuxunopen.android.data.subSingleRowStatusText
+import com.tuxunopen.android.data.subSingleQueuedText
+import com.tuxunopen.android.data.subSingleOfflineText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
 
@@ -912,6 +918,21 @@ internal fun SubscriptionManageScreen(
                 V19SectionTitleEntry("单应用更新订阅")
             }
             itemEntry(key = "sub-single", contentType = "sub-single") {
+                // sub-single-status (v10.318.0):
+                // mutually exclusive buckets summing
+                // to the in-catalog subscriptions.
+                var subUpdateCount = 0
+                var subLatestCount = 0
+                var subMissingCount = 0
+                for (app in singleApps) {
+                    val subInfo = state.installedEntry(app)
+                    when {
+                        subInfo == null -> subMissingCount++
+                        hasUpdateEntry(app, subInfo) ->
+                            subUpdateCount++
+                        else -> subLatestCount++
+                    }
+                }
                 GroupCard {
                     if (singleApps.isEmptyEntry()) {
                         AppBodyTextEntry(
@@ -921,8 +942,36 @@ internal fun SubscriptionManageScreen(
                             color = appOnSurfaceVariantColorEntry(),
                             modifier = SharedPaddingH18V14
                         )
+                    } else {
+                        AppBodyTextEntry(
+                            subSingleSummaryText(
+                                singleApps.sizeEntry(),
+                                subUpdateCount,
+                                subLatestCount,
+                                subMissingCount,
+                                if (state.apps.isNotEmptyEntry()) {
+                                    state.subscriptions.sizeEntry() -
+                                        singleApps.sizeEntry()
+                                } else {
+                                    0
+                                },
+                            ),
+                            color = appOnSurfaceVariantColorEntry(),
+                            modifier = SharedPaddingH18V10
+                        )
                     }
                     for (app in singleApps) {
+                        val subRowInfo = state.installedEntry(app)
+                        val subRowUpdate = subRowInfo != null &&
+                            hasUpdateEntry(app, subRowInfo)
+                        val subRowDl = state.downloads[app.id]
+                        val subRowKind = when (subRowDl) {
+                            is DownloadState.Downloading -> 1
+                            DownloadState.Queued -> 2
+                            DownloadState.Verifying -> 3
+                            is DownloadState.ReadyToInstall -> 4
+                            else -> 0
+                        }
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
                                 .clickableEntry(role = SharedRoleButton) {
@@ -939,12 +988,43 @@ internal fun SubscriptionManageScreen(
                                     overflow = SharedOverflowEllipsis
                                 )
                                 AppBodyTextEntry(
-                                    "目录版本 ${app.versionName} · " +
-                                        "有新版就提醒，点开看详情",
-                                    color = appOnSurfaceVariantColorEntry(),
-                                    maxLines = 2,
-                                    overflow = SharedOverflowEllipsis
+                                    subSingleRowStatusText(
+                                        subRowInfo?.versionName,
+                                        subRowInfo != null,
+                                        subRowUpdate,
+                                        app.isExternal,
+                                        app.id in
+                                            state.ignoredUpdates,
+                                        subRowKind,
+                                        app.versionName,
+                                    ),
+                                    color = if (subRowUpdate) {
+                                        appPrimaryColorEntry()
+                                    } else {
+                                        appOnSurfaceVariantColorEntry()
+                                    }
                                 )
+                                if (subRowUpdate &&
+                                    !app.isExternal &&
+                                    subRowKind == 0
+                                ) {
+                                    AppOutlinedButtonEntry(
+                                        onClick = {
+                                            if (state.offlineMode) {
+                                                note =
+                                                    subSingleOfflineText()
+                                            } else {
+                                                state.downloadEntry(app)
+                                                note =
+                                                    subSingleQueuedText(
+                                                        app.name
+                                                    )
+                                            }
+                                        }
+                                    ) {
+                                        AppPlainTextEntry("下载新版")
+                                    }
+                                }
                             }
                             AppSwitchEntry(
                                 checked = true,
