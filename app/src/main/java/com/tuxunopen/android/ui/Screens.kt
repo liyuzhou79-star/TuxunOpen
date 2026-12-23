@@ -10,6 +10,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.OutlinedButton
 import com.tuxunopen.android.data.SearchHistoryStore
+import com.tuxunopen.android.data.SharedIntentActionSend
+import com.tuxunopen.android.data.SharedIntentExtraText
+import com.tuxunopen.android.data.applyEntry
+import com.tuxunopen.android.data.createChooserEntry
+import com.tuxunopen.android.data.intentEntry
 
 import com.tuxunopen.android.data.searchSearchMatchEntry
 import com.tuxunopen.android.data.suggestionsSearchMatchEntry
@@ -4736,6 +4741,89 @@ internal fun UpdatesScreen(
                                                     .shapes(),
                                         ) {
                                             AppPlainTextEntry("更新日志聚合")
+                                        }
+                                        // updates-share-list
+                                        // (v10.313.0)
+                                        val shareContext =
+                                            appContextEntry()
+                                        androidx.compose
+                                            .material3.TextButton(
+                                            onClick = {
+                                                var shareText =
+                                                    (
+                                                    updates
+                                                        .sizeEntry()
+                                                        .toString() +
+                                                        " 个 App 有新版" +
+                                                        if (inStoreUpdates
+                                                                .isNotEmptyEntry()
+                                                        ) {
+                                                            "，店内可直接更新 " +
+                                                                inStoreUpdates
+                                                                    .sizeEntry()
+                                                                    .toString() +
+                                                                " 个"
+                                                        } else {
+                                                            ""
+                                                        } +
+                                                        if (externalUpdates
+                                                                .isNotEmptyEntry()
+                                                        ) {
+                                                            "，官方外链 " +
+                                                                externalUpdates
+                                                                    .sizeEntry()
+                                                                    .toString() +
+                                                                " 个要去官方页下"
+                                                        } else {
+                                                            ""
+                                                        }
+                                                )
+                                                for (app in updates) {
+                                                    shareText +=
+                                                        "
+· " +
+                                                            app.name +
+                                                            " 已装 " +
+                                                            (state
+                                                                .installedEntry(
+                                                                    app
+                                                                )
+                                                                ?.versionName
+                                                                ?: "未知版本") +
+                                                            " → 新版 " +
+                                                            app.versionName +
+                                                            if (app.isExternal) {
+                                                                "（官方外链）"
+                                                            } else {
+                                                                ""
+                                                            }
+                                                }
+                                                try {
+                                                    shareContext
+                                                        .safeStartActivityEntry(
+                                                            createChooserEntry(
+                                                                intentEntry(
+                                                                    SharedIntentActionSend,
+                                                                ).applyEntry {
+                                                                    type =
+                                                                        "text/plain"
+                                                                    putExtra(
+                                                                        SharedIntentExtraText,
+                                                                        shareText
+                                                                    )
+                                                                },
+                                                                "分享待更新名单",
+                                                            )
+                                                        )
+                                                } catch (_: Exception) {
+                                                }
+                                                hapticsTickEntry()
+                                            },
+                                            shapes =
+                                                ButtonDefaults
+                                                    .shapes(),
+                                        ) {
+                                            AppPlainTextEntry("分享待更新名单")
                                         }
                                     }
                                 }

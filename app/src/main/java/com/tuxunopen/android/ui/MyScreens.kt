@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.313.0 · 7069" to "更新页能分享待更新名单，有新版的 App 整份发给朋友。",
     "v10.312.0 · 7067" to "离线安装包每一行能分享这个包，下好的 APK 直接发给朋友。",
     "v10.311.0 · 7067" to "已装清单每一行能直达应用设置，清缓存、改权限不用先点进详情。",
     "v10.310.0 · 7067" to "截图全屏页能分享和复制当前这张截图的链接，翻页自动指向新的一张。",
