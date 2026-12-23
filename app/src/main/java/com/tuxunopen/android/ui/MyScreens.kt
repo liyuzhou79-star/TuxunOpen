@@ -341,6 +341,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.403.0 · 7426" to "详情页权限没收集到就明说没收集，不再整区藏起来装没事。",
     "v10.402.0 · 7426" to "详情页写清更新怎么判，目录和手机上的版本代码摆出来对。",
     "v10.401.0 · 7426" to "更新策略等着更新的合计写清算了几个、几个没标大小，不再装全。",
     "v10.400.0 · 7426" to "详情页版本历史多一行更新节奏，平均隔多久、最长隔多久一眼看清。",

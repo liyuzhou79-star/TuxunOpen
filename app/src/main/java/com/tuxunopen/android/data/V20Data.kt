@@ -7873,3 +7873,26 @@ internal fun detailUpdateVerdictHelpText(): String {
         "这一行写的就是这次判定的依据，和「更新」页用的是同一套口径。" +
         "你忽略过的更新判定照样成立，只是不会再提醒你。"
 }
+
+// detail-permission-unknown (v10.403.0): catalog
+// permissions empty means not collected yet, never
+// "asks for nothing" (CatalogApp contract, and the
+// health page counts these as missing lists). The
+// detail page used to hide the whole section for a
+// not-installed app in that state; now it says so.
+internal fun detailPermissionTitleText(
+    count: Int,
+    unknown: Boolean,
+): String {
+    if (unknown) {
+        return "权限 · 目录还没收集"
+    }
+    return "权限 · " + count + " 项"
+}
+
+internal fun detailPermissionUnknownText(): String {
+    return "目录还没收集到这个 App 的权限清单，" +
+        "所以这里列不出来。" +
+        "这不代表它不要权限，" +
+        "装的时候系统会把权限列给你确认。"
+}

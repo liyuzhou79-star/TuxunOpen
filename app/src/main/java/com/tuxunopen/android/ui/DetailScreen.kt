@@ -39,6 +39,8 @@ import com.tuxunopen.android.data.detailUpdateSizeText
 import com.tuxunopen.android.data.detailUpdateSizeHelpText
 import com.tuxunopen.android.data.detailUpdateVerdictText
 import com.tuxunopen.android.data.detailUpdateVerdictHelpText
+import com.tuxunopen.android.data.detailPermissionTitleText
+import com.tuxunopen.android.data.detailPermissionUnknownText
 import com.tuxunopen.android.data.detailCategoryChipText
 import com.tuxunopen.android.data.detailCopyDigestText
 import com.tuxunopen.android.data.detailCopyCertText
@@ -1113,14 +1115,19 @@ internal fun DetailScreen(
                     }
                 }
             }
-            // No permission data and not installed = no section
-            // (v4.1.0), same rule as screenshots above.
-            if (installed != null || app.permissions.isNotEmptyEntry()) {
+            // detail-permission-unknown
+            // (v10.403.0): not installed and the
+            // catalog has no permission list yet
+            // used to hide this whole section;
+            // empty means not collected, never
+            // "asks for nothing", so say so.
             SectionTitleEntry(
-                "权限 · " +
+                detailPermissionTitleText(
                     (installed?.permissions
-                        ?: app.permissions).sizeEntry() +
-                    " 项"
+                        ?: app.permissions).sizeEntry(),
+                    installed == null &&
+                        app.permissions.isEmptyEntry(),
+                )
             )
             GroupCard {
                 AppColumnPadding18 {
@@ -1234,6 +1241,12 @@ internal fun DetailScreen(
                         AppBodyTextEntry(
                             "已装版本没有声明任何权限。"
                         )
+                    } else if (
+                        app.permissions.isEmptyEntry()
+                    ) {
+                        AppBodyTextEntry(
+                            detailPermissionUnknownText()
+                        )
                     } else {
                         val catalogGroups = rememberEntry(
                             app.permissions,
@@ -1250,7 +1263,6 @@ internal fun DetailScreen(
                         }
                     }
                 }
-            }
             }
 
             if (app.releaseNotes.isNotBlankEntry()) {
