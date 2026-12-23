@@ -7686,3 +7686,65 @@ internal fun healthSizeGapNoteText(): String {
     )
     return sb.toStringEntry()
 }
+
+// detail-history-cadence (v10.400.0): one honest
+// summary line for the detail version-history card.
+// Dates are the current release plus every history
+// entry, parsed with the same catalog date parser as
+// the rows below; unparseable dates are left out and
+// same-day releases count once. Fewer than two dated
+// releases returns null and the row simply does not
+// show, never a made-up rhythm.
+internal fun historyCadenceText(
+    currentPublishedAt: String?,
+    history: List<HistoryEntry>,
+    recentOnly: Boolean,
+): String? {
+    val days = arrayListEntry<Long>()
+    val currentDay = catalogEpochDayEntry(currentPublishedAt)
+    if (currentDay != null) {
+        days.addEntry(currentDay)
+    }
+    for (entry in history) {
+        val day = catalogEpochDayEntry(entry.publishedAt)
+        if (day != null) {
+            days.addEntry(day)
+        }
+    }
+    if (days.sizeEntry() < 2) {
+        return null
+    }
+    days.sortEntry()
+    var distinct = 1
+    var longest = 0L
+    for (index in 1 until days.sizeEntry()) {
+        val gap = days[index] - days[index - 1]
+        if (gap > 0L) {
+            distinct++
+            if (gap > longest) {
+                longest = gap
+            }
+        }
+    }
+    if (distinct < 2) {
+        return null
+    }
+    val span = days[days.sizeEntry() - 1] - days[0]
+    var average = (span + (distinct - 1) / 2) / (distinct - 1)
+    if (average < 1L) {
+        average = 1L
+    }
+    val sb = StringBuilder()
+    sb.appendEntry("更新节奏：")
+    if (recentOnly) {
+        sb.appendEntry("按目录里最近几条算，")
+    }
+    sb.appendEntry("有日期的 ")
+    sb.appendEntry(distinct)
+    sb.appendEntry(" 次发布，平均约隔 ")
+    sb.appendEntry(average)
+    sb.appendEntry(" 天一次，最长一次隔了 ")
+    sb.appendEntry(longest)
+    sb.appendEntry(" 天。")
+    return sb.toStringEntry()
+}

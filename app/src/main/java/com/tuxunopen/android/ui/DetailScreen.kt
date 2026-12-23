@@ -29,6 +29,7 @@ import com.tuxunopen.android.data.sameAuthorDownloadConfirmText
 import com.tuxunopen.android.data.sameAuthorDownloadFeedbackText
 import com.tuxunopen.android.data.detailLinkHealthText
 import com.tuxunopen.android.data.detailPermissionDiffText
+import com.tuxunopen.android.data.historyCadenceText
 import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.listDownloadRecordsEntry
 import com.tuxunopen.android.data.detailDownloadHistoryText
@@ -1366,6 +1367,30 @@ internal fun DetailScreen(
                     appContextEntry()
                 GroupCard {
                     AppColumnPadding18 {
+                        // detail-history-cadence
+                        // (v10.400.0): rhythm summary
+                        // from the same dates the rows
+                        // below show; null (fewer than
+                        // two dated releases) shows
+                        // nothing, card unchanged.
+                        val cadenceText = rememberEntry(
+                            app.publishedAt, olderHistory,
+                            state.catalogState?.catalog
+                                ?.historyDepth,
+                        ) {
+                            historyCadenceText(
+                                app.publishedAt,
+                                olderHistory,
+                                state.catalogState?.catalog
+                                    ?.historyDepth == 3,
+                            )
+                        }
+                        if (cadenceText != null) {
+                            AppBodySemiBoldTextEntry(
+                                cadenceText
+                            )
+                            SpacerH10Entry()
+                        }
                         if (olderHistory.sizeEntry() > 3) {
                             AppTextButtonEntry(
                                 onClick = {
