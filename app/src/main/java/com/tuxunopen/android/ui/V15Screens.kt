@@ -26,6 +26,8 @@ import com.tuxunopen.android.data.inboxToggleFailedText
 import com.tuxunopen.android.data.inboxUpdateButtonText
 import com.tuxunopen.android.data.inboxUpdateFeedbackText
 import com.tuxunopen.android.data.inboxInstallFeedbackText
+import com.tuxunopen.android.data.inboxDownloadButtonText
+import com.tuxunopen.android.data.inboxDownloadFeedbackText
 import com.tuxunopen.android.data.batchFavoriteButtonText
 import com.tuxunopen.android.data.batchFavoriteFeedbackText
 import com.tuxunopen.android.data.batchUnfavoriteButtonText
@@ -2194,6 +2196,39 @@ internal fun NotificationCenterScreen(
                                         }
                                 }
                             }
+                            // inbox-download-now
+                            // (v10.351.0): act on
+                            // the download row by
+                            // the app's real state
+                            // now, not the title.
+                            var inboxDownloadCode = -1
+                            if (app != null &&
+                                entry.kind ==
+                                    InboxKind.DOWNLOAD_DONE
+                            ) {
+                                val inboxDlState =
+                                    state.downloads[app.id]
+                                val inboxDlInstalled =
+                                    state.installedEntry(app)
+                                inboxDownloadCode =
+                                    when {
+                                        inboxDlState is
+                                            DownloadState.ReadyToInstall -> 2
+                                        inboxDlState ==
+                                            DownloadState.Queued -> 1
+                                        inboxDlState ==
+                                            DownloadState.Verifying -> 1
+                                        inboxDlState is
+                                            DownloadState.Downloading -> 1
+                                        inboxDlInstalled != null &&
+                                            !hasUpdateEntry(
+                                                app,
+                                                inboxDlInstalled
+                                            ) -> 3
+                                        !app.isExternal -> 0
+                                        else -> -1
+                                    }
+                            }
                             SpacerH8Entry()
                             AppFlowRowFillSpaced8 {
                             if (inboxUpdateCode >= 0) {
@@ -2225,6 +2260,38 @@ internal fun NotificationCenterScreen(
                                         inboxUpdateButtonText(
                                             inboxUpdateCode,
                                             app?.versionName ?: "",
+                                        )
+                                    )
+                                }
+                            }
+                            if (inboxDownloadCode >= 0) {
+                                AppOutlinedButtonEntry(
+                                    onClick = {
+                                        if (app != null) {
+                                            state.markInboxReadEntry(entry)
+                                            if (inboxDownloadCode == 2) {
+                                                state.installEntry(app)
+                                            } else if (inboxDownloadCode == 3) {
+                                                state.openEntry(app)
+                                            } else if (inboxDownloadCode == 0) {
+                                                state.downloadEntry(app)
+                                            }
+                                            feedback =
+                                                inboxDownloadFeedbackText(
+                                                    inboxDownloadCode,
+                                                    app.name,
+                                                )
+                                        }
+                                        hapticsTickEntry()
+                                    },
+                                    enabled = inboxDownloadCode != 1,
+                                    borderEnabled = inboxDownloadCode != 1,
+                                ) {
+                                    AppIconEntry(IconDownload)
+                                    SpacerW8Entry()
+                                    AppPlainTextEntry(
+                                        inboxDownloadButtonText(
+                                            inboxDownloadCode
                                         )
                                     )
                                 }

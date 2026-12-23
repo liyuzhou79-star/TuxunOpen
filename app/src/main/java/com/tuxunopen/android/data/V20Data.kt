@@ -2807,6 +2807,63 @@ internal fun ratingClearOneFailedText(): String {
 }
 
 /**
+ * inbox-download-now (v10.351.0):
+ * button and feedback words for
+ * acting straight from a download
+ * notification row. Code 0 = retry
+ * the download, 1 = already on its
+ * way (button disabled, never
+ * queued twice), 2 = downloaded and
+ * ready to install, 3 = installed
+ * and current, open it. Built here,
+ * not in the click lambda (R8
+ * outlined lambda string building
+ * into an unconditional cycle in
+ * v10.313.0).
+ */
+internal fun inboxDownloadButtonText(
+    code: Int,
+): String {
+    val sb = StringBuilder()
+    if (code == 1) {
+        sb.appendEntry("正在下载中")
+    } else if (code == 2) {
+        sb.appendEntry("去安装")
+    } else if (code == 3) {
+        sb.appendEntry("打开这个 App")
+    } else {
+        sb.appendEntry("重新下载")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun inboxDownloadFeedbackText(
+    code: Int,
+    name: String,
+): String {
+    val sb = StringBuilder()
+    if (code == 2) {
+        sb.appendEntry("「")
+        sb.appendEntry(name)
+        sb.appendEntry(
+            "」已经下好了，正在打开安装。"
+        )
+    } else if (code == 3) {
+        sb.appendEntry("正在打开「")
+        sb.appendEntry(name)
+        sb.appendEntry("」。")
+    } else {
+        sb.appendEntry("已排队重新下载「")
+        sb.appendEntry(name)
+        sb.appendEntry(
+            "」，去「我的 → 下载队列」看进度。"
+        )
+    }
+    sb.appendEntry("这条通知已标已读。")
+    return sb.toStringEntry()
+}
+
+/**
  * compare-quick-pick (v10.350.0):
  * header and row-meta words for the
  * compare picker's favorites /
