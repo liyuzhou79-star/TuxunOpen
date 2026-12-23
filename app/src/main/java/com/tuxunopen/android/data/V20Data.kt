@@ -5248,6 +5248,44 @@ internal fun healthActionFeedbackText(
 }
 
 /**
+ * monthly-top-app-rows
+ * (v10.361.0): subtitle and largest-
+ * download words for the monthly
+ * report's tappable app rows. Built
+ * here, not in click lambdas.
+ */
+internal fun monthlyTopAppSubtitleText(
+    sizeText: String,
+    count: Int,
+    inCatalog: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("共 ")
+    sb.appendEntry(sizeText)
+    sb.appendEntry(" · ")
+    sb.appendEntry(count)
+    if (inCatalog) {
+        sb.appendEntry(" 次，点开看详情")
+    } else {
+        sb.appendEntry(" 次（已不在目录里）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun monthlyLargestDownloadText(
+    name: String,
+    sizeText: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("最大的一次：")
+    sb.appendEntry(name)
+    sb.appendEntry(" ")
+    sb.appendEntry(sizeText)
+    sb.appendEntry("，点开看详情")
+    return sb.toStringEntry()
+}
+
+/**
  * newly-favorite-page-missing
  * (v10.357.0): button, confirm and
  * feedback words for favoriting this

@@ -29,6 +29,8 @@ import com.tuxunopen.android.data.reportsMonthlyUsageReportsEntry
 import com.tuxunopen.android.data.monthKeyOfEntry
 
 import com.tuxunopen.android.data.formatTrafficSizeEntry
+import com.tuxunopen.android.data.monthlyTopAppSubtitleText
+import com.tuxunopen.android.data.monthlyLargestDownloadText
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
@@ -239,6 +241,11 @@ internal fun MonthlyReportScreen(
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsByIdEntry()
+    // monthly-top-app-rows (v10.361.0):
+    // central name index, same lookup
+    // the traffic page's top-apps rows
+    // use; bucket labels are app names.
+    val byName = state.appsByNameEntry()
     // Slim (v6.8.0): the export text was rebuilt whole
     // on every recomposition, and the busiest-days
     // filter+sort plus its max re-ran inside the list
@@ -432,6 +439,51 @@ internal fun MonthlyReportScreen(
                                         formatTrafficSizeEntry(it.bytes)
                                 } ?: "") + "。"
                         )
+                        // monthly-top-app-rows
+                        // (v10.361.0): largest
+                        // download opens its app
+                        // by exact appId; gone
+                        // from the catalog, no
+                        // row, sentence stands.
+                        val largest = report.largestDownload
+                        val largestApp = largest?.letEntry {
+                            appById[it.appId]
+                        }
+                        if (largest != null &&
+                            largestApp != null
+                        ) {
+                            SpacerH6Entry()
+                            AppCenterRowEntry(
+                                modifier = SharedFillMaxWidth
+                                    .clickableEntry(
+                                        role = SharedRoleButton
+                                    ) {
+                                        hapticsTickEntry()
+                                        onApp(largestApp)
+                                    }
+                                    .thenEntry(SharedPaddingV4),
+                            ) {
+                                AppIconEntry(
+                                    largestApp, size = 40
+                                )
+                                SpacerW12Entry()
+                                AppBodyTextEntry(
+                                    monthlyLargestDownloadText(
+                                        largest.appName,
+                                        formatTrafficSizeEntry(
+                                            largest.bytes
+                                        )
+                                    ),
+                                    modifier =
+                                        sharedWeightEntry(1f)
+                                )
+                                AppIconEntry(
+                                    IconMirroredKeyboardArrowRight,
+                                    tint =
+                                        appOnSurfaceVariantColorEntry()
+                                )
+                            }
+                        }
                         SpacerH6Entry()
                         AppSmallTextEntry(
                             DownloadTrafficStore.ESTIMATE_NOTICE,
@@ -449,12 +501,97 @@ internal fun MonthlyReportScreen(
                             val maxBytes = report.byApp
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
                             for (bucket in report.byApp.takeCachedEntry(5)) {
-                                ReportBarEntry(
-                                    bucket.label +
-                                        "（${bucket.count} 次）",
-                                    bucket.bytes,
-                                    maxBytes
-                                )
+                                // monthly-top-app-rows
+                                // (v10.361.0): same
+                                // top five, same order
+                                // and bar; the row now
+                                // opens that app's
+                                // detail. Gone from
+                                // the catalog: row
+                                // stays, says so, and
+                                // is not tappable.
+                                // External apps only
+                                // open detail too.
+                                val app = byName[bucket.label]
+                                AppColumnEntry(
+                                    modifier = SharedFillMaxWidth
+                                ) {
+                                    AppCenterRowEntry(
+                                        modifier =
+                                            SharedFillMaxWidth
+                                                .thenEntry(
+                                                    if (app != null) {
+                                                        Modifier
+                                                            .clickableEntry(
+                                                                role =
+                                                                    SharedRoleButton
+                                                            ) {
+                                                                hapticsTickEntry()
+                                                                onApp(app)
+                                                            }
+                                                    } else {
+                                                        Modifier
+                                                    }
+                                                )
+                                                .thenEntry(
+                                                    SharedPaddingV4
+                                                ),
+                                    ) {
+                                        if (app != null) {
+                                            AppIconEntry(
+                                                app, size = 40
+                                            )
+                                            SpacerW12Entry()
+                                        }
+                                        AppColumnEntry(
+                                            modifier =
+                                                sharedWeightEntry(1f)
+                                        ) {
+                                            AppTitleSemiBoldTextEntry(
+                                                bucket.label
+                                            )
+                                            AppBodyTextEntry(
+                                                monthlyTopAppSubtitleText(
+                                                    formatTrafficSizeEntry(
+                                                        bucket.bytes
+                                                    ),
+                                                    bucket.count,
+                                                    app != null
+                                                ),
+                                                color =
+                                                    appOnSurfaceVariantColorEntry()
+                                            )
+                                        }
+                                        if (app != null) {
+                                            AppIconEntry(
+                                                IconMirroredKeyboardArrowRight,
+                                                tint =
+                                                    appOnSurfaceVariantColorEntry()
+                                            )
+                                        }
+                                    }
+                                    SpacerH4Entry()
+                                    AppLinearProgressEntry(
+                                        progress = {
+                                            if (maxBytes <= 0L) {
+                                                0f
+                                            } else {
+                                                (bucket.bytes
+                                                    .toFloatEntry() /
+                                                    maxBytes
+                                                        .toFloatEntry())
+                                                    .coerceInEntry(
+                                                        0f, 1f
+                                                    )
+                                            }
+                                        },
+                                        modifier =
+                                            sharedThenClipEntry(
+                                                SharedFillMaxWidthHeight6,
+                                                appExtraSmallShapeEntry()
+                                            )
+                                    )
+                                }
                                 SpacerH10Entry()
                             }
                         }
