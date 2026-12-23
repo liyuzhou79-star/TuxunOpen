@@ -23,6 +23,9 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.inboxToggleButtonText
 import com.tuxunopen.android.data.inboxToggleFeedbackText
 import com.tuxunopen.android.data.inboxToggleFailedText
+import com.tuxunopen.android.data.inboxUpdateButtonText
+import com.tuxunopen.android.data.inboxUpdateFeedbackText
+import com.tuxunopen.android.data.inboxInstallFeedbackText
 import com.tuxunopen.android.data.batchFavoriteButtonText
 import com.tuxunopen.android.data.batchFavoriteFeedbackText
 import com.tuxunopen.android.data.batchUnfavoriteButtonText
@@ -2162,7 +2165,70 @@ internal fun NotificationCenterScreen(
                             // opening it; feedback on
                             // the page-top line. Text
                             // built in V20Data.
+                            // inbox-update-now
+                            // (v10.349.0): update
+                            // straight from the
+                            // notification row.
+                            var inboxUpdateCode = -1
+                            if (app != null &&
+                                entry.kind ==
+                                    InboxKind.UPDATE &&
+                                !app.isExternal &&
+                                app.id !in
+                                    state.ignoredUpdates
+                            ) {
+                                val inboxInstalled =
+                                    state.installedEntry(app)
+                                if (inboxInstalled != null &&
+                                    hasUpdateEntry(
+                                        app, inboxInstalled
+                                    )
+                                ) {
+                                    inboxUpdateCode =
+                                        when (state.downloads[app.id]) {
+                                            is DownloadState.ReadyToInstall -> 2
+                                            DownloadState.Queued -> 1
+                                            DownloadState.Verifying -> 1
+                                            is DownloadState.Downloading -> 1
+                                            else -> 0
+                                        }
+                                }
+                            }
                             SpacerH8Entry()
+                            AppFlowRowFillSpaced8 {
+                            if (inboxUpdateCode >= 0) {
+                                AppOutlinedButtonEntry(
+                                    onClick = {
+                                        if (app != null) {
+                                            state.markInboxReadEntry(entry)
+                                            if (inboxUpdateCode == 2) {
+                                                state.installEntry(app)
+                                                feedback =
+                                                    inboxInstallFeedbackText(app.name)
+                                            } else if (inboxUpdateCode == 0) {
+                                                state.downloadEntry(app)
+                                                feedback =
+                                                    inboxUpdateFeedbackText(
+                                                        app.name,
+                                                        app.versionName,
+                                                    )
+                                            }
+                                        }
+                                        hapticsTickEntry()
+                                    },
+                                    enabled = inboxUpdateCode != 1,
+                                    borderEnabled = inboxUpdateCode != 1,
+                                ) {
+                                    AppIconEntry(IconSystemUpdate)
+                                    SpacerW8Entry()
+                                    AppPlainTextEntry(
+                                        inboxUpdateButtonText(
+                                            inboxUpdateCode,
+                                            app?.versionName ?: "",
+                                        )
+                                    )
+                                }
+                            }
                             AppOutlinedButtonEntry(
                                 onClick = {
                                     feedback = if (
@@ -2192,6 +2258,7 @@ internal fun NotificationCenterScreen(
                                         entry.read
                                     )
                                 )
+                            }
                             }
                         }
                         AppIconButtonEntry(

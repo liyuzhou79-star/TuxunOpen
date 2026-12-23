@@ -2807,6 +2807,70 @@ internal fun ratingClearOneFailedText(): String {
 }
 
 /**
+ * inbox-update-now (v10.349.0):
+ * button and feedback words for
+ * updating straight from an update
+ * notification row. Code 0 = ready
+ * to queue, 1 = already on its way
+ * (button disabled, never queued
+ * twice), 2 = downloaded and ready
+ * to install. Built here, not in
+ * the click lambda (R8 outlined
+ * lambda string building into an
+ * unconditional cycle in
+ * v10.313.0).
+ */
+internal fun inboxUpdateButtonText(
+    code: Int,
+    version: String,
+): String {
+    val sb = StringBuilder()
+    if (code == 1) {
+        sb.appendEntry("正在更新中")
+    } else if (code == 2) {
+        sb.appendEntry("去安装新版")
+    } else if (version.isNotBlankEntry()) {
+        sb.appendEntry("直接更新到 ")
+        sb.appendEntry(version)
+    } else {
+        sb.appendEntry("直接更新")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun inboxUpdateFeedbackText(
+    name: String,
+    version: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已排队更新「")
+    sb.appendEntry(name)
+    sb.appendEntry("」")
+    if (version.isNotBlankEntry()) {
+        sb.appendEntry("到 ")
+        sb.appendEntry(version)
+    }
+    sb.appendEntry(
+        "，去「我的 → 下载队列」看进度。"
+    )
+    sb.appendEntry("这条通知已标已读。")
+    return sb.toStringEntry()
+}
+
+internal fun inboxInstallFeedbackText(
+    name: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(name)
+    sb.appendEntry(
+        "」的新版已经下好了，正在打开安装。"
+    )
+    sb.appendEntry("这条通知已标已读。")
+    return sb.toStringEntry()
+}
+
+/**
  * detail-download-history (v10.348.0):
  * plain-words line for the detail info
  * card saying when this app was last
