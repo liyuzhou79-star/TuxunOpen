@@ -3021,6 +3021,87 @@ internal fun authorAppRowStatusText(
 }
 
 /**
+ * installed-big-three (v10.367.0): title,
+ * summary, row, hint and pick-button words
+ * for the biggest-installed card. Bytes and
+ * total are the same apkBytes/total the
+ * installed rows and summary already show;
+ * percent is plain integer share. Built
+ * here, not in row or click lambdas.
+ */
+internal fun installedBigTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("占地方大户")
+    return sb.toStringEntry()
+}
+
+internal fun installedBigSummaryText(
+    count: Int,
+    bigBytes: Long,
+    totalBytes: Long,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("最大的 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个共 ")
+    sb.appendEntry(formatSizeEntry(bigBytes))
+    sb.appendEntry("，占全部已装的 ")
+    if (totalBytes > 0) {
+        sb.appendEntry(bigBytes * 100 / totalBytes)
+    } else {
+        sb.appendEntry(0)
+    }
+    sb.appendEntry("%。搜索和排序不影响这张卡。")
+    return sb.toStringEntry()
+}
+
+internal fun installedBigRowText(
+    bytes: Long,
+    totalBytes: Long,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(formatSizeEntry(bytes))
+    sb.appendEntry(" · 占 ")
+    if (totalBytes > 0) {
+        sb.appendEntry(bytes * 100 / totalBytes)
+    } else {
+        sb.appendEntry(0)
+    }
+    sb.appendEntry("%。")
+    return sb.toStringEntry()
+}
+
+internal fun installedBigHintText(
+    selecting: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (selecting) {
+        sb.appendEntry("正在多选，")
+        sb.appendEntry("点一行勾选或取消。")
+    } else {
+        sb.appendEntry("点一行看详情；")
+        sb.appendEntry("想腾地方就一键勾选这几个去卸载，")
+        sb.appendEntry("系统会逐个弹确认，")
+        sb.appendEntry("不是一次全删。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun installedBigPickButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    if (count == 3) {
+        sb.appendEntry("勾选这三个去卸载")
+    } else {
+        sb.appendEntry("勾选这 ")
+        sb.appendEntry(count)
+        sb.appendEntry(" 个去卸载")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * rating-clear-one (v10.321.0): per-row clear-one
  * button/dialog/feedback text for the ratings
  * list. Built here, not in row or click lambdas

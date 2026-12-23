@@ -51,6 +51,11 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.recordRowStatusText
 import com.tuxunopen.android.data.recordRowButtonText
 import com.tuxunopen.android.data.recordQueuedText
+import com.tuxunopen.android.data.installedBigTitleText
+import com.tuxunopen.android.data.installedBigSummaryText
+import com.tuxunopen.android.data.installedBigRowText
+import com.tuxunopen.android.data.installedBigHintText
+import com.tuxunopen.android.data.installedBigPickButtonText
 import com.tuxunopen.android.data.recordsDistributionTitleText
 import com.tuxunopen.android.data.recordsDistributionHintText
 import com.tuxunopen.android.data.recordsDistributionRowLabelText
@@ -266,6 +271,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.367.0 · 7105" to "已装清单多一张占地方大户卡，最大的三个共占多少一眼看清，一键勾选进批量卸载。",
     "v10.366.0 · 7105" to "订阅管理作者行能展开看他的全部 App，不用只看前三个名字猜，点一行进详情。",
     "v10.365.0 · 7105" to "下载记录多一张结果分布卡，下成了和没下成各几条一眼看清，点一行只看这一类。",
     "v10.364.0 · 7105" to "我的评分多一张星级分布卡，几星各有几个一眼看清，点一行只看这一星。",
@@ -5226,6 +5232,114 @@ private fun InstalledScreen(
                                         "不是一次全删。",
                                     color = appOnSurfaceVariantColorEntry()
                                 )
+                            }
+                        }
+                    }
+                }
+                // installed-big-three (v10.367.0):
+                // biggest three of the whole
+                // installed list (its head, size
+                // descending), combined share of
+                // the same total, one tap pre-ticks
+                // them into batch uninstall.
+                // Search/sort/updates-only do not
+                // change this card.
+                if (installed.sizeEntry() >= 2) {
+                    itemEntry(key = "installed-big-three", contentType = "installed-big-three") {
+                        val bigApps = installed.takeCachedEntry(3)
+                        var bigBytes = 0L
+                        for (bigApp in bigApps) {
+                            bigBytes += state.installedEntry(bigApp)?.apkBytes ?: 0L
+                        }
+                        GroupCard {
+                            AppColumnPadding18 {
+                                AppTitleBoldTextEntry(
+                                    installedBigTitleText()
+                                )
+                                SpacerH4Entry()
+                                AppBodyTextEntry(
+                                    installedBigSummaryText(
+                                        bigApps.sizeEntry(),
+                                        bigBytes,
+                                        total,
+                                    ),
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                                AppBodyTextEntry(
+                                    installedBigHintText(selecting),
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                                for (bigApp in bigApps) {
+                                    val bigInfo = state.installedEntry(bigApp)
+                                    SpacerH10Entry()
+                                    AppCenterRowEntry(
+                                        modifier = SharedFillMaxWidth
+                                            .clickableEntry(
+                                                role = SharedRoleButton
+                                            ) {
+                                                if (selecting) {
+                                                    selectedIds =
+                                                        if (bigApp.id in selectedIds) {
+                                                            selectedIds - bigApp.id
+                                                        } else {
+                                                            selectedIds + bigApp.id
+                                                        }
+                                                } else {
+                                                    onApp(bigApp)
+                                                }
+                                                hapticsTickEntry()
+                                            }
+                                            .thenEntry(SharedPaddingVertical6),
+                                    ) {
+                                        if (selecting) {
+                                            AppCheckboxEntry(
+                                                checked = bigApp.id in selectedIds,
+                                                onCheckedChange = { checked ->
+                                                    selectedIds = if (checked) {
+                                                        selectedIds + bigApp.id
+                                                    } else {
+                                                        selectedIds - bigApp.id
+                                                    }
+                                                    hapticsTickEntry()
+                                                }
+                                            )
+                                        }
+                                        AppIconEntry(bigApp, size = 44)
+                                        SpacerW12Entry()
+                                        AppColumnEntry(modifier = sharedWeightEntry(1f)) {
+                                            AppTitleSemiBoldTextEntry(bigApp.name)
+                                            AppBodyTextEntry(
+                                                installedBigRowText(
+                                                    bigInfo?.apkBytes ?: 0L,
+                                                    total,
+                                                ),
+                                                color = appOnSurfaceVariantColorEntry()
+                                            )
+                                        }
+                                    }
+                                }
+                                if (!selecting) {
+                                    SpacerH12Entry()
+                                    AppOutlinedButtonFullEntry(
+                                        onClick = {
+                                            val picked = linkedHashSetEntry<String>(bigApps.sizeEntry() * 2)
+                                            for (bigApp in bigApps) {
+                                                picked.addEntry(bigApp.id)
+                                            }
+                                            selectedIds = picked
+                                            selecting = true
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppIconEntry(IconDelete)
+                                        SpacerW6Entry()
+                                        AppPlainTextEntry(
+                                            installedBigPickButtonText(
+                                                bigApps.sizeEntry()
+                                            )
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
