@@ -2858,6 +2858,53 @@ internal fun batchFavoriteFeedbackText(
 }
 
 /**
+ * home-layout-reset-confirm (v10.330.0):
+ * confirm / feedback text for resetting
+ * the home section layout. Built here,
+ * not in button or dialog lambdas (R8
+ * outlined lambda string building into
+ * an unconditional cycle in v10.313.0).
+ * visible + hidden = section total
+ * (mutually exclusive buckets from the
+ * same layout the header counts).
+ */
+internal fun homeLayoutResetConfirmText(
+    visibleCount: Int,
+    totalCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("现在首页显示 ")
+    sb.appendEntry(visibleCount)
+    sb.appendEntry(" 个区块")
+    val hiddenCount = totalCount - visibleCount
+    if (hiddenCount > 0) {
+        sb.appendEntry("，藏着 ")
+        sb.appendEntry(hiddenCount)
+        sb.appendEntry(" 个")
+    } else {
+        sb.appendEntry("，没有藏着的区块")
+    }
+    sb.appendEntry("。确认后顺序和显隐都")
+    sb.appendEntry("变回默认，自己排的顺序会丢，")
+    sb.appendEntry("藏着的也会重新显示。")
+    sb.appendEntry("只想把藏着的显示回来、")
+    sb.appendEntry("顺序别动，就点「先留着」，")
+    sb.appendEntry("回去用「全部显示」。")
+    return sb.toStringEntry()
+}
+
+internal fun homeLayoutResetFeedbackText(
+    visibleCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已恢复默认顺序和显示，")
+    sb.appendEntry("首页现在显示 ")
+    sb.appendEntry(visibleCount)
+    sb.appendEntry(" 个区块。")
+    return sb.toStringEntry()
+}
+
+/**
  * batch-unfavorite (v10.329.0): button /
  * confirm / feedback text for batch
  * un-favorite in batch manage. Built

@@ -56,6 +56,8 @@ import com.tuxunopen.android.data.ratingClearOneDialogTitleText
 import com.tuxunopen.android.data.ratingClearOneDialogText
 import com.tuxunopen.android.data.ratingClearOneFeedbackText
 import com.tuxunopen.android.data.ratingClearOneFailedText
+import com.tuxunopen.android.data.homeLayoutResetConfirmText
+import com.tuxunopen.android.data.homeLayoutResetFeedbackText
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.takeLastEntry
@@ -1512,6 +1514,9 @@ internal fun CatalogChangesScreen(
 @Composable
 internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val layout = state.homeLayout
+    // home-layout-reset-confirm (v10.330.0)
+    var confirmResetLayout by rememberFalseStateEntry()
+    var resetFeedback by rememberNullState<String>()
     // Slim (v6.11.0): counted on every recomposition.
     val visibleCount = rememberEntry(layout) {
         // Perf (v10.33.0): re-entry cache keyed by
@@ -1576,9 +1581,23 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 )
                             }
                         }
+                        // home-layout-reset-confirm
+                        // (v10.330.0): reset asks
+                        // first with visible/hidden
+                        // counts; feedback shows
+                        // after the reset lands.
+                        if (resetFeedback != null) {
+                            SpacerH8Entry()
+                            AppBodySemiBoldTextEntry(
+                                resetFeedback ?: "",
+                                color = appOnPrimaryContainerColorEntry()
+                            )
+                        }
                         SpacerH10Entry()
                         AppOutlinedButtonEntry(
-                            onClick = { state.resetHomeLayoutEntry() },
+                            onClick = {
+                                confirmResetLayout = true
+                            },
                         ) { AppPlainTextEntry("恢复默认顺序和显示") }
                     }
                 }
@@ -1666,6 +1685,53 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
             }
             itemEntry(key = "footer", contentType = "footer") { SpacerH24Entry() }
         }
+    }
+
+    // home-layout-reset-confirm (v10.330.0):
+    // counts before wiping the arranged
+    // order; cancel changes nothing.
+    if (confirmResetLayout) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmResetLayout = false
+            },
+            title = {
+                AppPlainTextEntry("恢复默认顺序和显示？")
+            },
+            text = {
+                AppPlainTextEntry(
+                    homeLayoutResetConfirmText(
+                        visibleCount,
+                        layout.sizeEntry(),
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        state.resetHomeLayoutEntry()
+                        var shownAfterReset = 0
+                        for (entry in state.homeLayout) {
+                            if (entry.visible) {
+                                shownAfterReset++
+                            }
+                        }
+                        resetFeedback =
+                            homeLayoutResetFeedbackText(
+                                shownAfterReset
+                            )
+                        confirmResetLayout = false
+                    },
+                ) { AppPlainTextEntry("恢复默认") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmResetLayout = false
+                    },
+                ) { AppPlainTextEntry("先留着") }
+            }
+        )
     }
 }
 
