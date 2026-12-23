@@ -3047,7 +3047,9 @@ private fun NewlyScreen(
                     newlyPageActive > 0
                 ) {
                     itemEntry(key = "newly-download-page-missing", contentType = "newly-download-page-missing") {
-                        AppColumnEntry {
+                        AppColumnEntry(
+                            modifier = SharedFillMaxWidth
+                        ) {
                             AppBodyTextEntry(
                                 newlyDownloadSummaryText(
                                     newlyPageMissing
