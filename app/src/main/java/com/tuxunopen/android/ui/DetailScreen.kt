@@ -51,6 +51,7 @@ import com.tuxunopen.android.data.toDoubleEntry
 import com.tuxunopen.android.data.toStringEntry
 import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.launchEntry
+import com.tuxunopen.android.data.showEntry
 
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.detectTapGestures
