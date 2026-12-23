@@ -51,6 +51,11 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.recordRowStatusText
 import com.tuxunopen.android.data.recordRowButtonText
 import com.tuxunopen.android.data.recordQueuedText
+import com.tuxunopen.android.data.favDownloadSummaryText
+import com.tuxunopen.android.data.favDownloadButtonText
+import com.tuxunopen.android.data.favDownloadConfirmText
+import com.tuxunopen.android.data.favDownloadConfirmButtonText
+import com.tuxunopen.android.data.favDownloadQueuedText
 import com.tuxunopen.android.data.recordOfflineText
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.getValueEntry
@@ -221,6 +226,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.323.0 · 7069" to "收藏全部下载先确认个数与总大小，正在下的不重复排。",
     "v10.322.0 · 7069" to "批量管理勾选后能一次把还没收藏的全收藏。",
     "v10.321.0 · 7069" to "我的评分能只清评分留笔记，或只清笔记留评分。",
     "v10.320.0 · 7069" to "收藏的单个分组能直接复制清单，粘贴给朋友就能导入。",
@@ -6051,6 +6057,8 @@ private fun FavoritesScreen(
     var favSortMenuOpen by rememberFalseStateEntry()
     // favorites-only-missing (v10.306.0)
     var favOnlyMissing by rememberSaveableFalseStateEntry()
+    // favorites-download-confirm (v10.323.0)
+    var confirmFavDownload by rememberFalseStateEntry()
     val shownTags = if (tagsExpanded || allTags.sizeEntry() <= 12) {
         allTags
     } else {
@@ -6379,30 +6387,127 @@ private fun FavoritesScreen(
             }
             out
         }
+        // favorites-download-confirm (v10.323.0):
+        // downloadable = missing with no download
+        // record, Idle, or Failed (same test as
+        // search/category page batch); the rest of
+        // notInstalled is already queued,
+        // downloading, verifying, or ready, so
+        // downloadable + active = missing total.
+        val favDownloadable = rememberEntry(
+            notInstalled, state.downloads,
+        ) {
+            val out = arrayListEntry<CatalogApp>(
+                notInstalled.sizeEntry()
+            )
+            for (app in notInstalled) {
+                val dl = state.downloads[app.id]
+                if (dl == null ||
+                    dl == SharedDownloadIdle ||
+                    dl is DownloadState.Failed
+                ) {
+                    out.addEntry(app)
+                }
+            }
+            out
+        }
+        val favDownloadActiveCount =
+            notInstalled.sizeEntry() -
+                favDownloadable.sizeEntry()
+        val favDownloadableBytes =
+            rememberEntry(favDownloadable) {
+                var total = 0L
+                for (app in favDownloadable) {
+                    total += app.apkSize
+                }
+                total
+            }
+        if (confirmFavDownload) {
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    confirmFavDownload = false
+                },
+                title = {
+                    AppPlainTextEntry(
+                        "下载收藏里还没装的？"
+                    )
+                },
+                text = {
+                    AppPlainTextEntry(
+                        favDownloadConfirmText(
+                            favDownloadable.sizeEntry(),
+                            com.tuxunopen.android.data
+                                .formatSize(
+                                    favDownloadableBytes
+                                ),
+                            favDownloadActiveCount,
+                        )
+                    )
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            val targets = favDownloadable
+                            for (app in targets) {
+                                state.downloadEntry(app)
+                            }
+                            favFeedback =
+                                favDownloadQueuedText(
+                                    targets.sizeEntry(),
+                                    favDownloadActiveCount,
+                                )
+                            confirmFavDownload = false
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            favDownloadConfirmButtonText(
+                                favDownloadable.sizeEntry()
+                            )
+                        )
+                    }
+                },
+                dismissButton = {
+                    AppTextButtonEntry(
+                        onClick = {
+                            confirmFavDownload = false
+                        },
+                    ) { AppPlainTextEntry("先不") }
+                }
+            )
+        }
         if (notInstalled.isNotEmptyEntry()) {
             AppCenterRowEntry(
                 modifier = SharedFillMaxWidthPaddingH16V4,
             ) {
                 AppBodyTextEntry(
-                    when {
-                        selectedGroup != null ->
-                            "「${selectedGroup.name}」组里 " +
-                                "${notInstalled.sizeEntry()} 个还没装"
-                        groupFilter == "" ->
-                            "未分组里 ${notInstalled.sizeEntry()} 个还没装"
-                        else -> "${notInstalled.sizeEntry()} 个收藏还没装"
-                    },
+                    favDownloadSummaryText(
+                        if (selectedGroup != null) {
+                            1
+                        } else if (groupFilter == "") {
+                            2
+                        } else {
+                            0
+                        },
+                        selectedGroup?.name,
+                        notInstalled.sizeEntry(),
+                        favDownloadActiveCount,
+                    ),
                     modifier = sharedWeightEntry(1f)
                 )
                 AppButtonEntry(
-                    onClick = { notInstalled.forEachEntry { state.downloadEntry(it) } },
+                    onClick = {
+                        confirmFavDownload = true
+                        hapticsTickEntry()
+                    },
+                    enabled =
+                        favDownloadable.isNotEmptyEntry(),
                 ) {
                     AppPlainTextEntry(
-                        if (selectedGroup != null) {
-                            "下载本组"
-                        } else {
-                            "全部下载"
-                        }
+                        favDownloadButtonText(
+                            selectedGroup != null,
+                            favDownloadable.sizeEntry(),
+                        )
                     )
                 }
             }

@@ -2856,3 +2856,113 @@ internal fun batchFavoriteFeedbackText(
     sb.appendEntry("就能看到。")
     return sb.toStringEntry()
 }
+
+/**
+ * favorites-download-confirm (v10.323.0):
+ * summary/button/confirm/queued text for the
+ * favorites download-all-missing row. Built
+ * here, not in click lambdas (R8 outlined
+ * lambda string building into an unconditional
+ * cycle in v10.313.0). downloadable + active
+ * = missing total (mutually exclusive buckets
+ * from the same notInstalled list).
+ */
+internal fun favDownloadSummaryText(
+    scope: Int,
+    groupName: String?,
+    total: Int,
+    active: Int,
+): String {
+    val sb = StringBuilder()
+    if (scope == 1 && groupName != null) {
+        sb.appendEntry("「")
+        sb.appendEntry(groupName)
+        sb.appendEntry("」组里 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个还没装")
+    } else if (scope == 2) {
+        sb.appendEntry("未分组里 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个还没装")
+    } else {
+        sb.appendEntry(total)
+        sb.appendEntry(" 个收藏还没装")
+    }
+    if (active > 0) {
+        sb.appendEntry("（其中 ")
+        sb.appendEntry(active)
+        sb.appendEntry(" 个已在路上：")
+        sb.appendEntry("正在下载、排队、")
+        sb.appendEntry("校验或待安装）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun favDownloadButtonText(
+    isGroup: Boolean,
+    downloadable: Int,
+): String {
+    val sb = StringBuilder()
+    if (downloadable <= 0) {
+        sb.appendEntry("都在下载中")
+        return sb.toStringEntry()
+    }
+    if (isGroup) {
+        sb.appendEntry("下载本组还没装的（")
+    } else {
+        sb.appendEntry("下载还没装的（")
+    }
+    sb.appendEntry(downloadable)
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
+internal fun favDownloadConfirmText(
+    count: Int,
+    sizeText: String,
+    active: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("下载 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个，总大小约 ")
+    sb.appendEntry(sizeText)
+    sb.appendEntry("。已装的和官方外链的不动；")
+    if (active > 0) {
+        sb.appendEntry("另有 ")
+        sb.appendEntry(active)
+        sb.appendEntry(" 个已在路上，")
+        sb.appendEntry("不会重复排队；")
+    }
+    sb.appendEntry("下载走和逐个下载同一条路，")
+    sb.appendEntry("离线模式或流量计划拦下的")
+    sb.appendEntry("会在下载队列里写明原因。")
+    return sb.toStringEntry()
+}
+
+internal fun favDownloadConfirmButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("下载 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun favDownloadQueuedText(
+    count: Int,
+    active: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已排队下载 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个收藏，去")
+    sb.appendEntry("「我的 → 下载队列」看进度。")
+    if (active > 0) {
+        sb.appendEntry("另有 ")
+        sb.appendEntry(active)
+        sb.appendEntry(" 个已在路上，没重复排。")
+    }
+    return sb.toStringEntry()
+}
