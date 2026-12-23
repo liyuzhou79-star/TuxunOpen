@@ -100,6 +100,11 @@ import com.tuxunopen.android.data.offlineOrphanFeedbackText
 import com.tuxunopen.android.data.offlineInstallButtonText
 import com.tuxunopen.android.data.offlineInstallConfirmText
 import com.tuxunopen.android.data.offlineInstallFeedbackText
+import com.tuxunopen.android.data.offlineVerifyButtonText
+import com.tuxunopen.android.data.offlineVerifyBusyText
+import com.tuxunopen.android.data.offlineVerifyOkText
+import com.tuxunopen.android.data.offlineVerifyProblemText
+import com.tuxunopen.android.data.offlineVerifyErrorText
 import com.tuxunopen.android.data.tagRenameRowText
 import com.tuxunopen.android.data.tagRenameDialogText
 import com.tuxunopen.android.data.tagRenameFeedbackText
@@ -317,6 +322,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.391.0 · 7426" to "离线安装包能先验一验，包名和校验值对不对得上目录先看清。",
     "v10.390.0 · 7426" to "下载重试等待预览，每次等多久、合计最多等多久先看清。",
     "v10.389.0 · 7426" to "性能页一键档位加均衡档，并标清现在是哪一档。",
     "v10.388.0 · 7142" to "关于页侦错清空日志先确认多大，崩溃记录不动，清完有回音。",
@@ -2181,6 +2187,17 @@ private fun OfflineScreen(
     }
     var installDoneCount by rememberZeroIntStateEntry()
     var note by rememberNullState<String>()
+    // offline-verify-package (v10.391.0):
+    // manual re-check of a cached package
+    // against the catalog, same
+    // Downloader.verify as downloads.
+    var verifyingPath by rememberNullState<String>()
+    var verifyResults by rememberEntry {
+        mutableStateEntry<Map<String, String>>(
+            hashMapEntry()
+        )
+    }
+    val verifyScope = appCoroutineScopeEntry()
     @Suppress("UNUSED_EXPRESSION")
     tick
     // Slim (v5.1.0): the cache-dir scan used to re-run on
@@ -2851,6 +2868,82 @@ private fun OfflineScreen(
                                         AppPlainTextEntry("分享这个包")
                                     }
                                 }
+                                // offline-verify-package
+                                // (v10.391.0): only a
+                                // complete, in-catalog,
+                                // not-downloading package
+                                // has a catalog reference
+                                // to verify against.
+                                if (!pkg.partial &&
+                                    pkg.app != null &&
+                                    !isActive
+                                ) {
+                                    val verifyApp = pkg.app
+                                    val verifyPath =
+                                        pkg.file
+                                            .absolutePathEntry()
+                                    val verifyBusy =
+                                        verifyingPath ==
+                                            verifyPath
+                                    AppOutlinedButtonEntry(
+                                        onClick = {
+                                            verifyingPath =
+                                                verifyPath
+                                            verifyScope
+                                                .launchIoEntry {
+                                                    val result =
+                                                        try {
+                                                            val problem =
+                                                                com.tuxunopen.android.data.Downloader.verify(
+                                                                    context,
+                                                                    verifyApp,
+                                                                    pkg.file,
+                                                                )
+                                                            if (problem == null) {
+                                                                offlineVerifyOkText(
+                                                                    !verifyApp.digest.isNullOrBlankEntry()
+                                                                )
+                                                            } else {
+                                                                offlineVerifyProblemText(
+                                                                    problem
+                                                                )
+                                                            }
+                                                        } catch (_: Exception) {
+                                                            offlineVerifyErrorText()
+                                                        }
+                                                    val next =
+                                                        hashMapEntry(
+                                                            verifyResults
+                                                        )
+                                                    next[verifyPath] =
+                                                        result
+                                                    verifyResults =
+                                                        next
+                                                    verifyingPath =
+                                                        null
+                                                }
+                                            hapticsTickEntry()
+                                        },
+                                        enabled = verifyingPath == null,
+                                        borderEnabled = verifyingPath == null,
+                                    ) {
+                                        if (verifyBusy) {
+                                            AppLoading20Entry()
+                                            SpacerW6Entry()
+                                            AppPlainTextEntry(
+                                                offlineVerifyBusyText()
+                                            )
+                                        } else {
+                                            AppIconEntry(
+                                                IconVerifiedUser
+                                            )
+                                            SpacerW6Entry()
+                                            AppPlainTextEntry(
+                                                offlineVerifyButtonText()
+                                            )
+                                        }
+                                    }
+                                }
                                 AppOutlinedButtonEntry(
                                     onClick = {
                                         pkg.file.deleteEntry()
@@ -2868,6 +2961,20 @@ private fun OfflineScreen(
                                     SpacerW6Entry()
                                     AppPlainTextEntry("删除")
                                 }
+                            }
+                            // offline-verify-package
+                            // (v10.391.0) result line
+                            val verifyResult =
+                                verifyResults[
+                                    pkg.file
+                                        .absolutePathEntry()
+                                ]
+                            if (verifyResult != null) {
+                                SpacerH10Entry()
+                                AppBodyTextEntry(
+                                    verifyResult,
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
                             }
                         }
                     }

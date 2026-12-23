@@ -7314,3 +7314,48 @@ internal fun retryWaitOffText(): String {
     sb.appendEntry("等你手动点重试接着下。")
     return sb.toStringEntry()
 }
+
+// offline-verify-package (v10.391.0)
+internal fun offlineVerifyButtonText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("验一验这个包")
+    return sb.toStringEntry()
+}
+internal fun offlineVerifyBusyText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("正在验…")
+    return sb.toStringEntry()
+}
+internal fun offlineVerifyOkText(
+    hasDigest: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (hasDigest) {
+        sb.appendEntry("验过了：包名和目录对得上，")
+        sb.appendEntry("校验值也和目录给的一样，")
+        sb.appendEntry("这个包没被换过。")
+    } else {
+        sb.appendEntry("验过了：包名和目录对得上。")
+        sb.appendEntry("目录没给这个包校验值，")
+        sb.appendEntry("所以只核了包名，")
+        sb.appendEntry("没法再核文件有没有被换过。")
+    }
+    return sb.toStringEntry()
+}
+internal fun offlineVerifyProblemText(
+    problem: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("验出问题，先别装这个包：")
+    sb.appendEntry(problem)
+    sb.appendEntry("删掉重新下载一份更稳妥。")
+    return sb.toStringEntry()
+}
+internal fun offlineVerifyErrorText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("没验成：文件可能刚被清掉，")
+    sb.appendEntry("或者读不出来。")
+    sb.appendEntry("这不代表包有问题，")
+    sb.appendEntry("稍后再点一次验。")
+    return sb.toStringEntry()
+}

@@ -1887,7 +1887,7 @@ object Downloader {
 
     /** Returns a plain-language problem, or null when the APK checks out. */
     fun verify(context: Context, app: CatalogApp, file: File): String? {
-        if (file.lengthEntry() == 0L) return "下载下来的文件是空的，已拦下。"
+        if (file.lengthEntry() == 0L) return "这个文件是空的，先别装。"
         val pm = context.packageManager
         val flags = if (SharedSdkInt >= SharedVersionCodeP) {
             PackageManager.GET_SIGNING_CERTIFICATES
@@ -1896,10 +1896,10 @@ object Downloader {
             PackageManager.GET_SIGNATURES
         }
         val archive = pm.getPackageArchiveInfo(file.absolutePathEntry(), flags)
-            ?: return "这个文件不是能安装的 APK，已拦下不装。"
+            ?: return "这个文件不是能安装的 APK，先别装。"
         if (archive.packageName != app.packageName) {
             return "包名对不上：目录里是 ${app.packageName}，下载下来的是 " +
-                "${archive.packageName}。已拦下不装，可能是来源换了包。"
+                "${archive.packageName}。先别装，可能是来源换了包。"
         }
         // Digest fail-safe (v8.8.0): every spelling of
         // a sha256 digest is checked (sha256:/sha-256:/
@@ -1932,14 +1932,14 @@ object Downloader {
             }
             if (!hexOk) {
                 return "目录给的校验值格式看不懂，没法确认" +
-                    "这个包没被换过。已拦下不装。"
+                    "这个包没被换过。先别装。"
             }
             val actual = sha256(file)
             if (!actual.equalsIgnoreCaseEntry(
                     hex, ignoreCase = true
                 )
             ) {
-                return "文件校验值对不上，下载可能损坏或被换过。已拦下不装，点重试重新下。"
+                return "文件校验值对不上，包可能损坏或被换过。先别装，删掉重新下载一份。"
             }
         }
         // If this app is already installed, the new APK must carry the
@@ -1964,7 +1964,7 @@ object Downloader {
             archiveCode < installed.versionCode
         ) {
             return "这个包比你手机里已装的版本还旧，" +
-                "系统不让降级覆盖安装。已拦下；" +
+                "系统不让降级覆盖安装。" +
                 "真要装旧版得先卸载现在的版本" +
                 "（数据会清掉）。"
         }
