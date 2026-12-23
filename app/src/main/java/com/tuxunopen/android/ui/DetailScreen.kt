@@ -2106,6 +2106,10 @@ private fun ScreenshotGallery(
         zoomOffset = SharedOffsetZero
     }
     val galleryScope = appCoroutineScopeEntry()
+    // screenshot-save-gallery (v10.356.0)
+    var savingScreenshot by rememberEntry {
+        mutableStateEntry(false)
+    }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -2251,6 +2255,53 @@ private fun ScreenshotGallery(
                     AppDescribedIconEntry(
                         IconContentCopy,
                         contentDescription = "复制截图链接",
+                        tint = appPrimaryColorEntry()
+                    )
+                }
+                // screenshot-save-gallery
+                // (v10.356.0): save the shot
+                // on this page to the gallery;
+                // paging retargets it like
+                // share/copy. Disabled while
+                // a save is running.
+                AppIconButtonEntry(
+                    onClick = {
+                        hapticsTickEntry()
+                        val shot = screenshots
+                            .getOrNullEntry(pagerState.currentPage)
+                        if (shot == null ||
+                            shot.isBlankEntry()
+                        ) {
+                            toastMakeTextEntry(
+                                galleryContext,
+                                "这张截图没有链接，没法保存。",
+                                SharedToastLengthShort,
+                            ).showEntry()
+                        } else if (!savingScreenshot) {
+                            savingScreenshot = true
+                            val page = pagerState.currentPage
+                            galleryScope.launchEntry {
+                                val msg =
+                                    saveScreenshotToGallery(
+                                        galleryContext,
+                                        shot,
+                                        appName,
+                                        page + 1,
+                                    )
+                                savingScreenshot = false
+                                toastMakeTextEntry(
+                                    galleryContext,
+                                    msg,
+                                    SharedToastLengthShort,
+                                ).showEntry()
+                            }
+                        }
+                    },
+                    enabled = !savingScreenshot,
+                ) {
+                    AppDescribedIconEntry(
+                        IconSave,
+                        contentDescription = "保存这张截图到相册",
                         tint = appPrimaryColorEntry()
                     )
                 }

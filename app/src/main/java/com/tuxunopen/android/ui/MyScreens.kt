@@ -254,6 +254,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.356.0 · 7105" to "截图全屏页能把正在看的这张原图存到相册，存的是原图不是缩略图，没存上会写清原因。",
     "v10.355.0 · 7105" to "首页最近看过还没收藏的 App 能一次全收藏，先确认个数，已收藏的不动、不塞分组不打标签。",
     "v10.354.0 · 7103" to "离线安装包还没装的完整包能逐个装，系统逐个弹确认，取消一个就停、剩下的不动。",
     "v10.353.0 · 7103" to "详情页同一作者还没装的 App 能一次全下载，先确认个数与总大小，已装、外链和正在下的不动。",

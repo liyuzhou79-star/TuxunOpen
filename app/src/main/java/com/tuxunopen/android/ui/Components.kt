@@ -7,11 +7,13 @@
 package com.tuxunopen.android.ui
 
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
+import android.provider.MediaStore
 import android.util.LruCache
 import android.widget.Toast
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -53,6 +55,7 @@ import com.tuxunopen.android.data.hexStringEntry
 import com.tuxunopen.android.data.hasUpdateEntry
 import com.tuxunopen.android.data.formatAgeEntry
 import com.tuxunopen.android.data.isSafeHttpsAuthorityEntry
+import com.tuxunopen.android.data.screenshotSaveFileName
 import com.tuxunopen.android.data.publishedAgeDaysEntry
 
 import com.tuxunopen.android.data.formatStarsEntry
@@ -643,6 +646,157 @@ internal suspend fun loadImageCached(
                 imageLoadMutexes.removeEntry(cacheKey, gate)
             }
         }
+    }
+}
+
+/**
+ * screenshot-save-gallery (v10.356.0):
+ * save one catalog screenshot to the
+ * system gallery as the original file,
+ * not the 512px display bitmap. Same
+ * guards as loadImageCached: https
+ * only, safe authority, at most 3
+ * hand-followed redirects each through
+ * the same guard, offline mode blocks
+ * the fetch. Image types the gallery
+ * understands only, 20MB cap, written
+ * IS_PENDING then published; any
+ * failure deletes the half row and
+ * returns plain words saying it did
+ * not save. Returns the user message.
+ */
+internal suspend fun saveScreenshotToGallery(
+    context: Context,
+    url: String,
+    appName: String,
+    index: Int,
+): String = withIoEntry {
+    if (SettingsStore.offlineModeEnabled(context)) {
+        return@withIoEntry "离线模式开着，这张截图没存上。关掉离线模式再试，或先复制链接。"
+    }
+    if (!url.startsWithEntry("https://", true) ||
+        !isSafeHttpsAuthorityEntry(url)
+    ) {
+        return@withIoEntry "这张截图的链接不安全，没存上。可以复制链接自己打开看看。"
+    }
+    try {
+        var parsed = urlEntry(url)
+        var hops = 0
+        var code = -1
+        var conn: HttpURLConnection
+        while (true) {
+            conn = (parsed.openConnectionEntry()
+                as HttpURLConnection).applyEntry {
+                connectTimeout = 10_000
+                readTimeout = 20_000
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", USER_AGENT)
+            }
+            code = conn.responseCodeEntry()
+            if (code !in 300..399) break
+            val location = conn
+                .getHeaderFieldEntry("Location")
+                ?.trimEntry()
+            conn.disconnectEntry()
+            if (location.isNullOrEmpty() || ++hops > 3) {
+                return@withIoEntry "这张截图的链接跳转太多次，没存上。可以复制链接自己打开看看。"
+            }
+            parsed = urlEntry(parsed, location)
+            if (!isSafeHttpsAuthorityEntry(
+                    parsed.toStringEntry()
+                )
+            ) {
+                return@withIoEntry "这张截图的链接跳到了不安全的地方，没存上。可以复制链接自己打开看看。"
+            }
+        }
+        try {
+            if (code !in 200..299) {
+                return@withIoEntry "这张截图没拉下来（服务器回了 " +
+                    code + "），没存上。过会儿再试，或先复制链接。"
+            }
+            val rawType = conn.contentType ?: ""
+            var ext = ""
+            var saveMime = ""
+            when {
+                rawType.startsWithEntry("image/png", true) -> {
+                    ext = "png"; saveMime = "image/png"
+                }
+                rawType.startsWithEntry("image/jpeg", true) -> {
+                    ext = "jpg"; saveMime = "image/jpeg"
+                }
+                rawType.startsWithEntry("image/webp", true) -> {
+                    ext = "webp"; saveMime = "image/webp"
+                }
+                rawType.startsWithEntry("image/gif", true) -> {
+                    ext = "gif"; saveMime = "image/gif"
+                }
+                else -> return@withIoEntry "这张截图的格式相册不认，没存上。可以复制链接自己打开看看。"
+            }
+            val bytes = conn.inputStreamEntry().use { input ->
+                val out = ByteArrayOutputStream()
+                val buf = com.tuxunopen.android.data
+                    .ioBuffer()
+                var total = 0
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    total += n
+                    if (total > 20 * 1024 * 1024) {
+                        return@withIoEntry "这张截图太大了（超过 20MB），没存上。可以复制链接自己打开看看。"
+                    }
+                    out.write(buf, 0, n)
+                }
+                out.toByteArray()
+            }
+            if (bytes.isEmpty()) {
+                return@withIoEntry "这张截图拉下来是空的，没存上。过会儿再试，或先复制链接。"
+            }
+            val resolver = context.contentResolver
+            val collection = MediaStore.Images.Media
+                .getContentUri(
+                    MediaStore.VOLUME_EXTERNAL_PRIMARY
+                )
+            val values = ContentValues().applyEntry {
+                put(
+                    MediaStore.Images.Media.DISPLAY_NAME,
+                    screenshotSaveFileName(appName, index, ext)
+                )
+                put(MediaStore.Images.Media.MIME_TYPE, saveMime)
+                put(
+                    MediaStore.Images.Media.RELATIVE_PATH,
+                    "Pictures/TuxunOpen"
+                )
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(collection, values)
+                ?: return@withIoEntry "相册没收下这张截图，没存上。过会儿再试。"
+            var written = false
+            try {
+                val stream = resolver.openOutputStream(uri)
+                if (stream != null) {
+                    stream.use { out -> out.write(bytes) }
+                    written = true
+                }
+            } catch (_: Exception) {
+                written = false
+            }
+            if (!written) {
+                try {
+                    resolver.delete(uri, null, null)
+                } catch (_: Exception) {
+                }
+                return@withIoEntry "写进相册时出了问题，没存上。过会儿再试。"
+            }
+            val done = ContentValues().applyEntry {
+                put(MediaStore.Images.Media.IS_PENDING, 0)
+            }
+            resolver.update(uri, done, null, null)
+            "已存到相册 Pictures/TuxunOpen，去相册看。"
+        } finally {
+            conn.disconnectEntry()
+        }
+    } catch (_: Exception) {
+        "这张截图没存上，可能是网络不通。过会儿再试，或先复制链接。"
     }
 }
 

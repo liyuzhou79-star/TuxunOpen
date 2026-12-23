@@ -2911,6 +2911,46 @@ internal fun recentFavoriteFeedbackText(
 }
 
 /**
+ * screenshot-save-gallery
+ * (v10.356.0): gallery file name
+ * for a saved screenshot. Built
+ * here, not in a click lambda.
+ * Path-hostile characters are
+ * dropped, the app name part is
+ * capped, empty falls back.
+ */
+internal fun screenshotSaveFileName(
+    appName: String,
+    index: Int,
+    ext: String,
+): String {
+    val sb = StringBuilder()
+    var kept = 0
+    for (ch in appName) {
+        if (kept >= 40) break
+        if (ch == '/' || ch == '\\' ||
+            ch == ':' || ch == '*' ||
+            ch == '?' || ch == '"' ||
+            ch == '<' || ch == '>' ||
+            ch == '|' || ch < ' '
+        ) {
+            continue
+        }
+        sb.appendEntry(ch)
+        kept++
+    }
+    var base = sb.toStringEntry().trimEntry()
+    if (base.isEmpty()) base = "App"
+    val out = StringBuilder()
+    out.appendEntry(base)
+    out.appendEntry("-截图")
+    out.appendEntry(index)
+    out.appendEntry(".")
+    out.appendEntry(ext)
+    return out.toStringEntry()
+}
+
+/**
  * same-author-download-missing
  * (v10.353.0): button, confirm and
  * feedback words for downloading the
