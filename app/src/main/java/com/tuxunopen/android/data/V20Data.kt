@@ -7415,3 +7415,69 @@ internal fun detailUpdateSizeHelpText(): String {
     sb.appendEntry("这一行就不出现。")
     return sb.toStringEntry()
 }
+
+// backup-file (v10.393.0)
+internal fun backupFileNameText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("TuxunOpen-")
+    sb.appendEntry("设置备份.json")
+    return sb.toStringEntry()
+}
+
+internal fun backupFileSaveButtonText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("存成文件")
+    return sb.toStringEntry()
+}
+
+internal fun backupFilePickButtonText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("从文件选备份")
+    return sb.toStringEntry()
+}
+
+internal fun backupFileSavedText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("备份已存成文件，")
+    sb.appendEntry("换机时在导入里")
+    sb.appendEntry("从文件选它就能恢复。")
+    return sb.toStringEntry()
+}
+
+internal fun backupFileNoPlaceText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("没选保存位置，")
+    sb.appendEntry("备份文件没存。")
+    return sb.toStringEntry()
+}
+
+internal fun backupFileSaveFailedText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("存文件失败，")
+    sb.appendEntry("换个位置再试，")
+    sb.appendEntry("或先复制备份文本。")
+    return sb.toStringEntry()
+}
+
+internal fun backupFileTooLongText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这个文件太长了，")
+    sb.appendEntry("不像导出的备份文件，")
+    sb.appendEntry("先确认选对了。")
+    return sb.toStringEntry()
+}
+
+internal fun backupFileEmptyText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这个文件里没有文字，")
+    sb.appendEntry("选之前导出的备份文件。")
+    return sb.toStringEntry()
+}
+
+internal fun backupFileReadFailedText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这个文件没读成，")
+    sb.appendEntry("换个文件再试，")
+    sb.appendEntry("或把备份文本粘贴进来。")
+    return sb.toStringEntry()
+}

@@ -6,6 +6,7 @@
 package com.tuxunopen.android.ui
 
 import android.content.Context
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -142,6 +143,16 @@ import com.tuxunopen.android.data.favUpdateConfirmButtonText
 import com.tuxunopen.android.data.favUpdateQueuedText
 import com.tuxunopen.android.data.backupImportPreviewText
 import com.tuxunopen.android.data.backupImportPreviewInvalidText
+import com.tuxunopen.android.data.arrayOfDirect
+import com.tuxunopen.android.data.backupFileNameText
+import com.tuxunopen.android.data.backupFileSaveButtonText
+import com.tuxunopen.android.data.backupFilePickButtonText
+import com.tuxunopen.android.data.backupFileSavedText
+import com.tuxunopen.android.data.backupFileNoPlaceText
+import com.tuxunopen.android.data.backupFileSaveFailedText
+import com.tuxunopen.android.data.backupFileTooLongText
+import com.tuxunopen.android.data.backupFileEmptyText
+import com.tuxunopen.android.data.backupFileReadFailedText
 import com.tuxunopen.android.data.newlyFavoriteButtonText
 import com.tuxunopen.android.data.newlyFavoriteConfirmText
 import com.tuxunopen.android.data.newlyFavoriteFeedbackText
@@ -322,6 +333,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.393.0 · 7426" to "设置备份能存成文件、也能从文件选回来恢复。",
     "v10.392.0 · 7426" to "详情页更新前能看新版包比已装的大多少、小多少。",
     "v10.391.0 · 7426" to "离线安装包能先验一验，包名和校验值对不对得上目录先看清。",
     "v10.390.0 · 7426" to "下载重试等待预览，每次等多久、合计最多等多久先看清。",
@@ -11382,6 +11394,66 @@ private fun SettingsBackupCard(state: StoreState) {
             settingsBackupPreviewCounts(importText)
         }
     }
+    // backup-file (v10.393.0): save the
+    // same backup text as a file, or pick
+    // a backup file back. Picking only
+    // fills the import box so the existing
+    // preview shows first; it never
+    // imports by itself.
+    var pendingBackupSave by
+        rememberEmptyStringStateEntry()
+    val backupSaveLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("*/*"),
+        ) { uri ->
+            if (uri == null) {
+                feedback = backupFileNoPlaceText()
+                return@rememberLauncherForActivityResult
+            }
+            val ok = try {
+                context.contentResolver
+                    .openOutputStream(uri)
+                    ?.use { out ->
+                        java.io.OutputStreamWriter(
+                            out, SharedUtf8,
+                        ).use { writer ->
+                            writer.writeEntry(
+                                pendingBackupSave
+                            )
+                        }
+                    } != null
+            } catch (_: Exception) {
+                false
+            }
+            feedback = if (ok) {
+                backupFileSavedText()
+            } else {
+                backupFileSaveFailedText()
+            }
+        }
+    val backupPickLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument(),
+        ) { uri ->
+            if (uri != null) {
+                val sb = StringBuilder()
+                when (readBackupFileText(
+                    context, uri, sb,
+                )) {
+                    0 -> {
+                        importText =
+                            sb.toStringEntry()
+                        importError = null
+                    }
+                    1 -> importError =
+                        backupFileEmptyText()
+                    2 -> importError =
+                        backupFileTooLongText()
+                    else -> importError =
+                        backupFileReadFailedText()
+                }
+            }
+        }
     GroupCard {
         AppColumnPadding18 {
             AppTitleBoldTextEntry(
@@ -11430,6 +11502,22 @@ private fun SettingsBackupCard(state: StoreState) {
                         hapticsTickEntry()
                     },
                 ) { AppPlainTextEntry("复制备份") }
+                AppOutlinedButtonEntry(
+                    onClick = {
+                        pendingBackupSave =
+                            settingsBackupTextEntry(
+                                state, context,
+                            )
+                        backupSaveLauncher.launch(
+                            backupFileNameText()
+                        )
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppPlainTextEntry(
+                        backupFileSaveButtonText()
+                    )
+                }
                 AppOutlinedButtonEntry(
                     onClick = {
                         importError = null
@@ -11517,6 +11605,15 @@ private fun SettingsBackupCard(state: StoreState) {
                             importError = null
                         }
                     }) { AppPlainTextEntry("从剪贴板粘贴") }
+                    AppTextButtonEntry( onClick = {
+                        backupPickLauncher.launch(
+                            arrayOfDirect("*/*")
+                        )
+                    }) {
+                        AppPlainTextEntry(
+                            backupFilePickButtonText()
+                        )
+                    }
                     AppFadeVisibilityEntry(importError != null) {
                         AppBodyTextEntry(
                             text = importError ?: "",
@@ -11549,6 +11646,51 @@ private fun SettingsBackupCard(state: StoreState) {
                 }
             }
         )
+    }
+}
+
+// backup-file (v10.393.0): bounded read
+// of a picked backup file, same one-
+// million-char ceiling as pasting.
+// 0 = read into out, 1 = empty,
+// 2 = too long, 3 = could not read.
+// Nothing is imported here.
+private fun readBackupFileText(
+    context: Context,
+    uri: Uri,
+    out: StringBuilder,
+): Int {
+    return try {
+        val input = context.contentResolver
+            .openInputStream(uri)
+            ?: return 3
+        input.use { stream ->
+            val reader = stream.bufferedReader(
+                SharedUtf8
+            )
+            val buf = CharArray(8192)
+            var total = 0
+            while (true) {
+                val n = reader.read(buf)
+                if (n < 0) break
+                total += n
+                if (total > 1_000_000) {
+                    return 2
+                }
+                out.appendEntry(
+                    String(buf, 0, n)
+                )
+            }
+        }
+        if (out.toStringEntry()
+                .isBlankEntry()
+        ) {
+            1
+        } else {
+            0
+        }
+    } catch (_: Exception) {
+        3
     }
 }
 
