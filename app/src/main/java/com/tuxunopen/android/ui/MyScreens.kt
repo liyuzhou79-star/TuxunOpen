@@ -341,6 +341,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.401.0 · 7426" to "更新策略等着更新的合计写清算了几个、几个没标大小，不再装全。",
     "v10.400.0 · 7426" to "详情页版本历史多一行更新节奏，平均隔多久、最长隔多久一眼看清。",
     "v10.399.0 · 7426" to "目录健康度补上缺校验值和缺体积信息的名单，点一行进详情。",
     "v10.398.0 · 7426" to "目录分布最大包和最小包摆成能点的行，点一行直接进详情。",

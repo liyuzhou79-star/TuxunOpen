@@ -23,6 +23,7 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.favGroupCopyFeedbackText
 import com.tuxunopen.android.data.vizExtremeTitleText
 import com.tuxunopen.android.data.vizExtremeTrailingText
+import com.tuxunopen.android.data.pendingSizeBreakdownText
 import com.tuxunopen.android.data.favGroupCopyFailedText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
@@ -1051,6 +1052,23 @@ internal fun UpdatePolicyScreen(
                                 "，安装包合计约 ${formatSizeEntry(pendingBytes)}。"
                             }
                     )
+                    // policy-pending-size-breakdown
+                    // (v10.401.0): the total above
+                    // counts unknown sizes as zero;
+                    // this line says how many of the
+                    // same pending list carry a size.
+                    // Null (nothing pending) shows
+                    // nothing, card unchanged.
+                    val pendingSizeText =
+                        pendingSizeBreakdownText(pending)
+                    if (pendingSizeText != null) {
+                        SpacerH6Entry()
+                        AppBodyTextEntry(
+                            pendingSizeText,
+                            color =
+                                appOnSurfaceVariantColorEntry()
+                        )
+                    }
                     SpacerH10Entry()
                     AppRowSpaced10 {
                         AppButtonEntry(

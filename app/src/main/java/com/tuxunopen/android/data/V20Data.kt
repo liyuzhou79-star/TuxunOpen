@@ -7748,3 +7748,56 @@ internal fun historyCadenceText(
     sb.appendEntry(" 天。")
     return sb.toStringEntry()
 }
+
+// policy-pending-size-breakdown (v10.401.0): one
+// honest line under the update-policy pending total.
+// The total sums catalog apkSize with unknown sizes
+// counting as zero, so this line says how many of
+// the same pending list actually carry a size and
+// how many do not; known + unknown = pending total,
+// mutually exclusive. No pending updates returns
+// null and the row simply does not show.
+internal fun pendingSizeBreakdownText(
+    pending: List<CatalogApp>,
+): String? {
+    if (pending.isEmptyEntry()) {
+        return null
+    }
+    var known = 0
+    for (app in pending) {
+        if (app.apkSize > 0L) {
+            known++
+        }
+    }
+    val total = pending.sizeEntry()
+    val unknown = total - known
+    val sb = StringBuilder()
+    if (unknown == 0) {
+        sb.appendEntry("这 ")
+        sb.appendEntry(total)
+        sb.appendEntry(
+            " 个目录里都标了大小，合计就是全部安装包加起来的。"
+        )
+    } else if (known == 0) {
+        sb.appendEntry("这 ")
+        sb.appendEntry(total)
+        sb.appendEntry(
+            " 个目录里都没标大小，上面的合计算不出来，" +
+                "下之前看不到要多少流量。"
+        )
+    } else {
+        sb.appendEntry("其中 ")
+        sb.appendEntry(known)
+        sb.appendEntry(
+            " 个目录里标了大小，合计只算了这 "
+        )
+        sb.appendEntry(known)
+        sb.appendEntry(" 个；还有 ")
+        sb.appendEntry(unknown)
+        sb.appendEntry(
+            " 个没标大小，下之前看不到要多少流量，" +
+                "实际合计会比上面大。"
+        )
+    }
+    return sb.toStringEntry()
+}
