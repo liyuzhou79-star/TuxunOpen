@@ -516,6 +516,35 @@ internal class StoreState(private val context: Context, private val scope: Corou
             removedAuthors
     }
 
+    /**
+     * batch-ignore (v10.345.0): make the
+     * picked apps skip this update in one
+     * go. Merge-only: already-ignored apps
+     * stay ignored and are never toggled
+     * back or double counted; unpicked
+     * pending updates are untouched.
+     * Callers pass only in-store apps with
+     * an update waiting. Returns the real
+     * newly-ignored count.
+     */
+    internal fun ignoreApps(
+        apps: List<CatalogApp>,
+    ): Int {
+        val freshIds = linkedHashSetEntry<String>(
+            apps.sizeEntry() * 2 + 2
+        )
+        for (app in apps) {
+            if (app.id !in ignoredUpdates) {
+                freshIds.addEntry(app.id)
+            }
+        }
+        if (freshIds.isEmptyEntry()) return 0
+        val before = ignoredUpdates.sizeEntry()
+        setIgnored(ignoredUpdates + freshIds)
+        hapticsTickEntry()
+        return ignoredUpdates.sizeEntry() - before
+    }
+
     /** Category/author subscriptions (v1.9.0, data store):
      *  "tell me when a new app lands in this category / from
      *  this author". Alerts are detected after each catalog

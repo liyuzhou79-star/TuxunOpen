@@ -2807,6 +2807,88 @@ internal fun ratingClearOneFailedText(): String {
 }
 
 /**
+ * batch-ignore (v10.345.0): button /
+ * dialog / feedback text for making
+ * only the picked apps skip this
+ * update in batch manage. Built here,
+ * not in the button or click lambda
+ * (R8 outlined lambda string building
+ * into an unconditional cycle in
+ * v10.313.0). Buckets from the same
+ * selected lists the summary counts:
+ * target (in-store update, not yet
+ * ignored) + already ignored + no
+ * in-store update = picked total.
+ */
+internal fun batchIgnoreButtonText(
+    selectedCount: Int,
+    targetCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("勾选的先不更新（")
+    if (selectedCount <= 0) {
+        sb.appendEntry("先勾选）")
+    } else if (targetCount <= 0) {
+        sb.appendEntry("没有可忽略的）")
+    } else {
+        sb.appendEntry(targetCount)
+        sb.appendEntry(" 个有新版）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun batchIgnoreDialogText(
+    targetCount: Int,
+    alreadyCount: Int,
+    noUpdateCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("勾选里有 ")
+    sb.appendEntry(targetCount)
+    sb.appendEntry(" 个有店内新版，确认后")
+    sb.appendEntry("这几个先不更新，更新页")
+    sb.appendEntry("不再催它们")
+    if (alreadyCount > 0) {
+        sb.appendEntry("；本来就忽略了的 ")
+        sb.appendEntry(alreadyCount)
+        sb.appendEntry(" 个不动")
+    }
+    if (noUpdateCount > 0) {
+        sb.appendEntry("；没有店内新版的 ")
+        sb.appendEntry(noUpdateCount)
+        sb.appendEntry(" 个也不动")
+    }
+    sb.appendEntry("。没勾选的待更新一个")
+    sb.appendEntry("不碰。想恢复，去更新页")
+    sb.appendEntry("「已忽略」里恢复，或者")
+    sb.appendEntry("全部恢复提醒。")
+    return sb.toStringEntry()
+}
+
+internal fun batchIgnoreFeedbackText(
+    added: Int,
+    alreadyCount: Int,
+): String {
+    val sb = StringBuilder()
+    if (added <= 0) {
+        sb.appendEntry("勾选的没有可忽略的")
+        sb.appendEntry("新版，没有改动。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已让 ")
+    sb.appendEntry(added)
+    sb.appendEntry(" 个 App 先不更新，")
+    sb.appendEntry("更新页不再催它们")
+    if (alreadyCount > 0) {
+        sb.appendEntry("；本来就忽略了的 ")
+        sb.appendEntry(alreadyCount)
+        sb.appendEntry(" 个没动")
+    }
+    sb.appendEntry("。勾选还留着。")
+    return sb.toStringEntry()
+}
+
+/**
  * batch-subscribe (v10.340.0): button /
  * feedback text for turning update
  * reminders on for every picked app in

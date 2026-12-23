@@ -40,6 +40,9 @@ import com.tuxunopen.android.data.batchTagRowText
 import com.tuxunopen.android.data.batchTagFeedbackText
 import com.tuxunopen.android.data.batchSubscribeButtonText
 import com.tuxunopen.android.data.batchSubscribeFeedbackText
+import com.tuxunopen.android.data.batchIgnoreButtonText
+import com.tuxunopen.android.data.batchIgnoreDialogText
+import com.tuxunopen.android.data.batchIgnoreFeedbackText
 import com.tuxunopen.android.data.linkedHashMapEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.formatSizeEntry
@@ -148,6 +151,8 @@ internal fun BatchManageScreen(
     var showUninstallConfirm by rememberFalseStateEntry()
     // batch-unfavorite (v10.329.0)
     var showUnfavoriteConfirm by rememberFalseStateEntry()
+    // batch-ignore (v10.345.0)
+    var showIgnoreConfirm by rememberFalseStateEntry()
     // batch-group-move (v10.331.0)
     var showGroupMove by rememberFalseStateEntry()
     var groupNameText by rememberSaveableEmptyStringStateEntry()
@@ -314,6 +319,21 @@ internal fun BatchManageScreen(
             selectedNewSubscribeCount++
         }
     }
+    // batch-ignore (v10.345.0): picked apps
+    // with an in-store update not yet
+    // ignored, from the same
+    // selectedUpdatable list; target +
+    // already ignored + no in-store update
+    // = picked total.
+    var selectedIgnoreTargetCount = 0
+    for (app in selectedUpdatable) {
+        if (app.id !in state.ignoredUpdates) {
+            selectedIgnoreTargetCount++
+        }
+    }
+    val selectedAlreadyIgnoredCount =
+        selectedUpdatable.sizeEntry() -
+            selectedIgnoreTargetCount
     // batch-tag (v10.335.0): tag every picked
     // app with one tag. Buckets from the same
     // selected list: newly tagged + already
@@ -737,6 +757,38 @@ internal fun BatchManageScreen(
                                     batchSubscribeButtonText(
                                         selected.sizeEntry(),
                                         selectedNewSubscribeCount,
+                                    )
+                                )
+                            }
+                            // batch-ignore
+                            // (v10.345.0): make
+                            // only the picked
+                            // apps with an
+                            // in-store update
+                            // skip it; already
+                            // ignored and
+                            // no-update picks
+                            // stay untouched,
+                            // selection kept.
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    showIgnoreConfirm =
+                                        true
+                                    hapticsTickEntry()
+                                },
+                                enabled =
+                                    selectedIgnoreTargetCount > 0,
+                                borderEnabled =
+                                    selectedIgnoreTargetCount > 0,
+                            ) {
+                                AppIconEntry(
+                                    IconNotificationsOff
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    batchIgnoreButtonText(
+                                        selected.sizeEntry(),
+                                        selectedIgnoreTargetCount,
                                     )
                                 )
                             }
@@ -1214,6 +1266,58 @@ internal fun BatchManageScreen(
                 AppTextButtonEntry(
                     onClick = {
                         showUnfavoriteConfirm = false
+                    },
+                ) { AppPlainTextEntry("先留着") }
+            }
+        )
+    }
+
+    // batch-ignore (v10.345.0): confirm
+    // counts before ignoring; only picks
+    // still updatable and not yet ignored
+    // at confirm time merge in (same road
+    // as updates-tab row ignore), the
+    // selection is kept.
+    if (showIgnoreConfirm) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                showIgnoreConfirm = false
+            },
+            title = {
+                AppPlainTextEntry("勾选的先不更新？")
+            },
+            text = {
+                AppPlainTextEntry(
+                    batchIgnoreDialogText(
+                        selectedIgnoreTargetCount,
+                        selectedAlreadyIgnoredCount,
+                        selected.sizeEntry() -
+                            selectedUpdatable.sizeEntry(),
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val addedCount =
+                            state.ignoreApps(
+                                selectedUpdatable,
+                            )
+                        feedback =
+                            batchIgnoreFeedbackText(
+                                addedCount,
+                                selectedAlreadyIgnoredCount,
+                            )
+                        showIgnoreConfirm = false
+                    },
+                ) {
+                    AppPlainTextEntry("先不更新")
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        showIgnoreConfirm = false
                     },
                 ) { AppPlainTextEntry("先留着") }
             }
