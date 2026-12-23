@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.300.0 · 6744" to "保存的搜索能清掉没置顶的，置顶常用的一个不丢。",
     "v10.299.0 · 6532" to "下载记录能只清没下成的，成功的历史一条不丢。",
     "v10.298.0 · 6532" to "应用对比能只看不一样的项，一样的项先藏起来，找差别不用逐行对。",
     "v10.297.0 · 6532" to "离线安装包能只清理已装好的完整包腾空间，还没装的离线包和没下完的包不动。",

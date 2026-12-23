@@ -3218,6 +3218,8 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             mutableStateEntry<String?>(null)
         }
         var showSavedManager by rememberFalseStateEntry()
+        // saved-search-clear-unpinned (v10.300.0)
+        var confirmClearUnpinned by rememberFalseStateEntry()
         var savedFeedback by rememberEntry {
             mutableStateEntry<String?>(null)
         }
@@ -3380,6 +3382,80 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 title = { AppPlainTextEntry("管理保存的搜索") },
                 text = {
                     AppColumnSpaced10Entry(modifier = Modifier.verticalScrollWithScrollbarEntry()) {
+                        // saved-search-clear-unpinned
+                        // (v10.300.0): the unpinned list
+                        // is counted once here; the
+                        // button number, the confirm
+                        // text and the deletions all
+                        // use this same list, pinned
+                        // searches are never touched.
+                        val unpinnedSaved =
+                            arrayListEntry<SavedSearch>(
+                                state.savedSearches.sizeEntry()
+                            )
+                        for (saved in state.savedSearches) {
+                            if (!saved.pinned) {
+                                unpinnedSaved.addEntry(saved)
+                            }
+                        }
+                        if (unpinnedSaved.isNotEmptyEntry()) {
+                            if (confirmClearUnpinned) {
+                                AppBodyTextEntry(
+                                    "清掉 " +
+                                        unpinnedSaved.sizeEntry() +
+                                        " 个没置顶的保存搜索？" +
+                                        "置顶的 " +
+                                        (state.savedSearches
+                                            .sizeEntry() -
+                                            unpinnedSaved
+                                                .sizeEntry()) +
+                                        " 个不动，删了不能恢复。"
+                                )
+                                AppFlowRowSpaced8 {
+                                    AppTextButtonEntry( onClick = {
+                                        val cleared =
+                                            unpinnedSaved
+                                                .sizeEntry()
+                                        for (saved in unpinnedSaved) {
+                                            state
+                                                .deleteSavedSearchEntry(
+                                                    saved.id
+                                                )
+                                        }
+                                        confirmClearUnpinned =
+                                            false
+                                        savedFeedback =
+                                            "已清掉 " + cleared +
+                                                " 个没置顶的保存搜索，" +
+                                                "置顶的都留着。"
+                                        hapticsTickEntry()
+                                    }) {
+                                        AppPlainTextEntry(
+                                            "确认清掉"
+                                        )
+                                    }
+                                    AppTextButtonEntry( onClick = {
+                                        confirmClearUnpinned =
+                                            false
+                                    }) {
+                                        AppPlainTextEntry("先不")
+                                    }
+                                }
+                            } else {
+                                AppOutlinedButtonFullEntry(
+                                    onClick = {
+                                        confirmClearUnpinned = true
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppPlainTextEntry(
+                                        "清掉没置顶的（" +
+                                            unpinnedSaved
+                                                .sizeEntry() + "）"
+                                    )
+                                }
+                            }
+                        }
                         if (state.savedSearches.isEmptyEntry()) {
                             AppBodyTextEntry(
                                 "还没有保存的搜索。选好筛选后点" +
