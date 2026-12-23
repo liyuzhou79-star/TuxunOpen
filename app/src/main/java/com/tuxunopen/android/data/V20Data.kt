@@ -2858,6 +2858,105 @@ internal fun batchFavoriteFeedbackText(
 }
 
 /**
+ * batch-unfavorite (v10.329.0): button /
+ * confirm / feedback text for batch
+ * un-favorite in batch manage. Built
+ * here, not in button or click lambdas
+ * (R8 outlined lambda string building
+ * into an unconditional cycle in
+ * v10.313.0). favorited + notFavorited
+ * = picked total (mutually exclusive
+ * buckets from the same selected list).
+ */
+internal fun batchUnfavoriteButtonText(
+    selectedCount: Int,
+    favoritedCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("批量取消收藏（")
+    if (selectedCount <= 0) {
+        sb.appendEntry("先勾选）")
+    } else if (favoritedCount <= 0) {
+        sb.appendEntry("都没收藏）")
+    } else {
+        sb.appendEntry(favoritedCount)
+        sb.appendEntry(" 个已收藏）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun batchUnfavoriteConfirmTitleText(
+    favoritedCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("批量取消收藏 ")
+    sb.appendEntry(favoritedCount)
+    sb.appendEntry(" 个？")
+    return sb.toStringEntry()
+}
+
+internal fun batchUnfavoriteConfirmText(
+    selectedCount: Int,
+    favoritedCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("共勾选 ")
+    sb.appendEntry(selectedCount)
+    sb.appendEntry(" 个，其中 ")
+    sb.appendEntry(favoritedCount)
+    sb.appendEntry(" 个已收藏，会把这 ")
+    sb.appendEntry(favoritedCount)
+    sb.appendEntry(" 个移出收藏")
+    val notFavorited = selectedCount - favoritedCount
+    if (notFavorited > 0) {
+        sb.appendEntry("；其余 ")
+        sb.appendEntry(notFavorited)
+        sb.appendEntry(" 个本来就没收藏，不动")
+    } else {
+        sb.appendEntry("，勾选的都已收藏")
+    }
+    sb.appendEntry("。标签和分组都留着，")
+    sb.appendEntry("以后重新收藏还在；")
+    sb.appendEntry("不会卸载 App 本身。")
+    sb.appendEntry("勾选会保留，还能接着")
+    sb.appendEntry("批量更新或导出清单。")
+    return sb.toStringEntry()
+}
+
+internal fun batchUnfavoriteConfirmButtonText(
+    favoritedCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("取消收藏 ")
+    sb.appendEntry(favoritedCount)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun batchUnfavoriteFeedbackText(
+    removed: Int,
+    notFavorited: Int,
+): String {
+    val sb = StringBuilder()
+    if (removed <= 0) {
+        sb.appendEntry("勾选的都还没收藏，")
+        sb.appendEntry("没有取消。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已取消收藏 ")
+    sb.appendEntry(removed)
+    sb.appendEntry(" 个，标签和分组都留着")
+    if (notFavorited > 0) {
+        sb.appendEntry("；另有 ")
+        sb.appendEntry(notFavorited)
+        sb.appendEntry(" 个本来就没收藏，")
+        sb.appendEntry("没动它们")
+    }
+    sb.appendEntry("。勾选还留着。")
+    return sb.toStringEntry()
+}
+
+/**
  * favorites-download-confirm (v10.323.0):
  * summary/button/confirm/queued text for the
  * favorites download-all-missing row. Built

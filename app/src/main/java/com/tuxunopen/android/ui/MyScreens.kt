@@ -237,6 +237,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.329.0 · 7069" to "批量管理能一次取消收藏勾选的，先确认个数，没收藏的不误伤，标签分组留着。",
     "v10.328.0 · 7069" to "导入设置备份前先看清这份备份里有什么，粘错或拿旧备份当场能发现，不用导入完才知道。",
     "v10.327.0 · 7069" to "新收录日志能一次下载这一页还没装的，先确认个数与总大小，已在路上的不重复排。",
     "v10.326.0 · 7069" to "存储占用管理能复制占用清单，七项分项和总数对得上。",

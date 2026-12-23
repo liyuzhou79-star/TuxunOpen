@@ -25,6 +25,11 @@ import com.tuxunopen.android.data.inboxToggleFeedbackText
 import com.tuxunopen.android.data.inboxToggleFailedText
 import com.tuxunopen.android.data.batchFavoriteButtonText
 import com.tuxunopen.android.data.batchFavoriteFeedbackText
+import com.tuxunopen.android.data.batchUnfavoriteButtonText
+import com.tuxunopen.android.data.batchUnfavoriteConfirmTitleText
+import com.tuxunopen.android.data.batchUnfavoriteConfirmText
+import com.tuxunopen.android.data.batchUnfavoriteConfirmButtonText
+import com.tuxunopen.android.data.batchUnfavoriteFeedbackText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 
@@ -129,6 +134,8 @@ internal fun BatchManageScreen(
     var feedback by rememberNullState<String>()
     var showUpdateConfirm by rememberFalseStateEntry()
     var showUninstallConfirm by rememberFalseStateEntry()
+    // batch-unfavorite (v10.329.0)
+    var showUnfavoriteConfirm by rememberFalseStateEntry()
     var showExport by rememberFalseStateEntry()
     // Slim (v6.14.0): operation progress rows scanned the
     // whole catalog per id on every progress tick.
@@ -272,6 +279,11 @@ internal fun BatchManageScreen(
             selectedNewFavoriteCount++
         }
     }
+    // batch-unfavorite (v10.329.0): picked
+    // apps already favorited, same selected
+    // list; this + not-favorited = picked.
+    val selectedFavoriteCount =
+        selected.sizeEntry() - selectedNewFavoriteCount
     val operation = state.batchOperation
 
     // Drop stale picks (uninstalled / left the catalog) once,
@@ -514,6 +526,34 @@ internal fun BatchManageScreen(
                                     batchFavoriteButtonText(
                                         selected.sizeEntry(),
                                         selectedNewFavoriteCount,
+                                    )
+                                )
+                            }
+                            // batch-unfavorite
+                            // (v10.329.0): un-favorite
+                            // every picked app that
+                            // is favorited, after a
+                            // confirm with counts;
+                            // not-favorited picks
+                            // stay untouched and
+                            // the selection is kept.
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    showUnfavoriteConfirm = true
+                                },
+                                enabled =
+                                    selectedFavoriteCount > 0,
+                                borderEnabled =
+                                    selectedFavoriteCount > 0,
+                            ) {
+                                AppIconEntry(
+                                    IconFavorite
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    batchUnfavoriteButtonText(
+                                        selected.sizeEntry(),
+                                        selectedFavoriteCount,
                                     )
                                 )
                             }
@@ -932,6 +972,67 @@ internal fun BatchManageScreen(
                 AppTextButtonEntry(
                     onClick = { showUpdateConfirm = false },
                 ) { AppPlainTextEntry("取消") }
+            }
+        )
+    }
+
+    // batch-unfavorite (v10.329.0): confirm
+    // counts before removing; only picks
+    // still favorited at confirm time
+    // toggle off (same road as row
+    // un-favorite), tags/groups stay.
+    if (showUnfavoriteConfirm) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                showUnfavoriteConfirm = false
+            },
+            title = {
+                AppPlainTextEntry(
+                    batchUnfavoriteConfirmTitleText(
+                        selectedFavoriteCount
+                    )
+                )
+            },
+            text = {
+                AppPlainTextEntry(
+                    batchUnfavoriteConfirmText(
+                        selected.sizeEntry(),
+                        selectedFavoriteCount,
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        var removed = 0
+                        for (app in selected) {
+                            if (app.id in state.favorites) {
+                                state.toggleFavoriteEntry(app)
+                                removed++
+                            }
+                        }
+                        feedback =
+                            batchUnfavoriteFeedbackText(
+                                removed,
+                                selected.sizeEntry() -
+                                    selectedFavoriteCount,
+                            )
+                        showUnfavoriteConfirm = false
+                    },
+                ) {
+                    AppPlainTextEntry(
+                        batchUnfavoriteConfirmButtonText(
+                            selectedFavoriteCount
+                        )
+                    )
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        showUnfavoriteConfirm = false
+                    },
+                ) { AppPlainTextEntry("先留着") }
             }
         )
     }
