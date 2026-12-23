@@ -2378,3 +2378,68 @@ internal fun categoryDownloadQueuedText(
     sb.appendEntry(" 个，去「我的 → 下载队列」看进度。")
     return sb.toStringEntry()
 }
+
+/**
+ * starred-installed-status (v10.316.0): summary
+ * and per-row status text for the GitHub starred
+ * shelf. Built here, not in row lambdas (R8
+ * outlined lambda string building into an
+ * unconditional cycle in v10.313.0). The three
+ * counts are mutually exclusive (installed
+ * first, then external, then missing) and sum
+ * to the shelf total; zero buckets are omitted.
+ */
+internal fun starredSummaryText(
+    total: Int,
+    installed: Int,
+    missing: Int,
+    external: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("共 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个")
+    if (installed > 0) {
+        sb.appendEntry(" · 已装 ")
+        sb.appendEntry(installed)
+    }
+    if (missing > 0) {
+        sb.appendEntry(" · 还没装 ")
+        sb.appendEntry(missing)
+    }
+    if (external > 0) {
+        sb.appendEntry(" · 官方外链 ")
+        sb.appendEntry(external)
+    }
+    return sb.toStringEntry()
+}
+
+internal fun starredRowStatusText(
+    installedVersion: String?,
+    isInstalled: Boolean,
+    isExternal: Boolean,
+    downloadKind: Int,
+    catalogVersion: String,
+): String {
+    val sb = StringBuilder()
+    if (isInstalled) {
+        sb.appendEntry("已装 ")
+        sb.appendEntry(installedVersion ?: "未知版本")
+        sb.appendEntry(" · 目录 ")
+        sb.appendEntry(catalogVersion)
+    } else if (isExternal) {
+        sb.appendEntry("官方外链 · 目录 ")
+        sb.appendEntry(catalogVersion)
+        sb.appendEntry("，去官方页下")
+    } else {
+        when (downloadKind) {
+            1 -> sb.appendEntry("正在下载 · 目录 ")
+            2 -> sb.appendEntry("排队中 · 目录 ")
+            3 -> sb.appendEntry("校验中 · 目录 ")
+            4 -> sb.appendEntry("待安装 · 目录 ")
+            else -> sb.appendEntry("还没装 · 目录 ")
+        }
+        sb.appendEntry(catalogVersion)
+    }
+    return sb.toStringEntry()
+}

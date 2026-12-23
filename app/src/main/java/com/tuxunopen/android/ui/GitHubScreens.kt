@@ -22,6 +22,8 @@ import com.tuxunopen.android.data.saveUserGitHubAuthEntry
 import com.tuxunopen.android.data.setStarredGitHubAuthEntry
 import com.tuxunopen.android.data.starredReposGitHubAuthEntry
 import com.tuxunopen.android.data.tokenGitHubAuthEntry
+import com.tuxunopen.android.data.starredSummaryText
+import com.tuxunopen.android.data.starredRowStatusText
 
 import com.tuxunopen.android.data.delayEntry
 
@@ -443,10 +445,27 @@ internal fun GitHubScreen(
                                 arrayListEntry<CatalogApp>(
                                     shelf.sizeEntry()
                                 )
+                            // starred-installed-status
+                            // (v10.316.0): mutually
+                            // exclusive buckets summing
+                            // to the shelf total.
+                            var starredInstalledCount = 0
+                            var starredMissingCount = 0
+                            var starredExternalCount = 0
                             for (app in shelf) {
                                 val dl = state.downloads[app.id]
+                                val starredInfo =
+                                    state.installedEntry(app)
+                                when {
+                                    starredInfo != null ->
+                                        starredInstalledCount++
+                                    app.isExternal ->
+                                        starredExternalCount++
+                                    else ->
+                                        starredMissingCount++
+                                }
                                 if (!app.isExternal &&
-                                    state.installedEntry(app) == null &&
+                                    starredInfo == null &&
                                     dl !is DownloadState.Queued &&
                                     dl !is DownloadState.Downloading &&
                                     dl !is DownloadState.Verifying &&
@@ -455,16 +474,20 @@ internal fun GitHubScreen(
                                     starredNotInstalled.addEntry(app)
                                 }
                             }
-                            if (starredNotInstalled.sizeEntry() > 0) {
-                                AppCenterRowEntry {
-                                    AppBodyTextEntry(
-                                        "星标的里面 " +
-                                            starredNotInstalled
-                                                .sizeEntry() +
-                                            " 个还没装",
-                                        modifier =
-                                            sharedWeightEntry(1f)
-                                    )
+                            AppCenterRowEntry {
+                                AppBodyTextEntry(
+                                    starredSummaryText(
+                                        shelf.sizeEntry(),
+                                        starredInstalledCount,
+                                        starredMissingCount,
+                                        starredExternalCount,
+                                    ),
+                                    modifier =
+                                        sharedWeightEntry(1f)
+                                )
+                                if (starredNotInstalled
+                                        .sizeEntry() > 0
+                                ) {
                                     SpacerW12Entry()
                                     AppButtonEntry(
                                         onClick = {
@@ -529,6 +552,39 @@ internal fun GitHubScreen(
                                                 },
                                                 color = appOnSurfaceVariantColorEntry(),
                                                 maxLines = 2
+                                            )
+                                            // starred-installed-status
+                                            // (v10.316.0)
+                                            val starredRowInfo =
+                                                state.installedEntry(app)
+                                            val starredRowDl =
+                                                state.downloads[app.id]
+                                            AppBodyTextEntry(
+                                                starredRowStatusText(
+                                                    starredRowInfo
+                                                        ?.versionName,
+                                                    starredRowInfo != null,
+                                                    app.isExternal,
+                                                    when (starredRowDl) {
+                                                        is DownloadState
+                                                            .Downloading -> 1
+                                                        DownloadState
+                                                            .Queued -> 2
+                                                        DownloadState
+                                                            .Verifying -> 3
+                                                        is DownloadState
+                                                            .ReadyToInstall -> 4
+                                                        else -> 0
+                                                    },
+                                                    app.versionName,
+                                                ),
+                                                color = if (
+                                                    starredRowInfo != null
+                                                ) {
+                                                    appPrimaryColorEntry()
+                                                } else {
+                                                    appOnSurfaceVariantColorEntry()
+                                                }
                                             )
                                         }
                                         AppDescribedIconEntry(
