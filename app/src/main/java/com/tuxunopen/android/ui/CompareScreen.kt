@@ -418,6 +418,23 @@ private fun CompareTable(
         if (row.winner == -1) leftWins++
         else if (row.winner == 1) rightWins++
     }
+    // compare-diff-only (v10.298.0): the switch hides
+    // rows whose two sides read the same; the count
+    // and the shown list come from the same rows.
+    var diffOnly by rememberSaveableFalseStateEntry()
+    var diffCount = 0
+    for (row in rows) {
+        if (row.left != row.right) diffCount++
+    }
+    val shownRows: List<CompareRow> = if (diffOnly) {
+        val out = arrayListEntry<CompareRow>(diffCount)
+        for (row in rows) {
+            if (row.left != row.right) out.addEntry(row)
+        }
+        out
+    } else {
+        rows
+    }
     AppPageList {
         itemEntry(key = "compare-head", contentType = "compare-head") {
             AppFillRowSpaced10 {
@@ -463,9 +480,50 @@ private fun CompareTable(
         itemEntry(key = "compare-table", contentType = "compare-table") {
             GroupCard {
                 AppColumnPaddingVertical6 {
-                    for (index in rows.indicesEntry()) {
-                        CompareRowView(rows[index])
-                        if (index < rows.lastIndexEntry()) {
+                    // compare-diff-only (v10.298.0)
+                    AppCenterRowEntry(
+                        modifier = SharedFillMaxWidthPaddingH14V10
+                            .toggleableEntry(
+                                value = diffOnly,
+                                role = SharedRoleSwitch,
+                            ) {
+                                diffOnly = it
+                                hapticsTickEntry()
+                            },
+                    ) {
+                        AppColumnEntry(
+                            modifier = sharedWeightEntry(1f)
+                        ) {
+                            AppLargeTextEntry(
+                                "只看不一样的"
+                            )
+                            AppBodyTextEntry(
+                                "不一样的有 " + diffCount +
+                                    " 项，共 " +
+                                    rows.sizeEntry() + " 项",
+                                color =
+                                    appOnSurfaceVariantColorEntry()
+                            )
+                        }
+                        SpacerW12Entry()
+                        AppSwitchEntry(
+                            checked = diffOnly,
+                            onCheckedChange = null
+                        )
+                    }
+                    if (shownRows.isEmptyEntry()) {
+                        AppBodyTextEntry(
+                            "两边每一项都一样，没有不一样的。" +
+                                "关掉上面开关看全部。",
+                            color =
+                                appOnSurfaceVariantColorEntry(),
+                            modifier =
+                                SharedFillMaxWidthPaddingH14V10
+                        )
+                    }
+                    for (index in shownRows.indicesEntry()) {
+                        CompareRowView(shownRows[index])
+                        if (index < shownRows.lastIndexEntry()) {
                             SpacerH2Entry()
                         }
                     }

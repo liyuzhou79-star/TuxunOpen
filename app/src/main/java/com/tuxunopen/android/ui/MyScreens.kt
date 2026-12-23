@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.298.0 · 6532" to "应用对比能只看不一样的项，一样的项先藏起来，找差别不用逐行对。",
     "v10.297.0 · 6532" to "离线安装包能只清理已装好的完整包腾空间，还没装的离线包和没下完的包不动。",
     "v10.296.0 · 6532" to "首页区块能一次全部显示回来，自己排的顺序保留，恢复默认原样。",
     "v10.295.0 · 6532" to "更新页能只更新 50MB 以内的小包，大包留到 Wi-Fi，全部更新口径不变。",
