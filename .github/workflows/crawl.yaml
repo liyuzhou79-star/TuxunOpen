@@ -2,8 +2,10 @@ name: Crawl catalog
 
 on:
   schedule:
-    # Every 6 hours: fresh enough for app updates, gentle on the APIs.
-    - cron: "17 */6 * * *"
+    # Catalog reached 6500 (user order): daily
+    # freshness from here, gates unchanged. One
+    # scheduled run a day, after Discover.
+    - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:

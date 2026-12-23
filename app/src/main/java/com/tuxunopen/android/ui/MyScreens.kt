@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.293.0 · 6532" to "关于页版本历程能按版本号或改动关键词搜，找到几条写清楚，清空回到默认五条。",
     "v10.292.0 · 6495" to "许可证说明里每种许可证能展开看它有哪些 App，按星标从高到低先看十五个，点行进详情。",
     "v10.291.0 · 6495" to "分类页能在本分类里按名称、作者或包名搜，和四种排序叠加，展开个数按搜到的算。",
     "v10.290.0 · 6495" to "批量管理能按名称、作者或包名搜已装 App，全选和反选只作用于搜出来的名单。",
@@ -4683,6 +4684,7 @@ private fun AboutScreen(
     val context = appContextEntry()
     val s = state.settings
     var showCrash by rememberFalseStateEntry()
+    var historyQuery by rememberSaveableEmptyStringStateEntry()
     var crashTick by rememberZeroIntStateEntry()
     AppColumnFillMaxSize {
         SubTopBarEntry("关于", onBack)
@@ -4864,10 +4866,85 @@ private fun AboutScreen(
                     // expanded buried the 侦错 section far below;
                     // show the latest 5, expand on demand.
                     var historyExpanded by rememberFalseStateEntry()
-                    val shownHistory = if (historyExpanded) {
-                        history
-                    } else {
-                        history.takeCachedEntry(5)
+                    // history-search (v10.293.0): search
+                    // the version history by version or
+                    // notes words; plain loop, same
+                    // order, blank query unchanged.
+                    val filteredHistory = rememberEntry(historyQuery) {
+                        val q = historyQuery.trimEntry()
+                        if (q.isEmptyEntry()) {
+                            history
+                        } else {
+                            val out = arrayListEntry<Pair<String, String>>(
+                                history.sizeEntry()
+                            )
+                            for (entry in history) {
+                                if (entry.firstEntry()
+                                        .containsEntry(q, ignoreCase = true) ||
+                                    entry.secondEntry()
+                                        .containsEntry(q, ignoreCase = true)
+                                ) {
+                                    out.addEntry(entry)
+                                }
+                            }
+                            out
+                        }
+                    }
+                    val historySearching =
+                        historyQuery.trimEntry().isNotEmptyEntry()
+                    val shownHistory: List<Pair<String, String>> =
+                        if (historySearching) {
+                            filteredHistory
+                        } else if (historyExpanded) {
+                            history
+                        } else {
+                            history.takeCachedEntry(5)
+                        }
+                    AppOutlinedTextFieldEntry(
+                        value = historyQuery,
+                        onValueChange = {
+                            historyQuery = it.takeEntry(100)
+                        },
+                        modifier = SharedFillMaxWidth,
+                        placeholder = {
+                            AppPlainTextEntry("在版本历程里搜版本号或改动")
+                        },
+                        leadingIcon = { AppIconEntry(IconSearch) },
+                        trailingIcon = if (historyQuery.isNotEmptyEntry()) {
+                            {
+                                AppIconButtonEntry(
+                                    onClick = {
+                                        historyQuery = ""
+                                        hapticsTickEntry()
+                                    }
+                                ) {
+                                    AppDescribedIconEntry(
+                                        IconClose,
+                                        contentDescription = "清空搜索"
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                        shape = appExtraLargeShapeEntry()
+                    )
+                    if (historySearching) {
+                        SpacerH6Entry()
+                        AppBodyTextEntry(
+                            "找到 " + filteredHistory.sizeEntry() + " 条",
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                        if (filteredHistory.isEmptyEntry()) {
+                            EmptyStateEntry(
+                                icon = IconSearchOff,
+                                title = "版本历程里没搜到",
+                                subtitle = "换个词试试，或者清空搜索看全部历程。",
+                                actionLabel = "清空搜索",
+                                onAction = { historyQuery = "" }
+                            )
+                        }
                     }
                     for ((version, notes) in shownHistory) {
                         // Stacked (v2.5.0): fixed 64dp version
@@ -4883,7 +4960,7 @@ private fun AboutScreen(
                             )
                         }
                     }
-                    if (history.sizeEntry() > 5) {
+                    if (!historySearching && history.sizeEntry() > 5) {
                         AppTextButtonEntry(
                             onClick = {
                                 historyExpanded = !historyExpanded

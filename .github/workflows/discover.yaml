@@ -7,15 +7,13 @@ on:
     # 2026-12-20 09:00 Asia/Taipei deadline guard is removed
     # (tools/discover.py has no default deadline). Manual dispatch
     # always runs.
-    # Two triggers per hour (:23/:53 = every 30min): GitHub schedule
-    # delivery is often delayed or dropped entirely (observed
-    # 2026-12-19: no scheduled run fired for hours). discover.py
-    # skips a scheduled run only when the previous report is
-    # <20min old, so a delayed duplicate cannot double-run.
-    - cron: "8 * * * *"
-    - cron: "23 * * * *"
-    - cron: "38 * * * *"
-    - cron: "53 * * * *"
+    # Catalog reached 6500 (user order): daily
+    # freshness from here, gates unchanged. One
+    # scheduled run a day; manual dispatch always
+    # runs. discover.py skips a scheduled run only
+    # when the previous report is <20min old, so a
+    # delayed duplicate cannot double-run.
+    - cron: "23 3 * * *"
   workflow_dispatch:
     inputs:
       max_add:
