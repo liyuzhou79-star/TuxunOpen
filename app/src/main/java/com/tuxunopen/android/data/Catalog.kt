@@ -2240,6 +2240,7 @@ data class CatalogApp(
     val sourceLabel: String = when (sourceType) {
         "github" -> "GitHub"
         "fdroid" -> "F-Droid"
+        "izzyondroid" -> "IzzyOnDroid"
         "tor" -> "Tor 官方"
         else -> sourceType
     }
@@ -20095,6 +20096,7 @@ data class CatalogSearchFilter(
                 "" -> null
                 "github" -> "github"
                 "fdroid", "f-droid" -> "fdroid"
+                "izzyondroid", "izzy" -> "izzyondroid"
                 "tor", "tor 官方", "tor官方" -> "tor"
                 else -> key
             }
