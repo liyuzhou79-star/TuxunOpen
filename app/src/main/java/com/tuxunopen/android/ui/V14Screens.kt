@@ -1439,6 +1439,24 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 color = appErrorColorEntry()
                             )
                         }
+                        // home-show-all (v10.296.0)
+                        if (visibleCount <
+                            layout.sizeEntry()
+                        ) {
+                            SpacerH10Entry()
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    state.showAllHomeSections()
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    "全部显示（还有 " +
+                                        (layout.sizeEntry() -
+                                            visibleCount) +
+                                        " 个藏着）"
+                                )
+                            }
+                        }
                         SpacerH10Entry()
                         AppOutlinedButtonEntry(
                             onClick = { state.resetHomeLayoutEntry() },

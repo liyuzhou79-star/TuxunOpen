@@ -1019,6 +1019,20 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsDoubleClickEntry()
     }
 
+    // home-show-all (v10.296.0): show every hidden
+    // home section again without touching the order
+    // the user arranged; reset stays the full reset.
+    internal fun showAllHomeSections() {
+        val current = homeLayout
+        for (entry in current) {
+            if (!entry.visible) {
+                homeLayout = HomeSectionsStore
+                    .setVisible(context, entry.section, true)
+            }
+        }
+        hapticsDoubleClickEntry()
+    }
+
     /** Catalog change history (v1.4.0, data store): local
      *  observation history recorded by CatalogRepository on
      *  every successful fetch, newest first. */
