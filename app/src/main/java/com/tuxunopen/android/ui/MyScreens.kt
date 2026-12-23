@@ -53,6 +53,9 @@ import com.tuxunopen.android.data.recordRowButtonText
 import com.tuxunopen.android.data.recordQueuedText
 import com.tuxunopen.android.data.favDownloadSummaryText
 import com.tuxunopen.android.data.favDownloadButtonText
+import com.tuxunopen.android.data.clearFinishedButtonText
+import com.tuxunopen.android.data.clearFinishedConfirmText
+import com.tuxunopen.android.data.clearFinishedConfirmButtonText
 import com.tuxunopen.android.data.favDownloadConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmButtonText
 import com.tuxunopen.android.data.favDownloadQueuedText
@@ -226,6 +229,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.325.0 · 7069" to "下载队列清除已结束先确认个数，待安装和没下成分开写清。",
     "v10.324.0 · 7069" to "更新页整批先不更新或全部恢复提醒先确认个数，搜索过滤时不误伤没显示的。",
     "v10.323.0 · 7069" to "收藏全部下载先确认个数与总大小，正在下的不重复排。",
     "v10.322.0 · 7069" to "批量管理勾选后能一次把还没收藏的全收藏。",
@@ -3144,6 +3148,8 @@ private fun DownloadQueueScreen(
     var showAllQueue by rememberSaveableFalseStateEntry()
     // queue-cancel-all-confirm (v10.303.0)
     var confirmCancelAll by rememberFalseStateEntry()
+    // queue-clear-finished-confirm (v10.325.0)
+    var confirmClearFinished by rememberFalseStateEntry()
     // State restore (v7.1.0): queue scroll survives
     // rotation/process death like the other tabs.
     val queueListState = rememberSaveableLazyListStateEntry("queue-scroll")
@@ -3309,20 +3315,28 @@ private fun DownloadQueueScreen(
                                         }
                                     }
                                     if (finished.isNotEmptyEntry()) {
+                                        // queue-clear-finished-confirm
+                                        // (v10.325.0): count
+                                        // first, confirm
+                                        // before dismissing
+                                        // ready + failed.
                                         AppOutlinedButtonFullEntry(
                                             onClick = {
-                                                finished.forEachEntry {
-                                                    state.dismissDownloadEntry(
-                                                        it.firstEntry()
-                                                    )
-                                                }
+                                                confirmClearFinished =
+                                                    true
+                                                hapticsTickEntry()
                                             },
                                         ) {
                                             AppIconEntry(
                                                 IconDeleteSweep
                                             )
                                             SpacerW6Entry()
-                                            AppPlainTextEntry("清除已结束")
+                                            AppPlainTextEntry(
+                                                clearFinishedButtonText(
+                                                    finished
+                                                        .sizeEntry()
+                                                )
+                                            )
                                         }
                                     }
                                 }
@@ -3501,6 +3515,58 @@ private fun DownloadQueueScreen(
                 }
             }
         }
+    }
+    // queue-clear-finished-confirm (v10.325.0):
+    // ready-to-install and failed rows are split
+    // in the confirm text; dismissing only
+    // clears queue state, package files stay.
+    if (confirmClearFinished) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmClearFinished = false
+            },
+            title = { AppPlainTextEntry("清除已结束？") },
+            text = {
+                AppPlainTextEntry(
+                    clearFinishedConfirmText(
+                        finished.sizeEntry(),
+                        readyCount,
+                        failedCount,
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val targets =
+                            mutableListOfEntry<CatalogApp>()
+                        for (entry in finished) {
+                            targets.addEntry(
+                                entry.firstEntry()
+                            )
+                        }
+                        for (app in targets) {
+                            state.dismissDownloadEntry(app)
+                        }
+                        confirmClearFinished = false
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppPlainTextEntry(
+                        clearFinishedConfirmButtonText(
+                            finished.sizeEntry()
+                        )
+                    )
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmClearFinished = false
+                    },
+                ) { AppPlainTextEntry("先不") }
+            }
+        )
     }
     // queue-cancel-all-confirm (v10.303.0): only
     // downloading/queued rows are cancelled, from a

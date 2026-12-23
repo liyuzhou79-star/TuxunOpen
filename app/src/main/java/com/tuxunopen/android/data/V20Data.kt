@@ -3068,3 +3068,62 @@ internal fun restoreIgnoredConfirmButtonText(
     sb.appendEntry(" 个")
     return sb.toStringEntry()
 }
+
+/**
+ * queue-clear-finished-confirm (v10.325.0):
+ * button/confirm text for the download queue
+ * clear-finished action. Built here, not in
+ * click lambdas (R8 outlined lambda string
+ * building into an unconditional cycle in
+ * v10.313.0). total = ready + failed, the same
+ * finished list the action dismisses.
+ */
+internal fun clearFinishedButtonText(
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清除已结束（")
+    sb.appendEntry(total)
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
+internal fun clearFinishedConfirmText(
+    total: Int,
+    ready: Int,
+    failed: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清除 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个已结束的下载")
+    sb.appendEntry("（待安装 ")
+    sb.appendEntry(ready)
+    sb.appendEntry(" 个、没下成 ")
+    sb.appendEntry(failed)
+    sb.appendEntry(" 个）。")
+    if (ready > 0) {
+        sb.appendEntry("待安装的清掉后，")
+        sb.appendEntry("这里不再显示安装按钮，")
+        sb.appendEntry("已下好的包文件不删。")
+    }
+    if (failed > 0) {
+        sb.appendEntry("没下成的清掉后，")
+        sb.appendEntry("想下要重新排队。")
+    }
+    sb.appendEntry("下载中、排队中和校验中的不动。")
+    sb.appendEntry("只想清一个，取消后用")
+    sb.appendEntry("那一行下面的「先放着」")
+    sb.appendEntry("或「清除」。")
+    return sb.toStringEntry()
+}
+
+internal fun clearFinishedConfirmButtonText(
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清除 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
