@@ -23,6 +23,11 @@ import com.tuxunopen.android.data.storageUsageCopyText
 import com.tuxunopen.android.data.storageUsageCopyFeedbackText
 import com.tuxunopen.android.data.storageUsageCopyFailedText
 import com.tuxunopen.android.data.SharedDownloadIdle
+import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.updatesAllButtonText
+import com.tuxunopen.android.data.updatesAllConfirmText
+import com.tuxunopen.android.data.updatesAllConfirmButtonText
+import com.tuxunopen.android.data.updatesAllQueuedText
 
 import com.tuxunopen.android.data.linkedHashSetEntry
 
@@ -664,6 +669,46 @@ internal fun ChangelogScreen(
     }
     val inStoreActive = activeSplit.firstEntry()
     val externalActiveCount = activeSplit.secondEntry()
+    // changelog-all-confirm (v10.369.0):
+    // one pass splits in-store updates
+    // into target (idle/none/failed,
+    // same pending test as 363) and
+    // active (queued/downloading/
+    // verifying/ready). Button count,
+    // confirm words and the queue loop
+    // share the same target set;
+    // external and ignored never enter.
+    val changelogAllBuckets = rememberEntry(
+        inStoreActive, state.downloads,
+    ) {
+        val target =
+            arrayListEntry<CatalogApp>(
+                inStoreActive.sizeEntry()
+            )
+        var activeCount = 0
+        var targetBytes = 0L
+        for (app in inStoreActive) {
+            val dl = state.downloads[app.id]
+            if (dl == null ||
+                dl == SharedDownloadIdle ||
+                dl is DownloadState.Failed
+            ) {
+                target.addEntry(app)
+                targetBytes += app.apkSize
+            } else {
+                activeCount++
+            }
+        }
+        tripleEntry(target, activeCount, targetBytes)
+    }
+    val changelogAllTarget =
+        changelogAllBuckets.firstEntry()
+    val changelogAllActive =
+        changelogAllBuckets.secondEntry()
+    var confirmChangelogAll by
+        rememberFalseStateEntry()
+    var changelogQueuedFeedback by
+        rememberNullState<String>()
     var expanded by rememberEmptyStringSetStateEntry()
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
@@ -722,15 +767,20 @@ internal fun ChangelogScreen(
                             if (inStoreActive.isNotEmptyEntry()) {
                                 AppButtonEntry(
                                     onClick = {
-                                        inStoreActive.forEachEntry {
-                                            state.downloadEntry(it)
-                                        }
+                                        confirmChangelogAll =
+                                            true
+                                        hapticsTickEntry()
                                     },
+                                    enabled =
+                                        changelogAllTarget
+                                            .isNotEmptyEntry(),
                                 ) {
                                     AppPlainTextEntry(
-                                        "全部更新（店内 " +
-                                            inStoreActive.sizeEntry() +
-                                            " 个）"
+                                        updatesAllButtonText(
+                                            changelogAllTarget
+                                                .sizeEntry(),
+                                            changelogAllActive,
+                                        )
                                     )
                                 }
                             }
@@ -754,6 +804,81 @@ internal fun ChangelogScreen(
                                 expanded = emptySetEntry()
                                 hapticsTickEntry()
                             }) { AppPlainTextEntry("全部收起") }
+                        }
+                        val queuedFeedback =
+                            changelogQueuedFeedback
+                        if (queuedFeedback != null) {
+                            AppBodySemiBoldTextEntry(
+                                queuedFeedback,
+                                color = appPrimaryColorEntry()
+                            )
+                        }
+                        if (confirmChangelogAll) {
+                            AppAlertDialogEntry(
+                                onDismissRequest = {
+                                    confirmChangelogAll =
+                                        false
+                                },
+                                title = {
+                                    AppPlainTextEntry(
+                                        "全部更新？"
+                                    )
+                                },
+                                text = {
+                                    AppPlainTextEntry(
+                                        updatesAllConfirmText(
+                                            false,
+                                            changelogAllTarget
+                                                .sizeEntry(),
+                                            formatSizeEntry(
+                                                changelogAllBuckets
+                                                    .third
+                                            ),
+                                            changelogAllActive,
+                                            externalActiveCount,
+                                            updates.sizeEntry() -
+                                                active.sizeEntry(),
+                                        )
+                                    )
+                                },
+                                confirmButton = {
+                                    AppButtonEntry(
+                                        onClick = {
+                                            for (app in
+                                                changelogAllTarget) {
+                                                state
+                                                    .downloadEntry(app)
+                                            }
+                                            changelogQueuedFeedback =
+                                                updatesAllQueuedText(
+                                                    changelogAllTarget
+                                                        .sizeEntry(),
+                                                    changelogAllActive,
+                                                )
+                                            confirmChangelogAll =
+                                                false
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppPlainTextEntry(
+                                            updatesAllConfirmButtonText(
+                                                changelogAllTarget
+                                                    .sizeEntry()
+                                            )
+                                        )
+                                    }
+                                },
+                                dismissButton = {
+                                    AppTextButtonEntry(
+                                        onClick = {
+                                            confirmChangelogAll =
+                                                false
+                                        },
+                                    ) {
+                                        AppPlainTextEntry("先不")
+                                    }
+                                }
+                            )
                         }
                     }
                 }
