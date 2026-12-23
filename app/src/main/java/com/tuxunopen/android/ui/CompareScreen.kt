@@ -61,6 +61,9 @@ import com.tuxunopen.android.data.orEmptyEntry
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.takeEntry
+import com.tuxunopen.android.data.compareQuickPickHeadText
+import com.tuxunopen.android.data.compareQuickPickMetaText
+import com.tuxunopen.android.data.hashSetEntry
 
 /**
  * Two-app compare (v1.2.0). Selection comes from the compare
@@ -205,6 +208,46 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     }
     val candidates = candidatePair.firstEntry()
     val candidateCount = candidatePair.secondEntry()
+    // compare-quick-pick (v10.350.0):
+    // favorites first (catalog order),
+    // then recently viewed (view order),
+    // deduped, picked and not-in-catalog
+    // excluded; first ten shown, total
+    // counted from the same list.
+    val quickPickPair = rememberEntry(
+        state.apps, state.favorites,
+        state.recentlyViewed, state.compareIds,
+    ) {
+        val byId = state.appsByIdEntry()
+        val out =
+            arrayListEntry<Pair<CatalogApp, Int>>(10)
+        val seen = hashSetEntry<String>(
+            (state.favorites.sizeEntry() +
+                state.recentlyViewed.sizeEntry()) * 2
+        )
+        var total = 0
+        for (app in state.apps) {
+            if (app.id in state.favorites &&
+                app.id !in state.compareIds &&
+                seen.addEntry(app.id)
+            ) {
+                total++
+                if (out.sizeEntry() < 10) {
+                    out.addEntry(app to 0)
+                }
+            }
+        }
+        for (id in state.recentlyViewed) {
+            if (id in state.compareIds) continue
+            if (!seen.addEntry(id)) continue
+            val app = byId[id] ?: continue
+            total++
+            if (out.sizeEntry() < 10) {
+                out.addEntry(app to 1)
+            }
+        }
+        out to total
+    }
     AppPageList {
         itemEntry(key = "picker-head", contentType = "picker-head") {
             Column {
@@ -253,6 +296,98 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         AppIconEntry(IconSearch)
                     }
                 )
+            }
+        }
+        if (q.isEmptyEntry() &&
+            quickPickPair.secondEntry() > 0
+        ) {
+            itemEntry(
+                key = "picker-quick-head",
+                contentType = "picker-quick-head",
+            ) {
+                AppBodySemiBoldTextEntry(
+                    compareQuickPickHeadText(
+                        quickPickPair.secondEntry(),
+                        quickPickPair.firstEntry()
+                            .sizeEntry(),
+                    )
+                )
+            }
+            itemsEntry(
+                quickPickPair.firstEntry(),
+                key = {
+                    "quick-${it.firstEntry().listKey}"
+                },
+                contentType = { "pick" },
+            ) { pair ->
+                val app = pair.firstEntry()
+                AppCardEntry(
+                    onClick = {
+                        state.toggleCompareEntry(app)
+                    },
+                    modifier = sharedFillAnimateItem(),
+                    shape = appLargeShapeEntry(),
+                    containerColor =
+                        appSurfaceContainerLowColorEntry(),
+                ) {
+                    AppCenterRowEntry(
+                        modifier =
+                            SharedFillMaxWidthPadding14,
+                    ) {
+                        AppIconEntry(app)
+                        SpacerW14Entry()
+                        AppColumnEntry(
+                            modifier =
+                                sharedWeightEntry(1f)
+                        ) {
+                            AppTitleSemiBoldTextEntry(
+                                app.name,
+                                maxLines = 2,
+                                overflow =
+                                    SharedOverflowEllipsis
+                            )
+                            if (app.intro
+                                    .isNotBlankEntry()
+                            ) {
+                                AppBodyTextEntry(
+                                    app.intro,
+                                    color =
+                                        appOnSurfaceVariantColorEntry(),
+                                    maxLines = 2,
+                                    overflow =
+                                        SharedOverflowEllipsis
+                                )
+                            }
+                            AppTextEntry(
+                                compareQuickPickMetaText(
+                                    app.category,
+                                    formatSizeEntry(
+                                        app.apkSize
+                                    ),
+                                    app.stars?.letEntry {
+                                        formatStarsEntry(it)
+                                    } ?: "",
+                                    pair.secondEntry(),
+                                ),
+                                style =
+                                    appLabelMediumStyleEntry(),
+                                color =
+                                    appOnSurfaceVariantColorEntry(),
+                                maxLines = 1,
+                                overflow =
+                                    SharedOverflowEllipsis
+                            )
+                        }
+                        AppCheckboxEntry(
+                            checked = false,
+                            onCheckedChange = {
+                                state.toggleCompareEntry(
+                                    app
+                                )
+                            }
+                        )
+                    }
+                }
             }
         }
         if (candidates.isEmptyEntry()) {

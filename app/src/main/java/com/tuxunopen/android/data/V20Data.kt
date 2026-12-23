@@ -2807,6 +2807,59 @@ internal fun ratingClearOneFailedText(): String {
 }
 
 /**
+ * compare-quick-pick (v10.350.0):
+ * header and row-meta words for the
+ * compare picker's favorites /
+ * recently-viewed shortcut section.
+ * Source code 0 = favorite, 1 =
+ * recently viewed. Built here, not
+ * in the UI lambda (R8 outlined
+ * lambda string building into an
+ * unconditional cycle in
+ * v10.313.0). The header total and
+ * the shown count come from the same
+ * deduped list; capped lists say so.
+ */
+internal fun compareQuickPickHeadText(
+    total: Int,
+    shown: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("先从你收藏和最近看过的里选（共 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个")
+    if (shown < total) {
+        sb.appendEntry("，先列前 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" 个")
+    }
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
+internal fun compareQuickPickMetaText(
+    category: String,
+    sizeText: String,
+    starsText: String,
+    sourceCode: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(category)
+    sb.appendEntry(" · ")
+    sb.appendEntry(sizeText)
+    if (starsText.isNotBlankEntry()) {
+        sb.appendEntry(" · ★ ")
+        sb.appendEntry(starsText)
+    }
+    if (sourceCode == 0) {
+        sb.appendEntry(" · 你收藏的")
+    } else {
+        sb.appendEntry(" · 最近看过")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * inbox-update-now (v10.349.0):
  * button and feedback words for
  * updating straight from an update

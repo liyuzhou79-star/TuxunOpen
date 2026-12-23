@@ -251,6 +251,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.350.0 · 7069" to "应用对比选 App 时收藏和最近看过的直接摆在上面选，不用逐个搜名字。",
     "v10.349.0 · 7069" to "通知中心更新通知能直接更新，不用点进详情，已忽略和外链的不催。",
     "v10.348.0 · 7069" to "详情页信息卡能看你下没下过这个 App，最近一次时间、版本和下成没下成都写清。",
     "v10.347.0 · 7069" to "收藏里有新版的一次全更新，已忽略、外链和正在下的不动。",
