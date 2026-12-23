@@ -2807,6 +2807,168 @@ internal fun ratingClearOneFailedText(): String {
 }
 
 /**
+ * favorites-update-all (v10.347.0):
+ * summary/button/confirm/queued text
+ * for updating every installed favorite
+ * with an in-store update in one go.
+ * Built here, not in click lambdas (R8
+ * outlined lambda string building into
+ * an unconditional cycle in v10.313.0).
+ * target + active + ignored + external
+ * = total favorites with an update
+ * (mutually exclusive buckets from the
+ * same favorites list); the button,
+ * confirm and queue loop all use the
+ * same target list.
+ */
+internal fun favUpdateSummaryText(
+    scope: Int,
+    groupName: String?,
+    total: Int,
+    active: Int,
+    ignored: Int,
+    external: Int,
+): String {
+    val sb = StringBuilder()
+    if (scope == 1 && groupName != null) {
+        sb.appendEntry("「")
+        sb.appendEntry(groupName)
+        sb.appendEntry("」组里 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个收藏有新版")
+    } else if (scope == 2) {
+        sb.appendEntry("未分组里 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个收藏有新版")
+    } else {
+        sb.appendEntry(total)
+        sb.appendEntry(" 个收藏有新版")
+    }
+    var wrotePart = false
+    if (active > 0 || ignored > 0 ||
+        external > 0
+    ) {
+        sb.appendEntry("（其中 ")
+        if (active > 0) {
+            sb.appendEntry(active)
+            sb.appendEntry(" 个已在路上")
+            wrotePart = true
+        }
+        if (ignored > 0) {
+            if (wrotePart) {
+                sb.appendEntry("、")
+            }
+            sb.appendEntry(ignored)
+            sb.appendEntry(" 个你先不更新")
+            wrotePart = true
+        }
+        if (external > 0) {
+            if (wrotePart) {
+                sb.appendEntry("、")
+            }
+            sb.appendEntry(external)
+            sb.appendEntry(
+                " 个是官方外链，要去官方页"
+            )
+        }
+        sb.appendEntry("）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun favUpdateButtonText(
+    isGroup: Boolean,
+    target: Int,
+    active: Int,
+): String {
+    val sb = StringBuilder()
+    if (target <= 0) {
+        if (active > 0) {
+            sb.appendEntry("都在更新中")
+        } else {
+            sb.appendEntry("没有能直接更新的")
+        }
+        return sb.toStringEntry()
+    }
+    if (isGroup) {
+        sb.appendEntry("更新本组收藏的新版（")
+    } else {
+        sb.appendEntry("更新收藏里的新版（")
+    }
+    sb.appendEntry(target)
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
+internal fun favUpdateConfirmText(
+    count: Int,
+    sizeText: String,
+    active: Int,
+    ignored: Int,
+    external: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("更新 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个收藏到目录版，")
+    sb.appendEntry("总大小约 ")
+    sb.appendEntry(sizeText)
+    sb.appendEntry("。已忽略的更新")
+    sb.appendEntry("和官方外链的不动；")
+    if (active > 0) {
+        sb.appendEntry("另有 ")
+        sb.appendEntry(active)
+        sb.appendEntry(" 个已在路上，")
+        sb.appendEntry("不会重复排队；")
+    }
+    if (ignored > 0) {
+        sb.appendEntry(ignored)
+        sb.appendEntry(" 个你先不更新，")
+        sb.appendEntry("没动它们；")
+    }
+    if (external > 0) {
+        sb.appendEntry(external)
+        sb.appendEntry(" 个是官方外链，")
+        sb.appendEntry("要去官方页下；")
+    }
+    sb.appendEntry("更新走和逐个更新")
+    sb.appendEntry("同一条路，")
+    sb.appendEntry("离线模式或流量计划")
+    sb.appendEntry("拦下的会在下载队列")
+    sb.appendEntry("里写明原因。")
+    return sb.toStringEntry()
+}
+
+internal fun favUpdateConfirmButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("更新 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun favUpdateQueuedText(
+    count: Int,
+    active: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已排队更新 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个收藏，去")
+    sb.appendEntry("「我的 → 下载队列」")
+    sb.appendEntry("看进度。")
+    if (active > 0) {
+        sb.appendEntry("另有 ")
+        sb.appendEntry(active)
+        sb.appendEntry(" 个已在路上，")
+        sb.appendEntry("没重复排。")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * detail-permission-diff (v10.346.0):
  * one line comparing the catalog
  * version's recorded permissions with

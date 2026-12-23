@@ -68,6 +68,11 @@ import com.tuxunopen.android.data.queueProgressText
 import com.tuxunopen.android.data.favDownloadConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmButtonText
 import com.tuxunopen.android.data.favDownloadQueuedText
+import com.tuxunopen.android.data.favUpdateSummaryText
+import com.tuxunopen.android.data.favUpdateButtonText
+import com.tuxunopen.android.data.favUpdateConfirmText
+import com.tuxunopen.android.data.favUpdateConfirmButtonText
+import com.tuxunopen.android.data.favUpdateQueuedText
 import com.tuxunopen.android.data.backupImportPreviewText
 import com.tuxunopen.android.data.backupImportPreviewInvalidText
 import com.tuxunopen.android.data.newlyDownloadSummaryText
@@ -246,6 +251,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.347.0 · 7069" to "收藏里有新版的一次全更新，已忽略、外链和正在下的不动。",
     "v10.346.0 · 7069" to "详情页更新前能看权限变化，目录版比已装版多要少要哪些写清。",
     "v10.345.0 · 7069" to "批量管理能让勾选的先不更新，有新版的一次全忽略，没勾选的不碰。",
     "v10.344.0 · 7069" to "详情页信息卡能看链接状态，目录检查发现的问题点下载之前就写清。",
@@ -6497,6 +6503,8 @@ private fun FavoritesScreen(
     var favOnlyMissing by rememberSaveableFalseStateEntry()
     // favorites-download-confirm (v10.323.0)
     var confirmFavDownload by rememberFalseStateEntry()
+    // favorites-update-all (v10.347.0)
+    var confirmFavUpdate by rememberFalseStateEntry()
     val shownTags = if (tagsExpanded || allTags.sizeEntry() <= 12) {
         allTags
     } else {
@@ -6945,6 +6953,179 @@ private fun FavoritesScreen(
                         favDownloadButtonText(
                             selectedGroup != null,
                             favDownloadable.sizeEntry(),
+                        )
+                    )
+                }
+            }
+        }
+        // favorites-update-all (v10.347.0):
+        // installed favorites with an update,
+        // same scope as the download-missing
+        // row above (group/tag filtered
+        // favorites) and the same pending test
+        // as the updates tab. Four mutually
+        // exclusive buckets from one pass:
+        // target (in-store, not ignored, idle/
+        // none/failed), active (already
+        // queued/downloading/verifying/ready),
+        // ignored, external. Their sum is the
+        // summary total; button, confirm and
+        // the queue loop use the same target.
+        val favUpdateBuckets = rememberEntry(
+            favorites, state.installedTick,
+            state.downloads, state.ignoredUpdates,
+        ) {
+            val target =
+                arrayListEntry<CatalogApp>(
+                    favorites.sizeEntry()
+                )
+            var active = 0
+            var ignored = 0
+            var external = 0
+            var bytes = 0L
+            for (app in favorites) {
+                val info =
+                    state.installedEntry(app)
+                        ?: continue
+                if (!hasUpdateEntry(app, info)) {
+                    continue
+                }
+                if (app.isExternal) {
+                    external++
+                    continue
+                }
+                if (app.id in
+                    state.ignoredUpdates
+                ) {
+                    ignored++
+                    continue
+                }
+                val dl = state.downloads[app.id]
+                if (dl == null ||
+                    dl == SharedDownloadIdle ||
+                    dl is DownloadState.Failed
+                ) {
+                    target.addEntry(app)
+                    bytes += app.apkSize
+                } else {
+                    active++
+                }
+            }
+            val counts = arrayListEntry<Int>(4)
+            counts.addEntry(active)
+            counts.addEntry(ignored)
+            counts.addEntry(external)
+            tripleEntry(target, counts, bytes)
+        }
+        val favUpdateTarget =
+            favUpdateBuckets.firstEntry()
+        val favUpdateActive =
+            favUpdateBuckets.secondEntry()[0]
+        val favUpdateIgnored =
+            favUpdateBuckets.secondEntry()[1]
+        val favUpdateExternal =
+            favUpdateBuckets.secondEntry()[2]
+        val favUpdateTotal =
+            favUpdateTarget.sizeEntry() +
+                favUpdateActive +
+                favUpdateIgnored +
+                favUpdateExternal
+        if (confirmFavUpdate) {
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    confirmFavUpdate = false
+                },
+                title = {
+                    AppPlainTextEntry(
+                        "更新收藏里的新版？"
+                    )
+                },
+                text = {
+                    AppPlainTextEntry(
+                        favUpdateConfirmText(
+                            favUpdateTarget
+                                .sizeEntry(),
+                            com.tuxunopen.android.data
+                                .formatSize(
+                                    favUpdateBuckets
+                                        .third
+                                ),
+                            favUpdateActive,
+                            favUpdateIgnored,
+                            favUpdateExternal,
+                        )
+                    )
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            val targets =
+                                favUpdateTarget
+                            for (app in targets) {
+                                state.downloadEntry(app)
+                            }
+                            favFeedback =
+                                favUpdateQueuedText(
+                                    targets.sizeEntry(),
+                                    favUpdateActive,
+                                )
+                            confirmFavUpdate = false
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            favUpdateConfirmButtonText(
+                                favUpdateTarget
+                                    .sizeEntry()
+                            )
+                        )
+                    }
+                },
+                dismissButton = {
+                    AppTextButtonEntry(
+                        onClick = {
+                            confirmFavUpdate = false
+                        },
+                    ) { AppPlainTextEntry("先不") }
+                }
+            )
+        }
+        if (favUpdateTotal > 0) {
+            AppCenterRowEntry(
+                modifier = SharedFillMaxWidthPaddingH16V4,
+            ) {
+                AppBodyTextEntry(
+                    favUpdateSummaryText(
+                        if (selectedGroup != null) {
+                            1
+                        } else if (groupFilter == "") {
+                            2
+                        } else {
+                            0
+                        },
+                        selectedGroup?.name,
+                        favUpdateTotal,
+                        favUpdateActive,
+                        favUpdateIgnored,
+                        favUpdateExternal,
+                    ),
+                    modifier = sharedWeightEntry(1f)
+                )
+                AppButtonEntry(
+                    onClick = {
+                        confirmFavUpdate = true
+                        hapticsTickEntry()
+                    },
+                    enabled =
+                        favUpdateTarget
+                            .isNotEmptyEntry(),
+                ) {
+                    AppPlainTextEntry(
+                        favUpdateButtonText(
+                            selectedGroup != null,
+                            favUpdateTarget
+                                .sizeEntry(),
+                            favUpdateActive,
                         )
                     )
                 }
