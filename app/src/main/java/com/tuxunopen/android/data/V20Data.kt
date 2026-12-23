@@ -7569,3 +7569,61 @@ internal fun statsSummaryFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+// traffic-day-detail (v10.397.0)
+internal fun trafficDayHintText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry(
+        "点任意一天，看那天下载了几次、" +
+            "占近 14 天多少。"
+    )
+    return sb.toStringEntry()
+}
+
+internal fun trafficDayDetailText(
+    label: String,
+    daysAgo: Int,
+    bytes: Long,
+    count: Int,
+    total14: Long,
+    isPeak: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (daysAgo == 0) {
+        sb.appendEntry("今天（")
+        sb.appendEntry(label)
+        sb.appendEntry("）：")
+    } else if (daysAgo == 1) {
+        sb.appendEntry("昨天（")
+        sb.appendEntry(label)
+        sb.appendEntry("）：")
+    } else {
+        sb.appendEntry(label)
+        sb.appendEntry("（")
+        sb.appendEntry(daysAgo)
+        sb.appendEntry(" 天前）：")
+    }
+    if (count <= 0) {
+        sb.appendEntry("这天没有下载流量记录。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("下载了 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 次，一共 ")
+    sb.appendEntry(formatTrafficSize(bytes))
+    if (total14 > 0 && bytes > 0) {
+        val percent = bytes * 100 / total14
+        sb.appendEntry("，占近 14 天的 ")
+        if (percent <= 0) {
+            sb.appendEntry("不到 1%")
+        } else {
+            sb.appendEntry(percent)
+            sb.appendEntry("%")
+        }
+    }
+    sb.appendEntry("。")
+    if (isPeak && bytes > 0) {
+        sb.appendEntry("是近 14 天里最多的一天。")
+    }
+    return sb.toStringEntry()
+}

@@ -34,6 +34,8 @@ import com.tuxunopen.android.data.recommendHideButtonText
 import com.tuxunopen.android.data.recommendHiddenFeedbackText
 import com.tuxunopen.android.data.recommendHiddenCountText
 import com.tuxunopen.android.data.recommendHiddenInCatalogCount
+import com.tuxunopen.android.data.trafficDayDetailText
+import com.tuxunopen.android.data.trafficDayHintText
 import com.tuxunopen.android.data.coerceAtLeastEntry
 
 import com.tuxunopen.android.data.hashMapEntry
@@ -1127,6 +1129,11 @@ internal fun TrafficStatsScreen(
     var tick by rememberZeroIntStateEntry()
     var note by rememberNullState<String>()
     var confirmClear by rememberFalseStateEntry()
+    // traffic-day-detail (v10.397.0):
+    // the day label picked in the
+    // last-14-days chart, null = none.
+    var selectedTrafficDay by
+        rememberSaveableNullState<String>()
     // Slim (v5.3.0): traffic ranking defaults to top 15.
     var showAllTraffic by rememberFalseStateEntry(tick)
     @Suppress("UNUSED_EXPRESSION")
@@ -1167,6 +1174,7 @@ internal fun TrafficStatsScreen(
                     onClick = {
                         DownloadTrafficStore.clearDownloadTrafficStoreEntry(context)
                         confirmClear = false
+                        selectedTrafficDay = null
                         tick++
                         note = "流量记录已清掉，之后的新下载会重新开始记。"
                         hapticsDoubleClickEntry()
@@ -1323,12 +1331,91 @@ internal fun TrafficStatsScreen(
                                     ?: 0L,
                                 1L
                             )
+                            // traffic-day-detail
+                            // (v10.397.0): each day
+                            // row is tappable; the
+                            // detail line reads the
+                            // same byDay buckets and
+                            // their own byte total.
+                            AppSmallTextEntry(
+                                trafficDayHintText(),
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                            var total14 = 0L
                             for (bucket in stats.byDay) {
-                                StatBarEntry(
-                                    bucket.label.substringEntry(5),
-                                    formatTrafficSizeEntry(bucket.bytes),
-                                    bucket.bytes.toFloatEntry() / peak
-                                )
+                                total14 += bucket.bytes
+                            }
+                            val dayCount =
+                                stats.byDay.sizeEntry()
+                            var selectedIndex = -1
+                            var dayIndex = 0
+                            for (bucket in stats.byDay) {
+                                val index = dayIndex
+                                dayIndex++
+                                val selected =
+                                    selectedTrafficDay ==
+                                        bucket.label
+                                if (selected) {
+                                    selectedIndex = index
+                                }
+                                AppColumnEntry(
+                                    modifier = SharedFillMaxWidth
+                                        .thenEntry(
+                                            if (selected) {
+                                                Modifier.backgroundEntry(
+                                                    appPrimaryContainerColorEntry(),
+                                                    appLargeShapeEntry(),
+                                                )
+                                            } else {
+                                                Modifier
+                                            }
+                                        )
+                                        .clickableEntry(
+                                            role = SharedRoleButton
+                                        ) {
+                                            selectedTrafficDay =
+                                                if (selected) {
+                                                    null
+                                                } else {
+                                                    bucket.label
+                                                }
+                                            hapticsTickEntry()
+                                        }
+                                        .thenEntry(
+                                            SharedPaddingH12V10
+                                        ),
+                                ) {
+                                    StatBarEntry(
+                                        bucket.label.substringEntry(5),
+                                        formatTrafficSizeEntry(bucket.bytes),
+                                        bucket.bytes.toFloatEntry() / peak
+                                    )
+                                }
+                            }
+                            val detailBucket =
+                                if (selectedIndex >= 0) {
+                                    stats.byDay[selectedIndex]
+                                } else {
+                                    null
+                                }
+                            AppFadeVisibilityEntry(
+                                detailBucket != null
+                            ) {
+                                if (detailBucket != null) {
+                                    AppBodySemiBoldTextEntry(
+                                        trafficDayDetailText(
+                                            detailBucket.label,
+                                            dayCount - 1 -
+                                                selectedIndex,
+                                            detailBucket.bytes,
+                                            detailBucket.count,
+                                            total14,
+                                            detailBucket.bytes > 0 &&
+                                                detailBucket.bytes >= peak,
+                                        ),
+                                        color = appPrimaryColorEntry()
+                                    )
+                                }
                             }
                         }
                     }

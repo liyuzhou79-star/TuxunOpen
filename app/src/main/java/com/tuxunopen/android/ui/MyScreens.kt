@@ -337,6 +337,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.397.0 · 7426" to "流量统计近 14 天的柱子能点了，点一天看那天下载几次、占多少。",
     "v10.395.0 · 7426" to "商店统计顶部数字能一键复制成摘要，发给朋友不用截图。",
     "v10.394.0 · 7426" to "许可证展开的名单能再看三十个一次往下翻，不再只能看前十五个。",
     "v10.393.0 · 7426" to "设置备份能存成文件、也能从文件选回来恢复。",
