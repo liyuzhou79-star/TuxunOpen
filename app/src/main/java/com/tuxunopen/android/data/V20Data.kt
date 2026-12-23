@@ -7103,3 +7103,50 @@ internal fun recordsClearAllFeedbackText(total: Int, ok: Int, failed: Int): Stri
     sb.appendEntry("App 本身和离线安装包"); sb.appendEntry("都没动。")
     return sb.toStringEntry()
 }
+
+// monthly-compare-prev (v10.387.0)
+internal fun monthlyComparePrevText(
+    prevLabel: String,
+    curBytes: Long,
+    prevBytes: Long,
+    curCount: Int,
+    prevCount: Int,
+    isCurrentMonth: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("和上月（")
+    sb.appendEntry(prevLabel)
+    if (prevCount <= 0) {
+        sb.appendEntry("）比：上月没有下载记录，没法比。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("）比：流量")
+    val byteDiff = curBytes - prevBytes
+    if (byteDiff > 0L) {
+        sb.appendEntry("多 ")
+        sb.appendEntry(formatTrafficSize(byteDiff))
+    } else if (byteDiff < 0L) {
+        sb.appendEntry("少 ")
+        sb.appendEntry(formatTrafficSize(-byteDiff))
+    } else {
+        sb.appendEntry("和上月一样多")
+    }
+    sb.appendEntry("，下载次数")
+    val countDiff = curCount - prevCount
+    if (countDiff > 0) {
+        sb.appendEntry("多 ")
+        sb.appendEntry(countDiff)
+        sb.appendEntry(" 次")
+    } else if (countDiff < 0) {
+        sb.appendEntry("少 ")
+        sb.appendEntry(-countDiff)
+        sb.appendEntry(" 次")
+    } else {
+        sb.appendEntry("一样多")
+    }
+    sb.appendEntry("。")
+    if (isCurrentMonth) {
+        sb.appendEntry("本月还没过完，和上月整月比只能参考。")
+    }
+    return sb.toStringEntry()
+}

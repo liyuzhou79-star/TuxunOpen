@@ -312,6 +312,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.387.0 · 7142" to "存储与流量月报和上月比一比，流量和次数多了少了一眼看清。",
     "v10.386.0 · 7142" to "下载记录清空全部先确认个数，成功和没下成分开写清，不再一点全没。",
     "v10.385.0 · 7105" to "首页区块能点「置顶」「置底」一次到位了。",
     "v10.384.0 · 7105" to "批量管理里勾选的 App 能一次关更新提醒了。",

@@ -33,6 +33,9 @@ import com.tuxunopen.android.data.monthlyTopAppSubtitleText
 import com.tuxunopen.android.data.widgetPreviewLineText
 import com.tuxunopen.android.data.widgetPreviewHintText
 import com.tuxunopen.android.data.monthlyLargestDownloadText
+import com.tuxunopen.android.data.monthlyComparePrevText
+import com.tuxunopen.android.data.getOrNullEntry
+import com.tuxunopen.android.data.indexOfEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
@@ -353,6 +356,24 @@ internal fun MonthlyReportScreen(
                                     ) +
                                     "，想省流量可以在设置里开" +
                                     "「仅 Wi-Fi 下载」。",
+                                color = appOnPrimaryContainerColorEntry()
+                            )
+                        }
+                        // monthly-compare-prev (v10.387.0)
+                        val prevReport = reports.getOrNullEntry(
+                            reports.indexOfEntry(report) + 1
+                        )
+                        if (prevReport != null) {
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                monthlyComparePrevText(
+                                    prevReport.label,
+                                    report.trafficBytes,
+                                    prevReport.trafficBytes,
+                                    report.trafficCount,
+                                    prevReport.trafficCount,
+                                    report.isCurrentMonth
+                                ),
                                 color = appOnPrimaryContainerColorEntry()
                             )
                         }
