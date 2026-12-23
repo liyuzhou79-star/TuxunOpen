@@ -7041,3 +7041,32 @@ internal fun batchUnsubscribeFeedbackText(
     sb.appendEntry("。勾选还留着。")
     return sb.toStringEntry()
 }
+
+// home-section-edge (v10.385.0)
+internal fun homeSectionEdgeTopText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("置顶")
+    return sb.toStringEntry()
+}
+internal fun homeSectionEdgeBottomText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("置底")
+    return sb.toStringEntry()
+}
+internal fun homeSectionEdgeFeedbackText(
+    label: String,
+    toTop: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(label)
+    if (toTop) {
+        sb.appendEntry("」已置顶，")
+    } else {
+        sb.appendEntry("」已置底，")
+    }
+    sb.appendEntry("回首页就是这个顺序。")
+    sb.appendEntry("其它区块的相对顺序")
+    sb.appendEntry("和显示、隐藏都没动。")
+    return sb.toStringEntry()
+}

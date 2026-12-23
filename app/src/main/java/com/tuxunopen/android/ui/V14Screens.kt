@@ -74,6 +74,9 @@ import com.tuxunopen.android.data.staleRatingListText
 import com.tuxunopen.android.data.staleRatingTitleText
 import com.tuxunopen.android.data.homeLayoutResetConfirmText
 import com.tuxunopen.android.data.homeLayoutResetFeedbackText
+import com.tuxunopen.android.data.homeSectionEdgeTopText
+import com.tuxunopen.android.data.homeSectionEdgeBottomText
+import com.tuxunopen.android.data.homeSectionEdgeFeedbackText
 import com.tuxunopen.android.data.changesFavoriteNewButtonText
 import com.tuxunopen.android.data.changesUpdateButtonText
 import com.tuxunopen.android.data.changesUpdateConfirmText
@@ -2037,7 +2040,7 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val layout = state.homeLayout
     // home-layout-reset-confirm (v10.330.0)
     var confirmResetLayout by rememberFalseStateEntry()
-    var resetFeedback by rememberNullState<String>()
+    var layoutFeedback by rememberNullState<String>()
     // Slim (v6.11.0): counted on every recomposition.
     val visibleCount = rememberEntry(layout) {
         // Perf (v10.33.0): re-entry cache keyed by
@@ -2069,7 +2072,8 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             color = appOnPrimaryContainerColorEntry()
                         )
                         AppBodyTextEntry(
-                            "用上下箭头排顺序，用开关藏起不看的区块，" +
+                            "用上下箭头一格一格排，或者点「置顶」「置底」一次到位；" +
+                                "用开关藏起不看的区块，" +
                                 "改完回首页立刻生效。目录状态、" +
                                 "离线提示和页脚是固定项，藏不掉，" +
                                 "免得把重要状态藏没了。",
@@ -2107,10 +2111,10 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         // first with visible/hidden
                         // counts; feedback shows
                         // after the reset lands.
-                        if (resetFeedback != null) {
+                        if (layoutFeedback != null) {
                             SpacerH8Entry()
                             AppBodySemiBoldTextEntry(
-                                resetFeedback ?: "",
+                                layoutFeedback ?: "",
                                 color = appOnPrimaryContainerColorEntry()
                             )
                         }
@@ -2202,6 +2206,81 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             }
                         )
                     }
+                    // home-section-edge
+                    // (v10.385.0): pin to the
+                    // very top/bottom in one
+                    // tap; a side already one
+                    // arrow-tap away shows no
+                    // button, so head/tail rows
+                    // look exactly as before.
+                    if (index > 1 ||
+                        index <
+                        layout.lastIndexEntry() - 1
+                    ) {
+                        AppRowEntry(
+                            modifier =
+                                SharedFillMaxWidthPaddingH14V10
+                        ) {
+                            if (index > 1) {
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        state.moveHomeSectionToEdge(
+                                            section, true
+                                        )
+                                        layoutFeedback =
+                                            homeSectionEdgeFeedbackText(
+                                                section.label,
+                                                true,
+                                            )
+                                    },
+                                    modifier = Modifier
+                                        .heightInEntry(
+                                            min = 48.dpEntry()
+                                        ),
+                                ) {
+                                    AppIconEntry(
+                                        IconKeyboardDoubleArrowUp,
+                                        modifier =
+                                            SharedSize18
+                                    )
+                                    SpacerW6Entry()
+                                    AppPlainTextEntry(
+                                        homeSectionEdgeTopText()
+                                    )
+                                }
+                            }
+                            if (index <
+                                layout.lastIndexEntry() - 1
+                            ) {
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        state.moveHomeSectionToEdge(
+                                            section, false
+                                        )
+                                        layoutFeedback =
+                                            homeSectionEdgeFeedbackText(
+                                                section.label,
+                                                false,
+                                            )
+                                    },
+                                    modifier = Modifier
+                                        .heightInEntry(
+                                            min = 48.dpEntry()
+                                        ),
+                                ) {
+                                    AppIconEntry(
+                                        IconKeyboardDoubleArrowDown,
+                                        modifier =
+                                            SharedSize18
+                                    )
+                                    SpacerW6Entry()
+                                    AppPlainTextEntry(
+                                        homeSectionEdgeBottomText()
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
             itemEntry(key = "footer", contentType = "footer") { SpacerH24Entry() }
@@ -2237,7 +2316,7 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 shownAfterReset++
                             }
                         }
-                        resetFeedback =
+                        layoutFeedback =
                             homeLayoutResetFeedbackText(
                                 shownAfterReset
                             )

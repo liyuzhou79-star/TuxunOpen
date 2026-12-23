@@ -1389,6 +1389,24 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    /**
+     * home-section-edge (v10.385.0): pin one
+     * home section to the very top or bottom
+     * in one persist (move clamps at the
+     * ends); the rest keep their relative
+     * order and visibility.
+     */
+    internal fun moveHomeSectionToEdge(
+        section: HomeSection,
+        toTop: Boolean,
+    ) {
+        homeLayout = HomeSectionsStore.move(
+            context, section,
+            if (toTop) -1000 else 1000,
+        )
+        hapticsDoubleClickEntry()
+    }
+
     internal fun toggleHomeSection(
         section: HomeSection,
     ) {

@@ -256,6 +256,8 @@ import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowDown
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowUp
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Notifications
@@ -3055,6 +3057,11 @@ internal val IconInsights = Icons.Filled.Insights
 internal val IconInventory2 = Icons.Filled.Inventory2
 internal val IconKeyboardArrowDown = Icons.Filled.KeyboardArrowDown
 internal val IconKeyboardArrowUp = Icons.Filled.KeyboardArrowUp
+// home-section-edge (v10.385.0)
+internal val IconKeyboardDoubleArrowDown =
+    Icons.Filled.KeyboardDoubleArrowDown
+internal val IconKeyboardDoubleArrowUp =
+    Icons.Filled.KeyboardDoubleArrowUp
 internal val IconNewReleases = Icons.Filled.NewReleases
 internal val IconNewspaper = Icons.Filled.Newspaper
 internal val IconNotifications = Icons.Filled.Notifications
