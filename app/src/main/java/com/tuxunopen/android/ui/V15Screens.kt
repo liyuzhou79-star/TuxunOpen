@@ -1101,6 +1101,8 @@ internal fun NotificationCenterScreen(
     var unreadOnly by rememberSaveableFalseStateEntry()
     var feedback by rememberNullState<String>()
     var showClearConfirm by rememberFalseStateEntry()
+    // inbox-clear-read-confirm (v10.302.0)
+    var showClearReadConfirm by rememberFalseStateEntry()
 
     launchedEffectEntry(Unit) { state.refreshInboxEntry() }
 
@@ -1126,6 +1128,11 @@ internal fun NotificationCenterScreen(
     }
     val visible = inboxPair.firstEntry()
     val unread = inboxPair.secondEntry()
+    // inbox-clear-read-confirm (v10.302.0): read
+    // count from the same all/unread variables
+    // the summary line shows; button, confirm
+    // dialog and clearReadInbox all agree.
+    val readCount = all.sizeEntry() - unread
     // inbox-search (v10.278.0): filter the same
     // newest-first inbox (already unread-filtered)
     // by title / body / linked app name.
@@ -1214,20 +1221,23 @@ internal fun NotificationCenterScreen(
                                     }
                                 }
                                 if (anyRead) {
+                                    // inbox-clear-read-confirm
+                                    // (v10.302.0)
                                     AppOutlinedButtonFullEntry(
                                         onClick = {
-                                            val removed = state
-                                                .clearReadInbox()
-                                            feedback =
-                                                "已清掉 $removed 条" +
-                                                    "已读通知。"
+                                            showClearReadConfirm =
+                                                true
+                                            hapticsTickEntry()
                                         },
                                     ) {
                                         AppIconEntry(
                                             IconDeleteSweep
                                         )
                                         SpacerW6Entry()
-                                        AppPlainTextEntry("清掉已读")
+                                        AppPlainTextEntry(
+                                            "清掉已读（" +
+                                                readCount + "）"
+                                        )
                                     }
                                 }
                                 AppOutlinedButtonEntry(
@@ -1439,6 +1449,42 @@ internal fun NotificationCenterScreen(
                 }
             }
         }
+    }
+
+    // inbox-clear-read-confirm (v10.302.0)
+    if (showClearReadConfirm) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                showClearReadConfirm = false
+            },
+            title = { AppPlainTextEntry("清掉已读通知？") },
+            text = {
+                AppPlainTextEntry(
+                    "清掉 $readCount 条已读通知，" +
+                        "未读的 $unread 条不动。" +
+                        "删了不能恢复，但新的更新、" +
+                        "下载和目录变化还会继续记进来。"
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val removed = state.clearReadInbox()
+                        feedback =
+                            "已清掉 $removed 条已读通知。"
+                        showClearReadConfirm = false
+                        hapticsTickEntry()
+                    },
+                ) { AppPlainTextEntry("清掉已读") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        showClearReadConfirm = false
+                    },
+                ) { AppPlainTextEntry("取消") }
+            }
+        )
     }
 
     if (showClearConfirm) {
