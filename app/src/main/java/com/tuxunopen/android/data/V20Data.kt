@@ -7359,3 +7359,59 @@ internal fun offlineVerifyErrorText(): String {
     sb.appendEntry("稍后再点一次验。")
     return sb.toStringEntry()
 }
+
+// detail-update-size (v10.392.0)
+internal fun detailUpdateSizeText(
+    installedBytes: Long,
+    catalogBytes: Long,
+): String? {
+    if (installedBytes <= 0L ||
+        catalogBytes <= 0L
+    ) {
+        return null
+    }
+    val sb = StringBuilder()
+    sb.appendEntry("已装包 ")
+    sb.appendEntry(
+        formatSizeEntry(installedBytes)
+    )
+    sb.appendEntry("，新版安装包 ")
+    sb.appendEntry(
+        formatSizeEntry(catalogBytes)
+    )
+    val diff = catalogBytes - installedBytes
+    if (diff == 0L) {
+        sb.appendEntry("，和现在一样大。")
+    } else if (diff > -1024L && diff < 1024L) {
+        sb.appendEntry("，大小几乎一样")
+        sb.appendEntry("（差不到 1 KB）。")
+    } else if (diff > 0L) {
+        sb.appendEntry("，比现在大 ")
+        sb.appendEntry(formatSizeEntry(diff))
+        sb.appendEntry("。")
+    } else {
+        sb.appendEntry("，比现在小 ")
+        sb.appendEntry(formatSizeEntry(-diff))
+        sb.appendEntry("。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun detailUpdateSizeHelpText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这是安装包大小的对比：")
+    sb.appendEntry("你手机上已装版本的包，")
+    sb.appendEntry("和目录里新版安装包，")
+    sb.appendEntry("差多少一行写清。")
+    sb.appendEntry("下载新版花的流量，")
+    sb.appendEntry("大致按新版安装包大小走。")
+    sb.appendEntry("装完实际占多少还含")
+    sb.appendEntry("这个 App 的数据和缓存，")
+    sb.appendEntry("由系统决定，")
+    sb.appendEntry("可能和这个差不一样。")
+    sb.appendEntry("官方外链、已忽略更新、")
+    sb.appendEntry("已是最新版，")
+    sb.appendEntry("或者任一大小没记录，")
+    sb.appendEntry("这一行就不出现。")
+    return sb.toStringEntry()
+}

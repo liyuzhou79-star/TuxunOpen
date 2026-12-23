@@ -322,6 +322,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.392.0 · 7426" to "详情页更新前能看新版包比已装的大多少、小多少。",
     "v10.391.0 · 7426" to "离线安装包能先验一验，包名和校验值对不对得上目录先看清。",
     "v10.390.0 · 7426" to "下载重试等待预览，每次等多久、合计最多等多久先看清。",
     "v10.389.0 · 7426" to "性能页一键档位加均衡档，并标清现在是哪一档。",

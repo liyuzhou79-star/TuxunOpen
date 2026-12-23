@@ -34,6 +34,8 @@ import com.tuxunopen.android.data.listDownloadRecordsEntry
 import com.tuxunopen.android.data.detailDownloadHistoryText
 import com.tuxunopen.android.data.detailInstalledTimesText
 import com.tuxunopen.android.data.detailInstalledTimesHelpText
+import com.tuxunopen.android.data.detailUpdateSizeText
+import com.tuxunopen.android.data.detailUpdateSizeHelpText
 import com.tuxunopen.android.data.detailCategoryChipText
 import com.tuxunopen.android.data.detailCopyDigestText
 import com.tuxunopen.android.data.detailCopyCertText
@@ -913,6 +915,42 @@ internal fun DetailScreen(
                                 "「装在你手机上」是什么？",
                             helpBody =
                                 detailInstalledTimesHelpText()
+                        )
+                    }
+                    // detail-update-size
+                    // (v10.392.0): pending
+                    // in-store update only,
+                    // same gate as the
+                    // permission diff
+                    // (in-store + hasUpdate +
+                    // not ignored; external
+                    // never counted). Either
+                    // size unrecorded, no row
+                    // -- never a made-up diff.
+                    val updateSizeText =
+                        if (installed != null &&
+                            !app.isExternal &&
+                            app.id !in
+                                state.ignoredUpdates &&
+                            hasUpdateEntry(
+                                app, installed
+                            )
+                        ) {
+                            detailUpdateSizeText(
+                                installed.apkBytes,
+                                app.apkSize,
+                            )
+                        } else {
+                            null
+                        }
+                    if (updateSizeText != null) {
+                        HelpRowEntry(
+                            label = "新版包大小",
+                            value = updateSizeText,
+                            helpTitle =
+                                "「新版包大小」是什么？",
+                            helpBody =
+                                detailUpdateSizeHelpText()
                         )
                     }
                     SpacerH6Entry()
