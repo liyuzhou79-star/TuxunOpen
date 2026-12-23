@@ -257,6 +257,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.358.0 · 7105" to "商店统计里最大、最小、最近更新的 App 能点进详情，不用退回去搜名字。",
     "v10.357.0 · 7105" to "新收录日志这一页还没收藏的 App 能一次全收藏，先确认个数，已收藏和目录里找不到的不动。",
     "v10.356.0 · 7105" to "截图全屏页能把正在看的这张原图存到相册，存的是原图不是缩略图，没存上会写清原因。",
     "v10.355.0 · 7105" to "首页最近看过还没收藏的 App 能一次全收藏，先确认个数，已收藏的不动、不塞分组不打标签。",
@@ -1419,7 +1420,7 @@ internal fun MyScreen(
         MyPage.FAVORITES -> FavoritesScreen(state, onApp) { onPage(SharedMyPageRoot) }
         MyPage.OFFLINE -> OfflineScreen(state, onApp) { onPage(SharedMyPageRoot) }
         MyPage.NEWLY -> NewlyScreen(state, onApp) { onPage(SharedMyPageRoot) }
-        MyPage.STATS -> StatsScreen(state) { onPage(SharedMyPageRoot) }
+        MyPage.STATS -> StatsScreen(state, onApp) { onPage(SharedMyPageRoot) }
         MyPage.HEALTH -> CatalogHealthScreen(state, onApp) {
             onPage(SharedMyPageRoot)
         }
@@ -8655,7 +8656,11 @@ private data class CatalogStatsCounts(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
+private fun StatsScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
     val apps = state.apps
     // Slim (v4.7.0): license/author rankings default to top 5.
     var licensesExpanded by rememberSaveableFalseStateEntry()
@@ -9115,32 +9120,105 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         makeup.external,
                         apps.sizeEntry()
                     )
+                    // stats-makeup-app-rows (v10.358.0):
+                    // same makeup pass and order;
+                    // each row now opens that
+                    // app's detail instead of
+                    // being dead text. External
+                    // apps only open detail too,
+                    // never queued from here.
                     val biggest = makeup.biggest
                     val smallest = makeup.smallest
                     val newest = makeup.newest
                     if (biggest != null) {
-                        AppBodyTextEntry(
-                            "最大的 App：${biggest.name}" + "（" +
-                                com.tuxunopen.android.data
-                                    .formatSize(biggest.apkSize) + "）",
-                            color = appOnSurfaceVariantColorEntry()
-                        )
+                        AppCenterRowEntry(
+                            modifier = SharedFillMaxWidth
+                                .semanticsEntry(mergeDescendants = true) {
+                                    contentDescription = "最大的 App，" +
+                                        biggest.name + "，看详情"
+                                }
+                                .clickableEntry(role = SharedRoleButton) {
+                                    hapticsTickEntry()
+                                    onApp(biggest)
+                                }
+                                .thenEntry(Modifier.paddingEntry(vertical = 12.dpEntry())),
+                        ) {
+                            AppIconEntry(biggest, size = 40)
+                            SpacerW12Entry()
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
+                                AppTitleSmallSemiBoldTextEntry("最大的 App")
+                                AppBodyTextEntry(
+                                    biggest.name + "（" +
+                                        com.tuxunopen.android.data
+                                            .formatSize(biggest.apkSize) + "）",
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                            }
+                            AppIconEntry(
+                                IconMirroredKeyboardArrowRight,
+                                tint = appOnSurfaceVariantColorEntry()
+                            )
+                        }
                     }
                     if (smallest != null) {
-                        AppBodyTextEntry(
-                            "最小的 App：${smallest.name}" + "（" +
-                                com.tuxunopen.android.data
-                                    .formatSize(smallest.apkSize) + "）",
-                            color = appOnSurfaceVariantColorEntry()
-                        )
+                        AppCenterRowEntry(
+                            modifier = SharedFillMaxWidth
+                                .semanticsEntry(mergeDescendants = true) {
+                                    contentDescription = "最小的 App，" +
+                                        smallest.name + "，看详情"
+                                }
+                                .clickableEntry(role = SharedRoleButton) {
+                                    hapticsTickEntry()
+                                    onApp(smallest)
+                                }
+                                .thenEntry(Modifier.paddingEntry(vertical = 12.dpEntry())),
+                        ) {
+                            AppIconEntry(smallest, size = 40)
+                            SpacerW12Entry()
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
+                                AppTitleSmallSemiBoldTextEntry("最小的 App")
+                                AppBodyTextEntry(
+                                    smallest.name + "（" +
+                                        com.tuxunopen.android.data
+                                            .formatSize(smallest.apkSize) + "）",
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                            }
+                            AppIconEntry(
+                                IconMirroredKeyboardArrowRight,
+                                tint = appOnSurfaceVariantColorEntry()
+                            )
+                        }
                     }
                     if (newest != null) {
-                        AppBodyTextEntry(
-                            "最近更新的 App：${newest.name}" + "（" +
-                                com.tuxunopen.android.data
-                                    .formatAge(newest.publishedAt) + "）",
-                            color = appOnSurfaceVariantColorEntry()
-                        )
+                        AppCenterRowEntry(
+                            modifier = SharedFillMaxWidth
+                                .semanticsEntry(mergeDescendants = true) {
+                                    contentDescription = "最近更新的 App，" +
+                                        newest.name + "，看详情"
+                                }
+                                .clickableEntry(role = SharedRoleButton) {
+                                    hapticsTickEntry()
+                                    onApp(newest)
+                                }
+                                .thenEntry(Modifier.paddingEntry(vertical = 12.dpEntry())),
+                        ) {
+                            AppIconEntry(newest, size = 40)
+                            SpacerW12Entry()
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
+                                AppTitleSmallSemiBoldTextEntry("最近更新的 App")
+                                AppBodyTextEntry(
+                                    newest.name + "（" +
+                                        com.tuxunopen.android.data
+                                            .formatAge(newest.publishedAt) + "）",
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                            }
+                            AppIconEntry(
+                                IconMirroredKeyboardArrowRight,
+                                tint = appOnSurfaceVariantColorEntry()
+                            )
+                        }
                     }
                 }
             }
