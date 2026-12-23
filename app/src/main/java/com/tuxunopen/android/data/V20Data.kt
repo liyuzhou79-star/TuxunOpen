@@ -5122,6 +5122,71 @@ internal fun backupImportPreviewInvalidText(): String {
 }
 
 /**
+ * changes-update-installed
+ * (v10.359.0): button, confirm and
+ * feedback words for updating, all
+ * at once, the already-installed
+ * apps in this changelog's updated
+ * list that really have a new
+ * version. Built here, not in
+ * click lambdas.
+ */
+internal fun changesUpdateButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("更新这次更新里已装的（")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个）")
+    return sb.toStringEntry()
+}
+
+internal fun changesUpdateConfirmText(
+    count: Int,
+    sizeText: String,
+    active: Int,
+    rest: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这次更新里，你已经装了、")
+    sb.appendEntry("又有新版的 App 有 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个，安装包合计约 ")
+    sb.appendEntry(sizeText)
+    sb.appendEntry("。确认后把它们排进下载队列，")
+    sb.appendEntry("下完在下载队列或「更新」页")
+    sb.appendEntry("自己点安装，不会自动装。")
+    if (active > 0) {
+        sb.appendEntry("已经在下载、排队、")
+        sb.appendEntry("校验或待安装的 ")
+        sb.appendEntry(active)
+        sb.appendEntry(" 个不动；")
+    }
+    if (rest > 0) {
+        sb.appendEntry("其余 ")
+        sb.appendEntry(rest)
+        sb.appendEntry(" 个不动（没装、已最新、")
+        sb.appendEntry("外链、被你忽略更新或")
+        sb.appendEntry("目录里找不到）。")
+    }
+    sb.appendEntry("离线模式或下载计划拦下的，")
+    sb.appendEntry("会在下载队列里写明原因。")
+    return sb.toStringEntry()
+}
+
+internal fun changesUpdateFeedbackText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已把这次更新里已装的 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个 App 排进下载队列，")
+    sb.appendEntry("去下载队列看进度，")
+    sb.appendEntry("下完点安装。")
+    return sb.toStringEntry()
+}
+
+/**
  * newly-favorite-page-missing
  * (v10.357.0): button, confirm and
  * feedback words for favoriting this

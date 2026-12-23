@@ -59,6 +59,11 @@ import com.tuxunopen.android.data.ratingClearOneFailedText
 import com.tuxunopen.android.data.homeLayoutResetConfirmText
 import com.tuxunopen.android.data.homeLayoutResetFeedbackText
 import com.tuxunopen.android.data.changesFavoriteNewButtonText
+import com.tuxunopen.android.data.changesUpdateButtonText
+import com.tuxunopen.android.data.changesUpdateConfirmText
+import com.tuxunopen.android.data.changesUpdateFeedbackText
+import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.changesFavoriteNewFeedbackText
 import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.takeCachedEntry
@@ -1063,6 +1068,110 @@ internal fun CatalogChangesScreen(
         }
     }
 
+    // changes-update-installed
+    // (v10.359.0): deduped updated ids
+    // split into updatable (pending-
+    // update road, not active), active
+    // and rest; buckets sum to the
+    // distinct updated total.
+    var confirmChangesUpdate by
+        rememberFalseStateEntry()
+    var changesUpdateFeedback by
+        rememberNullState<String>()
+    val changesUpdatable =
+        arrayListEntry<CatalogApp>(16)
+    var changesUpdateActive = 0
+    var changesUpdateRest = 0
+    var changesUpdateBytes = 0L
+    if (changelog != null &&
+        changelog.updatedIds.isNotEmptyEntry()
+    ) {
+        val pendingById =
+            linkedHashSetEntry<String>(64)
+        for (pendingApp in
+            state.pendingUpdateAppsEntry()) {
+            pendingById.addEntry(pendingApp.id)
+        }
+        val seenUpdatedIds =
+            linkedHashSetEntry<String>(
+                changelog.updatedIds.sizeEntry() * 2 + 2
+            )
+        for (id in changelog.updatedIds) {
+            if (!seenUpdatedIds.addEntry(id)) {
+                continue
+            }
+            val app = appOf(id)
+            if (app == null ||
+                app.id !in pendingById
+            ) {
+                changesUpdateRest++
+            } else {
+                val dl = state.downloads[app.id]
+                if (dl == null ||
+                    dl == SharedDownloadIdle ||
+                    dl is DownloadState.Failed
+                ) {
+                    changesUpdatable.addEntry(app)
+                    if (app.apkSize > 0) {
+                        changesUpdateBytes +=
+                            app.apkSize
+                    }
+                } else {
+                    changesUpdateActive++
+                }
+            }
+        }
+    }
+    if (confirmChangesUpdate) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmChangesUpdate = false
+            },
+            title = {
+                AppPlainTextEntry(
+                    "更新这次更新里已装的？"
+                )
+            },
+            text = {
+                AppPlainTextEntry(
+                    changesUpdateConfirmText(
+                        changesUpdatable.sizeEntry(),
+                        formatSizeEntry(
+                            changesUpdateBytes
+                        ),
+                        changesUpdateActive,
+                        changesUpdateRest,
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        confirmChangesUpdate = false
+                        val targets = changesUpdatable
+                        for (app in targets) {
+                            state.downloadEntry(app)
+                        }
+                        changesUpdateFeedback =
+                            changesUpdateFeedbackText(
+                                targets.sizeEntry()
+                            )
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppPlainTextEntry("开始更新")
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmChangesUpdate = false
+                    },
+                ) { AppPlainTextEntry("先不") }
+            }
+        )
+    }
+
     AppColumnFillMaxSize {
         SubTopBarEntry("目录变更中心", onBack)
         AppPageList {
@@ -1217,7 +1326,43 @@ internal fun CatalogChangesScreen(
                 }
                 if (changelog.updatedIds.isNotEmptyEntry()) {
                     itemEntry(key = "title-updated", contentType = "title-updated") {
-                        SectionTitleEntry("这次更新（${changelog.updatedIds.sizeEntry()}）")
+                        Column {
+                            SectionTitleEntry("这次更新（${changelog.updatedIds.sizeEntry()}）")
+                            // changes-update-
+                            // installed (v10.359.0)
+                            if (changesUpdatable.isNotEmptyEntry()) {
+                                AppButtonEntry(
+                                    onClick = {
+                                        confirmChangesUpdate =
+                                            true
+                                        hapticsTickEntry()
+                                    },
+                                    modifier =
+                                        SharedFillMaxWidth,
+                                ) {
+                                    AppIconEntry(
+                                        IconSystemUpdate
+                                    )
+                                    SpacerW8Entry()
+                                    AppPlainTextEntry(
+                                        changesUpdateButtonText(
+                                            changesUpdatable
+                                                .sizeEntry()
+                                        )
+                                    )
+                                }
+                            }
+                            val updateFeedback =
+                                changesUpdateFeedback
+                            if (updateFeedback != null) {
+                                SpacerH6Entry()
+                                AppBodyTextEntry(
+                                    updateFeedback,
+                                    color =
+                                        appPrimaryColorEntry()
+                                )
+                            }
+                        }
                     }
                     val shownUpdated = if (showAllUpdated) {
                         changelog.updatedIds
