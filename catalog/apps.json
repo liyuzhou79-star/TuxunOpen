@@ -27190,6 +27190,308 @@
         "repo": "NZNMC/GalAether",
         "type": "github"
       }
+    },
+    {
+      "author": "easychen",
+      "category": "官方外链",
+      "description": "无 App 推送服务安卓客户端，扫码即用（许可证未明示，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-pushdeer",
+      "license": "NOASSERTION",
+      "name": "PushDeer",
+      "packageName": "com.pushdeer.os",
+      "source": {
+        "assetInclude": "^pushdeer\\-beta\\-v\\d+\\.apk$",
+        "repo": "easychen/pushdeer",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "xiaoyaocz",
+      "category": "影音阅读",
+      "description": "动漫之家第三方 Flutter 客户端。",
+      "iconUrl": "",
+      "id": "flutter-dmzj",
+      "license": "GPL-3.0",
+      "name": "动漫之家第三方客户端",
+      "packageName": "com.xycz.dmzjx",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "xiaoyaocz/flutter_dmzj",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Lingyan000",
+      "category": "生活安全",
+      "description": "Linux.do 第三方客户端。",
+      "iconUrl": "",
+      "id": "fluxdo",
+      "license": "GPL-3.0",
+      "name": "FluxDO",
+      "packageName": "com.github.lingyan000.fluxdo",
+      "source": {
+        "assetInclude": "^fluxdo\\-arm64\\-v8a\\.apk$",
+        "repo": "Lingyan000/fluxdo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lucinhu",
+      "category": "影音阅读",
+      "description": "Flutter 制作的第三方 B 站客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "bili-you",
+      "license": "Apache-2.0",
+      "name": "bili_you",
+      "packageName": "com.lucinhu.bili_you",
+      "source": {
+        "assetInclude": "^app\\-arm64\\-v8a\\-release\\.apk$",
+        "repo": "lucinhu/bili_you",
+        "type": "github"
+      }
+    },
+    {
+      "author": "2697a",
+      "category": "影音阅读",
+      "description": "Flutter 第三方网易云音乐播放器。",
+      "iconUrl": "",
+      "id": "bujuan",
+      "license": "MIT",
+      "name": "不倦",
+      "packageName": "com.sixbugs.bujuan.bujuan_music",
+      "source": {
+        "assetInclude": "^[\\d.]+\\.apk$",
+        "repo": "2697a/bujuan",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bbplayer-app",
+      "category": "影音阅读",
+      "description": "简约的哔哩哔哩媒体播放器。",
+      "iconUrl": "",
+      "id": "bbplayer",
+      "license": "MIT",
+      "name": "BBPlayer",
+      "packageName": "com.roitium.bbplayer",
+      "source": {
+        "assetInclude": "^bbplayer\\-v[\\d.]+\\-prod\\-arm64\\-v8a\\.apk$",
+        "repo": "bbplayer-app/BBPlayer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TG-Twilight",
+      "category": "生活安全",
+      "description": "轻量的非官方酷安客户端。",
+      "iconUrl": "",
+      "id": "c001apk-flutter",
+      "license": "AGPL-3.0",
+      "name": "c001apk",
+      "packageName": "app.awavenue.c001apk",
+      "source": {
+        "assetInclude": "^c001apk\\-[\\d.]+\\+\\d+\\-android\\-arm64\\-v8a\\.apk$",
+        "repo": "TG-Twilight/c001apk",
+        "type": "github"
+      }
+    },
+    {
+      "author": "umr-xiaomai",
+      "category": "官方外链",
+      "description": "Flutter 开发的酷狗音乐第三方客户端（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-kgka-music",
+      "license": "NOASSERTION",
+      "name": "酷狗音乐第三方客户端",
+      "packageName": "com.hoilai.mm.music",
+      "source": {
+        "assetInclude": "^kgmusic_android_v[\\d.]+\\.apk$",
+        "repo": "umr-xiaomai/kgka_Music_hl",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "liaoliao666",
+      "category": "生活安全",
+      "description": "V2EX 第三方客户端，支持夜间模式。",
+      "iconUrl": "",
+      "id": "v2fun",
+      "license": "MIT",
+      "name": "V2Fun",
+      "packageName": "com.liaoliao666.v2ex",
+      "source": {
+        "assetInclude": "^V2Fun\\-[\\d.]+\\.apk$",
+        "repo": "liaoliao666/v2ex",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ShahabSL",
+      "category": "浏览器隐私",
+      "description": "经 Google Drive 邮箱中转的加密 TCP 传输安卓客户端。",
+      "iconUrl": "",
+      "id": "skirk",
+      "license": "MIT",
+      "name": "Skirk",
+      "packageName": "app.skirk.client",
+      "source": {
+        "assetInclude": "^skirk\\-android\\-arm64\\-v8a\\.apk$",
+        "repo": "ShahabSL/Skirk",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jackBonadies",
+      "category": "影音阅读",
+      "description": "Soulseek 点对点网络安卓客户端。",
+      "iconUrl": "",
+      "id": "seeker",
+      "license": "GPL-3.0",
+      "name": "Seeker",
+      "packageName": "com.companyname.andriodapp1",
+      "source": {
+        "assetInclude": "^seeker[\\d.]+\\-arm64\\-v8a\\.apk$",
+        "repo": "jackBonadies/SeekerAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "makise2060",
+      "category": "生活安全",
+      "description": "贴吧第三方客户端，Material Design 界面。",
+      "iconUrl": "",
+      "id": "fluxtie",
+      "license": "GPL-3.0",
+      "name": "FluxTie",
+      "packageName": "com.makise.fluxtie",
+      "source": {
+        "assetInclude": "^FluxTie\\-v[\\d.]+\\+[\\w]+\\.apk$",
+        "repo": "makise2060/FluxTie",
+        "type": "github"
+      }
+    },
+    {
+      "author": "JustLookAtNow",
+      "category": "工具系统",
+      "description": "私有种子站点客户端，浏览搜索与下载管理。",
+      "iconUrl": "",
+      "id": "pt-mate",
+      "license": "MIT",
+      "name": "PT Mate",
+      "packageName": "com.github.justlookatnow.ptmate",
+      "source": {
+        "assetInclude": "^pt_mate\\-[\\d.]+\\-arm64\\-v8a\\.apk$",
+        "repo": "JustLookAtNow/pt_mate",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KiritoXDone",
+      "category": "生活安全",
+      "description": "Jetpack Compose 非官方酷安客户端。",
+      "iconUrl": "",
+      "id": "c001apk-compose",
+      "license": "AGPL-3.0",
+      "name": "c001apk Compose",
+      "packageName": "com.example.c001apk.compose",
+      "source": {
+        "assetInclude": "^c001apk\\-v[\\d.]+\\-android\\-arm64\\.apk$",
+        "repo": "KiritoXDone/c001apk",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ashshay",
+      "category": "生活安全",
+      "description": "贴吧客户端，液态玻璃设计语言。",
+      "iconUrl": "",
+      "id": "tieba-frosted",
+      "license": "GPL-3.0",
+      "name": "TiebaFrosted",
+      "packageName": "com.tiebafrosted.app",
+      "source": {
+        "assetInclude": "^TiebaFrosted\\-[\\d.]+\\-arm64\\.apk$",
+        "repo": "ashshay/TiebaFrosted",
+        "type": "github"
+      }
+    },
+    {
+      "author": "teikengstudio",
+      "category": "影音阅读",
+      "description": "喜马拉雅第三方客户端。",
+      "iconUrl": "",
+      "id": "xmplus",
+      "license": "AGPL-3.0",
+      "name": "XMPlus",
+      "packageName": "teikengstudio.xmplus",
+      "source": {
+        "assetInclude": "^XMPlus\\-[\\d.]+\\-android\\-arm64\\-v8a\\.apk$",
+        "repo": "teikengstudio/XMPlus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yagami-hue",
+      "category": "影音阅读",
+      "description": "轻量本地优先的 TVBox 客户端，支持弹幕与投屏。",
+      "iconUrl": "",
+      "id": "misatv",
+      "license": "GPL-3.0",
+      "name": "MisaTV",
+      "packageName": "com.kniephos.kniephos",
+      "source": {
+        "assetInclude": "^MisaTV\\-[\\d.]+\\-android\\-arm64\\.apk$",
+        "repo": "yagami-hue/MisaTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "XboxYan",
+      "category": "影音阅读",
+      "description": "第三方电影天堂客户端。",
+      "iconUrl": "",
+      "id": "dytt",
+      "license": "MIT",
+      "name": "电影天堂",
+      "packageName": "com.dytt",
+      "source": {
+        "assetInclude": "^app\\-armeabi\\-v7a\\-release\\.apk$",
+        "repo": "XboxYan/DYTT",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nfcim",
+      "category": "工具系统",
+      "description": "读取交通卡、银行卡与身份证件 NFC 信息。",
+      "iconUrl": "",
+      "id": "nfsee",
+      "license": "MIT",
+      "name": "NFSee",
+      "packageName": "im.nfc.nfsee",
+      "source": {
+        "assetInclude": "^app\\-debug\\.apk$",
+        "repo": "nfcim/nfsee",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gobitfly",
+      "category": "工具系统",
+      "description": "以太坊验证者性能追踪应用（仓库已归档）。",
+      "iconUrl": "",
+      "id": "beaconchain",
+      "license": "GPL-3.0",
+      "name": "Beaconchain",
+      "packageName": "in.beaconcha.mobile",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "gobitfly/eth2-beaconchain-explorer-app",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
