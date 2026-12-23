@@ -6155,3 +6155,32 @@ internal fun offlineInstallFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+/**
+ * Widget preview row (v10.370.0): same words
+ * the preview card used to join into one
+ * block, one row at a time so each row can
+ * tap through to its detail page.
+ */
+internal fun widgetPreviewLineText(
+    isUpdate: Boolean,
+    name: String,
+    subLabel: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(if (isUpdate) "↑ " else "★ ")
+    sb.appendEntry(name)
+    sb.appendEntry("  ")
+    sb.appendEntry(subLabel)
+    return sb.toStringEntry()
+}
+
+internal fun widgetPreviewHintText(
+    tappableCount: Int,
+): String {
+    val sb = StringBuilder()
+    if (tappableCount > 0) {
+        sb.appendEntry("点一行看详情")
+    }
+    return sb.toStringEntry()
+}

@@ -30,6 +30,8 @@ import com.tuxunopen.android.data.monthKeyOfEntry
 
 import com.tuxunopen.android.data.formatTrafficSizeEntry
 import com.tuxunopen.android.data.monthlyTopAppSubtitleText
+import com.tuxunopen.android.data.widgetPreviewLineText
+import com.tuxunopen.android.data.widgetPreviewHintText
 import com.tuxunopen.android.data.monthlyLargestDownloadText
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
@@ -1073,11 +1075,21 @@ internal fun WidgetScreen(
                                 snapshot.subHeadline,
                                 color = appOnPrimaryContainerColorEntry()
                             )
-                            // Perf (v6.65.0): take + map
-                            // copied the preview lines;
-                            // build capped lines directly.
-                            val lines = runEntry {
-                                val out = arrayListEntry<String>(3)
+                            // widget-preview-tap
+                            // (v10.370.0): preview rows
+                            // keep their appId so each
+                            // row taps through with the
+                            // same appById lookup and
+                            // onApp as the lists below;
+                            // rows no longer in the
+                            // catalog stay plain text
+                            // with no arrow. Updates
+                            // first, top three, same
+                            // words as the old joined
+                            // block (widgetPreview*).
+                            val previewRows = runEntry {
+                                val out =
+                                    arrayListEntry<Pair<String, String>>(3)
                                 if (snapshot.updates
                                         .isNotEmptyEntry()
                                 ) {
@@ -1085,9 +1097,12 @@ internal fun WidgetScreen(
                                         snapshot.updates) {
                                         if (out.sizeEntry() >= 3) break
                                         out.addEntry(
-                                            "↑ ${item.name}" +
-                                                "  " +
-                                                item.subLabel
+                                            item.appId to
+                                                widgetPreviewLineText(
+                                                    true,
+                                                    item.name,
+                                                    item.subLabel,
+                                                )
                                         )
                                     }
                                 } else {
@@ -1095,23 +1110,74 @@ internal fun WidgetScreen(
                                         .recommendations) {
                                         if (out.sizeEntry() >= 3) break
                                         out.addEntry(
-                                            "★ ${item.name}" +
-                                                "  " +
-                                                item.subLabel
+                                            item.appId to
+                                                widgetPreviewLineText(
+                                                    false,
+                                                    item.name,
+                                                    item.subLabel,
+                                                )
                                         )
                                     }
                                 }
                                 out
                             }
                             SpacerH10Entry()
-                            AppBodyTextEntry(
-                                if (lines.isEmptyEntry()) {
-                                    "打开 TuxunOpen 看看开源应用"
-                                } else {
-                                    lines.joinEntry("\n")
-                                },
-                                color = appOnPrimaryContainerColorEntry()
-                            )
+                            if (previewRows.isEmptyEntry()) {
+                                AppBodyTextEntry(
+                                    "打开 TuxunOpen 看看开源应用",
+                                    color = appOnPrimaryContainerColorEntry()
+                                )
+                            } else {
+                                var tappableCount = 0
+                                for (row in previewRows) {
+                                    if (appById[row.firstEntry()] != null) {
+                                        tappableCount++
+                                    }
+                                }
+                                for (row in previewRows) {
+                                    val previewApp =
+                                        appById[row.firstEntry()]
+                                    AppCenterRowEntry(
+                                        modifier = SharedFillMaxWidth
+                                            .thenEntry(
+                                                if (previewApp != null) {
+                                                    Modifier.clickableEntry(
+                                                        role = SharedRoleButton,
+                                                    ) {
+                                                        hapticsTickEntry()
+                                                        onApp(previewApp)
+                                                    }
+                                                } else {
+                                                    Modifier
+                                                },
+                                            ),
+                                    ) {
+                                        AppBodyTextEntry(
+                                            row.secondEntry(),
+                                            modifier =
+                                                sharedWeightEntry(1f),
+                                            color = appOnPrimaryContainerColorEntry()
+                                        )
+                                        if (previewApp != null) {
+                                            AppIconEntry(
+                                                IconMirroredKeyboardArrowRight,
+                                                tint = appOnPrimaryContainerColorEntry()
+                                            )
+                                        }
+                                    }
+                                }
+                                val previewHint =
+                                    widgetPreviewHintText(
+                                        tappableCount
+                                    )
+                                if (previewHint.isNotEmptyEntry()) {
+                                    SpacerH4Entry()
+                                    AppSmallTextEntry(
+                                        previewHint,
+                                        color = appOnPrimaryContainerColorEntry()
+                                    )
+                                }
+                            }
                             SpacerH10Entry()
                             AppSmallTextEntry(
                                 if (snapshot.catalogCount > 0) {
