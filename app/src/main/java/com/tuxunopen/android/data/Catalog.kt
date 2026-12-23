@@ -3936,7 +3936,6 @@ object CatalogParser {
                 .replace("ąf", "ferry-1.0.5-docker-")
                 .replace("ąe", "ferry-1.0.6-docker-")
                 .replace("ąd", "ferry-1.0.7-docker-")
-                .replace("ąc", "ferry-1.0.8-docker-")
                 .replace("ąb", "ferry-1.0.9-docker-")
                 .replace("ąa", "scribe.rawbit.ninja")
                 .replace("ą9", "Prozentbonus-Karten")
