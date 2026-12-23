@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.314.0 · 7069" to "我的收藏每一行能取消收藏，不用点进详情，清旧收藏快多了。",
     "v10.313.0 · 7069" to "更新页能分享待更新名单，有新版的 App 整份发给朋友。",
     "v10.312.0 · 7067" to "离线安装包每一行能分享这个包，下好的 APK 直接发给朋友。",
     "v10.311.0 · 7067" to "已装清单每一行能直达应用设置，清缓存、改权限不用先点进详情。",
@@ -5846,6 +5847,8 @@ private fun FavoritesScreen(
         mutableStateEntry<FavoriteGroup?>(null)
     }
     var moveGroupApp by rememberNullState<CatalogApp>()
+    // favorites-unfavorite-row (v10.314.0)
+    var unfavoriteTarget by rememberNullState<CatalogApp>()
     var tagEditApp by rememberNullState<CatalogApp>()
     var tagEditText by rememberSaveableEmptyStringStateEntry()
     var showImport by rememberFalseStateEntry()
@@ -6500,6 +6503,44 @@ private fun FavoritesScreen(
                 }
             )
         }
+        // favorites-unfavorite-row (v10.314.0)
+        unfavoriteTarget?.letEntry { target ->
+            AppAlertDialogEntry(
+                onDismissRequest = { unfavoriteTarget = null },
+                title = {
+                    AppPlainTextEntry(
+                        "取消收藏「${target.name}」？"
+                    )
+                },
+                text = {
+                    AppPlainTextEntry(
+                        "只把「${target.name}」移出收藏，" +
+                            "它的标签和分组都留着，" +
+                            "以后重新收藏还在。" +
+                            "已经装好的 App 本身不受影响。"
+                    )
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            if (target.id in state.favorites) {
+                                state.toggleFavoriteEntry(target)
+                            }
+                            favFeedback =
+                                "已取消收藏「${target.name}」。"
+                            unfavoriteTarget = null
+                        },
+                    ) { AppPlainTextEntry("取消收藏") }
+                },
+                dismissButton = {
+                    AppTextButtonEntry(
+                        onClick = { unfavoriteTarget = null }
+                    ) {
+                        AppPlainTextEntry("先留着")
+                    }
+                }
+            )
+        }
         moveGroupApp?.letEntry { moveApp ->
             val currentGroup = state.groupOfEntry(moveApp)
             AppAlertDialogEntry(
@@ -7099,6 +7140,12 @@ private fun FavoritesScreen(
                             AppTextButtonEntry( onClick = {
                                 moveGroupApp = app
                             }) { AppPlainTextEntry("移动分组") }
+                            // favorites-unfavorite-row
+                            // (v10.314.0)
+                            AppTextButtonEntry( onClick = {
+                                unfavoriteTarget = app
+                                hapticsTickEntry()
+                            }) { AppPlainTextEntry("取消收藏") }
                         }
                     }
                 }
