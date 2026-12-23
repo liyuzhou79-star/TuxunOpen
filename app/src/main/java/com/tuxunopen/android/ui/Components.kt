@@ -5052,6 +5052,41 @@ private inline fun uninstallIntentOrNull(
     }
 
 /**
+ * System app-info page for an installed app
+ * (detail-app-settings, v10.309.0): same validated
+ * package name and guarded start as uninstall, so
+ * catalog data never reaches Uri.parse raw and a
+ * missing settings page says so plainly instead of
+ * exiting the store. Plain leaf function, no cycle.
+ */
+internal fun openAppSettings(
+    context: Context,
+    packageName: String,
+) {
+    if (!com.tuxunopen.android.data
+            .isValidPackageName(packageName)
+    ) {
+        toastMakeTextEntry(
+            context,
+            "这个 App 记录的包名不对，" +
+                "调不起应用设置，可以去系统" +
+                "设置里手动找。",
+            SharedToastLengthShort,
+        ).showEntry()
+        return
+    }
+    context.safeStartActivityEntry(
+        intentEntry(
+            "android.settings." +
+                "APPLICATION_DETAILS_SETTINGS",
+            uriParseEntry("package:$packageName")
+        ),
+        "调不起系统应用设置，" +
+            "可以去系统设置里手动找。"
+    )
+}
+
+/**
  * Guarded clipboard copy (v3.4.0 external audit): copying
  * used to assume success silently; now it says 已复制, or
  * plainly that the copy failed, and never crashes.

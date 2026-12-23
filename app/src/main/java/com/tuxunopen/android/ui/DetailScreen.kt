@@ -283,6 +283,26 @@ internal fun DetailScreen(
                                             "卸载这个 App"
                                         )
                                     }
+                                    // detail-app-settings
+                                    // (v10.309.0)
+                                    SpacerH10Entry()
+                                    AppOutlinedButtonEntry(
+                                        modifier =
+                                            SharedFillMaxWidth,
+                                        onClick = {
+                                            hapticsTickEntry()
+                                            openAppSettings(
+                                                detailContext,
+                                                app.packageName
+                                            )
+                                        },
+                                    ) {
+                                        AppIconEntry(IconSettings)
+                                        SpacerW6Entry()
+                                        AppPlainTextEntry(
+                                            "应用设置"
+                                        )
+                                    }
                                 }
                                 SpacerH8Entry()
                                 AppCenterRowEntry(
@@ -456,6 +476,22 @@ internal fun DetailScreen(
                             AppIconEntry(IconDelete)
                             SpacerW6Entry()
                             AppPlainTextEntry("卸载这个 App")
+                        }
+                        // detail-app-settings (v10.309.0)
+                        SpacerH10Entry()
+                        AppOutlinedButtonEntry(
+                            modifier = SharedFillMaxWidth,
+                            onClick = {
+                                hapticsTickEntry()
+                                openAppSettings(
+                                    detailContext,
+                                    app.packageName
+                                )
+                            },
+                        ) {
+                            AppIconEntry(IconSettings)
+                            SpacerW6Entry()
+                            AppPlainTextEntry("应用设置")
                         }
                     }
                 }
