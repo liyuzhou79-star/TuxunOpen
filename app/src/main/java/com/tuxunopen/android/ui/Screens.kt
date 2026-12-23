@@ -15,9 +15,6 @@ import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.createChooserEntry
 import com.tuxunopen.android.data.intentEntry
-import com.tuxunopen.android.data.appendEntry
-import com.tuxunopen.android.data.appendLineEntry
-import com.tuxunopen.android.data.toStringEntry
 
 import com.tuxunopen.android.data.searchSearchMatchEntry
 import com.tuxunopen.android.data.suggestionsSearchMatchEntry
@@ -4752,51 +4749,76 @@ internal fun UpdatesScreen(
                                         androidx.compose
                                             .material3.TextButton(
                                             onClick = {
+                                                // Lines list +
+                                                // joinEntry,
+                                                // same shape
+                                                // as ratings
+                                                // copy-all
+                                                // (v10.283.0):
+                                                // a += concat
+                                                // loop and a
                                                 // StringBuilder
-                                                // like the
-                                                // installed-list
-                                                // export: a
-                                                // += concat
-                                                // loop was
+                                                // loop here
+                                                // were both
                                                 // outlined by
                                                 // R8 into an
                                                 // unconditional
                                                 // cycle (CI
                                                 // guard, first
-                                                // 313 round).
-                                                val shareOut =
-                                                    StringBuilder()
-                                                shareOut.appendEntry(
-                                                    "${updates.sizeEntry()} 个 App 有新版"
+                                                // two 313
+                                                // rounds).
+                                                val lines =
+                                                    arrayListEntry<String>(
+                                                        updates.sizeEntry() + 1
+                                                    )
+                                                lines.addEntry(
+                                                    updates.sizeEntry()
+                                                        .toString() +
+                                                        " 个 App 有新版" +
+                                                        if (inStoreUpdates
+                                                                .isNotEmptyEntry()
+                                                        ) {
+                                                            "，店内可直接更新 " +
+                                                                inStoreUpdates
+                                                                    .sizeEntry()
+                                                                    .toString() +
+                                                                " 个"
+                                                        } else {
+                                                            ""
+                                                        } +
+                                                        if (externalUpdates
+                                                                .isNotEmptyEntry()
+                                                        ) {
+                                                            "，官方外链 " +
+                                                                externalUpdates
+                                                                    .sizeEntry()
+                                                                    .toString() +
+                                                                " 个要去官方页下"
+                                                        } else {
+                                                            ""
+                                                        }
                                                 )
-                                                if (inStoreUpdates
-                                                        .isNotEmptyEntry()
-                                                ) {
-                                                    shareOut.appendEntry(
-                                                        "，店内可直接更新 ${inStoreUpdates.sizeEntry()} 个"
-                                                    )
-                                                }
-                                                if (externalUpdates
-                                                        .isNotEmptyEntry()
-                                                ) {
-                                                    shareOut.appendEntry(
-                                                        "，官方外链 ${externalUpdates.sizeEntry()} 个要去官方页下"
-                                                    )
-                                                }
                                                 for (app in updates) {
-                                                    shareOut.appendLineEntry()
-                                                    shareOut.appendEntry(
-                                                        "· ${app.name} 已装 ${state.installedEntry(app)?.versionName ?: "未知版本"} → 新版 ${app.versionName}"
+                                                    lines.addEntry(
+                                                        "· " + app.name +
+                                                            " 已装 " +
+                                                            (state
+                                                                .installedEntry(
+                                                                    app
+                                                                )
+                                                                ?.versionName
+                                                                ?: "未知版本") +
+                                                            " → 新版 " +
+                                                            app.versionName +
+                                                            if (app.isExternal) {
+                                                                "（官方外链）"
+                                                            } else {
+                                                                ""
+                                                            }
                                                     )
-                                                    if (app.isExternal) {
-                                                        shareOut.appendEntry(
-                                                            "（官方外链）"
-                                                        )
-                                                    }
                                                 }
                                                 val shareText =
-                                                    shareOut
-                                                        .toStringEntry()
+                                                    lines.joinEntry("\n")
                                                 try {
                                                     shareContext
                                                         .safeStartActivityEntry(
