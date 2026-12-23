@@ -5274,13 +5274,27 @@ private fun InstallButton(
                         SpacerW8Entry()
                         AppTextEntry("安装")
                     }
-                    update -> AppButtonEntry(
-                        onClick = onDownload,
+                    update -> AppRowSpaced8(
                         modifier = modifier,
                     ) {
-                        AppIconEntry(IconSystemUpdate)
-                        SpacerW8Entry()
-                        AppTextEntry("更新")
+                        // update-open-installed
+                        // (v10.304.0)
+                        AppButtonEntry(
+                            onClick = onDownload,
+                            modifier = sharedWeightEntry(1f),
+                        ) {
+                            AppIconEntry(IconSystemUpdate)
+                            SpacerW8Entry()
+                            AppTextEntry("更新")
+                        }
+                        AppOutlinedButtonEntry(
+                            onClick = onOpen,
+                            modifier = sharedWeightEntry(1f),
+                        ) {
+                            AppIconEntry(IconOpenInNew)
+                            SpacerW8Entry()
+                            AppTextEntry("打开已装的")
+                        }
                     }
                     else -> AppOutlinedButtonEntry(
                         onClick = onOpen,
