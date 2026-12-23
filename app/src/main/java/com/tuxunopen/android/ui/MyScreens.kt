@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.312.0 · 7067" to "离线安装包每一行能分享这个包，下好的 APK 直接发给朋友。",
     "v10.311.0 · 7067" to "已装清单每一行能直达应用设置，清缓存、改权限不用先点进详情。",
     "v10.310.0 · 7067" to "截图全屏页能分享和复制当前这张截图的链接，翻页自动指向新的一张。",
     "v10.309.0 · 7067" to "详情页已装时能直达应用设置，清缓存、改权限不用去系统设置里翻名单。",
@@ -2466,6 +2467,64 @@ private fun OfflineScreen(
                                     AppOutlinedButtonEntry(
                                         onClick = { onApp(pkg.app) },
                                     ) { AppPlainTextEntry("看详情") }
+                                }
+                                // offline-share-package
+                                // (v10.312.0)
+                                if (!pkg.partial) {
+                                    AppOutlinedButtonEntry(
+                                        onClick = {
+                                            try {
+                                                val uri =
+                                                    FileProvider
+                                                        .getUriForFile(
+                                                            context,
+                                                            context
+                                                                .packageName +
+                                                                ".fileprovider",
+                                                            pkg.file,
+                                                        )
+                                                val intent =
+                                                    sendIntentEntry()
+                                                        .applyEntry {
+                                                            type =
+                                                                "application/vnd.android.package-archive"
+                                                            putExtra(
+                                                                Intent
+                                                                    .EXTRA_STREAM,
+                                                                uri,
+                                                            )
+                                                            addFlags(
+                                                                SharedIntentFlagGrantRead
+                                                            )
+                                                        }
+                                                context
+                                                    .safeStartActivityEntry(
+                                                        createChooserEntry(
+                                                            intent,
+                                                            "分享 " +
+                                                                (pkg.app
+                                                                    ?.name
+                                                                    ?: pkg
+                                                                        .file
+                                                                        .name) +
+                                                                " 安装包",
+                                                        )
+                                                    )
+                                            } catch (_: Exception) {
+                                                note =
+                                                    "分享这个包失败，" +
+                                                        "文件可能刚被清掉，" +
+                                                        "重新下载后再试。"
+                                            }
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppIconEntry(
+                                            IconShare
+                                        )
+                                        SpacerW6Entry()
+                                        AppPlainTextEntry("分享这个包")
+                                    }
                                 }
                                 AppOutlinedButtonEntry(
                                     onClick = {
