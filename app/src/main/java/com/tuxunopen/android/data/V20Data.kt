@@ -2807,6 +2807,61 @@ internal fun ratingClearOneFailedText(): String {
 }
 
 /**
+ * detail-download-history (v10.348.0):
+ * plain-words line for the detail info
+ * card saying when this app was last
+ * downloaded here, which version, and
+ * whether it verified. Built here, not
+ * in the UI lambda (R8 outlined lambda
+ * string building into an unconditional
+ * cycle in v10.313.0). Records are
+ * newest first and capped at 50, so the
+ * count is honestly scoped to the
+ * records kept; no match returns null
+ * and the row does not appear -- never
+ * claim the app was never downloaded.
+ */
+internal fun detailDownloadHistoryText(
+    records: List<DownloadRecord>,
+    appId: String,
+): String? {
+    var count = 0
+    var latest: DownloadRecord? = null
+    for (record in records) {
+        if (record.appId == appId) {
+            count++
+            if (latest == null) {
+                latest = record
+            }
+        }
+    }
+    val last = latest ?: return null
+    val sb = StringBuilder()
+    if (last.timeMillis > 0L) {
+        sb.appendEntry("最近一次 ")
+        sb.appendEntry(
+            formatDateTimeEntry(last.timeMillis)
+        )
+        sb.appendEntry(" 下的")
+    } else {
+        sb.appendEntry("最近一次下的时间没记清")
+    }
+    if (last.version.isNotBlankEntry()) {
+        sb.appendEntry("，版本 ")
+        sb.appendEntry(last.version)
+    }
+    if (last.ok) {
+        sb.appendEntry("，已校验")
+    } else {
+        sb.appendEntry("，没下成")
+    }
+    sb.appendEntry("；下载记录里共 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 次")
+    return sb.toStringEntry()
+}
+
+/**
  * favorites-update-all (v10.347.0):
  * summary/button/confirm/queued text
  * for updating every installed favorite

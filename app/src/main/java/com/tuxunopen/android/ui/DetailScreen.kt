@@ -26,6 +26,9 @@ import com.tuxunopen.android.data.detailGroupRowText
 import com.tuxunopen.android.data.detailGroupFeedbackText
 import com.tuxunopen.android.data.detailLinkHealthText
 import com.tuxunopen.android.data.detailPermissionDiffText
+import com.tuxunopen.android.data.DownloadRecords
+import com.tuxunopen.android.data.listDownloadRecordsEntry
+import com.tuxunopen.android.data.detailDownloadHistoryText
 import com.tuxunopen.android.data.hasUpdateEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
@@ -822,6 +825,32 @@ internal fun DetailScreen(
                                 + "从官方链接下，外链还是去官方"
                                 + "页。要是真下不成，下载队列里"
                                 + "会写清原因。"
+                        )
+                    }
+                    // detail-download-history
+                    // (v10.348.0): your own
+                    // download record for this
+                    // app, same list as the
+                    // records page. No record,
+                    // no row.
+                    val downloadHistoryText =
+                        rememberEntry(app.id, download) {
+                            detailDownloadHistoryText(
+                                DownloadRecords
+                                    .listDownloadRecordsEntry(
+                                        detailContext
+                                    ),
+                                app.id,
+                            )
+                        }
+                    if (downloadHistoryText != null) {
+                        HelpRowEntry(
+                            label = "你下过这个",
+                            value = downloadHistoryText,
+                            helpTitle = "「你下过这个」是什么？",
+                            helpBody = "这是你在这台手机上用本店下载这个 App 的记录，写的是最近一次的时间、版本和下成没下成。"
+                                + "下载记录只留最近 50 条，清过记录、或者下得太早被挤掉的，就不在里面了，所以没有这一行也不代表你从没下过。"
+                                + "想看全部，去「我的 → 下载记录」。"
                         )
                     }
                     SpacerH6Entry()
