@@ -3662,6 +3662,22 @@ internal fun favScopeLabelText(
     return sb.toStringEntry()
 }
 
+// favorites-random-pick (v10.433.0):
+// summary line for the random-pick row
+// on the favorites page; count is the
+// same filtered list the pick draws
+// from, so the number cannot promise
+// a wider pool than the button uses.
+internal fun favRandomSummaryText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("不知道先看哪个？从现在这批 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个收藏里随机挑一个。")
+    return sb.toStringEntry()
+}
+
 internal fun favUpdateSummaryText(
     scopeLabel: String,
     total: Int,

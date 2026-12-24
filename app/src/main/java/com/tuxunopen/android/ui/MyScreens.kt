@@ -94,6 +94,7 @@ import com.tuxunopen.android.data.recordsClearSucceededFeedbackText
 import com.tuxunopen.android.data.recordsClearFailedFeedbackText
 import com.tuxunopen.android.data.favDownloadSummaryText
 import com.tuxunopen.android.data.favScopeLabelText
+import com.tuxunopen.android.data.favRandomSummaryText
 import com.tuxunopen.android.data.favDownloadButtonText
 import com.tuxunopen.android.data.clearFinishedButtonText
 import com.tuxunopen.android.data.clearFinishedConfirmText
@@ -347,6 +348,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.433.0 · 7426" to "我的收藏能随机挑一个看：从现在筛出的这批收藏里抽，个数写清、不连着重复，抽中直接打开详情，返回筛选不变。",
     "v10.432.0 · 7426" to "详情版本历史标出你装的是哪一版：卡顶写清落后几条记录，名单里那行也标出来，藏在收起部分会提醒展开，记不到就明说标不出来。",
     "v10.431.0 · 7426" to "应用对比小结写清两边各占优哪几项：名字直接摆出来不用逐行找勾，其余几项没分出高下也写明，分享导出的小结带同一句。",
     "v10.430.0 · 7426" to "我的收藏按标签筛时，下载还没装和更新新版会写清只管这个标签，分组和标签一起选也都写出来，不再像要动全部收藏。",
@@ -7985,6 +7987,15 @@ private fun FavoritesScreen(
     var favOnlyMissing by rememberSaveableFalseStateEntry()
     // favorites-download-confirm (v10.323.0)
     var confirmFavDownload by rememberFalseStateEntry()
+    // favorites-random-pick (v10.433.0):
+    // last randomly picked favorite id,
+    // page-local so leaving the page
+    // forgets it; the next pick avoids
+    // repeating it, same as the other
+    // random entries.
+    var lastFavRandomId by rememberSaveableEntry {
+        mutableStateEntry<String?>(null)
+    }
     // favorites-update-all (v10.347.0)
     var confirmFavUpdate by rememberFalseStateEntry()
     val shownTags = if (tagsExpanded || allTags.sizeEntry() <= 12) {
@@ -8720,6 +8731,45 @@ private fun FavoritesScreen(
                             favUpdateActive,
                         )
                     )
+                }
+            }
+        }
+        // favorites-random-pick (v10.433.0):
+        // draw one app from the same
+        // filtered list shown below
+        // (group + tag + search + only
+        // missing all counted in), open
+        // its detail like tapping its
+        // row. Hidden when the list has
+        // fewer than two apps: nothing
+        // to pick from, no fake button.
+        if (favoritesFiltered.sizeEntry() > 1) {
+            AppCenterRowEntry(
+                modifier = SharedFillMaxWidthPaddingH16V4,
+            ) {
+                AppBodyTextEntry(
+                    favRandomSummaryText(
+                        favoritesFiltered.sizeEntry(),
+                    ),
+                    modifier = sharedWeightEntry(1f)
+                )
+                AppButtonEntry(
+                    onClick = {
+                        val picked =
+                            favoritesFiltered
+                                .randomAvoidingEntry(
+                                    lastFavRandomId,
+                                ) { it.id }
+                        if (picked != null) {
+                            lastFavRandomId = picked.id
+                            hapticsTickEntry()
+                            onApp(picked)
+                        }
+                    },
+                ) {
+                    AppIconEntry(IconShuffle)
+                    SpacerW6Entry()
+                    AppPlainTextEntry("随机挑一个")
                 }
             }
         }
