@@ -502,7 +502,7 @@ internal object CatalogSnapshotStore {
         val editor = context.cachedPrefsEntry(PREFS)
             .editEntry()
         if (out.isEmptyEntry()) {
-            editor.removeEntry(KEY_LOG)
+            editor.putStringEntry(KEY_LOG, "")
         } else {
             val rows = arrayListEntry<String>(
                 out.sizeEntry()
