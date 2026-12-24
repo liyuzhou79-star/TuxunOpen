@@ -36,6 +36,7 @@ import com.tuxunopen.android.data.savedSearchRenameDuplicateText
 import com.tuxunopen.android.data.CatalogSubscriptionKind
 import com.tuxunopen.android.data.categorySubscribeChipText
 import com.tuxunopen.android.data.categorySubscribeFeedbackText
+import com.tuxunopen.android.data.searchResultSplitText
 import com.tuxunopen.android.data.showEntry
 
 import com.tuxunopen.android.data.searchSearchMatchEntry
@@ -4140,6 +4141,45 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 emptyListEntry()
             }
         }
+        // search-result-split (v10.417.0):
+        // one pass over the whole results
+        // list (not just the shown page):
+        // installed / missing in-store /
+        // missing external, mutually
+        // exclusive, summing to the found
+        // count above the list.
+        val searchSplitCounts = rememberEntry(
+            results, state.installedTick,
+        ) {
+            var installedCount = 0
+            var inStoreMissing = 0
+            var externalMissing = 0
+            for (app in results) {
+                if (state.installedEntry(app) != null) {
+                    installedCount++
+                } else if (app.isExternal) {
+                    externalMissing++
+                } else {
+                    inStoreMissing++
+                }
+            }
+            listOfEntry(
+                installedCount, inStoreMissing,
+                externalMissing,
+            )
+        }
+        val searchSplitText =
+            if (!query.isNotBlankEntry() &&
+                categoryFilter == null
+            ) {
+                ""
+            } else {
+                searchResultSplitText(
+                    searchSplitCounts[0],
+                    searchSplitCounts[1],
+                    searchSplitCounts[2],
+                )
+            }
         AppCenterRowEntry(
             modifier = SharedFillMaxWidth,
         ) {
@@ -4246,6 +4286,14 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     )
                 }
             }
+        }
+        // search-result-split (v10.417.0)
+        if (searchSplitText.isNotEmptyEntry()) {
+            AppBodyTextEntry(
+                searchSplitText,
+                color = appOnSurfaceVariantColorEntry(),
+                modifier = SharedPaddingH16V2
+            )
         }
         if (suggestions.isNotEmptyEntry()) {
             AppFlowRowFillH16V4Spaced8 {

@@ -8478,3 +8478,50 @@ internal fun installedUpdateSplitText(
     }
     return text
 }
+
+// search-result-split (v10.417.0):
+// the search page only said how many
+// results were found, not how many are
+// already installed, how many missing
+// ones can download in-store, and how
+// many missing ones are official-link
+// only. The three counts are mutually
+// exclusive and sum to the result
+// total; a zero class is not mentioned,
+// and when nothing is installed and
+// nothing is external there is nothing
+// to warn about, so return empty and
+// the line is not shown. Plain
+// branches, no wrapper helpers.
+internal fun searchResultSplitText(
+    installed: Int,
+    inStoreMissing: Int,
+    externalMissing: Int,
+): String {
+    if (installed == 0 && externalMissing == 0) {
+        return ""
+    }
+    var text = "这批结果里 "
+    var first = true
+    if (installed > 0) {
+        text += installed.toString() + " 个你已装"
+        first = false
+    }
+    if (inStoreMissing > 0) {
+        if (!first) {
+            text += "，"
+        }
+        text += inStoreMissing.toString() +
+            " 个没装、能在店内下"
+        first = false
+    }
+    if (externalMissing > 0) {
+        if (!first) {
+            text += "，"
+        }
+        text += externalMissing.toString() +
+            " 个没装是官方外链，要去官方页下"
+    }
+    text += "。"
+    return text
+}
