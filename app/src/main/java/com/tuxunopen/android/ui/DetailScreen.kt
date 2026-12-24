@@ -43,6 +43,7 @@ import com.tuxunopen.android.data.historyCadenceText
 import com.tuxunopen.android.data.historyInstalledMatchIndex
 import com.tuxunopen.android.data.historyInstalledText
 import com.tuxunopen.android.data.historySizeTrendText
+import com.tuxunopen.android.data.historyNoteExpandButtonText
 import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.listDownloadRecordsEntry
 import com.tuxunopen.android.data.detailDownloadHistoryText
@@ -229,6 +230,12 @@ internal fun DetailScreen(
     // survive back and process restore, per app.
     var techExpanded by rememberSaveableFalseStateEntry(app.id)
     var historyExpanded by rememberSaveableFalseStateEntry(app.id)
+    // history-note-expand (v10.449.0):
+    // which long history note is open;
+    // the value carries the app id, so
+    // another app never matches it.
+    var historyNoteExpandedKey by
+        rememberSaveableEmptyStringStateEntry()
     var sameAuthorExpanded by rememberSaveableFalseStateEntry(app.id)
     var relatedExpanded by rememberSaveableFalseStateEntry(app.id)
     var showShareCard by rememberFalseStateEntry(app.id)
@@ -1602,13 +1609,13 @@ internal fun DetailScreen(
                         ) {
                             ""
                         } else {
-                            val full =
-                                cleanReleaseNotesEntry(entry.notes)
-                            if (full.lengthEntry() > 300) {
-                                full.takeEntry(300).trimEndEntry() + "…"
-                            } else {
-                                full
-                            }
+                            // history-note-expand
+                            // (v10.449.0): keep the
+                            // full cleaned note;
+                            // the row shows the
+                            // same 300-char cut as
+                            // before until expanded.
+                            cleanReleaseNotesEntry(entry.notes)
                         }
                     )
                 }
@@ -1786,10 +1793,63 @@ internal fun DetailScreen(
                                 style = sharedTextStyleEntry(1, SharedFontWeightMedium)
                             )
                             if (historyNotes[index].isNotBlankEntry()) {
+                                // history-note-expand
+                                // (v10.449.0): long
+                                // notes show the same
+                                // 300-char cut as
+                                // before, with a
+                                // button to read the
+                                // rest in place.
+                                val historyNote =
+                                    historyNotes[index]
+                                val historyNoteLong =
+                                    historyNote.lengthEntry() > 300
+                                val historyNoteKey =
+                                    app.id + "|" +
+                                        entry.version + "|" +
+                                        index.toStringEntry()
+                                val historyNoteOpen =
+                                    historyNoteLong &&
+                                        historyNoteExpandedKey ==
+                                            historyNoteKey
                                 AppSmallTextEntry(
-                                    historyNotes[index],
+                                    if (historyNoteLong &&
+                                        !historyNoteOpen
+                                    ) {
+                                        historyNote.takeEntry(300)
+                                            .trimEndEntry() + "…"
+                                    } else {
+                                        historyNote
+                                    },
                                     color = appOnSurfaceVariantColorEntry()
                                 )
+                                if (historyNoteLong) {
+                                    AppTextButtonEntry(
+                                        onClick = {
+                                            historyNoteExpandedKey =
+                                                if (historyNoteOpen) {
+                                                    ""
+                                                } else {
+                                                    historyNoteKey
+                                                }
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppPlainTextEntry(
+                                            historyNoteExpandButtonText(
+                                                historyNoteOpen
+                                            )
+                                        )
+                                        AppIconEntry(
+                                            if (historyNoteOpen) {
+                                                IconExpandLess
+                                            } else {
+                                                IconExpandMore
+                                            },
+                                            modifier = SharedSize18
+                                        )
+                                    }
+                                }
                             }
                         }
                         if (olderHistory.sizeEntry() > 3) {

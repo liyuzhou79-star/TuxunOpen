@@ -355,6 +355,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.449.0 · 7426" to "详情页版本历史里的长说明能展开看完了：超过 300 字被截断的那条，下面多一个「展开看完这条说明」按钮，点开原地看完，再点收起。",
     "v10.448.0 · 7426" to "下载队列、离线安装包、下载记录三页空着的时候，正文下面多了「去首页逛逛」按钮，点一下直达首页，不用自己退回再切页。",
     "v10.447.0 · 7426" to "分类深度头卡加去逛这个分类按钮：看完概览和榜单点一下直达分类名单并选好分类，不用退回再自己选一遍。",
     "v10.446.0 · 7426" to "通知中心目录变更通知点开直达目录变更中心：行尾提前写清点开看目录变更，App 已不在目录的也提前写明，不再只提示自己去找。",

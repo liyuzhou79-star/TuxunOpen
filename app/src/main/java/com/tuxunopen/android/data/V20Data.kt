@@ -9825,3 +9825,19 @@ internal fun depthOpenCategoryButtonText(
 internal fun emptyGoHomeButtonText(): String {
     return "去首页逛逛"
 }
+
+// history-note-expand (v10.449.0):
+// long version-history notes used to
+// be cut at 300 chars with no way to
+// read the rest in-store. One plain
+// function for the expand/collapse
+// button wording, no wrappers.
+internal fun historyNoteExpandButtonText(
+    expanded: Boolean,
+): String {
+    return if (expanded) {
+        "收起这条说明"
+    } else {
+        "展开看完这条说明"
+    }
+}
