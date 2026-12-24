@@ -124,6 +124,9 @@ import com.tuxunopen.android.data.offlineVerifyBusyText
 import com.tuxunopen.android.data.offlineVerifyOkText
 import com.tuxunopen.android.data.offlineVerifyProblemText
 import com.tuxunopen.android.data.offlineVerifyErrorText
+import com.tuxunopen.android.data.offlineDeleteOneTitleText
+import com.tuxunopen.android.data.offlineDeleteOneDialogText
+import com.tuxunopen.android.data.offlineDeleteOneFeedbackText
 import com.tuxunopen.android.data.tagRenameRowText
 import com.tuxunopen.android.data.tagRenameDialogText
 import com.tuxunopen.android.data.tagRenameFeedbackText
@@ -365,6 +368,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.460.0 · 7426" to "离线安装包单个删除先弹确认：写清删哪个、多大、已装的 App 不动，确认了才删；删没删成照实说，删光最后一个回音也不丢。",
     "v10.459.0 · 7426" to "我的评分每行能直接改笔记了：有笔记的点「改笔记」、只有评分的点「写笔记」，不用进详情；目录里已经没有的那种也能改，星数不动。",
     "v10.458.0 · 7426" to "下载队列待安装的能逐个装了：汇总卡多了「逐个安装待安装的」，系统逐个弹确认，装好一个自动弹下一个，取消就停、剩下的留在队列里。",
     "v10.457.0 · 7426" to "「我星标的」货架每行能直接取消星标：不用先点进详情页，目录里没有的星标仓库也不用跳去 GitHub 网页，确认后行当场消失并回音还剩几个。",
@@ -2293,6 +2297,12 @@ private fun OfflineScreen(
     val context = appContextEntry()
     var tick by rememberZeroIntStateEntry()
     var confirmClean by rememberFalseStateEntry()
+    // offline-delete-one-confirm
+    // (v10.460.0): the single package
+    // whose row delete is being
+    // confirmed; null shows no dialog.
+    var deleteOneTarget by
+        rememberNullState<OfflinePackage>()
     // offline-partial-clean (v10.281.0): clear
     // only the not-finished packages, keep the
     // complete ones for offline install.
@@ -2555,7 +2565,11 @@ private fun OfflineScreen(
             EmptyStateEntry(
                 icon = IconDownload,
                 title = "缓存里还没有安装包",
-                subtitle = "在商店里下载过的 App 安装包会留在这里，" +
+                subtitle = (if (note != null) {
+                    (note ?: "") + " "
+                } else {
+                    ""
+                }) + "在商店里下载过的 App 安装包会留在这里，" +
                     "没网时也能直接装。去首页逛逛吧。",
                 // empty-go-home (v10.448.0)
                 actionLabel = emptyGoHomeButtonText(),
@@ -3123,11 +3137,15 @@ private fun OfflineScreen(
                                 }
                                 AppOutlinedButtonEntry(
                                     onClick = {
-                                        pkg.file.deleteEntry()
-                                        note = "已删除 " +
-                                            (pkg.app?.name
-                                                ?: pkg.file.name)
-                                        tick++
+                                        // offline-delete-
+                                        // one-confirm
+                                        // (v10.460.0):
+                                        // ask first, like
+                                        // every batch
+                                        // clean on this
+                                        // page.
+                                        deleteOneTarget =
+                                            pkg
                                         hapticsTickEntry()
                                     },
                                     enabled = !isActive, borderEnabled = !isActive,
@@ -3185,6 +3203,67 @@ private fun OfflineScreen(
                 }
             }
         }
+    }
+    // offline-delete-one-confirm
+    // (v10.460.0): one package, named
+    // with its version and size; the
+    // feedback reports what the delete
+    // really did and survives into the
+    // empty state via the note line.
+    val deleteTarget = deleteOneTarget
+    if (deleteTarget != null) {
+        val deleteName = deleteTarget.app?.name
+            ?: deleteTarget.file.name
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                deleteOneTarget = null
+            },
+            title = {
+                AppPlainTextEntry(
+                    offlineDeleteOneTitleText()
+                )
+            },
+            text = {
+                AppPlainTextEntry(
+                    offlineDeleteOneDialogText(
+                        deleteName,
+                        deleteTarget.versionLabel,
+                        deleteTarget.sizeBytes,
+                        deleteTarget.partial,
+                        deleteTarget.app != null,
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val result = when {
+                            !deleteTarget.file
+                                .exists() -> 0
+                            deleteTarget.file
+                                .deleteEntry() -> 1
+                            else -> -1
+                        }
+                        note =
+                            offlineDeleteOneFeedbackText(
+                                deleteName,
+                                result,
+                                deleteTarget.sizeBytes,
+                            )
+                        deleteOneTarget = null
+                        tick++
+                        hapticsTickEntry()
+                    },
+                ) { AppPlainTextEntry("删除") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        deleteOneTarget = null
+                    },
+                ) { AppPlainTextEntry("先留着") }
+            }
+        )
     }
     if (confirmClean) {
         AppAlertDialogEntry(

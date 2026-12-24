@@ -10528,3 +10528,84 @@ internal fun ratingsNoteEditFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+// offline-delete-one-confirm
+// (v10.460.0): every batch clean on
+// the offline page asked first, but
+// the per-row delete removed the
+// file at once and reported success
+// without looking at the result.
+// Plain functions for its confirm
+// dialog and the honest feedback:
+// 1 really deleted, 0 already gone,
+// -1 delete failed and the package
+// is still there.
+internal fun offlineDeleteOneTitleText(): String {
+    return "删除这个安装包？"
+}
+
+internal fun offlineDeleteOneDialogText(
+    name: String,
+    versionLabel: String,
+    sizeBytes: Long,
+    partial: Boolean,
+    inCatalog: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("删掉「")
+    sb.appendEntry(name)
+    sb.appendEntry("」")
+    if (versionLabel.isNotBlank()) {
+        sb.appendEntry(" ")
+        sb.appendEntry(versionLabel)
+    }
+    sb.appendEntry(" 的安装包（")
+    sb.appendEntry(formatSize(sizeBytes))
+    sb.appendEntry("）。")
+    if (partial) {
+        sb.appendEntry("这是没下完的那份，")
+        sb.appendEntry("删了想装要重新下载。")
+    } else if (!inCatalog) {
+        sb.appendEntry("这个 App 已经不在目录里，")
+        sb.appendEntry("删了以后店里也下不回来。")
+    } else {
+        sb.appendEntry("以后想装要重新下载。")
+    }
+    sb.appendEntry("只删缓存里的这个文件，")
+    sb.appendEntry("已经装好的 App 本身和")
+    sb.appendEntry("它的数据都不动，")
+    sb.appendEntry("其它安装包也不动。")
+    sb.appendEntry("删了找不回来。")
+    return sb.toStringEntry()
+}
+
+internal fun offlineDeleteOneFeedbackText(
+    name: String,
+    result: Int,
+    sizeBytes: Long,
+): String {
+    val sb = StringBuilder()
+    when (result) {
+        1 -> {
+            sb.appendEntry("已删除「")
+            sb.appendEntry(name)
+            sb.appendEntry("」的安装包，腾出约 ")
+            sb.appendEntry(formatSize(sizeBytes))
+            sb.appendEntry("。")
+        }
+        0 -> {
+            sb.appendEntry("「")
+            sb.appendEntry(name)
+            sb.appendEntry("」的安装包已经不在了，")
+            sb.appendEntry("不用再删。")
+        }
+        else -> {
+            sb.appendEntry("「")
+            sb.appendEntry(name)
+            sb.appendEntry("」的安装包没删掉，")
+            sb.appendEntry("它还在名单里，")
+            sb.appendEntry("可以再点一次删除。")
+        }
+    }
+    return sb.toStringEntry()
+}
