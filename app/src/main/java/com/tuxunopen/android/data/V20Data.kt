@@ -8240,6 +8240,92 @@ internal fun statsDownloadBreakdownText(
 }
 
 // stats-summary (v10.395.0)
+// stats-basis (v10.499.0): the stats
+// header averages/totals only cover
+// apps the catalog recorded a size or
+// star count for; say how many that
+// is and how many were left out,
+// instead of reading as all apps.
+// Same numbers, basis stated.
+internal fun statsStarsBasisText(
+    totalStars: Long,
+    starsKnown: Int,
+    total: Int,
+): String {
+    if (starsKnown >= total) {
+        return "这些项目在 GitHub 上一共被点了 " +
+            formatStarsEntry(totalStars) + " 颗星"
+    }
+    return "记了星标的 " + starsKnown.toString() +
+        " 个项目在 GitHub 上一共被点了 " +
+        formatStarsEntry(totalStars) +
+        " 颗星（另有 " + (total - starsKnown).toString() +
+        " 个没记星标，没算进来）"
+}
+
+internal fun statsAvgSizeBasisText(
+    avgSize: Long,
+    sizedCount: Int,
+    unknownSize: Int,
+): String {
+    if (unknownSize > 0) {
+        return "平均安装包 " + formatSizeEntry(avgSize) +
+            "（按记了大小的 " + sizedCount.toString() +
+            " 个算，" + unknownSize.toString() +
+            " 个没记大小没算进来）"
+    }
+    return "平均安装包 " + formatSizeEntry(avgSize) +
+        "（按记了大小的 " + sizedCount.toString() + " 个算）"
+}
+
+internal fun statsSizeMedianBasisText(
+    median: Long,
+    sum: Long,
+    sizedCount: Int,
+    unknownSize: Int,
+): String {
+    var text = "记了大小的 " + sizedCount.toString() +
+        " 个里，一半不超过 " + formatSizeEntry(median) +
+        "，这 " + sizedCount.toString() + " 个加起来 " +
+        formatSizeEntry(sum)
+    if (unknownSize > 0) {
+        text += "；另有 " + unknownSize.toString() +
+            " 个没记大小，没算进合计"
+    }
+    return text + "。"
+}
+
+// Successful records whose app left
+// the catalog or has no recorded size
+// used to add 0 silently, and when
+// none could be priced the whole line
+// vanished. Count both sides of the
+// same record list and say so.
+internal fun statsEstimatedBytesBasisText(
+    bytes: Long,
+    priced: Int,
+    unpriced: Int,
+): String {
+    if (priced == 0) {
+        return "成功下载的 " + unpriced.toString() +
+            " 次现在估不出安装包大小：" +
+            "这些 App 已不在目录里，" +
+            "或目录没记它们的大小。"
+    }
+    if (unpriced > 0) {
+        return "成功下载的安装包按现在目录里的" +
+            "大小估算，能估的 " + priced.toString() +
+            " 次一共约 " + formatSizeEntry(bytes) +
+            "；另有 " + unpriced.toString() +
+            " 次的 App 已不在目录里或没记大小，" +
+            "没算进来（当时下的版本大小可能不同，" +
+            "这是估算）。"
+    }
+    return "成功下载的安装包按现在目录里的" +
+        "大小估算，一共约 " + formatSizeEntry(bytes) +
+        "（当时下的版本大小可能不同，这是估算）。"
+}
+
 internal fun statsSummaryText(
     total: Int,
     curated: Int,
@@ -8251,6 +8337,9 @@ internal fun statsSummaryText(
     screenshot: Int,
     icon: Int,
     avgSize: Long,
+    starsKnown: Int,
+    sizedCount: Int,
+    unknownSize: Int,
 ): String {
     val sb = StringBuilder()
     sb.appendEntry("TuxunOpen 商店统计：共收录 ")
@@ -8265,9 +8354,10 @@ internal fun statsSummaryText(
     )
     sb.appendEntry("。")
     if (totalStars > 0) {
-        sb.appendEntry("这些项目在 GitHub 上一共被点了 ")
-        sb.appendEntry(formatStars(totalStars))
-        sb.appendEntry(" 颗星。")
+        sb.appendEntry(
+            statsStarsBasisText(totalStars, starsKnown, total)
+        )
+        sb.appendEntry("。")
     }
     sb.appendEntry("有官方截图的 ")
     sb.appendEntry(screenshot)
@@ -8275,8 +8365,11 @@ internal fun statsSummaryText(
     sb.appendEntry(icon)
     sb.appendEntry(" 个。")
     if (avgSize > 0) {
-        sb.appendEntry("平均安装包 ")
-        sb.appendEntry(formatSize(avgSize))
+        sb.appendEntry(
+            statsAvgSizeBasisText(
+                avgSize, sizedCount, unknownSize
+            )
+        )
         sb.appendEntry("。")
     }
     sb.appendEntry("商店不托管安装包，全部直连作者官方渠道。")

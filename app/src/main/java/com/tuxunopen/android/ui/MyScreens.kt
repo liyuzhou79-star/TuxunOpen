@@ -210,6 +210,10 @@ import com.tuxunopen.android.data.statsSummaryFeedbackText
 import com.tuxunopen.android.data.statsSummaryText
 import com.tuxunopen.android.data.statsOriginBreakdownText
 import com.tuxunopen.android.data.statsDownloadBreakdownText
+import com.tuxunopen.android.data.statsStarsBasisText
+import com.tuxunopen.android.data.statsAvgSizeBasisText
+import com.tuxunopen.android.data.statsSizeMedianBasisText
+import com.tuxunopen.android.data.statsEstimatedBytesBasisText
 import com.tuxunopen.android.data.backupFilePickButtonText
 import com.tuxunopen.android.data.backupFileSavedText
 import com.tuxunopen.android.data.backupFileNoPlaceText
@@ -400,6 +404,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.499.0 · 7510" to "商店统计的合计和平均写清按几个算了：以前头卡「平均安装包」只按记了大小的算、星标总数把没记星标的按零加，大小分布卡还写「全部加起来」，其实没记大小的根本没算进去。现在这几行都写清记了几个、另有几个没记没算进来，复制和分享的统计摘要也一样；下载记录的估算大小也写清几次能估、几次的 App 已不在目录或没记大小估不出，一次都估不出时也会明说，不再整行消失。",
     "v10.498.0 · 7510" to "月报里「占地方的离线包」真按体积排了：以前摆的是最新下的 5 个，最大的包可能不在里面，标题也不带总数。现在先露体积最大的 5 个，标题写清共几个，合计多大、可离线安装和还没下完各占多少、其余几个合计多少都写清，点展开能看全。",
     "v10.497.0 · 7510" to "目录分布里合并的「其他」能展开了：许可证和分类只列前 11 类、其余合并成「其他」，以前点开只写一句细项在完整分布里，可根本没有那个入口，被合并的类和 App 看不到。现在点开「其他」逐行列出是哪几类、各几个，名单下面能展开全部类、逐类点开看 App，再收起折回去。",
     "v10.496.0 · 7510" to "详情页「同类推荐」能多看一倍、个数也说实话了：以前这里只留评分最高的 12 个，展开按钮还写「共 12 个」，其实目录里相符的成百上千。现在标题写清相符共几个，只列评分最高的 24 个、先露 4 个，其余几个没列进来也写清，展开按钮改成「展开评分最高的 24 个」；同一作者的单独成组、不算进相符数。",
@@ -11533,7 +11538,12 @@ private data class CatalogStatsCounts(
     val stale: Int,
     val sizeBuckets: List<Pair<String, Int>>,
     val unknownSize: Int,
-    val sizedStats: Pair<Long, Long>?
+    val sizedStats: Pair<Long, Long>?,
+    // stats-basis (v10.499.0): how many
+    // apps the size/star aggregates
+    // actually cover, same pass.
+    val sizedCount: Int,
+    val starsKnownCount: Int
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -11564,6 +11574,7 @@ private fun StatsScreen(
         var inStore = 0
         var external = 0
         var stars = 0L
+        var starsKnown = 0
         var screenshot = 0
         var icon = 0
         var unscored = 0
@@ -11595,7 +11606,11 @@ private fun StatsScreen(
             } else {
                 inStore++
             }
-            stars += app.stars ?: 0L
+            val appStars = app.stars
+            if (appStars != null) {
+                starsKnown++
+                stars += appStars
+            }
             if (app.screenshots.isNotEmptyEntry()) screenshot++
             if (!app.iconUrl.isNullOrBlankEntry()) icon++
             when {
@@ -11654,7 +11669,9 @@ private fun StatsScreen(
                 null
             } else {
                 sizedSizes[sizedSizes.sizeEntry() / 2] to sizedSum
-            }
+            },
+            sizedCount = sizedSizes.sizeEntry(),
+            starsKnownCount = starsKnown
         )
         }
     }
@@ -11673,6 +11690,8 @@ private fun StatsScreen(
     val sizeBuckets = statsCounts.sizeBuckets
     val unknownSizeCount = statsCounts.unknownSize
     val sizedStats = statsCounts.sizedStats
+    val sizedCount = statsCounts.sizedCount
+    val starsKnownCount = statsCounts.starsKnownCount
     AppColumnFillMaxSize {
         SubTopBarEntry("商店统计", onBack)
         AppColumnSpaced10Entry(modifier = SharedFillMaxSize
@@ -11699,9 +11718,11 @@ private fun StatsScreen(
                     )
                     if (totalStars > 0) {
                         AppBodyTextEntry(
-                            "这些项目在 GitHub 上一共被点了 " +
-                                com.tuxunopen.android.data
-                                    .formatStars(totalStars) + " 颗星",
+                            statsStarsBasisText(
+                                totalStars,
+                                starsKnownCount,
+                                apps.sizeEntry(),
+                            ),
                             color = appOnSurfaceVariantColorEntry()
                         )
                     }
@@ -11712,8 +11733,11 @@ private fun StatsScreen(
                     )
                     if (avgSize > 0) {
                         AppBodyTextEntry(
-                            "平均安装包 " + com.tuxunopen.android.data
-                                .formatSize(avgSize),
+                            statsAvgSizeBasisText(
+                                avgSize,
+                                sizedCount,
+                                unknownSizeCount,
+                            ),
                             color = appOnSurfaceVariantColorEntry()
                         )
                     }
@@ -11741,6 +11765,9 @@ private fun StatsScreen(
                                                     screenshotCount,
                                                     iconCount,
                                                     avgSize,
+                                                    starsKnownCount,
+                                                    sizedCount,
+                                                    unknownSizeCount,
                                                 )
                                             )
                                         )
@@ -11770,6 +11797,9 @@ private fun StatsScreen(
                                                         screenshotCount,
                                                         iconCount,
                                                         avgSize,
+                                                        starsKnownCount,
+                                                        sizedCount,
+                                                        unknownSizeCount,
                                                     )
                                                 )
                                             },
@@ -11865,45 +11895,53 @@ private fun StatsScreen(
                                 "不在分析里。",
                             color = appOnSurfaceVariantColorEntry()
                         )
-                        val estimatedBytes =
+                        // stats-basis (v10.499.0):
+                        // priced and unpriced
+                        // successful records counted
+                        // in the same pass; the
+                        // unpriced used to add 0
+                        // silently.
+                        val estimated =
                             rememberEntry(records, apps) {
-                                // Perf (v10.33.0): re-entry
-                                // cache; same estimate.
                                 estimatedBytesCached(
                                     records, apps,
                                 ) ?: runEntry {
-                                // Perf (v10.15.0): a
-                                // whole-catalog size table
-                                // was built to price at
-                                // most 50 records; the
-                                // central id index answers
-                                // directly (later duplicate
-                                // id wins, as the table
-                                // did). Same estimate.
                                 val byId = state.appsByIdEntry()
                                 var bytes = 0L
+                                var priced = 0
+                                var unpriced = 0
                                 for (record in records) {
                                     if (record.ok) {
-                                        bytes +=
+                                        val size =
                                             byId[record.appId]
                                                 ?.apkSize ?: 0L
+                                        if (size > 0) {
+                                            priced++
+                                            bytes += size
+                                        } else {
+                                            unpriced++
+                                        }
                                     }
                                 }
-                                estimatedBytesStore(
-                                    records, apps, bytes
+                                val built = tripleEntry(
+                                    bytes, priced, unpriced
                                 )
-                                bytes
+                                estimatedBytesStore(
+                                    records, apps, built
+                                )
+                                built
                                 }
                             }
-                        if (estimatedBytes > 0) {
+                        if (estimated.secondEntry() +
+                            estimated.third > 0
+                        ) {
                             SpacerH6Entry()
                             AppBodyTextEntry(
-                                "成功下载的安装包按现在目录里的" +
-                                    "大小估算，一共约 " +
-                                    com.tuxunopen.android.data
-                                        .formatSize(estimatedBytes) +
-                                    "（当时下的版本大小可能不同，" +
-                                    "这是估算）。",
+                                statsEstimatedBytesBasisText(
+                                    estimated.firstEntry(),
+                                    estimated.secondEntry(),
+                                    estimated.third,
+                                ),
                                 color = appOnSurfaceVariantColorEntry()
                             )
                         }
@@ -12688,13 +12726,12 @@ private fun StatsScreen(
                     if (sizedStats != null) {
                         SpacerH6Entry()
                         AppBodyTextEntry(
-                            "一半的 App 不超过 " +
-                                com.tuxunopen.android.data.formatSize(
-                                    sizedStats.firstEntry(),
-                                ) + "，全部加起来 " +
-                                com.tuxunopen.android.data.formatSize(
-                                    sizedStats.secondEntry(),
-                                ) + "。",
+                            statsSizeMedianBasisText(
+                                sizedStats.firstEntry(),
+                                sizedStats.secondEntry(),
+                                sizedCount,
+                                unknownSizeCount,
+                            ),
                             color = appOnSurfaceVariantColorEntry()
                         )
                     }
@@ -14452,7 +14489,7 @@ private var groupIndexCache: Pair<Int, HashMap<String, Int>>? =
     null
 private var estimatedRecordsSource: Any? = null
 private var estimatedAppsSource: List<CatalogApp>? = null
-private var estimatedBytesCache: Long? = null
+private var estimatedBytesCache: Triple<Long, Int, Int>? = null
 private var topAppsSource: Any? = null
 private var topAppsCache: List<Map.Entry<String, Int>>? = null
 private var failNotesSource: Any? = null
@@ -14519,7 +14556,7 @@ private inline fun groupIndexStore(
 private inline fun estimatedBytesCached(
     records: List<DownloadRecord>,
     apps: List<CatalogApp>,
-): Long? {
+): Triple<Long, Int, Int>? {
     val cached = estimatedBytesCache
     return if (cached != null &&
         estimatedRecordsSource === records &&
@@ -14534,7 +14571,7 @@ private inline fun estimatedBytesCached(
 private inline fun estimatedBytesStore(
     records: List<DownloadRecord>,
     apps: List<CatalogApp>,
-    built: Long,
+    built: Triple<Long, Int, Int>,
 ) {
     estimatedRecordsSource = records
     estimatedAppsSource = apps
