@@ -60,7 +60,17 @@ internal object FavoriteGroups {
     private const val KEY = "groups"
     private const val MAX_GROUPS = 50
     private const val MAX_NAME = 30
-    private const val MAX_MEMBERS = 1000
+    // fav-group-cap-10000 (v10.509.0):
+    // one group held 1000 while
+    // favorites hold 20000 and import
+    // takes 10000, so a big imported
+    // list could not land in one
+    // group. Cap is 10000 now, same
+    // as the import cap; read-back,
+    // import merge, ungrouped move
+    // and group merge all eat this
+    // one constant.
+    private const val MAX_MEMBERS = 10_000
 
     private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
@@ -385,14 +395,28 @@ internal object FavoriteGroups {
         // Perf (v6.66.0): none{} lambda pass; scan
         // directly to the hit. Same answer.
         if (groupId != null) {
-            var exists = false
+            var target: FavoriteGroup? = null
             for (group in groups) {
                 if (group.id == groupId) {
-                    exists = true
+                    target = group
                     break
                 }
             }
-            if (!exists) return null
+            val landing = target ?: return null
+            // fav-group-cap-10000 (v10.509.0):
+            // a full target used to strip the
+            // app from its old group, fail to
+            // add it, auto-favorite it and
+            // still return the target, so the
+            // UI reported a move that never
+            // landed. Full and not already
+            // there now changes nothing.
+            if (landing.appIds.sizeEntry() >=
+                MAX_MEMBERS &&
+                cleanId !in landing.appIds
+            ) {
+                return null
+            }
         }
         var landed: FavoriteGroup? = null
         // Perf (v6.62.0): map + filter + take built

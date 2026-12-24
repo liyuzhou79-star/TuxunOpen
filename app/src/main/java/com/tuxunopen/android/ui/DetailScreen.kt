@@ -42,6 +42,7 @@ import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.detailGroupDialogText
 import com.tuxunopen.android.data.detailGroupRowText
 import com.tuxunopen.android.data.detailGroupFeedbackText
+import com.tuxunopen.android.data.groupMoveFullText
 import com.tuxunopen.android.data.sameAuthorDownloadButtonText
 import com.tuxunopen.android.data.sameAuthorDownloadConfirmText
 import com.tuxunopen.android.data.sameAuthorDownloadFeedbackText
@@ -2841,17 +2842,26 @@ internal fun DetailScreen(
                                     role =
                                         SharedRoleRadioButton
                                 ) {
-                                    state
+                                    val landed = state
                                         .moveFavoriteToGroupEntry(
                                             app, group.id
                                         )
                                     detailGroupFeedback =
-                                        detailGroupFeedbackText(
-                                            app.name,
-                                            group.name,
-                                            wasFavorited,
-                                            isCurrent,
-                                        )
+                                        if (landed) {
+                                            detailGroupFeedbackText(
+                                                app.name,
+                                                group.name,
+                                                wasFavorited,
+                                                isCurrent,
+                                            )
+                                        } else {
+                                            groupMoveFullText(
+                                                app.name,
+                                                group.name,
+                                                currentGroup?.name,
+                                                wasFavorited,
+                                            )
+                                        }
                                     showDetailGroupMove =
                                         false
                                     detailGroupError =
@@ -2864,17 +2874,26 @@ internal fun DetailScreen(
                             AppRadioButton(
                                 selected = isCurrent,
                                 onClick = {
-                                    state
+                                    val landed = state
                                         .moveFavoriteToGroupEntry(
                                             app, group.id
                                         )
                                     detailGroupFeedback =
-                                        detailGroupFeedbackText(
-                                            app.name,
-                                            group.name,
-                                            wasFavorited,
-                                            isCurrent,
-                                        )
+                                        if (landed) {
+                                            detailGroupFeedbackText(
+                                                app.name,
+                                                group.name,
+                                                wasFavorited,
+                                                isCurrent,
+                                            )
+                                        } else {
+                                            groupMoveFullText(
+                                                app.name,
+                                                group.name,
+                                                currentGroup?.name,
+                                                wasFavorited,
+                                            )
+                                        }
                                     showDetailGroupMove =
                                         false
                                     detailGroupError =

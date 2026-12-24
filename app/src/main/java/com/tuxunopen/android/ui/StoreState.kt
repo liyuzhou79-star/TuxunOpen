@@ -1185,11 +1185,27 @@ internal class StoreState(private val context: Context, private val scope: Corou
         return code
     }
 
-    /** Move a favorite into a group (null = ungrouped). */
-    internal fun moveFavoriteToGroup(app: CatalogApp, groupId: String?) {
-        FavoriteGroups.moveAppFavoriteGroupsEntry(context, app.id, groupId)
+    /**
+     * Move a favorite into a group (null =
+     * ungrouped). False when the target group
+     * is full and the app did not land (then
+     * nothing changed: old group, favorite
+     * state and order all stay).
+     */
+    internal fun moveFavoriteToGroup(
+        app: CatalogApp,
+        groupId: String?,
+    ): Boolean {
+        val landed =
+            FavoriteGroups.moveAppFavoriteGroupsEntry(
+                context, app.id, groupId
+            )
+        if (groupId != null && landed == null) {
+            return false
+        }
         refreshFavoriteGroups()
         hapticsTickEntry()
+        return true
     }
 
     // favorites-ungrouped-move-all (v10.381.0):

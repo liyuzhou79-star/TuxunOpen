@@ -5495,27 +5495,72 @@ internal fun batchGroupRowText(
 internal fun batchGroupFeedbackText(
     groupName: String,
     total: Int,
+    landed: Int,
     newFavoriteCount: Int,
     alreadyInGroup: Int,
 ): String {
-    val sb = StringBuilder()
-    sb.appendEntry("已把 ")
-    sb.appendEntry(total)
-    sb.appendEntry(" 个放进「")
-    sb.appendEntry(groupName)
-    sb.appendEntry("」组")
+    // fav-group-cap-10000 (v10.509.0):
+    // landed is how many really went in;
+    // a full group used to be reported
+    // as the whole pick landing while
+    // the overflow silently lost its
+    // old group. landed + left = total.
+    if (landed <= 0) {
+        return "「" + groupName +
+            "」组已经装满了（一个组最多 " +
+            "10000 个），勾选的 " +
+            total.toString() +
+            " 个一个都没放进去，还留在" +
+            "原来的组或未分组，收藏也没" +
+            "动。勾选还留着。"
+    }
+    var text = "已把 " + landed.toString() +
+        " 个放进「" + groupName + "」组"
+    if (landed < total) {
+        text += "，组装满了，还剩 " +
+            (total - landed).toString() +
+            " 个没放进去、留在原来的组" +
+            "或未分组"
+    }
     if (newFavoriteCount > 0) {
-        sb.appendEntry("，其中新收藏 ")
-        sb.appendEntry(newFavoriteCount)
-        sb.appendEntry(" 个")
+        text += "，其中新收藏 " +
+            newFavoriteCount.toString() + " 个"
     }
     if (alreadyInGroup > 0) {
-        sb.appendEntry("；")
-        sb.appendEntry(alreadyInGroup)
-        sb.appendEntry(" 个本来就在这个组里")
+        text += "；" + alreadyInGroup.toString() +
+            " 个本来就在这个组里"
     }
-    sb.appendEntry("。勾选还留着。")
-    return sb.toStringEntry()
+    text += "。勾选还留着。"
+    return text
+}
+
+// fav-group-cap-10000 (v10.509.0):
+// single move into a full group now
+// changes nothing and says so, at the
+// favorites move dialog and the detail
+// group dialog alike. Where the app
+// stays follows its state before the
+// tap: old group, ungrouped favorite,
+// or not favorited at all.
+internal fun groupMoveFullText(
+    appName: String,
+    groupName: String,
+    currentGroupName: String?,
+    wasFavorited: Boolean,
+): String {
+    var text = "「" + groupName +
+        "」组已经装满了（一个组最多 " +
+        "10000 个），「" + appName +
+        "」这次没有放进去，"
+    text += if (currentGroupName != null) {
+        "还留在「" + currentGroupName +
+            "」组，收藏也没动。"
+    } else if (wasFavorited) {
+        "还留在未分组，收藏也没动。"
+    } else {
+        "也没有收藏上。"
+    }
+    return text
 }
 
 /**
@@ -7598,7 +7643,7 @@ internal fun ungroupedMoveHintText(): String {
     sb.appendEntry("只移未分组的这些：")
     sb.appendEntry("已在别的组里的、标签和")
     sb.appendEntry("收藏本身都不动。")
-    sb.appendEntry("一个组最多装 1000 个，")
+    sb.appendEntry("一个组最多装 10000 个，")
     sb.appendEntry("装不下的会留在未分组，")
     sb.appendEntry("移完回音会写清。")
     return sb.toStringEntry()
@@ -11782,7 +11827,7 @@ internal fun favoriteGroupMergeFeedbackText(
         sb.appendEntry("「")
         sb.appendEntry(targetName)
         sb.appendEntry("」组装不下这么多")
-        sb.appendEntry("（一个组最多 1000 个），")
+        sb.appendEntry("（一个组最多 10000 个），")
         sb.appendEntry("这次没有合并，")
         sb.appendEntry("两个组都没动。")
         sb.appendEntry("可以先清一清「")

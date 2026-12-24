@@ -1558,16 +1558,28 @@ internal fun BatchManageScreen(
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
                                 .clickableEntry(role = SharedRoleRadioButton) {
+                                    var landedCount = 0
+                                    var landedNewCount = 0
                                     for (app in selected) {
-                                        state.moveFavoriteToGroupEntry(
-                                            app, group.id
-                                        )
+                                        val wasFav =
+                                            app.id in state.favorites
+                                        if (state
+                                                .moveFavoriteToGroupEntry(
+                                                    app, group.id
+                                                )
+                                        ) {
+                                            landedCount++
+                                            if (!wasFav) {
+                                                landedNewCount++
+                                            }
+                                        }
                                     }
                                     feedback =
                                         batchGroupFeedbackText(
                                             group.name,
                                             selected.sizeEntry(),
-                                            selectedNewFavoriteCount,
+                                            landedCount,
+                                            landedNewCount,
                                             alreadyInGroup,
                                         )
                                     showGroupMove = false
@@ -1581,16 +1593,28 @@ internal fun BatchManageScreen(
                                         alreadyInGroup ==
                                             selected.sizeEntry(),
                                 onClick = {
+                                    var landedCount = 0
+                                    var landedNewCount = 0
                                     for (app in selected) {
-                                        state.moveFavoriteToGroupEntry(
-                                            app, group.id
-                                        )
+                                        val wasFav =
+                                            app.id in state.favorites
+                                        if (state
+                                                .moveFavoriteToGroupEntry(
+                                                    app, group.id
+                                                )
+                                        ) {
+                                            landedCount++
+                                            if (!wasFav) {
+                                                landedNewCount++
+                                            }
+                                        }
                                     }
                                     feedback =
                                         batchGroupFeedbackText(
                                             group.name,
                                             selected.sizeEntry(),
-                                            selectedNewFavoriteCount,
+                                            landedCount,
+                                            landedNewCount,
                                             alreadyInGroup,
                                         )
                                     showGroupMove = false
@@ -1644,16 +1668,28 @@ internal fun BatchManageScreen(
                                 state.createFavoriteGroupEntry(
                                     groupNameText
                                 )
+                            var landedCount = 0
+                            var landedNewCount = 0
                             for (app in selected) {
-                                state.moveFavoriteToGroupEntry(
-                                    app, created.id
-                                )
+                                val wasFav =
+                                    app.id in state.favorites
+                                if (state
+                                        .moveFavoriteToGroupEntry(
+                                            app, created.id
+                                        )
+                                ) {
+                                    landedCount++
+                                    if (!wasFav) {
+                                        landedNewCount++
+                                    }
+                                }
                             }
                             feedback =
                                 batchGroupFeedbackText(
                                     created.name,
                                     selected.sizeEntry(),
-                                    selectedNewFavoriteCount,
+                                    landedCount,
+                                    landedNewCount,
                                     0,
                                 )
                             groupNameText = ""
