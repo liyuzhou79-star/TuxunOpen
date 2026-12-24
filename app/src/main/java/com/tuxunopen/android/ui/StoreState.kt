@@ -868,6 +868,26 @@ internal class StoreState(private val context: Context, private val scope: Corou
         return moved
     }
 
+    // favorites-group-merge (v10.462.0):
+    // whole group into another group in
+    // one persist; the return code is
+    // FavoriteGroups.mergeGroup's own
+    // (added count, -1 gone, -2 full),
+    // and only a real merge refreshes.
+    internal fun mergeFavoriteGroup(
+        sourceId: String,
+        targetId: String,
+    ): Int {
+        val code = FavoriteGroups.mergeGroup(
+            context, sourceId, targetId
+        )
+        if (code >= 0) {
+            refreshFavoriteGroups()
+            hapticsTickEntry()
+        }
+        return code
+    }
+
     /** Move a favorite into a group (null = ungrouped). */
     internal fun moveFavoriteToGroup(app: CatalogApp, groupId: String?) {
         FavoriteGroups.moveAppFavoriteGroupsEntry(context, app.id, groupId)

@@ -10673,3 +10673,124 @@ internal fun queuePauseOneFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+// favorites-group-merge (v10.462.0):
+// two favorite groups built for the
+// same thing could only be merged by
+// moving every app one by one and
+// then deleting the empty group.
+// Plain functions for the merge
+// button, picker, confirm and
+// feedback wording.
+internal fun favoriteGroupMergeButtonText(): String {
+    return "合并到…"
+}
+
+internal fun favoriteGroupMergePickTitleText(
+    sourceName: String,
+    sourceCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把「")
+    sb.appendEntry(sourceName)
+    sb.appendEntry("」组（")
+    sb.appendEntry(sourceCount)
+    sb.appendEntry(" 个）合并到哪个组？")
+    return sb.toStringEntry()
+}
+
+internal fun favoriteGroupMergePickHintText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("点一个组先看确认：")
+    sb.appendEntry("合并后这个组里的 App ")
+    sb.appendEntry("全进那个组，这个组删掉；")
+    sb.appendEntry("收藏本身和标签都不动。")
+    return sb.toStringEntry()
+}
+
+internal fun favoriteGroupMergeConfirmTitleText(
+    sourceName: String,
+    targetName: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("把「")
+    sb.appendEntry(sourceName)
+    sb.appendEntry("」合并到「")
+    sb.appendEntry(targetName)
+    sb.appendEntry("」？")
+    return sb.toStringEntry()
+}
+
+internal fun favoriteGroupMergeConfirmText(
+    sourceName: String,
+    targetName: String,
+    sourceCount: Int,
+    targetCount: Int,
+    afterCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(sourceName)
+    sb.appendEntry("」组共 ")
+    sb.appendEntry(sourceCount)
+    sb.appendEntry(" 个，「")
+    sb.appendEntry(targetName)
+    sb.appendEntry("」组现在 ")
+    sb.appendEntry(targetCount)
+    sb.appendEntry(" 个，合并后「")
+    sb.appendEntry(targetName)
+    sb.appendEntry("」组共 ")
+    sb.appendEntry(afterCount)
+    sb.appendEntry(" 个，「")
+    sb.appendEntry(sourceName)
+    sb.appendEntry("」组删掉。")
+    sb.appendEntry("收藏本身、标签和其它分组都不动，")
+    sb.appendEntry("一个 App 还是只在一个组里。")
+    sb.appendEntry("想拆回去只能逐个移动，")
+    sb.appendEntry("或新建分组再搬。")
+    return sb.toStringEntry()
+}
+
+internal fun favoriteGroupMergeConfirmButtonText(): String {
+    return "合并"
+}
+
+internal fun favoriteGroupMergeFeedbackText(
+    sourceName: String,
+    targetName: String,
+    afterCount: Int,
+    code: Int,
+): String {
+    val sb = StringBuilder()
+    if (code == -2) {
+        sb.appendEntry("「")
+        sb.appendEntry(targetName)
+        sb.appendEntry("」组装不下这么多")
+        sb.appendEntry("（一个组最多 1000 个），")
+        sb.appendEntry("这次没有合并，")
+        sb.appendEntry("两个组都没动。")
+        sb.appendEntry("可以先清一清「")
+        sb.appendEntry(targetName)
+        sb.appendEntry("」组，或逐个移动。")
+        return sb.toStringEntry()
+    }
+    if (code < 0) {
+        sb.appendEntry("有一组已经不在了，")
+        sb.appendEntry("这次没有合并，")
+        sb.appendEntry("剩下的组都没动。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已把「")
+    sb.appendEntry(sourceName)
+    sb.appendEntry("」组合并到「")
+    sb.appendEntry(targetName)
+    sb.appendEntry("」组，现在「")
+    sb.appendEntry(targetName)
+    sb.appendEntry("」组共 ")
+    sb.appendEntry(afterCount)
+    sb.appendEntry(" 个，「")
+    sb.appendEntry(sourceName)
+    sb.appendEntry("」组已删掉；")
+    sb.appendEntry("收藏和标签都没动。")
+    return sb.toStringEntry()
+}

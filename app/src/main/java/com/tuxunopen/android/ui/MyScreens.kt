@@ -138,6 +138,13 @@ import com.tuxunopen.android.data.tagDeleteManageHintText
 import com.tuxunopen.android.data.ungroupedMoveButtonText
 import com.tuxunopen.android.data.favoriteGroupMoveButtonText
 import com.tuxunopen.android.data.favoriteGroupMoveFeedbackText
+import com.tuxunopen.android.data.favoriteGroupMergeButtonText
+import com.tuxunopen.android.data.favoriteGroupMergeConfirmButtonText
+import com.tuxunopen.android.data.favoriteGroupMergeConfirmText
+import com.tuxunopen.android.data.favoriteGroupMergeConfirmTitleText
+import com.tuxunopen.android.data.favoriteGroupMergeFeedbackText
+import com.tuxunopen.android.data.favoriteGroupMergePickHintText
+import com.tuxunopen.android.data.favoriteGroupMergePickTitleText
 import com.tuxunopen.android.data.ungroupedMoveFeedbackText
 import com.tuxunopen.android.data.ungroupedMoveGroupRowText
 import com.tuxunopen.android.data.ungroupedMoveHintText
@@ -370,6 +377,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.462.0 · 7426" to "我的收藏的分组能合并了：选中一个组点「合并到…」，选好目标组确认后整组 App 一次并过去、源组删掉，收藏和标签都不动，不用逐个移动。",
     "v10.461.0 · 7426" to "下载队列里下载中的能单独暂停了：点「暂停这个」只停这一个、其它照常下，已下部分留着，点「继续这个」从停下的地方接着下，不用全部停或取消重下。",
     "v10.460.0 · 7426" to "离线安装包单个删除先弹确认：写清删哪个、多大、已装的 App 不动，确认了才删；删没删成照实说，删光最后一个回音也不丢。",
     "v10.459.0 · 7426" to "我的评分每行能直接改笔记了：有笔记的点「改笔记」、只有评分的点「写笔记」，不用进详情；目录里已经没有的那种也能改，星数不动。",
@@ -8567,6 +8575,18 @@ private fun FavoritesScreen(
     var deleteGroupTarget by rememberEntry {
         mutableStateEntry<FavoriteGroup?>(null)
     }
+    // favorites-group-merge (v10.462.0):
+    // source picked from the toolbar,
+    // target picked in the dialog; the
+    // confirm shows only when both are
+    // set, and cancelling either step
+    // clears both.
+    var mergeSourceGroup by rememberEntry {
+        mutableStateEntry<FavoriteGroup?>(null)
+    }
+    var mergeTargetGroup by rememberEntry {
+        mutableStateEntry<FavoriteGroup?>(null)
+    }
     var moveGroupApp by rememberNullState<CatalogApp>()
     // favorites-unfavorite-row (v10.314.0)
     var unfavoriteTarget by rememberNullState<CatalogApp>()
@@ -9741,6 +9761,22 @@ private fun FavoritesScreen(
                         )
                     }
                 }
+                // favorites-group-merge
+                // (v10.462.0): merge this
+                // whole group into another
+                // one instead of moving
+                // every app by hand.
+                if (state.favoriteGroups.sizeEntry() > 1) {
+                    AppTextButtonEntry( onClick = {
+                        mergeSourceGroup = selectedGroup
+                        mergeTargetGroup = null
+                        hapticsTickEntry()
+                    }) {
+                        AppPlainTextEntry(
+                            favoriteGroupMergeButtonText()
+                        )
+                    }
+                }
                 AppTextButtonEntry( onClick = {
                     groupNameText = selectedGroup.name
                     groupError = null
@@ -9872,6 +9908,162 @@ private fun FavoritesScreen(
                     AppTextButtonEntry( onClick = { deleteGroupTarget = null }) {
                         AppPlainTextEntry("取消")
                     }
+                }
+            )
+        }
+        // favorites-group-merge (v10.462.0):
+        // pick the target group first, then
+        // confirm with the real counts from
+        // the same groupCounts the toolbar
+        // and chips use.
+        val mergeSource = mergeSourceGroup
+        val mergeTarget = mergeTargetGroup
+        if (mergeSource != null && mergeTarget == null) {
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    mergeSourceGroup = null
+                },
+                title = {
+                    AppPlainTextEntry(
+                        favoriteGroupMergePickTitleText(
+                            mergeSource.name,
+                            groupCounts[mergeSource.id] ?: 0,
+                        )
+                    )
+                },
+                text = {
+                    AppColumnEntry(
+                        modifier = Modifier.verticalScrollWithScrollbarEntry(),
+                    ) {
+                        AppBodyTextEntry(
+                            favoriteGroupMergePickHintText()
+                        )
+                        SpacerH8Entry()
+                        for (group in state.favoriteGroups) {
+                            if (group.id == mergeSource.id) {
+                                continue
+                            }
+                            AppCenterRowEntry(
+                                modifier = SharedFillMaxWidth
+                                    .clickableEntry(role = SharedRoleRadioButton) {
+                                        mergeTargetGroup = group
+                                        hapticsTickEntry()
+                                    }
+                                    .thenEntry(SharedPaddingVertical6),
+                            ) {
+                                AppIconEntry(
+                                    IconFolder,
+                                    tint = appPrimaryColorEntry(),
+                                    modifier = SharedSize18
+                                )
+                                SpacerW8Entry()
+                                AppPlainTextEntry(
+                                    ungroupedMoveGroupRowText(
+                                        group.name,
+                                        groupCounts[group.id] ?: 0
+                                    )
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    AppTextButtonEntry( onClick = {
+                        mergeSourceGroup = null
+                    }) {
+                        AppPlainTextEntry("取消")
+                    }
+                }
+            )
+        }
+        if (mergeSource != null && mergeTarget != null) {
+            // Fresh membership for the
+            // counts, not the toolbar-time
+            // snapshot; a group deleted in
+            // the meantime falls back to the
+            // snapshot and the merge itself
+            // reports it gone.
+            var mergeSourceFresh = mergeSource
+            var mergeTargetFresh = mergeTarget
+            for (group in state.favoriteGroups) {
+                if (group.id == mergeSource.id) {
+                    mergeSourceFresh = group
+                }
+                if (group.id == mergeTarget.id) {
+                    mergeTargetFresh = group
+                }
+            }
+            val mergeSourceCount =
+                groupCounts[mergeSource.id] ?: 0
+            val mergeTargetCount =
+                groupCounts[mergeTarget.id] ?: 0
+            var mergeFavAdded = 0
+            for (id in mergeSourceFresh.appIds) {
+                if (id in state.favorites &&
+                    id !in mergeTargetFresh.appIds
+                ) {
+                    mergeFavAdded++
+                }
+            }
+            val mergeAfterCount =
+                mergeTargetCount + mergeFavAdded
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    mergeSourceGroup = null
+                    mergeTargetGroup = null
+                },
+                title = {
+                    AppPlainTextEntry(
+                        favoriteGroupMergeConfirmTitleText(
+                            mergeSource.name,
+                            mergeTarget.name,
+                        )
+                    )
+                },
+                text = {
+                    AppPlainTextEntry(
+                        favoriteGroupMergeConfirmText(
+                            mergeSource.name,
+                            mergeTarget.name,
+                            mergeSourceCount,
+                            mergeTargetCount,
+                            mergeAfterCount,
+                        )
+                    )
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            val code =
+                                state.mergeFavoriteGroup(
+                                    mergeSource.id,
+                                    mergeTarget.id,
+                                )
+                            favFeedback =
+                                favoriteGroupMergeFeedbackText(
+                                    mergeSource.name,
+                                    mergeTarget.name,
+                                    mergeAfterCount,
+                                    code,
+                                )
+                            if (code >= 0) {
+                                groupFilter = mergeTarget.id
+                            }
+                            mergeSourceGroup = null
+                            mergeTargetGroup = null
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            favoriteGroupMergeConfirmButtonText()
+                        )
+                    }
+                },
+                dismissButton = {
+                    AppTextButtonEntry( onClick = {
+                        mergeSourceGroup = null
+                        mergeTargetGroup = null
+                    }) { AppPlainTextEntry("先不") }
                 }
             )
         }

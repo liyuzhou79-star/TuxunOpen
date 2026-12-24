@@ -509,6 +509,78 @@ internal object FavoriteGroups {
         return moved.sizeEntry()
     }
 
+    /**
+     * Merge [sourceId] into [targetId]
+     * (favorites-group-merge, v10.462.0):
+     * target members keep their order,
+     * source members follow in source
+     * order, ids already in the target
+     * are not added twice, and the
+     * source group is deleted. Favorites
+     * and tags are untouched. Returns
+     * how many stored ids were added,
+     * -1 when either group is gone or
+     * both are the same group, -2 when
+     * the target would pass the member
+     * cap (then nothing changes).
+     */
+    internal fun mergeGroup(
+        context: Context,
+        sourceId: String,
+        targetId: String,
+        nowMillis: Long = nowMillisEntry(),
+    ): Int {
+        if (sourceId == targetId) return -1
+        val groups = loadRaw(context)
+        var source: FavoriteGroup? = null
+        var target: FavoriteGroup? = null
+        for (group in groups) {
+            if (group.id == sourceId) source = group
+            if (group.id == targetId) target = group
+        }
+        val from = source ?: return -1
+        val into = target ?: return -1
+        val merged = arrayListEntry<String>(
+            into.appIds.sizeEntry() +
+                from.appIds.sizeEntry()
+        )
+        val seen = hashSetEntry<String>()
+        for (id in into.appIds) {
+            if (seen.addEntry(id)) {
+                merged.addEntry(id)
+            }
+        }
+        var added = 0
+        for (id in from.appIds) {
+            if (seen.addEntry(id)) {
+                merged.addEntry(id)
+                added++
+            }
+        }
+        if (merged.sizeEntry() > MAX_MEMBERS) {
+            return -2
+        }
+        val next =
+            arrayListEntry<FavoriteGroup>(
+                groups.sizeEntry()
+            )
+        for (group in groups) {
+            if (group.id == sourceId) continue
+            if (group.id == targetId) {
+                next.addEntry(
+                    group.copy(
+                        appIds = merged,
+                        updatedAtMillis = nowMillis
+                    )
+                )
+            } else {
+                next.addEntry(group)
+            }
+        }
+        persist(context, next)
+        return added
+    }
+
     /** Add to a group; same move semantics as [moveApp]. */
     internal inline fun addApp(
         context: Context,
