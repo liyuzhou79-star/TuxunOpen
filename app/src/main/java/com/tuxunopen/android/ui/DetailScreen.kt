@@ -28,6 +28,7 @@ import com.tuxunopen.android.data.detailTagDialogText
 import com.tuxunopen.android.data.detailTagFeedbackText
 import com.tuxunopen.android.data.detailIgnoreUpdateButtonText
 import com.tuxunopen.android.data.detailIgnoreUpdateFeedbackText
+import com.tuxunopen.android.data.detailPinShortcutFeedbackText
 import com.tuxunopen.android.data.splitTagEntry
 import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.detailGroupDialogText
@@ -103,6 +104,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -267,6 +269,11 @@ internal fun DetailScreen(
     var detailTagEditText by
         rememberEmptyStringStateEntry()
     var detailTagFeedback by
+        rememberNullState<String>(app.id)
+    // detail-pin-shortcut (v10.444.0):
+    // feedback keyed by app so it never
+    // leaks onto the next detail page.
+    var detailPinFeedback by
         rememberNullState<String>(app.id)
     val detailContext = appContextEntry()
 
@@ -950,6 +957,36 @@ internal fun DetailScreen(
                         hapticsTickEntry()
                     },
                     label = { AppPlainTextEntry("分享卡片") }, border = appFilterChipBorderEntry(true, false)
+                )
+                // detail-pin-shortcut
+                // (v10.444.0): one-shot
+                // action chip, never a
+                // selected toggle; the
+                // launcher confirms the
+                // placement, feedback
+                // below says what really
+                // happened.
+                AppFilterChipEntry(
+                    selected = false,
+                    onClick = {
+                        detailPinFeedback =
+                            detailPinShortcutFeedbackText(
+                                app.name,
+                                requestPinAppShortcut(
+                                    detailContext,
+                                    app,
+                                ),
+                            )
+                        hapticsTickEntry()
+                    },
+                    label = { AppPlainTextEntry("固定到桌面") }, border = appFilterChipBorderEntry(true, false)
+                )
+            }
+            if (detailPinFeedback != null) {
+                SpacerH8Entry()
+                AppBodyTextEntry(
+                    detailPinFeedback ?: "",
+                    color = appPrimaryColorEntry()
                 )
             }
             if (showShareCard) {
@@ -3702,3 +3739,76 @@ private fun HelpRowEntry(label: String, value: String, helpTitle: String, helpBo
 @Composable
 private fun InfoRowEntry(label: String, value: String) =
     InfoRowDirect(label, value)
+
+// detail-pin-shortcut (v10.444.0): ask
+// the launcher to pin this app's detail
+// page to the home screen. Returns the
+// feedback code detailPinShortcut-
+// FeedbackText speaks: 0 request sent
+// (launcher still confirms with the
+// user), 1 launcher cannot pin, 2 the
+// request itself failed. The icon is
+// the real catalog icon already loaded
+// for this page when it is in memory;
+// otherwise the store's own icon, never
+// a redrawn stand-in for the app.
+private fun requestPinAppShortcut(
+    context: android.content.Context,
+    app: CatalogApp,
+): Int {
+    return try {
+        val manager = context.getSystemService(
+            android.content.pm.ShortcutManager::class.java,
+        ) ?: return 1
+        if (!manager.isRequestPinShortcutSupported) {
+            return 1
+        }
+        val target = intentEntry(
+            context,
+            com.tuxunopen.android.MainActivity::class.java,
+        ).applyEntry {
+            action = android.content.Intent.ACTION_VIEW
+            putExtra(
+                com.tuxunopen.android.MainActivity
+                    .EXTRA_SHORTCUT,
+                "app:" + app.id,
+            )
+        }
+        var icon: android.graphics.drawable.Icon? = null
+        val iconUrl = app.iconUrl
+        if (iconUrl != null && iconUrl.isNotBlankEntry()) {
+            val bitmap = peekImageCacheEntry(iconUrl, 512)
+            if (bitmap != null) {
+                icon = try {
+                    android.graphics.drawable.Icon
+                        .createWithBitmap(
+                            bitmap.asAndroidBitmap()
+                        )
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        }
+        if (icon == null) {
+            icon = android.graphics.drawable.Icon
+                .createWithResource(
+                    context,
+                    com.tuxunopen.android.R.drawable.app_icon,
+                )
+        }
+        val info = android.content.pm.ShortcutInfo
+            .Builder(context, "pin-" + app.id)
+            .setShortLabel(app.name)
+            .setLongLabel(app.name)
+            .setIcon(icon)
+            .setIntent(target)
+            .build()
+        if (manager.requestPinShortcut(info, null)) {
+            0
+        } else {
+            2
+        }
+    } catch (_: Exception) {
+        2
+    }
+}

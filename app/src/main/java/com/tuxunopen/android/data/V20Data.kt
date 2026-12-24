@@ -9718,3 +9718,37 @@ internal fun nonCatalogUninstallFailedText(
     sb.appendEntry("手动卸。")
     return sb.toStringEntry()
 }
+
+// detail-pin-shortcut (v10.444.0): the
+// detail page can ask the launcher to
+// pin this app to the home screen;
+// tapping that icon lands back on this
+// detail page. Code 0 = request sent
+// (the launcher still asks the user,
+// so never claim it is placed), 1 =
+// launcher cannot pin, 2 = request
+// failed. Plain branches, no wrappers.
+internal fun detailPinShortcutFeedbackText(
+    name: String,
+    code: Int,
+): String {
+    val sb = StringBuilder()
+    if (code == 0) {
+        sb.appendEntry("已请启动器把「")
+        sb.appendEntry(name)
+        sb.appendEntry("」固定到桌面，按它弹的确认")
+        sb.appendEntry("放好就行。以后点桌面上这个")
+        sb.appendEntry("图标，直接进它的详情。")
+    } else if (code == 1) {
+        sb.appendEntry("这个启动器不支持一键固定。")
+        sb.appendEntry("可以先收藏「")
+        sb.appendEntry(name)
+        sb.appendEntry("」，长按商店图标进「我的收藏」")
+        sb.appendEntry("再点它。")
+    } else {
+        sb.appendEntry("「")
+        sb.appendEntry(name)
+        sb.appendEntry("」没固定成，再试一次。")
+    }
+    return sb.toStringEntry()
+}

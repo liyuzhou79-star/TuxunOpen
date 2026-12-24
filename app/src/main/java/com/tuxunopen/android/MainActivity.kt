@@ -30,6 +30,7 @@ import com.tuxunopen.android.ui.refreshIfStaleEntry
 import com.tuxunopen.android.ui.refreshInstalledEntry
 import com.tuxunopen.android.ui.startEntry
 import com.tuxunopen.android.ui.updateCountEntry
+import com.tuxunopen.android.ui.appsByIdEntry
 
 import com.tuxunopen.android.ui.AppNavigationBarItemEntry
 import com.tuxunopen.android.ui.appCoroutineScopeEntry
@@ -104,6 +105,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.CatalogOrigin
 import com.tuxunopen.android.ui.CategoryDepthScreen
 import com.tuxunopen.android.ui.CategoryScreen
 import com.tuxunopen.android.ui.CompareScreen
@@ -134,6 +136,42 @@ import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.arrayOfDirect
 
+// detail-pin-shortcut (v10.444.0):
+// MainActivity is exported, so a pinned
+// target is only trusted in the exact
+// app:<id> shape with a plain catalog-id
+// charset and a bounded length; anything
+// else stays out of StoreRoot exactly
+// like an unknown shortcut word.
+internal fun pinnedAppIdOrNull(
+    target: String?,
+): String? {
+    if (target == null) return null
+    if (!target.startsWith("app:")) return null
+    val id = target.substring(4)
+    if (id.isEmpty() || id.length > 160) return null
+    for (ch in id) {
+        val ok = ch in 'a'..'z' || ch in 'A'..'Z' ||
+            ch in '0'..'9' || ch == '-' ||
+            ch == '_' || ch == '.'
+        if (!ok) return null
+    }
+    return id
+}
+
+internal fun isKnownShortcutTarget(
+    target: String?,
+): Boolean {
+    if (target == "updates" ||
+        target == "favorites" ||
+        target == "recommend" ||
+        target == "fav-share"
+    ) {
+        return true
+    }
+    return pinnedAppIdOrNull(target) != null
+}
+
 class TuxunOpenApp : Application() {
     override fun onCreate() {
         super.onCreate()
@@ -153,7 +191,10 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         /** Dynamic-shortcut target extra (v1.7.0). Values:
-         *  updates / favorites / recommend / fav-share. */
+         *  updates / favorites / recommend / fav-share.
+         *  detail-pin-shortcut (v10.444.0) adds
+         *  app:<catalog id> for a pinned home-screen
+         *  icon that lands on one app's detail page. */
         const val EXTRA_SHORTCUT = "tuxunopen.shortcut"
     }
 
@@ -200,10 +241,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             StoreRoot(
                 shortcut?.takeIfEntry {
-                    it == "updates" ||
-                        it == "favorites" ||
-                        it == "recommend" ||
-                        it == "fav-share"
+                    isKnownShortcutTarget(it)
                 }
             )
         }
@@ -239,9 +277,7 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {
             null
         }
-        if (target != "updates" && target != "favorites" &&
-            target != "recommend" && target != "fav-share"
-        ) {
+        if (!isKnownShortcutTarget(target)) {
             return
         }
         setIntent(intent)
@@ -416,6 +452,40 @@ private fun StoreRoot(shortcut: String? = null) {
     }
     var recommendOpen by rememberEntry {
         mutableStateEntry(shortcut == "recommend")
+    }
+    // detail-pin-shortcut (v10.444.0): a
+    // pinned home-screen icon names one
+    // catalog id; open its detail as soon
+    // as a loaded catalog contains it. If
+    // the bundled/cache catalog lacks it,
+    // wait for the online catalog (or its
+    // failure) before giving up on home,
+    // so a just-added app still lands and
+    // a removed app never jumps late.
+    var pinnedAppHandled by rememberFalseStateEntry()
+    launchedEffectEntry(
+        state.catalogState,
+        pinnedAppHandled,
+    ) {
+        val pinnedId = pinnedAppIdOrNull(shortcut)
+        if (pinnedId == null || pinnedAppHandled) {
+            return@launchedEffectEntry
+        }
+        val catalogState = state.catalogState
+            ?: return@launchedEffectEntry
+        if (state.apps.isEmptyEntry()) {
+            return@launchedEffectEntry
+        }
+        val found = state.appsByIdEntry()[pinnedId]
+        if (found != null) {
+            pinnedAppHandled = true
+            detailApp = found
+        } else if (catalogState.origin ==
+            CatalogOrigin.NETWORK ||
+            catalogState.refreshError != null
+        ) {
+            pinnedAppHandled = true
+        }
     }
 
     launchedEffectEntry(Unit) {

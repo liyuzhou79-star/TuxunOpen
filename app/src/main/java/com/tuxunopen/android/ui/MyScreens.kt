@@ -354,6 +354,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.444.0 · 7426" to "详情页能把 App 固定到桌面：介绍下面点一下请启动器放好，点桌面图标直达这个 App 的详情，没装的也能钉。",
     "v10.443.0 · 7426" to "目录里没有的 App 也能直接卸载：已装清单那组每行多一个垃圾桶，先确认、再走系统卸载，卸掉下不回来会先说清。",
     "v10.442.0 · 7426" to "我的评分名单里点星直接改分：每行一排五颗星，点一下改好存上，笔记不动，只写笔记的也能补打分。",
     "v10.441.0 · 7426" to "名单行里直接收藏：首页、分类、搜索、更新等名单右上角多一颗心，点一下收藏好，不用点进详情再返回。",
