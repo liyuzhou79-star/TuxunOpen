@@ -112,6 +112,7 @@ import com.tuxunopen.android.ui.CategoryDepthScreen
 import com.tuxunopen.android.ui.CategoryScreen
 import com.tuxunopen.android.ui.CompareScreen
 import com.tuxunopen.android.ui.CompareTray
+import com.tuxunopen.android.ui.ApkOpenScreen
 import com.tuxunopen.android.ui.DetailScreen
 import com.tuxunopen.android.ui.FontScaleStore
 import com.tuxunopen.android.ui.Haptics
@@ -192,6 +193,39 @@ internal fun sharedTextOrNull(
     val trimmed = raw.trim()
     if (trimmed.isEmpty()) return null
     return trimmed.takeEntry(4000)
+}
+
+// apk-open (v10.530.0): an APK handed
+// to the store by a file manager or a
+// chat download. Only a VIEW intent
+// carrying a content/file package
+// archive is trusted; anything else
+// stays out exactly like an unknown
+// shortcut word. The file itself is
+// copied and parsed locally in
+// ApkOpenScreen, never uploaded.
+internal fun apkUriOrNull(
+    intent: Intent?,
+): String? {
+    if (intent == null) return null
+    if (intent.action != Intent.ACTION_VIEW) {
+        return null
+    }
+    val type = intent.type
+    if (type != null &&
+        type !=
+        "application/vnd.android.package-archive"
+    ) {
+        return null
+    }
+    val data = intent.data ?: return null
+    val scheme = data.scheme
+    if (scheme != "content" &&
+        scheme != "file"
+    ) {
+        return null
+    }
+    return data.toString()
 }
 
 internal fun isKnownShortcutTarget(
@@ -282,12 +316,18 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {
             null
         }
+        val apkUri = try {
+            apkUriOrNull(intent)
+        } catch (_: Exception) {
+            null
+        }
         setContent {
             StoreRoot(
                 shortcut?.takeIfEntry {
                     isKnownShortcutTarget(it)
                 },
                 sharedText,
+                apkUri,
             )
         }
         // Slim (v6.22.0): shortcut install (IPC) and the
@@ -317,6 +357,16 @@ class MainActivity : ComponentActivity() {
         // Only a known shortcut target re-runs
         // StoreRoot; anything else must not recreate
         // the activity and throw away scroll/state.
+        val apkUri = try {
+            apkUriOrNull(intent)
+        } catch (_: Exception) {
+            null
+        }
+        if (apkUri != null) {
+            setIntent(intent)
+            recreate()
+            return
+        }
         val sharedText = try {
             sharedTextOrNull(intent)
         } catch (_: Exception) {
@@ -466,6 +516,7 @@ private data class NavTarget(
 private fun StoreRoot(
     shortcut: String? = null,
     sharedText: String? = null,
+    apkUri: String? = null,
 ) {
     val context = appContextEntry()
     val scope = appCoroutineScopeEntry()
@@ -575,6 +626,13 @@ private fun StoreRoot(
     // to search prefilled, same waiting
     // rule as the pinned icon above, so
     // a just-added app is not missed.
+    // apk-open (v10.530.0): the package
+    // handed in from outside, shown
+    // over everything until closed or
+    // its catalog detail opens.
+    var apkOpenUri by rememberEntry {
+        mutableStateEntry(apkUri)
+    }
     var sharedHandled by rememberFalseStateEntry()
     var sharedQuery by rememberEntry {
         mutableStateEntry<String?>(null)
@@ -703,7 +761,8 @@ private fun StoreRoot(
     }
 
     BackHandler(
-        enabled = comparing || detailApp != null || searching ||
+        enabled = apkOpenUri != null || comparing ||
+            detailApp != null || searching ||
             depthOpen || recommendOpen || myPage != SharedMyPageRoot,
     ) {
         // detail-return-origin (v10.374.0):
@@ -714,6 +773,7 @@ private fun StoreRoot(
         // stay open underneath), then the
         // origin page.
         when {
+            apkOpenUri != null -> apkOpenUri = null
             comparing && compareOverDetail -> {
                 comparing = false
                 compareOverDetail = false
@@ -761,7 +821,18 @@ private fun StoreRoot(
         // the standalone CrashReportActivity shows
         // the record before the store starts; a
         // dialog inside the store died with it.
-        if (!state.onboardingDone) {
+        if (apkOpenUri != null) {
+            ApkOpenScreen(
+                state,
+                apkOpenUri ?: "",
+                onApp = {
+                    detailApp = it
+                    apkOpenUri = null
+                },
+            ) {
+                apkOpenUri = null
+            }
+        } else if (!state.onboardingDone) {
             OnboardingScreen { state.finishOnboardingEntry() }
         } else {
         Scaffold(

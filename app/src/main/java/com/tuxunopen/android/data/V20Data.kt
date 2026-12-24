@@ -14022,3 +14022,202 @@ internal fun qrCodeCopyFeedbackText(
     return "复制失败，文本太长或剪贴板忙，" +
         "改用保存到相册再发。"
 }
+
+// apk-open (v10.530.0): a package handed
+// in from a file manager or a chat
+// download is shown before it is
+// installed: what it is, how it
+// compares with the installed version
+// and with the catalog, and every
+// refusal the system would give,
+// said here first in plain words.
+internal fun apkOpenLoadingText(): String {
+    return "正在复制并看这个安装包，" +
+        "大包要等一会儿。复制只进商店" +
+        "自己的缓存，不联网、不上传。"
+}
+
+internal fun apkOpenErrorText(
+    kind: Int,
+): String {
+    return when (kind) {
+        0 -> "这个文件是空的，不是能装的" +
+            "安装包。确认发你的人发的是" +
+            "完整的 .apk 文件再打开。"
+        1 -> "这个文件不是能安装的 APK，" +
+            "商店看不出它是什么。确认" +
+            "后缀是 .apk、文件没下坏，" +
+            "再重新打开。"
+        else -> "没复制成，来源文件可能" +
+            "已经被删或移走，也可能是" +
+            "手机存储不够。回到文件原来" +
+            "的位置再打开一次。"
+    }
+}
+
+internal fun apkOpenVersionText(
+    versionName: String,
+    versionCode: Long,
+): String {
+    val name = versionName.trim()
+    val shown = if (name.isEmpty()) {
+        "没写版本号"
+    } else {
+        name
+    }
+    return "版本 " + shown + "（内部号 " +
+        versionCode.toString() + "）"
+}
+
+internal fun apkOpenSdkText(
+    minSdk: Int,
+    targetSdk: Int,
+): String {
+    if (minSdk <= 0 && targetSdk <= 0) {
+        return "最低安卓版本没读到。"
+    }
+    var text = ""
+    if (minSdk > 0) {
+        text += "最低要安卓 API " +
+            minSdk.toString() + " 才能装"
+    }
+    if (targetSdk > 0) {
+        if (text.isNotEmpty()) {
+            text += "，"
+        }
+        text += "按 API " +
+            targetSdk.toString() + " 打包"
+    }
+    return text + "。"
+}
+
+internal fun apkOpenInstalledText(
+    installedName: String,
+    installedCode: Long,
+    archiveCode: Long,
+): String {
+    if (installedCode <= 0L) {
+        return "手机里还没装这个 App，" +
+            "装上就是全新安装。"
+    }
+    val name = installedName.trim()
+    val shown = if (name.isEmpty()) {
+        "没写版本号"
+    } else {
+        name
+    }
+    val head = "手机里已装 " + shown +
+        "（内部号 " +
+        installedCode.toString() + "）"
+    return when {
+        archiveCode > installedCode ->
+            head + "，这个包比已装的新，" +
+                "装上就是升级，数据保留。"
+        archiveCode == installedCode ->
+            head + "，这个包和已装的是" +
+                "同一版，装上是重装一遍，" +
+                "数据保留。"
+        else -> head + "，这个包比已装的" +
+            "旧，系统不让降级覆盖安装，" +
+            "点了安装也会被系统拒掉。" +
+            "真要装旧版得先卸载现在的" +
+            "版本，数据会清掉。"
+    }
+}
+
+internal fun apkOpenCertMismatchText(
+): String {
+    return "这个包的签名和手机里已装" +
+        "版本的不一样，没法直接覆盖" +
+        "安装，点了安装也会被系统" +
+        "拒掉。想换这个来源的版本，" +
+        "需要先卸载旧的再装，数据" +
+        "会清掉。"
+}
+
+internal fun apkOpenCatalogText(
+    catalogLoaded: Boolean,
+    matchName: String,
+    matchVersionName: String,
+    matchVersionCode: Long,
+    archiveCode: Long,
+    matchCount: Int,
+    external: Boolean,
+): String {
+    if (!catalogLoaded) {
+        return "目录还没加载完，暂时" +
+            "对不上这个包在不在目录里；" +
+            "等一会儿这行会自己更新。"
+    }
+    if (matchCount <= 0) {
+        return "目录里没有这个包名，" +
+            "商店不认识它，装不装你" +
+            "自己判断，来源不明就别装。"
+    }
+    val name = matchName.trim()
+    val shown = if (name.isEmpty()) {
+        "这个 App"
+    } else {
+        name
+    }
+    var text = "目录里有 " + shown
+    if (matchCount > 1) {
+        text += "（同包名共 " +
+            matchCount.toString() +
+            " 条，下面打开的是第一条）"
+    }
+    val version = matchVersionName.trim()
+    if (version.isNotEmpty()) {
+        text += "，目录记的版本是 " +
+            version
+    }
+    if (matchVersionCode > 0L) {
+        text += when {
+            archiveCode > matchVersionCode ->
+                "，这个文件比目录记的还新。"
+            archiveCode == matchVersionCode ->
+                "，和这个文件是同一版。"
+            else -> "，这个文件比目录" +
+                "记的旧，详情页能下更新的。"
+        }
+    } else {
+        text += "。"
+    }
+    if (external) {
+        text += "它在目录里标的是官方" +
+            "外链，店内不提供它的下载；" +
+            "这个文件是你自己打开的，" +
+            "商店不经手分发。"
+    }
+    return text
+}
+
+internal fun apkOpenPermissionsText(
+    count: Int,
+    names: String,
+): String {
+    if (count <= 0) {
+        return "这个包没有声明要申请" +
+            "的权限。"
+    }
+    return "申请 " + count.toString() +
+        " 项权限：" + names + "。"
+}
+
+internal fun apkOpenInstallFeedbackText(
+    code: Int,
+): String {
+    return when (code) {
+        0 -> "已打开系统安装，装不装" +
+            "在系统弹窗里确认；装完" +
+            "回来这一页还在。"
+        1 -> "还没允许 TuxunOpen 安装" +
+            "应用，已打开系统设置，" +
+            "允许后回来再点「安装" +
+            "这个包」。"
+        else -> "系统安装没打开。" +
+            "可以再点一次，还不行就" +
+            "回文件管理器用系统安装器" +
+            "打开这个文件。"
+    }
+}

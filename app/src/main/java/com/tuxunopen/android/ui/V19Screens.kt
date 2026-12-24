@@ -166,6 +166,26 @@ import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.sortWithEntry
 import com.tuxunopen.android.data.runEntry
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import com.tuxunopen.android.data.Downloader
+import com.tuxunopen.android.data.InstalledApps
+import com.tuxunopen.android.data.SharedVersionCodeP
+import com.tuxunopen.android.data.apkOpenCatalogText
+import com.tuxunopen.android.data.apkOpenCertMismatchText
+import com.tuxunopen.android.data.apkOpenErrorText
+import com.tuxunopen.android.data.apkOpenInstallFeedbackText
+import com.tuxunopen.android.data.apkOpenInstalledText
+import com.tuxunopen.android.data.apkOpenLoadingText
+import com.tuxunopen.android.data.apkOpenPermissionsText
+import com.tuxunopen.android.data.apkOpenSdkText
+import com.tuxunopen.android.data.apkOpenVersionText
+import com.tuxunopen.android.data.arrayOfDirect
+import com.tuxunopen.android.data.canInstallDownloaderEntry
+import com.tuxunopen.android.data.infoInstalledAppsEntry
+import com.tuxunopen.android.data.signingCertSha256InstalledAppsEntry
 
 /**
  * v1.9.0 screens: catalog subscription management (category /
@@ -3918,6 +3938,467 @@ internal fun QrCodeDialog(
                     onClick = onDismiss,
                     modifier = SharedFillMaxWidth,
                 ) { AppPlainTextEntry("关闭") }
+            }
+        }
+    }
+}
+
+// apk-open (v10.530.0): a package opened
+// from a file manager or a chat download
+// lands here first. The file is copied
+// into the store cache (only the latest
+// opened copy is kept, clearing cache
+// removes it) and parsed locally: what
+// it is, how it compares with the
+// installed version and the catalog,
+// and the refusals the system would
+// give, said before the install tap.
+// Installing hands the cached copy to
+// the system installer with the store
+// itself excluded, so it never opens
+// itself in a loop.
+private class ApkOpenInfo(
+    val label: String,
+    val packageName: String,
+    val versionName: String,
+    val versionCode: Long,
+    val sizeBytes: Long,
+    val minSdk: Int,
+    val targetSdk: Int,
+    val permissionCount: Int,
+    val permissionNames: String,
+    val icon: Bitmap?,
+    val installedName: String,
+    val installedCode: Long,
+    val certMismatch: Boolean,
+    val file: File,
+)
+
+private class ApkOpenResult(
+    val info: ApkOpenInfo?,
+    val errorKind: Int,
+)
+
+private fun loadApkOpen(
+    context: Context,
+    uriString: String,
+): ApkOpenResult {
+    return try {
+        val dir = File(
+            File(context.cacheDir, "downloads"),
+            "apk-open",
+        )
+        dir.mkdirs()
+        val old = dir.listFiles()
+        if (old != null) {
+            for (entry in old) {
+                entry.delete()
+            }
+        }
+        val target = File(dir, "opened.apk")
+        val input = context.contentResolver
+            .openInputStream(Uri.parse(uriString))
+            ?: return ApkOpenResult(null, 2)
+        var total = 0L
+        input.use { stream ->
+            target.outputStream().use { out ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = stream.read(buffer)
+                    if (read < 0) break
+                    out.write(buffer, 0, read)
+                    total += read.toLong()
+                }
+            }
+        }
+        if (total <= 0L) {
+            target.delete()
+            return ApkOpenResult(null, 0)
+        }
+        val pm = context.packageManager
+        val flags = PackageManager.GET_PERMISSIONS or
+            if (SharedSdkInt >= SharedVersionCodeP) {
+                PackageManager.GET_SIGNING_CERTIFICATES
+            } else {
+                @Suppress("DEPRECATION")
+                PackageManager.GET_SIGNATURES
+            }
+        val archive = pm.getPackageArchiveInfo(
+            target.absolutePath, flags
+        )
+        if (archive == null) {
+            target.delete()
+            return ApkOpenResult(null, 1)
+        }
+        val appInfo = archive.applicationInfo
+        if (appInfo != null) {
+            appInfo.sourceDir = target.absolutePath
+            appInfo.publicSourceDir =
+                target.absolutePath
+        }
+        val label = try {
+            appInfo?.loadLabel(pm)?.toString()
+                ?: archive.packageName
+        } catch (_: Exception) {
+            archive.packageName
+        }
+        val icon = try {
+            val drawable = appInfo?.loadIcon(pm)
+            if (drawable == null) {
+                null
+            } else {
+                val bitmap = Bitmap.createBitmap(
+                    144, 144, Bitmap.Config.ARGB_8888
+                )
+                val canvas = Canvas(bitmap)
+                drawable.setBounds(0, 0, 144, 144)
+                drawable.draw(canvas)
+                bitmap
+            }
+        } catch (_: Exception) {
+            null
+        }
+        val code = if (
+            SharedSdkInt >= SharedVersionCodeP
+        ) {
+            archive.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            archive.versionCode.toLong()
+        }
+        var permissionCount = 0
+        var permissionNames = ""
+        val requested = archive.requestedPermissions
+        if (requested != null) {
+            for (permission in requested) {
+                permissionCount++
+                if (permissionNames.isNotEmpty()) {
+                    permissionNames += "、"
+                }
+                permissionNames += permission
+                    .removePrefix("android.permission.")
+            }
+        }
+        val installed = InstalledApps
+            .infoInstalledAppsEntry(
+                context, archive.packageName
+            )
+        val archiveCert = InstalledApps
+            .signingCertSha256InstalledAppsEntry(
+                archive
+            )
+        val certMismatch =
+            installed?.certSha256 != null &&
+                archiveCert != null &&
+                installed.certSha256 != archiveCert
+        ApkOpenResult(
+            ApkOpenInfo(
+                label = label,
+                packageName = archive.packageName,
+                versionName = archive.versionName ?: "",
+                versionCode = code,
+                sizeBytes = total,
+                minSdk = appInfo?.minSdkVersion ?: 0,
+                targetSdk =
+                    appInfo?.targetSdkVersion ?: 0,
+                permissionCount = permissionCount,
+                permissionNames = permissionNames,
+                icon = icon,
+                installedName =
+                    installed?.versionName ?: "",
+                installedCode =
+                    installed?.versionCode ?: -1L,
+                certMismatch = certMismatch,
+                file = target,
+            ),
+            -1,
+        )
+    } catch (_: Exception) {
+        ApkOpenResult(null, 2)
+    }
+}
+
+private fun startApkOpenInstall(
+    context: Context,
+    info: ApkOpenInfo,
+): Int {
+    return try {
+        if (!Downloader.canInstallDownloaderEntry(
+                context
+            )
+        ) {
+            val settings = Intent(
+                Settings
+                    .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse(
+                    "package:" + context.packageName
+                ),
+            )
+            settings.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK
+            )
+            context.startActivity(settings)
+            1
+        } else {
+            val uri = FileProvider.getUriForFile(
+                context,
+                context.packageName + ".fileprovider",
+                info.file,
+            )
+            val view = Intent(Intent.ACTION_VIEW)
+            view.setDataAndType(
+                uri,
+                "application/vnd.android" +
+                    ".package-archive",
+            )
+            view.addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+            val chooser = Intent.createChooser(
+                view, "安装这个包"
+            )
+            chooser.putExtra(
+                Intent.EXTRA_EXCLUDE_COMPONENTS,
+                arrayOfDirect(
+                    ComponentName(
+                        context.packageName,
+                        "com.tuxunopen.android" +
+                            ".MainActivity",
+                    )
+                ),
+            )
+            chooser.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK
+            )
+            context.startActivity(chooser)
+            0
+        }
+    } catch (_: Exception) {
+        2
+    }
+}
+
+@Composable
+internal fun ApkOpenScreen(
+    state: StoreState,
+    uriString: String,
+    onApp: (CatalogApp) -> Unit,
+    onClose: () -> Unit,
+) {
+    val context = appContextEntry()
+    var result by rememberNullState<ApkOpenResult>(
+        uriString
+    )
+    var note by rememberNullState<String>(uriString)
+    launchedEffectEntry(uriString) {
+        result = withIoEntry {
+            loadApkOpen(context, uriString)
+        }
+    }
+    val info = result?.info
+    var match: CatalogApp? = null
+    var matchCount = 0
+    if (info != null) {
+        for (app in state.apps) {
+            if (app.packageName == info.packageName) {
+                matchCount++
+                if (match == null) {
+                    match = app
+                }
+            }
+        }
+    }
+    AppPageList {
+        itemEntry(
+            key = "apk-open-head",
+            contentType = "apk-open",
+        ) {
+            AppColumnSpaced6 {
+                AppHeadlineBoldTextEntry("打开的安装包")
+                AppBodyTextEntry(
+                    "先看清这个包是什么、" +
+                        "和手机里已装的差多少，" +
+                        "再决定装不装。",
+                    color =
+                        appOnSurfaceVariantColorEntry(),
+                )
+            }
+        }
+        val res = result
+        if (res == null) {
+            itemEntry(
+                key = "apk-open-loading",
+                contentType = "apk-open",
+            ) {
+                V19Card {
+                    AppBodyTextEntry(
+                        apkOpenLoadingText()
+                    )
+                }
+            }
+        } else if (info == null) {
+            itemEntry(
+                key = "apk-open-error",
+                contentType = "apk-open",
+            ) {
+                EmptyStateEntry(
+                    icon = IconErrorOutline,
+                    title = "这个安装包没打开成",
+                    subtitle = apkOpenErrorText(
+                        res.errorKind
+                    ),
+                    actionLabel = "关闭",
+                    onAction = onClose,
+                )
+            }
+        } else {
+            itemEntry(
+                key = "apk-open-info",
+                contentType = "apk-open",
+            ) {
+                V19Card(primary = true) {
+                    AppCenterRowEntry {
+                        val bmp = info.icon
+                        if (bmp != null) {
+                            Image(
+                                bitmap =
+                                    bmp.asImageBitmap(),
+                                contentDescription =
+                                    info.label,
+                                modifier = SharedSize52,
+                                contentScale =
+                                    ContentScale.Fit,
+                            )
+                        } else {
+                            AppIconEntry(IconDownload)
+                        }
+                        SpacerW10Entry()
+                        AppColumnSpaced6 {
+                            AppTitleBoldTextEntry(
+                                info.label
+                            )
+                            AppBodyTextEntry(
+                                apkOpenVersionText(
+                                    info.versionName,
+                                    info.versionCode,
+                                )
+                            )
+                        }
+                    }
+                    SpacerH10Entry()
+                    AppBodyTextEntry(
+                        "包名 " + info.packageName
+                    )
+                    AppBodyTextEntry(
+                        "文件大小 " +
+                            formatSizeEntry(
+                                info.sizeBytes
+                            ) + "，" +
+                            apkOpenSdkText(
+                                info.minSdk,
+                                info.targetSdk,
+                            )
+                    )
+                    AppBodyTextEntry(
+                        apkOpenPermissionsText(
+                            info.permissionCount,
+                            info.permissionNames,
+                        )
+                    )
+                }
+            }
+            itemEntry(
+                key = "apk-open-compare",
+                contentType = "apk-open",
+            ) {
+                V19Card {
+                    AppBodyTextEntry(
+                        apkOpenInstalledText(
+                            info.installedName,
+                            info.installedCode,
+                            info.versionCode,
+                        )
+                    )
+                    if (info.certMismatch) {
+                        SpacerH10Entry()
+                        AppBodySemiBoldTextEntry(
+                            apkOpenCertMismatchText(),
+                            color =
+                                appPrimaryColorEntry(),
+                        )
+                    }
+                    SpacerH10Entry()
+                    AppBodyTextEntry(
+                        apkOpenCatalogText(
+                            state.apps.isNotEmpty(),
+                            match?.name ?: "",
+                            match?.versionName ?: "",
+                            match?.versionCode ?: -1L,
+                            info.versionCode,
+                            matchCount,
+                            match?.isExternal == true,
+                        )
+                    )
+                }
+            }
+            itemEntry(
+                key = "apk-open-actions",
+                contentType = "apk-open",
+            ) {
+                AppColumnSpaced10 {
+                    if (note != null) {
+                        AppBodySemiBoldTextEntry(
+                            note ?: "",
+                            color =
+                                appPrimaryColorEntry(),
+                        )
+                    }
+                    AppButtonEntry(
+                        onClick = {
+                            note = null
+                            val code =
+                                startApkOpenInstall(
+                                    context, info
+                                )
+                            note =
+                                apkOpenInstallFeedbackText(
+                                    code
+                                )
+                            if (code == 0) {
+                                hapticsDoubleClickEntry()
+                            } else {
+                                hapticsTickEntry()
+                            }
+                        },
+                        modifier = SharedFillMaxWidth,
+                    ) {
+                        AppIconEntry(IconDownload)
+                        SpacerW8Entry()
+                        AppPlainTextEntry("安装这个包")
+                    }
+                    val found = match
+                    if (found != null) {
+                        AppOutlinedButtonEntry(
+                            onClick = {
+                                hapticsTickEntry()
+                                onApp(found)
+                            },
+                            modifier = SharedFillMaxWidth,
+                        ) {
+                            AppIconEntry(IconInfo)
+                            SpacerW8Entry()
+                            AppPlainTextEntry(
+                                "看目录详情"
+                            )
+                        }
+                    }
+                    AppTextButtonEntry(
+                        onClick = onClose,
+                        modifier = SharedFillMaxWidth,
+                    ) {
+                        AppPlainTextEntry("关闭")
+                    }
+                }
             }
         }
     }
