@@ -23,6 +23,8 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalTextStyle
@@ -35,6 +37,9 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -5974,6 +5979,17 @@ internal fun AppRow(
     val rowContext = appContextEntry()
     val showRowStars =
         V12Prefs.showRowStars(rowContext)
+    // mouse-context-menu (v10.544.0):
+    // a mouse right-click on the row
+    // opens the same actions the row
+    // tail buttons carry, plus copy
+    // name/package. Keyed by app id
+    // so a recycled row never shows
+    // another app's menu.
+    var contextMenuOpen by rememberEntry(app.id) {
+        mutableStateEntry(false)
+    }
+    val rowClipboard = appClipboardManagerEntry()
     val metaLine = rememberEntry(app, showRowStars) {
         if (app.isExternal) {
             // External-only: no in-store package, so no
@@ -6005,11 +6021,30 @@ internal fun AppRow(
     // step-up container for every catalog list.
     AppCardEntry(
         onClick = onClick,
-        modifier = if (modifier === Modifier) {
+        modifier = (if (modifier === Modifier) {
             SharedFillMaxWidth
         } else {
             modifier.thenEntry(SharedFillMaxWidth)
-        },
+        }).thenEntry(
+            Modifier.pointerInput(app.id) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        if (event.type ==
+                            PointerEventType.Press &&
+                            event.buttons
+                                .isSecondaryPressed
+                        ) {
+                            for (change in
+                                event.changes) {
+                                change.consume()
+                            }
+                            contextMenuOpen = true
+                        }
+                    }
+                }
+            }
+        ),
         shape = appExtraLargeShapeEntry(),
         containerColor = appSurfaceContainerColorEntry(),
     ) {
@@ -6180,6 +6215,104 @@ internal fun AppRow(
                 onCancel = onCancel,
                 modifier = SharedFillMaxWidth
             )
+            // mouse-context-menu
+            // (v10.544.0): official
+            // Material 3 menu, same
+            // callbacks as the row tail
+            // buttons; no download item,
+            // so external rows stay
+            // external here too.
+            DropdownMenu(
+                expanded = contextMenuOpen,
+                onDismissRequest = {
+                    contextMenuOpen = false
+                },
+            ) {
+                DropdownMenuItem(
+                    text = {
+                        AppPlainTextEntry("打开详情")
+                    },
+                    onClick = {
+                        contextMenuOpen = false
+                        onClick()
+                    },
+                )
+                if (onToggleFavorite != null) {
+                    DropdownMenuItem(
+                        text = {
+                            AppPlainTextEntry(
+                                if (favorite) {
+                                    "取消收藏"
+                                } else {
+                                    "收藏"
+                                }
+                            )
+                        },
+                        onClick = {
+                            contextMenuOpen = false
+                            onToggleFavorite()
+                        },
+                    )
+                }
+                if (onToggleCompare != null) {
+                    DropdownMenuItem(
+                        text = {
+                            AppPlainTextEntry(
+                                if (compareSelected) {
+                                    "移出对比"
+                                } else {
+                                    "加入对比"
+                                }
+                            )
+                        },
+                        onClick = {
+                            contextMenuOpen = false
+                            onToggleCompare()
+                        },
+                    )
+                }
+                if (onRemove != null) {
+                    DropdownMenuItem(
+                        text = {
+                            AppPlainTextEntry(
+                                "移出最近看过"
+                            )
+                        },
+                        onClick = {
+                            contextMenuOpen = false
+                            onRemove()
+                        },
+                    )
+                }
+                DropdownMenuItem(
+                    text = {
+                        AppPlainTextEntry("复制应用名")
+                    },
+                    onClick = {
+                        contextMenuOpen = false
+                        rowContext.safeCopyText(
+                            rowClipboard,
+                            app.name,
+                            "已复制应用名",
+                        )
+                    },
+                )
+                if (app.packageName.isNotBlankEntry()) {
+                    DropdownMenuItem(
+                        text = {
+                            AppPlainTextEntry("复制包名")
+                        },
+                        onClick = {
+                            contextMenuOpen = false
+                            rowContext.safeCopyText(
+                                rowClipboard,
+                                app.packageName,
+                                "已复制包名",
+                            )
+                        },
+                    )
+                }
+            }
         }
     }
 }
