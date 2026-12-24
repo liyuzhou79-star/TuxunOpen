@@ -11146,3 +11146,20 @@ internal fun keepAwakeSubtitleText(
         "自己熄。打开后，盯着大包" +
         "下载时不用反复点亮屏幕。"
 }
+
+// external-open-installed
+// (v10.470.0): an official-
+// external app that is already
+// installed can be opened
+// right from its button row;
+// the label follows the same
+// has-update wording as the
+// in-store button.
+internal fun externalOpenButtonText(
+    hasUpdate: Boolean,
+): String {
+    if (hasUpdate) {
+        return "打开已装的"
+    }
+    return "打开"
+}

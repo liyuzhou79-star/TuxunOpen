@@ -385,6 +385,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.470.0 · 7426" to "官方外链的应用装好了也能直接打开了：详情页和名单行里「前往官方 GitHub」旁边多了「打开」，有新版时写「打开已装的」，不用退出商店找图标；获取新版照旧去官方页。",
     "v10.469.0 · 7426" to "设置里多了「下载时保持屏幕常亮」：默认关，打开后有下载在排队、下载或校验时屏幕不自己熄，全部停下就恢复，盯大包不用反复点亮。",
     "v10.468.0 · 7426" to "设置里能选「打开商店先到哪一页」：首页、分类、更新、我的任选，改完下次打开生效，长按快捷方式照旧直达。",
     "v10.467.0 · 7426" to "设置里多了「记录搜索词和最近看过」开关：关掉后新搜的词和新看的 App 不再记，旧记录还在、照常能清。",

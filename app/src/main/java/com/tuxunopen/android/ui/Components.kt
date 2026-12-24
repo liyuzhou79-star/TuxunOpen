@@ -52,6 +52,7 @@ import kotlinx.coroutines.CoroutineScope
 
 import com.tuxunopen.android.data.hexStringEntry
 
+import com.tuxunopen.android.data.externalOpenButtonText
 import com.tuxunopen.android.data.hasUpdateEntry
 import com.tuxunopen.android.data.formatAgeEntry
 import com.tuxunopen.android.data.isSafeHttpsAuthorityEntry
@@ -5336,32 +5337,90 @@ private fun InstallButton(
     if (app.isExternal) {
         // License does not allow in-store download: jump to official page.
         val context = appContextEntry()
-        if (SettingsStore.offlineModeEnabled(context)) {
-            // Offline mode (v1.2.0): do not jump out to the
-            // browser either; say why the button is inert.
+        // external-open-installed
+        // (v10.470.0): already
+        // installed external apps
+        // get an open button next
+        // to the official jump,
+        // same row shape as the
+        // in-store update row.
+        // Opening is local, so it
+        // stays live in offline
+        // mode; the jump does not.
+        val externalUpdate =
+            installed != null &&
+                hasUpdateEntry(app, installed)
+        if (installed == null) {
+            if (SettingsStore.offlineModeEnabled(context)) {
+                // Offline mode (v1.2.0): do not jump out to the
+                // browser either; say why the button is inert.
+                AppOutlinedButtonEntry(
+                    onClick = {},
+                    enabled = false,
+                    modifier = modifier, borderEnabled = false,
+                ) {
+                    AppIconEntry(IconOpenInNew)
+                    SpacerW8Entry()
+                    AppTextEntry("离线模式开着")
+                }
+                return
+            }
             AppOutlinedButtonEntry(
-                onClick = {},
-                enabled = false,
-                modifier = modifier, borderEnabled = false,
+                onClick = {
+                    context.safeOpenUrlEntry(
+                        app.sourceUrl
+                            ?: app.sourceRepo?.letEntry { "https://github.com/$it" }
+                    )
+                },
+                modifier = modifier,
             ) {
                 AppIconEntry(IconOpenInNew)
                 SpacerW8Entry()
-                AppTextEntry("离线模式开着")
+                AppTextEntry("前往官方 GitHub")
             }
             return
         }
-        AppOutlinedButtonEntry(
-            onClick = {
-                context.safeOpenUrlEntry(
-                    app.sourceUrl
-                        ?: app.sourceRepo?.letEntry { "https://github.com/$it" }
-                )
-            },
+        AppRowSpaced8(
             modifier = modifier,
         ) {
-            AppIconEntry(IconOpenInNew)
-            SpacerW8Entry()
-            AppTextEntry("前往官方 GitHub")
+            if (SettingsStore.offlineModeEnabled(context)) {
+                AppOutlinedButtonEntry(
+                    onClick = {},
+                    enabled = false,
+                    modifier = sharedWeightEntry(1f),
+                    borderEnabled = false,
+                ) {
+                    AppIconEntry(IconOpenInNew)
+                    SpacerW8Entry()
+                    AppTextEntry("离线模式开着")
+                }
+            } else {
+                AppOutlinedButtonEntry(
+                    onClick = {
+                        context.safeOpenUrlEntry(
+                            app.sourceUrl
+                                ?: app.sourceRepo?.letEntry { "https://github.com/$it" }
+                        )
+                    },
+                    modifier = sharedWeightEntry(1f),
+                ) {
+                    AppIconEntry(IconOpenInNew)
+                    SpacerW8Entry()
+                    AppTextEntry("前往官方 GitHub")
+                }
+            }
+            AppOutlinedButtonEntry(
+                onClick = onOpen,
+                modifier = sharedWeightEntry(1f),
+            ) {
+                AppIconEntry(IconOpenInNew)
+                SpacerW8Entry()
+                AppTextEntry(
+                    externalOpenButtonText(
+                        externalUpdate,
+                    )
+                )
+            }
         }
         return
     }
