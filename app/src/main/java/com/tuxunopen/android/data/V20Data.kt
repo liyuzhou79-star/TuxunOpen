@@ -4174,6 +4174,57 @@ internal fun batchFavoriteButtonText(
     return sb.toStringEntry()
 }
 
+// changes-removed-mine (v10.438.0):
+// mark for one removed entry that
+// the user had favorited, subscribed
+// to update reminders for, or rated
+// / noted. No relation = empty, so
+// the row stays exactly as before.
+internal fun removedMineMarkText(
+    favorite: Boolean,
+    subscribed: Boolean,
+    noted: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (favorite) {
+        sb.appendEntry("你收藏过")
+    }
+    if (subscribed) {
+        if (sb.isNotEmptyEntry()) {
+            sb.appendEntry("、")
+        }
+        sb.appendEntry("订过更新提醒")
+    }
+    if (noted) {
+        if (sb.isNotEmptyEntry()) {
+            sb.appendEntry("、")
+        }
+        sb.appendEntry("打过分或写过笔记")
+    }
+    if (sb.isEmptyEntry()) {
+        return ""
+    }
+    return "（" + sb.toStringEntry() + "）"
+}
+
+// changes-removed-mine (v10.438.0):
+// one sentence appended to the
+// removed-section explanation when
+// some removed entries are the
+// user's own; zero = empty, the
+// card reads exactly as before.
+internal fun removedMineSummaryText(
+    mineCount: Int,
+): String {
+    if (mineCount <= 0) {
+        return ""
+    }
+    return "其中 " + mineCount.toStringEntry() +
+        " 个和你有关，下面标出来了，" +
+        "你的收藏、更新提醒和评分笔记" +
+        "都还留在这台手机上。"
+}
+
 // coverage-duplicate-rows (v10.437.0):
 // subtitle for one duplicate entry
 // row: category, author, version

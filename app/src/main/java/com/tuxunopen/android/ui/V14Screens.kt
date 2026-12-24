@@ -53,6 +53,8 @@ import com.tuxunopen.android.data.downloadRetrySummary
 import com.tuxunopen.android.data.retryWaitSeconds
 import com.tuxunopen.android.data.retryWaitPreviewTitleText
 import com.tuxunopen.android.data.retryWaitRowLabelText
+import com.tuxunopen.android.data.removedMineMarkText
+import com.tuxunopen.android.data.removedMineSummaryText
 import com.tuxunopen.android.data.retryWaitRowValueText
 import com.tuxunopen.android.data.retryWaitTotalText
 import com.tuxunopen.android.data.retryWaitOffText
@@ -1723,10 +1725,54 @@ internal fun CatalogChangesScreen(
                     itemEntry(key = "removed-list", contentType = "removed-list") {
                         GroupCard {
                             AppColumnSpaced6(modifier = SharedPaddingH18V12) {
+                                // changes-removed-mine
+                                // (v10.438.0): removed
+                                // entries the user had
+                                // favorited, subscribed
+                                // to, or rated / noted
+                                // are marked in place;
+                                // the count de-dupes
+                                // removed ids and reads
+                                // the same three lists
+                                // as the row marks.
+                                // Read-only: nothing is
+                                // unfavorited, unsub-
+                                // scribed or cleared.
+                                val notedRemovedIds =
+                                    linkedHashSetEntry<String>(16)
+                                for (note in state.ratingNotes) {
+                                    if (note.hasRating ||
+                                        note.hasNote
+                                    ) {
+                                        notedRemovedIds.addEntry(
+                                            note.appId
+                                        )
+                                    }
+                                }
+                                var removedMineCount = 0
+                                val seenRemovedIds =
+                                    linkedHashSetEntry<String>(
+                                        changelog.removedIds
+                                            .sizeEntry() * 2 + 2
+                                    )
+                                for (id in changelog.removedIds) {
+                                    if (!seenRemovedIds.addEntry(id)) {
+                                        continue
+                                    }
+                                    if (id in state.favorites ||
+                                        id in state.subscriptions ||
+                                        id in notedRemovedIds
+                                    ) {
+                                        removedMineCount++
+                                    }
+                                }
                                 AppBodyTextEntry(
                                     "下架的 App 已经不在目录里，" +
                                         "点不进去；已经装在手机上的" +
-                                        "不受影响，只是商店里不再更新它。",
+                                        "不受影响，只是商店里不再更新它。" +
+                                        removedMineSummaryText(
+                                            removedMineCount
+                                        ),
                                     color = appOnSurfaceVariantColorEntry()
                                 )
                                 val shownRemoved =
@@ -1737,7 +1783,12 @@ internal fun CatalogChangesScreen(
                                     }
                                 for (id in shownRemoved) {
                                     AppBodyTextEntry(
-                                        "· $id"
+                                        "· $id" +
+                                            removedMineMarkText(
+                                                id in state.favorites,
+                                                id in state.subscriptions,
+                                                id in notedRemovedIds,
+                                            )
                                     )
                                 }
                                 if (changelog.removedIds.sizeEntry() > 10) {
