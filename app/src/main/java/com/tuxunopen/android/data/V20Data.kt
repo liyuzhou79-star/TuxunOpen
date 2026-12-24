@@ -10269,3 +10269,92 @@ internal fun newlyRemoveFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+// starred-unstar-row (v10.457.0): the
+// starred shelf only showed a star
+// icon; unstarring meant opening
+// the detail page, and repos with
+// no catalog entry could only be
+// unstarred on the GitHub website.
+// Plain functions for the row
+// button, its confirm dialog and
+// the feedback. Unstarring only
+// removes the GitHub star; the
+// app, favorites, installed state
+// and downloads all stay.
+internal fun starredUnstarButtonText(
+    busy: Boolean,
+): String {
+    return if (busy) {
+        "正在取消…"
+    } else {
+        "取消星标"
+    }
+}
+
+internal fun starredUnstarConfirmTitleText(
+    name: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("取消「")
+    sb.appendEntry(name)
+    sb.appendEntry("」的星标？")
+    return sb.toStringEntry()
+}
+
+internal fun starredUnstarConfirmText(
+    repo: String,
+    inCatalog: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会把 ")
+    sb.appendEntry(repo)
+    sb.appendEntry(
+        " 从你的 GitHub 星标里拿掉。" +
+            "只取消星标，收藏、已装和" +
+            "下载都不动。"
+    )
+    if (inCatalog) {
+        sb.appendEntry(
+            "以后想再星标，去它的详情页" +
+                "点「给它点星标」就行。"
+        )
+    } else {
+        sb.appendEntry(
+            "它不在店里目录中，以后想再" +
+                "星标，要去 GitHub 网页点。"
+        )
+    }
+    return sb.toStringEntry()
+}
+
+internal fun starredUnstarConfirmButtonText(): String {
+    return "取消星标"
+}
+
+internal fun starredUnstarFeedbackText(
+    name: String,
+    remaining: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已取消「")
+    sb.appendEntry(name)
+    sb.appendEntry("」的星标。")
+    if (remaining > 0) {
+        sb.appendEntry("货架上还剩 ")
+        sb.appendEntry(remaining)
+        sb.appendEntry(" 个星标。")
+    } else {
+        sb.appendEntry(
+            "货架已经空了，去任意 App 的" +
+                "详情页点「给它点星标」" +
+                "就能再加。"
+        )
+    }
+    return sb.toStringEntry()
+}
+
+internal fun starredUnstarOfflineText(): String {
+    return "离线模式开着，没有取消星标。" +
+        "去「我的 → 设置」关掉离线模式再取消。"
+}

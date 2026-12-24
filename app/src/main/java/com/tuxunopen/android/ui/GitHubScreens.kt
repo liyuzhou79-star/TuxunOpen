@@ -33,6 +33,12 @@ import com.tuxunopen.android.data.starredFavoriteConfirmButtonText
 import com.tuxunopen.android.data.starredFavoriteFeedbackText
 import com.tuxunopen.android.data.starredDownloadConfirmText
 import com.tuxunopen.android.data.starredDownloadConfirmButtonText
+import com.tuxunopen.android.data.starredUnstarButtonText
+import com.tuxunopen.android.data.starredUnstarConfirmTitleText
+import com.tuxunopen.android.data.starredUnstarConfirmText
+import com.tuxunopen.android.data.starredUnstarConfirmButtonText
+import com.tuxunopen.android.data.starredUnstarFeedbackText
+import com.tuxunopen.android.data.starredUnstarOfflineText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.emptyListEntry
@@ -152,6 +158,17 @@ internal fun GitHubScreen(
     // starred-download-confirm (v10.418.0)
     var confirmStarredDownload by
         rememberFalseStateEntry()
+    // starred-unstar-row (v10.457.0):
+    // confirm target (repo, shown
+    // name, in-catalog or not) and
+    // the repo whose unstar request
+    // is in flight, lowercased.
+    var unstarRepo by rememberNullState<String>()
+    var unstarName by rememberNullState<String>()
+    var unstarInCatalog by
+        rememberFalseStateEntry()
+    var unstarBusyRepo by
+        rememberNullState<String>()
 
     fun stopPolling() {
         pollJob?.cancelEntry()
@@ -211,6 +228,109 @@ internal fun GitHubScreen(
                 ) + "，点重试"
             } finally {
                 busy = false
+            }
+        }
+    }
+
+    // starred-unstar-row (v10.457.0):
+    // unstar straight from the shelf
+    // through the same setStarred the
+    // detail page uses. Only a GitHub
+    // success removes the row; failure
+    // keeps it and says why, an
+    // expired sign-in clears the token
+    // like the shelf load does.
+    fun unstarFromShelf(
+        repo: String,
+        name: String,
+    ) {
+        if (unstarBusyRepo != null) return
+        val token =
+            GitHubAuth.tokenGitHubAuthEntry(context)
+        if (token == null) {
+            GitHubAuth.clearGitHubAuthEntry(context)
+            signedIn = false
+            user = null
+            starredApps = null
+            unmatchedRepos = emptyListEntry()
+            message = "登录过期了，请重新登录"
+            return
+        }
+        val slash = repo.indexOfEntry('/')
+        if (slash <= 0) {
+            message = "没成功，这个仓库名读不懂，" +
+                "刷新星标名单再试。"
+            return
+        }
+        val owner = repo.substringEntry(0, slash)
+        val repoName = repo.substringEntry(slash + 1)
+        unstarBusyRepo = repo.lowercaseEntry()
+        scope.launchEntry {
+            try {
+                withIoEntry {
+                    GitHubAuth.setStarredGitHubAuthEntry(
+                        token, owner, repoName, false
+                    )
+                }
+                val shelfNow = starredApps
+                val keptShelf =
+                    if (shelfNow == null) {
+                        null
+                    } else {
+                        val out =
+                            arrayListEntry<CatalogApp>(
+                                shelfNow.sizeEntry()
+                            )
+                        for (app in shelfNow) {
+                            val appRepo = GitHubAuth
+                                .repoOfGitHubAuthEntry(app)
+                                ?.lowercaseEntry()
+                            if (appRepo !=
+                                repo.lowercaseEntry()
+                            ) {
+                                out.addEntry(app)
+                            }
+                        }
+                        out
+                    }
+                val keptUnmatched =
+                    arrayListEntry<String>(
+                        unmatchedRepos.sizeEntry()
+                    )
+                for (entry in unmatchedRepos) {
+                    if (entry !=
+                        repo.lowercaseEntry()
+                    ) {
+                        keptUnmatched.addEntry(entry)
+                    }
+                }
+                starredApps = keptShelf
+                unmatchedRepos = keptUnmatched
+                message = starredUnstarFeedbackText(
+                    name,
+                    (keptShelf?.sizeEntry() ?: 0) +
+                        keptUnmatched.sizeEntry(),
+                )
+            } catch (e: GitHubAuth.HttpError) {
+                if (e.code == 401) {
+                    GitHubAuth
+                        .clearGitHubAuthEntry(context)
+                    signedIn = false
+                    user = null
+                    starredApps = null
+                    unmatchedRepos = emptyListEntry()
+                    message = "登录过期了，请重新登录"
+                } else {
+                    message = "没成功（${e.code}），" +
+                        "星标还在，再点一次试试。"
+                }
+            } catch (e: Exception) {
+                message =
+                    GitHubAuth.plainFailureGitHubAuthEntry(
+                        "没成功，星标还在", e,
+                    ) + "，再点一次试试。"
+            } finally {
+                unstarBusyRepo = null
             }
         }
     }
@@ -806,6 +926,46 @@ internal fun GitHubScreen(
                                                     appOnSurfaceVariantColorEntry()
                                                 }
                                             )
+                                            // starred-unstar-row
+                                            // (v10.457.0):
+                                            // unstar here
+                                            // instead of
+                                            // opening the
+                                            // detail page.
+                                            val shelfRepo =
+                                                GitHubAuth
+                                                    .repoOfGitHubAuthEntry(
+                                                        app
+                                                    )
+                                            if (shelfRepo != null) {
+                                                AppTextButtonEntry(
+                                                    onClick = {
+                                                        if (state.offlineMode) {
+                                                            message =
+                                                                starredUnstarOfflineText()
+                                                        } else {
+                                                            unstarRepo =
+                                                                shelfRepo
+                                                            unstarName =
+                                                                app.name
+                                                            unstarInCatalog =
+                                                                true
+                                                        }
+                                                        hapticsTickEntry()
+                                                    },
+                                                    enabled =
+                                                        unstarBusyRepo ==
+                                                            null,
+                                                ) {
+                                                    AppPlainTextEntry(
+                                                        starredUnstarButtonText(
+                                                            unstarBusyRepo ==
+                                                                shelfRepo
+                                                                    .lowercaseEntry()
+                                                        )
+                                                    )
+                                                }
+                                            }
                                         }
                                         AppDescribedIconEntry(
                                             IconStar,
@@ -863,11 +1023,48 @@ internal fun GitHubScreen(
                                                 tint = appPrimaryColorEntry()
                                             )
                                             SpacerW12Entry()
-                                            AppTitleSemiBoldTextEntry(
-                                                repoName,
+                                            AppColumnEntry(
                                                 modifier =
                                                     sharedWeightEntry(1f)
-                                            )
+                                            ) {
+                                                AppTitleSemiBoldTextEntry(
+                                                    repoName
+                                                )
+                                                // starred-unstar-row
+                                                // (v10.457.0):
+                                                // no detail
+                                                // page exists
+                                                // for these;
+                                                // unstar here
+                                                // instead of
+                                                // the website.
+                                                AppTextButtonEntry(
+                                                    onClick = {
+                                                        if (state.offlineMode) {
+                                                            message =
+                                                                starredUnstarOfflineText()
+                                                        } else {
+                                                            unstarRepo =
+                                                                repoName
+                                                            unstarName =
+                                                                repoName
+                                                            unstarInCatalog =
+                                                                false
+                                                        }
+                                                        hapticsTickEntry()
+                                                    },
+                                                    enabled =
+                                                        unstarBusyRepo ==
+                                                            null,
+                                                ) {
+                                                    AppPlainTextEntry(
+                                                        starredUnstarButtonText(
+                                                            unstarBusyRepo ==
+                                                                repoName
+                                                        )
+                                                    )
+                                                }
+                                            }
                                         }
                                         unmatchedIndex++
                                     }
@@ -877,8 +1074,11 @@ internal fun GitHubScreen(
                     }
                     AppOutlinedButtonEntry(
                         onClick = { loadStarred() },
-                        enabled = !busy,
-                        modifier = SharedFillMaxWidth, borderEnabled = !busy,
+                        enabled = !busy &&
+                            unstarBusyRepo == null,
+                        modifier = SharedFillMaxWidth,
+                        borderEnabled = !busy &&
+                            unstarBusyRepo == null,
                     ) {
                         AppPlainTextEntry("刷新星标名单")
                     }
@@ -891,9 +1091,72 @@ internal fun GitHubScreen(
                             unmatchedRepos = emptyListEntry()
                             message = "已退出登录，本机令牌已删除"
                         },
+                        enabled = unstarBusyRepo == null,
                         modifier = SharedFillMaxWidth,
+                        borderEnabled =
+                            unstarBusyRepo == null,
                     ) {
                         AppPlainTextEntry("退出登录")
+                    }
+                    // starred-unstar-row
+                    // (v10.457.0): confirm
+                    // before the request;
+                    // dismissing sends
+                    // nothing and the row
+                    // stays.
+                    val unstarTargetRepo = unstarRepo
+                    val unstarTargetName = unstarName
+                    if (unstarTargetRepo != null &&
+                        unstarTargetName != null
+                    ) {
+                        AppAlertDialogEntry(
+                            onDismissRequest = {
+                                unstarRepo = null
+                                unstarName = null
+                            },
+                            title = {
+                                AppPlainTextEntry(
+                                    starredUnstarConfirmTitleText(
+                                        unstarTargetName
+                                    )
+                                )
+                            },
+                            text = {
+                                AppPlainTextEntry(
+                                    starredUnstarConfirmText(
+                                        unstarTargetRepo,
+                                        unstarInCatalog,
+                                    )
+                                )
+                            },
+                            confirmButton = {
+                                AppButtonEntry(
+                                    onClick = {
+                                        unstarRepo = null
+                                        unstarName = null
+                                        unstarFromShelf(
+                                            unstarTargetRepo,
+                                            unstarTargetName,
+                                        )
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppPlainTextEntry(
+                                        starredUnstarConfirmButtonText()
+                                    )
+                                }
+                            },
+                            dismissButton = {
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        unstarRepo = null
+                                        unstarName = null
+                                    },
+                                ) {
+                                    AppPlainTextEntry("先不")
+                                }
+                            }
+                        )
                     }
                 }
                 else -> {
