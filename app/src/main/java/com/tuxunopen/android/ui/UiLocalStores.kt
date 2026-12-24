@@ -1313,6 +1313,8 @@ internal object V12Prefs {
         "pinnedFavoriteIds"
     private const val KEY_COMPARE_HISTORY =
         "compareHistoryPairs"
+    private const val KEY_TRAFFIC_BUDGET_MB =
+        "trafficBudgetMb"
 
     // Perf (v10.20.0): raw parse cache, same shape
     // as above. Same ids, same order.
@@ -1630,6 +1632,47 @@ internal object V12Prefs {
                 KEY_COMPARE_HISTORY,
                 lines.joinEntry("\n"),
             )
+            .applyEntry()
+    }
+
+    // traffic-budget (v10.466.0): the
+    // last-30-days download traffic
+    // limit in MB, 0 = no limit. Only
+    // the five offered steps are ever
+    // read back; anything else (a
+    // damaged or hand-edited value)
+    // reads as no limit instead of a
+    // made-up cap.
+    internal fun trafficBudgetMb(
+        context: Context,
+    ): Int {
+        val value = context
+            .cachedPrefsEntry(PREFS)
+            .getIntEntry(KEY_TRAFFIC_BUDGET_MB, 0)
+        return if (
+            value == 500 || value == 1024 ||
+            value == 2048 || value == 5120
+        ) {
+            value
+        } else {
+            0
+        }
+    }
+
+    internal fun saveTrafficBudgetMb(
+        context: Context,
+        limitMb: Int,
+    ) {
+        val value = if (
+            limitMb == 500 || limitMb == 1024 ||
+            limitMb == 2048 || limitMb == 5120
+        ) {
+            limitMb
+        } else {
+            0
+        }
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putIntEntry(KEY_TRAFFIC_BUDGET_MB, value)
             .applyEntry()
     }
 }

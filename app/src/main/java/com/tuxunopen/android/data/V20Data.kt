@@ -10948,3 +10948,114 @@ internal fun compareHistoryMissingFeedbackText(
         "这一组看不了；点行尾「移掉」" +
         "能清掉它。"
 }
+
+// traffic-budget (v10.466.0): a
+// last-30-days download traffic
+// limit the user sets on the
+// traffic page. Plain functions
+// for the card title, options,
+// status, bar and feedback. The
+// used figure is the same
+// last30DaysBytes the page head
+// reports; the limit is stored
+// in MB (1 GB = 1024 MB) and
+// formatted from the same bytes.
+internal fun trafficBudgetTitleText(): String {
+    return "近 30 天下载流量上限"
+}
+
+internal fun trafficBudgetOptionText(
+    limitMb: Int,
+): String {
+    if (limitMb <= 0) {
+        return "不提醒"
+    }
+    if (limitMb < 1024) {
+        return limitMb.toString() + " MB"
+    }
+    return (limitMb / 1024).toString() + " GB"
+}
+
+internal fun trafficBudgetStatusText(
+    usedBytes: Long,
+    limitMb: Int,
+): String {
+    if (limitMb <= 0) {
+        return "近 30 天已用 " +
+            formatTrafficSize(usedBytes) +
+            "，还没定上限。定一个，" +
+            "超没超一眼看清。"
+    }
+    val limitBytes =
+        limitMb.toLong() * 1024L * 1024L
+    val percent = usedBytes * 100L / limitBytes
+    if (usedBytes < limitBytes) {
+        return "近 30 天已用 " +
+            formatTrafficSize(usedBytes) +
+            " / 上限 " +
+            formatTrafficSize(limitBytes) +
+            "，还剩 " +
+            formatTrafficSize(
+                limitBytes - usedBytes
+            ) + "（" + percent + "%）。"
+    }
+    if (usedBytes == limitBytes) {
+        return "近 30 天已用 " +
+            formatTrafficSize(usedBytes) +
+            " / 上限 " +
+            formatTrafficSize(limitBytes) +
+            "，刚好到上限（100%）。"
+    }
+    return "近 30 天已用 " +
+        formatTrafficSize(usedBytes) +
+        " / 上限 " +
+        formatTrafficSize(limitBytes) +
+        "，已超 " +
+        formatTrafficSize(
+            usedBytes - limitBytes
+        ) + "（" + percent +
+        "%）。超了也只是提醒，" +
+        "下载照旧不拦。"
+}
+
+internal fun trafficBudgetBarLabelText(): String {
+    return "近 30 天已用"
+}
+
+internal fun trafficBudgetBarValueText(
+    usedBytes: Long,
+    limitMb: Int,
+): String {
+    val limitBytes =
+        limitMb.toLong() * 1024L * 1024L
+    return formatTrafficSize(usedBytes) +
+        " / " + formatTrafficSize(limitBytes)
+}
+
+internal fun trafficBudgetHintText(): String {
+    return "只算商店记录的下载字节" +
+        "（成功和没下成的都算，Wi-Fi " +
+        "和移动数据都算），不算目录" +
+        "刷新、图标加载和别的 App。" +
+        "只是这页看的提醒：不发通知、" +
+        "不拦下载。清掉流量记录后已用" +
+        "从零算，上限保留。只存本机。"
+}
+
+internal fun trafficBudgetFeedbackText(
+    limitMb: Int,
+    already: Boolean,
+): String {
+    if (already) {
+        return "已经是这个上限了，" +
+            "不用再点。想取消点「不提醒」。"
+    }
+    if (limitMb <= 0) {
+        return "已取消上限，不再提醒。" +
+            "近 30 天已用照旧在上面报。"
+    }
+    return "已定上限 " +
+        trafficBudgetOptionText(limitMb) +
+        "。超了只在这页提醒，" +
+        "不发通知、不拦下载。"
+}

@@ -36,6 +36,13 @@ import com.tuxunopen.android.data.recommendHiddenCountText
 import com.tuxunopen.android.data.recommendHiddenInCatalogCount
 import com.tuxunopen.android.data.trafficDayDetailText
 import com.tuxunopen.android.data.trafficDayHintText
+import com.tuxunopen.android.data.trafficBudgetTitleText
+import com.tuxunopen.android.data.trafficBudgetOptionText
+import com.tuxunopen.android.data.trafficBudgetStatusText
+import com.tuxunopen.android.data.trafficBudgetBarLabelText
+import com.tuxunopen.android.data.trafficBudgetBarValueText
+import com.tuxunopen.android.data.trafficBudgetHintText
+import com.tuxunopen.android.data.trafficBudgetFeedbackText
 import com.tuxunopen.android.data.coerceAtLeastEntry
 
 import com.tuxunopen.android.data.hashMapEntry
@@ -1189,6 +1196,19 @@ internal fun TrafficStatsScreen(
     // last-14-days chart, null = none.
     var selectedTrafficDay by
         rememberSaveableNullState<String>()
+    // traffic-budget (v10.466.0):
+    // the saved last-30-days limit,
+    // read once from this device;
+    // picking a step saves it back
+    // and updates the card in place
+    // (no tick, so the ranking
+    // below keeps its expand state).
+    var budgetMb by rememberEntry {
+        mutableStateEntry(
+            V12Prefs.trafficBudgetMb(context)
+        )
+    }
+    var budgetNote by rememberNullState<String>()
     // Slim (v5.3.0): traffic ranking defaults to top 15.
     var showAllTraffic by rememberFalseStateEntry(tick)
     @Suppress("UNUSED_EXPRESSION")
@@ -1314,6 +1334,96 @@ internal fun TrafficStatsScreen(
                                 color = appOnPrimaryContainerColorEntry()
                             )
                         }
+                    }
+                }
+            }
+            // traffic-budget (v10.466.0):
+            // used is the same
+            // last30DaysBytes the head
+            // card reports; the limit is
+            // only a reminder on this
+            // page, downloads are never
+            // blocked by it.
+            itemEntry(key = "traffic-budget", contentType = "traffic-budget") {
+                AppCardEntry(
+                    modifier = SharedFillMaxWidth,
+                    shape = appExtraLargeShapeEntry(),
+                    containerColor = appSurfaceContainerLowColorEntry(),
+                ) {
+                    AppColumnSpaced10Entry(modifier = SharedPadding18) {
+                        AppTitleBoldTextEntry(
+                            trafficBudgetTitleText()
+                        )
+                        AppBodyTextEntry(
+                            trafficBudgetStatusText(
+                                stats.last30DaysBytes,
+                                budgetMb,
+                            )
+                        )
+                        if (budgetMb > 0) {
+                            StatBarEntry(
+                                trafficBudgetBarLabelText(),
+                                trafficBudgetBarValueText(
+                                    stats.last30DaysBytes,
+                                    budgetMb,
+                                ),
+                                stats.last30DaysBytes
+                                    .toFloatEntry() /
+                                    (budgetMb.toFloatEntry() *
+                                        1024f * 1024f)
+                            )
+                        }
+                        AppFlowRowFillSpaced8 {
+                            for (optionMb in listOfEntry(
+                                0, 500, 1024, 2048, 5120
+                            )) {
+                                AppFilterChipEntry(
+                                    selected =
+                                        budgetMb == optionMb,
+                                    onClick = {
+                                        if (budgetMb ==
+                                            optionMb
+                                        ) {
+                                            budgetNote =
+                                                trafficBudgetFeedbackText(
+                                                    optionMb,
+                                                    true,
+                                                )
+                                        } else {
+                                            V12Prefs
+                                                .saveTrafficBudgetMb(
+                                                    context,
+                                                    optionMb,
+                                                )
+                                            budgetMb = optionMb
+                                            budgetNote =
+                                                trafficBudgetFeedbackText(
+                                                    optionMb,
+                                                    false,
+                                                )
+                                        }
+                                        hapticsTickEntry()
+                                    },
+                                    label = {
+                                        AppPlainTextEntry(
+                                            trafficBudgetOptionText(
+                                                optionMb
+                                            )
+                                        )
+                                    }, border = appFilterChipBorderEntry(true, budgetMb == optionMb)
+                                )
+                            }
+                        }
+                        if (budgetNote != null) {
+                            AppBodySemiBoldTextEntry(
+                                budgetNote ?: "",
+                                color = appPrimaryColorEntry(),
+                            )
+                        }
+                        AppSmallTextEntry(
+                            trafficBudgetHintText(),
+                            color = appOnSurfaceVariantColorEntry()
+                        )
                     }
                 }
             }
