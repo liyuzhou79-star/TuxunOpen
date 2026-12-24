@@ -397,6 +397,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.488.0 · 7510" to "设置备份补齐了：以前卡上写把全部设置打包，自动更新策略、下载计划、流量上限、记录搜索词、打开先到哪页、下载常亮、底部更新数字、列表星标数其实都没带，换手机导入后全回默认。现在导出真带上这些，导入后当场恢复；旧备份没有这些项时导入不动你现在的设置。置顶收藏、藏起的推荐、记下的对比、下载记录和 GitHub 登录仍不在这份备份里，卡上也写清了。",
     "v10.487.0 · 7510" to "更新策略页的「手动更新全部」先确认了：以前一点就把等着更新的全塞进队列，已经在下、甚至已经下好待安装的也算进去报已排队，待安装的还会被重新下载。现在确认框写清这次真排几个、合计多大、已在路上的几个不重复排，官方外链和被忽略的更新也写清没算进待更新数；离线时点它不会开始、也不会把它们标成没下成，目录没加载时不再假报都是最新版。",
     "v10.486.0 · 7510" to "商店统计的计数分清两个维度了：以前头卡把人工精选、自动发现、官方外链摆成一排，精选里的外链被数两遍、自动发现又少报了外链那批，三个数加起来比共收录还多。现在收录方式（人工精选/自动发现）和下载方式（店内直下/官方外链）分开两行写，每行相加正好等于总数；收录构成条和复制/分享的统计摘要也是同一口径。",
     "v10.485.0 · 7510" to "收藏夹分享页计数对齐了：以前页头只数目录里找得到的收藏，分享出去的清单却带全部收藏，两边对不上；收藏全是目录里没有的（或目录还没加载）时按钮还全变灰、摆假空状态。现在页头数全部收藏并拆清目录里找到几个、没有几个，目录外的照样能分享、复制和复制短码（只写 id），分组行也改数还在收藏里的成员，标题留言超了分享上限会当场提示。",
@@ -13340,8 +13341,22 @@ private fun SettingsBackupCard(state: StoreState) {
             )
             SpacerH4Entry()
             AppBodyTextEntry(
-                "把全部设置、收藏、标签、分组、保存的搜索和忽略的更新打包成" +
-                    "一段文本。换手机或重装后粘贴回来就能恢复。",
+                // backup-settings-complete
+                // (v10.488.0): the card says
+                // all settings, so it now
+                // names the policy / plan /
+                // newer switches the backup
+                // really carries; pinned
+                // favorites, hidden picks,
+                // saved compares, download
+                // records and GitHub login
+                // are not in this backup.
+                "把全部设置（自动更新策略、下载计划、流量上限、" +
+                    "打开先到哪页这些也算）、收藏、标签、分组、" +
+                    "保存的搜索和忽略的更新打包成一段文本。" +
+                    "换手机或重装后粘贴回来就能恢复；" +
+                    "置顶收藏、藏起的推荐、记下的对比、" +
+                    "下载记录和 GitHub 登录不在这份备份里。",
                 color = appOnSurfaceVariantColorEntry()
             )
             SpacerH12Entry()
@@ -13605,6 +13620,60 @@ private fun settingsBackupText(
         .putEntry("imagePreloadCount", s.imagePreloadCount)
         .putEntry("preloadScreenshots", s.preloadScreenshots)
         .putEntry("notifyCatalogChanges", s.notifyCatalogChanges)
+        // backup-settings-complete
+        // (v10.488.0): auto-update
+        // policy, download plan and
+        // the newer switches join the
+        // backup the card already
+        // claimed was all settings.
+        // Old versions ignore fields
+        // they do not know.
+        .putEntry("autoUpdateEnabled", s.autoUpdateEnabled)
+        .putEntry(
+            "autoUpdateWindowStartHour",
+            s.autoUpdateWindowStartHour
+        )
+        .putEntry(
+            "autoUpdateWindowEndHour",
+            s.autoUpdateWindowEndHour
+        )
+        .putEntry(
+            "autoUpdateChargingOnly",
+            s.autoUpdateChargingOnly
+        )
+        .putEntry(
+            "autoUpdateWifiOnly", s.autoUpdateWifiOnly
+        )
+        .putEntry(
+            "downloadPlanEnabled", state.downloadPlan.enabled
+        )
+        .putEntry(
+            "downloadPlanThresholdMb",
+            state.downloadPlan.thresholdMb
+        )
+        .putEntry(
+            "downloadPlanWindowEnabled",
+            state.downloadPlan.windowEnabled
+        )
+        .putEntry(
+            "downloadPlanStartHour",
+            state.downloadPlan.startHour
+        )
+        .putEntry(
+            "downloadPlanEndHour", state.downloadPlan.endHour
+        )
+        .putEntry("recordHistory", state.recordHistory)
+        .putEntry("startTab", state.startTab)
+        .putEntry(
+            "keepAwakeWhileDownloading",
+            state.keepAwakeWhileDownloading
+        )
+        .putEntry("showUpdateBadge", state.showUpdateBadge)
+        .putEntry("showRowStars", state.showRowStars)
+        .putEntry(
+            "trafficBudgetMb",
+            V12Prefs.trafficBudgetMb(context)
+        )
     // Perf (v10.74.0): JSONArray(Collection)
     // presizes from the ready sorted list
     // instead of put()-ing into a
@@ -13855,8 +13924,153 @@ private fun applySettingsBackup(
                     "notifyCatalogChanges",
                     cur.notifyCatalogChanges,
                 ),
+                // backup-settings-complete
+                // (v10.488.0): present-only
+                // restore; an old backup
+                // without these fields
+                // leaves the current policy
+                // untouched, hours clamp
+                // the same 0..23 the store
+                // reads back.
+                autoUpdateEnabled = bool(
+                    "autoUpdateEnabled",
+                    cur.autoUpdateEnabled,
+                ),
+                autoUpdateWindowStartHour =
+                    if (settings.hasEntry(
+                            "autoUpdateWindowStartHour"
+                        )
+                    ) {
+                        settings.optIntEntry(
+                            "autoUpdateWindowStartHour",
+                            cur.autoUpdateWindowStartHour,
+                        ).coerceInEntry(0, 23)
+                    } else {
+                        cur.autoUpdateWindowStartHour
+                    },
+                autoUpdateWindowEndHour =
+                    if (settings.hasEntry(
+                            "autoUpdateWindowEndHour"
+                        )
+                    ) {
+                        settings.optIntEntry(
+                            "autoUpdateWindowEndHour",
+                            cur.autoUpdateWindowEndHour,
+                        ).coerceInEntry(0, 23)
+                    } else {
+                        cur.autoUpdateWindowEndHour
+                    },
+                autoUpdateChargingOnly = bool(
+                    "autoUpdateChargingOnly",
+                    cur.autoUpdateChargingOnly,
+                ),
+                autoUpdateWifiOnly = bool(
+                    "autoUpdateWifiOnly",
+                    cur.autoUpdateWifiOnly,
+                ),
             )
         )
+        // backup-settings-complete
+        // (v10.488.0): download plan,
+        // newer switches and traffic
+        // budget restore through the
+        // same setters the settings
+        // rows use, only when the
+        // backup carries them.
+        if (settings.hasEntry("downloadPlanEnabled") ||
+            settings.hasEntry("downloadPlanThresholdMb") ||
+            settings.hasEntry("downloadPlanWindowEnabled") ||
+            settings.hasEntry("downloadPlanStartHour") ||
+            settings.hasEntry("downloadPlanEndHour")
+        ) {
+            val plan = state.downloadPlan
+            state.updateDownloadPlan(
+                plan.copy(
+                    enabled = bool(
+                        "downloadPlanEnabled", plan.enabled
+                    ),
+                    thresholdMb = if (settings.hasEntry(
+                            "downloadPlanThresholdMb"
+                        )
+                    ) {
+                        settings.optIntEntry(
+                            "downloadPlanThresholdMb",
+                            plan.thresholdMb,
+                        ).coerceInEntry(0, 10_000)
+                    } else {
+                        plan.thresholdMb
+                    },
+                    windowEnabled = bool(
+                        "downloadPlanWindowEnabled",
+                        plan.windowEnabled,
+                    ),
+                    startHour = if (settings.hasEntry(
+                            "downloadPlanStartHour"
+                        )
+                    ) {
+                        settings.optIntEntry(
+                            "downloadPlanStartHour",
+                            plan.startHour,
+                        ).coerceInEntry(0, 23)
+                    } else {
+                        plan.startHour
+                    },
+                    endHour = if (settings.hasEntry(
+                            "downloadPlanEndHour"
+                        )
+                    ) {
+                        settings.optIntEntry(
+                            "downloadPlanEndHour",
+                            plan.endHour,
+                        ).coerceInEntry(0, 23)
+                    } else {
+                        plan.endHour
+                    },
+                )
+            )
+        }
+        if (settings.hasEntry("recordHistory")) {
+            state.updateRecordHistory(
+                settings.optBooleanEntry(
+                    "recordHistory", true
+                )
+            )
+        }
+        if (settings.hasEntry("startTab")) {
+            state.updateStartTab(
+                settings.optStringEntry("startTab")
+            )
+        }
+        if (settings.hasEntry(
+                "keepAwakeWhileDownloading"
+            )
+        ) {
+            state.updateKeepAwakeWhileDownloading(
+                settings.optBooleanEntry(
+                    "keepAwakeWhileDownloading"
+                )
+            )
+        }
+        if (settings.hasEntry("showUpdateBadge")) {
+            state.updateShowUpdateBadge(
+                settings.optBooleanEntry(
+                    "showUpdateBadge", true
+                )
+            )
+        }
+        if (settings.hasEntry("showRowStars")) {
+            state.updateShowRowStars(
+                settings.optBooleanEntry(
+                    "showRowStars", true
+                )
+            )
+        }
+        if (settings.hasEntry("trafficBudgetMb")) {
+            V12Prefs.saveTrafficBudgetMb(
+                context,
+                settings.optIntEntry("trafficBudgetMb"),
+            )
+        }
         if (settings.hasEntry("fontScaleLevel")) {
             state.updateFontScaleLevelEntry(
                 settings.optIntEntry("fontScaleLevel").coerceInEntry(0, 4)
