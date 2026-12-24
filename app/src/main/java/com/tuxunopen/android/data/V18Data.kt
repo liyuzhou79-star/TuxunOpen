@@ -831,6 +831,12 @@ data class MonthlyUsageReport(
     val unknownNetworkBytes: Long,
     val byNetwork: List<TrafficBucket>,
     val byApp: List<TrafficBucket>,
+    // traffic-top-rest (v10.491.0):
+    // distinct app names behind byApp
+    // before the top-10 trim, so the
+    // board can state shown vs total
+    // and the remainder aggregate.
+    val byAppTotalCount: Int,
     /** Every day of the month, oldest first, zeros included. */
     val byDay: List<TrafficBucket>,
     val activeDays: Int,
@@ -1118,6 +1124,7 @@ internal object MonthlyUsageReports {
                 }
                 buckets
             },
+            byAppTotalCount = appBuckets.sizeEntry(),
             byDay = byDayList,
             activeDays = activeDayCount,
             largestDownload = largestDownload,
@@ -1234,12 +1241,48 @@ internal object MonthlyUsageReports {
                 )
             }
             if (report.byApp.isNotEmptyEntry()) {
-                sb.appendLineEntry("  下载最多的应用：")
+                // traffic-top-rest
+                // (v10.491.0): the export
+                // lists the top 10; say so
+                // and aggregate the rest.
+                sb.appendLineEntry(
+                    "  " + trafficExportTopTitleText(
+                        report.byApp.sizeEntry(),
+                        report.byAppTotalCount,
+                    ) + "："
+                )
+                var shownBytes = 0L
+                var shownTimes = 0
                 for (bucket in report.byApp) {
+                    shownBytes += bucket.bytes
+                    shownTimes += bucket.count
                     sb.appendLineEntry(
                         "    ${bucket.label}：" +
                             "${formatTrafficSizeEntry(bucket.bytes)}" +
                             "（${bucket.count} 次）"
+                    )
+                }
+                if (report.byAppTotalCount >
+                    report.byApp.sizeEntry() &&
+                    report.trafficBytes > 0L
+                ) {
+                    val restBytes =
+                        report.trafficBytes - shownBytes
+                    sb.appendLineEntry(
+                        "    " + trafficRestText(
+                            report.byAppTotalCount -
+                                report.byApp.sizeEntry(),
+                            formatTrafficSizeEntry(
+                                restBytes
+                            ),
+                            report.trafficCount -
+                                shownTimes,
+                            ((restBytes * 100L +
+                                report.trafficBytes / 2L) /
+                                report.trafficBytes)
+                                .toInt(),
+                            "本月流量",
+                        )
                     )
                 }
             }

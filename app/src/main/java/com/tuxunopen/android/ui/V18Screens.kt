@@ -38,6 +38,10 @@ import com.tuxunopen.android.data.widgetRefreshFailedText
 import com.tuxunopen.android.data.monthlyLargestDownloadText
 import com.tuxunopen.android.data.monthlyComparePrevText
 import com.tuxunopen.android.data.monthlyOutcomeText
+import com.tuxunopen.android.data.monthlyTopTitleText
+import com.tuxunopen.android.data.monthlyDaysTitleText
+import com.tuxunopen.android.data.monthlyDaysRestText
+import com.tuxunopen.android.data.trafficRestText
 import com.tuxunopen.android.data.getOrNullEntry
 import com.tuxunopen.android.data.indexOfEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
@@ -539,12 +543,26 @@ internal fun MonthlyReportScreen(
                     itemEntry(key = "month-top", contentType = "month-top") {
                         ReportCard {
                             AppTitleBoldTextEntry(
-                                "这个月最费流量的 App"
+                                monthlyTopTitleText(
+                                    if (report.byApp
+                                            .sizeEntry() > 5
+                                    ) {
+                                        5
+                                    } else {
+                                        report.byApp
+                                            .sizeEntry()
+                                    },
+                                    report.byAppTotalCount,
+                                )
                             )
                             SpacerH10Entry()
                             val maxBytes = report.byApp
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
+                            var shownTopBytes = 0L
+                            var shownTopTimes = 0
                             for (bucket in report.byApp.takeCachedEntry(5)) {
+                                shownTopBytes += bucket.bytes
+                                shownTopTimes += bucket.count
                                 // monthly-top-app-rows
                                 // (v10.361.0): same
                                 // top five, same order
@@ -638,6 +656,36 @@ internal fun MonthlyReportScreen(
                                 }
                                 SpacerH10Entry()
                             }
+                            if (report.byAppTotalCount > 5 &&
+                                report.trafficBytes > 0L
+                            ) {
+                                // traffic-top-rest
+                                // (v10.491.0):
+                                // remainder past
+                                // the listed five,
+                                // month total minus
+                                // listed rows.
+                                val restBytes =
+                                    report.trafficBytes -
+                                        shownTopBytes
+                                AppBodyTextEntry(
+                                    trafficRestText(
+                                        report.byAppTotalCount - 5,
+                                        formatTrafficSizeEntry(
+                                            restBytes
+                                        ),
+                                        report.trafficCount -
+                                            shownTopTimes,
+                                        ((restBytes * 100L +
+                                            report.trafficBytes /
+                                            2L) /
+                                            report.trafficBytes)
+                                            .toInt(),
+                                        "本月流量",
+                                    ),
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                            }
                         }
                     }
                 }
@@ -645,12 +693,19 @@ internal fun MonthlyReportScreen(
                     itemEntry(key = "month-days", contentType = "month-days") {
                         ReportCard {
                             AppTitleBoldTextEntry(
-                                "下得最多的日子"
+                                monthlyDaysTitleText(
+                                    activeDays.sizeEntry(),
+                                    report.activeDays,
+                                )
                             )
                             SpacerH10Entry()
                             val maxBytes = activeDays
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
+                            var shownDayBytes = 0L
+                            var shownDayTimes = 0
                             for (bucket in activeDays) {
+                                shownDayBytes += bucket.bytes
+                                shownDayTimes += bucket.count
                                 ReportBarEntry(
                                     bucket.label +
                                         "（${bucket.count} 次）",
@@ -658,6 +713,38 @@ internal fun MonthlyReportScreen(
                                     maxBytes
                                 )
                                 SpacerH10Entry()
+                            }
+                            if (report.activeDays >
+                                activeDays.sizeEntry() &&
+                                report.trafficBytes > 0L
+                            ) {
+                                // traffic-top-rest
+                                // (v10.491.0):
+                                // remainder days
+                                // past the listed
+                                // five, month total
+                                // minus listed days.
+                                val restBytes =
+                                    report.trafficBytes -
+                                        shownDayBytes
+                                AppBodyTextEntry(
+                                    monthlyDaysRestText(
+                                        report.activeDays -
+                                            activeDays
+                                                .sizeEntry(),
+                                        formatTrafficSizeEntry(
+                                            restBytes
+                                        ),
+                                        report.trafficCount -
+                                            shownDayTimes,
+                                        ((restBytes * 100L +
+                                            report.trafficBytes /
+                                            2L) /
+                                            report.trafficBytes)
+                                            .toInt(),
+                                    ),
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
                             }
                         }
                     }

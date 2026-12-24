@@ -41,6 +41,8 @@ import com.tuxunopen.android.data.recommendHiddenGoneRestoredText
 import com.tuxunopen.android.data.recommendHiddenGoneRowText
 import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.trafficDayDetailText
+import com.tuxunopen.android.data.trafficTopTitleText
+import com.tuxunopen.android.data.trafficRestText
 import com.tuxunopen.android.data.trafficDayHintText
 import com.tuxunopen.android.data.trafficBudgetTitleText
 import com.tuxunopen.android.data.trafficBudgetOptionText
@@ -1422,8 +1424,12 @@ internal fun TrafficStatsScreen(
         )
     }
     var budgetNote by rememberNullState<String>()
-    // Slim (v5.3.0): traffic ranking defaults to top 15.
-    var showAllTraffic by rememberFalseStateEntry(tick)
+    // traffic-top-rest (v10.491.0): the
+    // board lists the data layer's top
+    // 10; the old expand-past-15 button
+    // could never appear and is gone,
+    // the remainder aggregate below
+    // the board replaces it.
     @Suppress("UNUSED_EXPRESSION")
     tick
     val stats = rememberEntry(tick) { DownloadTrafficStore.statsDownloadTrafficStoreEntry(context) }
@@ -1432,11 +1438,6 @@ internal fun TrafficStatsScreen(
     // traffic page rebuilt it on every entry.
     // Same lookups.
     val byName = state.appsByNameEntry()
-    val shownByApp = if (showAllTraffic) {
-        stats.byApp
-    } else {
-        stats.byApp.takeCachedEntry(15)
-    }
     val currentKind = rememberEntry(tick) {
         DownloadTrafficStore.currentNetworkKindDownloadTrafficStoreEntry(context)
     }
@@ -1801,12 +1802,17 @@ internal fun TrafficStatsScreen(
             }
             if (stats.byApp.isNotEmptyEntry()) {
                 itemEntry(key = "traffic-top-title", contentType = "traffic-top-title") {
-                    SectionTitleEntry("最费流量的 App")
+                    SectionTitleEntry(
+                        trafficTopTitleText(
+                            stats.byApp.sizeEntry(),
+                            stats.byAppTotalCount,
+                        )
+                    )
                 }
                 // v6.27.0: label is an app name; two catalog
                 // apps sharing a name would collide on this key
                 // and crash. Index joins the key.
-                itemsIndexedEntry(shownByApp, key = { index, bucket -> "traffic-top-${bucket.label}" + "-$index" }, contentType = { _, _ -> "app" }) { _, bucket ->
+                itemsIndexedEntry(stats.byApp, key = { index, bucket -> "traffic-top-${bucket.label}" + "-$index" }, contentType = { _, _ -> "app" }) { _, bucket ->
                     val app = byName[bucket.label]
                     AppCardEntry(
                         onClick = { app?.letEntry(onApp) },
@@ -1846,23 +1852,39 @@ internal fun TrafficStatsScreen(
                     }
                 }
             }
-            if (stats.byApp.sizeEntry() > 15) {
-                itemEntry(key = "traffic-expand", contentType = "traffic-expand") {
-                    AppTextButtonEntry(
-                        onClick = {
-                            showAllTraffic = !showAllTraffic
-                            hapticsTickEntry()
-                        },
-                    ) {
-                        AppPlainTextEntry(
-                            if (showAllTraffic) {
-                                "收起，只看前十五个"
-                            } else {
-                                "展开全部 " +
-                                    stats.byApp.sizeEntry() + " 个"
-                            }
-                        )
+            if (stats.byAppTotalCount >
+                stats.byApp.sizeEntry() &&
+                stats.totalBytes > 0L
+            ) {
+                itemEntry(key = "traffic-top-rest", contentType = "traffic-top-rest") {
+                    // traffic-top-rest
+                    // (v10.491.0): remainder
+                    // past the top 10, total
+                    // minus the listed rows,
+                    // same pass values.
+                    var shownBytes = 0L
+                    var shownTimes = 0
+                    for (bucket in stats.byApp) {
+                        shownBytes += bucket.bytes
+                        shownTimes += bucket.count
                     }
+                    val restBytes =
+                        stats.totalBytes - shownBytes
+                    AppBodyTextEntry(
+                        trafficRestText(
+                            stats.byAppTotalCount -
+                                stats.byApp.sizeEntry(),
+                            formatTrafficSizeEntry(
+                                restBytes
+                            ),
+                            stats.totalCount - shownTimes,
+                            ((restBytes * 100L +
+                                stats.totalBytes / 2L) /
+                                stats.totalBytes).toInt(),
+                            "全部流量",
+                        ),
+                        color = appOnSurfaceVariantColorEntry()
+                    )
                 }
             }
             itemEntry(key = "traffic-export", contentType = "traffic-export") {

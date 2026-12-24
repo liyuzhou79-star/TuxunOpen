@@ -1271,6 +1271,12 @@ data class DownloadTrafficStats(
     val largest: DownloadTrafficEntry?,
     val byNetwork: List<TrafficBucket>,
     val byApp: List<TrafficBucket>,
+    // traffic-top-rest (v10.491.0):
+    // distinct app names behind byApp
+    // before the top-10 trim, so the
+    // board can state shown vs total
+    // and the remainder aggregate.
+    val byAppTotalCount: Int,
     val byDay: List<TrafficBucket>,
 ) {
     val isEmpty get() = totalCount == 0
@@ -1427,6 +1433,7 @@ private fun downloadTrafficStats(
         largest = largest,
         byNetwork = byNetwork,
         byApp = byApp,
+        byAppTotalCount = appBuckets.sizeEntry(),
         byDay = arrayListEntry(byDayMap.valuesEntry())
     )
 }
@@ -1762,11 +1769,43 @@ internal object DownloadHistoryExport {
         }
         if (stats.byApp.isNotEmptyEntry()) {
             sb.appendLineEntry()
-            sb.appendLineEntry("下载最多的应用")
+            // traffic-top-rest (v10.491.0):
+            // the export lists the same
+            // top 10 as the page; say so
+            // and aggregate the rest.
+            sb.appendLineEntry(
+                trafficExportTopTitleText(
+                    stats.byApp.sizeEntry(),
+                    stats.byAppTotalCount,
+                )
+            )
+            var shownBytes = 0L
+            var shownTimes = 0
             for (bucket in stats.byApp) {
+                shownBytes += bucket.bytes
+                shownTimes += bucket.count
                 sb.appendLineEntry(
                     "  ${bucket.label}：${formatTrafficSizeEntry(bucket.bytes)}" +
                         "（${bucket.count} 次）"
+                )
+            }
+            if (stats.byAppTotalCount >
+                stats.byApp.sizeEntry() &&
+                stats.totalBytes > 0L
+            ) {
+                val restBytes =
+                    stats.totalBytes - shownBytes
+                sb.appendLineEntry(
+                    "  " + trafficRestText(
+                        stats.byAppTotalCount -
+                            stats.byApp.sizeEntry(),
+                        formatTrafficSizeEntry(restBytes),
+                        stats.totalCount - shownTimes,
+                        ((restBytes * 100L +
+                            stats.totalBytes / 2L) /
+                            stats.totalBytes).toInt(),
+                        "全部流量",
+                    )
                 )
             }
         }

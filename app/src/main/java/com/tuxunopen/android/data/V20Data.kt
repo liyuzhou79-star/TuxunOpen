@@ -6284,6 +6284,139 @@ internal fun monthlyTopAppSubtitleText(
     return sb.toStringEntry()
 }
 
+/**
+ * traffic-top-rest (v10.491.0): the
+ * traffic / monthly top-app boards
+ * and the monthly busiest-days board
+ * were silently truncated (top 10 /
+ * top 5 / top 5) with bare titles;
+ * these words state shown vs total
+ * and the remainder aggregate. Plain
+ * functions, StringBuilder assembly
+ * as elsewhere in this file.
+ */
+internal fun trafficTopTitleText(
+    shown: Int,
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("最费流量的 App")
+    if (shown < total) {
+        sb.appendEntry(" · 前 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" 名（共 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个下过）")
+    } else {
+        sb.appendEntry(" · 共 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun monthlyTopTitleText(
+    shown: Int,
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("这个月最费流量的 App")
+    if (shown < total) {
+        sb.appendEntry(" · 前 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" 名（共 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个下过）")
+    } else {
+        sb.appendEntry(" · 共 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun monthlyDaysTitleText(
+    shown: Int,
+    totalDays: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("下得最多的日子")
+    if (shown < totalDays) {
+        sb.appendEntry(" · 前 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" 天（共 ")
+        sb.appendEntry(totalDays)
+        sb.appendEntry(" 天有下载）")
+    } else {
+        sb.appendEntry(" · 共 ")
+        sb.appendEntry(totalDays)
+        sb.appendEntry(" 天有下载")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun trafficRestText(
+    restCount: Int,
+    sizeText: String,
+    restTimes: Int,
+    percent: Int,
+    scope: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("其余 ")
+    sb.appendEntry(restCount)
+    sb.appendEntry(" 个合计 ")
+    sb.appendEntry(sizeText)
+    sb.appendEntry(" · ")
+    sb.appendEntry(restTimes)
+    sb.appendEntry(" 次，占")
+    sb.appendEntry(scope)
+    sb.appendEntry("约 ")
+    sb.appendEntry(percent)
+    sb.appendEntry("%。")
+    return sb.toStringEntry()
+}
+
+internal fun monthlyDaysRestText(
+    restDays: Int,
+    sizeText: String,
+    restTimes: Int,
+    percent: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("其余 ")
+    sb.appendEntry(restDays)
+    sb.appendEntry(" 天合计 ")
+    sb.appendEntry(sizeText)
+    sb.appendEntry(" · ")
+    sb.appendEntry(restTimes)
+    sb.appendEntry(" 次，占本月流量约 ")
+    sb.appendEntry(percent)
+    sb.appendEntry("%。")
+    return sb.toStringEntry()
+}
+
+internal fun trafficExportTopTitleText(
+    shown: Int,
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("下载最多的应用（")
+    if (shown < total) {
+        sb.appendEntry("前 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" 名，共 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个")
+    } else {
+        sb.appendEntry("共 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个")
+    }
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
 internal fun monthlyLargestDownloadText(
     name: String,
     sizeText: String,
