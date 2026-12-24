@@ -33,6 +33,9 @@ import com.tuxunopen.android.data.detailPrintChipText
 import com.tuxunopen.android.data.detailPrintFeedbackText
 import com.tuxunopen.android.data.detailPrintHtml
 import com.tuxunopen.android.data.detailPrintJobName
+import com.tuxunopen.android.data.AppShareCards
+import com.tuxunopen.android.data.qrCodeDetailCaption
+import com.tuxunopen.android.data.qrCodeNoLinkText
 import com.tuxunopen.android.data.readAloudButtonText
 import com.tuxunopen.android.data.readAloudChunks
 import com.tuxunopen.android.data.readAloudFeedbackText
@@ -323,6 +326,14 @@ internal fun DetailScreen(
     var detailPrintBusy by
         rememberFalseStateEntry(app.id)
     var detailPrintFeedback by
+        rememberNullState<String>(app.id)
+    // qr-code (v10.529.0): dialog and
+    // no-link feedback keyed by app so
+    // neither leaks onto the next
+    // detail page.
+    var showDetailQr by
+        rememberFalseStateEntry(app.id)
+    var detailQrFeedback by
         rememberNullState<String>(app.id)
     // read-aloud (v10.527.0): one system
     // text-to-speech engine shared by the
@@ -1587,6 +1598,38 @@ internal fun DetailScreen(
                         )
                     }, border = appFilterChipBorderEntry(true, false)
                 )
+                // qr-code (v10.529.0):
+                // one-shot action chip like
+                // share-card, pin and print
+                // above; encodes the same
+                // official link the share
+                // card carries, external
+                // apps included (the scan
+                // lands on the official
+                // page). No recorded link
+                // says so in place instead
+                // of showing a fake code.
+                AppFilterChipEntry(
+                    selected = false,
+                    onClick = {
+                        detailQrFeedback = null
+                        if (AppShareCards
+                                .officialUrl(app) ==
+                            null
+                        ) {
+                            detailQrFeedback =
+                                qrCodeNoLinkText(
+                                    app.name
+                                )
+                        } else {
+                            showDetailQr = true
+                        }
+                        hapticsTickEntry()
+                    },
+                    label = {
+                        AppPlainTextEntry("二维码")
+                    }, border = appFilterChipBorderEntry(true, false)
+                )
             }
             if (detailPinFeedback != null) {
                 SpacerH8Entry()
@@ -1599,6 +1642,13 @@ internal fun DetailScreen(
                 SpacerH8Entry()
                 AppBodyTextEntry(
                     detailPrintFeedback ?: "",
+                    color = appPrimaryColorEntry()
+                )
+            }
+            if (detailQrFeedback != null) {
+                SpacerH8Entry()
+                AppBodyTextEntry(
+                    detailQrFeedback ?: "",
                     color = appPrimaryColorEntry()
                 )
             }
@@ -1625,6 +1675,31 @@ internal fun DetailScreen(
             }
             if (showShareCard) {
                 ShareCardDialog(state, app) { showShareCard = false }
+            }
+            if (showDetailQr) {
+                val qrLink =
+                    AppShareCards.officialUrl(app)
+                if (qrLink != null) {
+                    QrCodeDialog(
+                        title = "扫码打开官方页",
+                        content = qrLink,
+                        caption = qrCodeDetailCaption(
+                            app.name,
+                            app.isExternal,
+                        ),
+                        copyLabel = "复制链接",
+                        isLink = true,
+                        fileName = "tuxunopen-qr-" +
+                            app.id + ".png",
+                        tooLongText = "这个链接太长，" +
+                            "二维码生成不了。" +
+                            "改用下面的复制链接" +
+                            "发给朋友。",
+                        onDismiss = {
+                            showDetailQr = false
+                        },
+                    )
+                }
             }
 
             // Source & license in plain words; technical details expandable.

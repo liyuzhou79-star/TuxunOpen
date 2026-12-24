@@ -273,6 +273,7 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Queue
 import androidx.compose.material.icons.filled.Recommend
 import androidx.compose.material.icons.filled.RocketLaunch
@@ -3186,6 +3187,7 @@ internal val IconPhotoLibrary = Icons.Filled.PhotoLibrary
 internal val IconPieChart = Icons.Filled.PieChart
 internal val IconPlayArrow = Icons.Filled.PlayArrow
 internal val IconPushPin = Icons.Filled.PushPin
+internal val IconQrCode = Icons.Filled.QrCode
 internal val IconQueue = Icons.Filled.Queue
 internal val IconRecommend = Icons.Filled.Recommend
 internal val IconRefresh = Icons.Filled.Refresh

@@ -13928,3 +13928,97 @@ internal fun detailPrintHtml(
         "</div></body></html>"
     return html
 }
+
+// qr-code (v10.529.0): the store encodes
+// two things it already hands out as
+// text -- the detail official link (same
+// derivation as the share card) and the
+// favorites short code (same sorted ids,
+// same compact code as copy). Captions
+// say what a scan really opens; a code
+// over QR capacity is refused in words,
+// never shown as an unscannable blur.
+internal fun qrCodeDetailCaption(
+    appName: String,
+    external: Boolean,
+): String {
+    val name = appName.trim()
+    val shown = if (name.isEmpty()) {
+        "这个 App"
+    } else {
+        name
+    }
+    return if (external) {
+        "朋友扫一下就打开 " + shown +
+            " 的作者官方页，下载在官方页" +
+            "办，商店不经手它的安装包。"
+    } else {
+        "朋友扫一下就打开 " + shown +
+            " 的官方链接，能看源码和" +
+            "发布页；想在店里装，回到" +
+            "详情页点下载就行。"
+    }
+}
+
+internal fun qrCodeNoLinkText(
+    appName: String,
+): String {
+    val name = appName.trim()
+    val shown = if (name.isEmpty()) {
+        "这个 App"
+    } else {
+        name
+    }
+    return "目录里没记 " + shown +
+        " 的官方链接，二维码生成不了。" +
+        "可以用「分享卡片」把介绍发给朋友。"
+}
+
+internal fun qrCodeFavCaption(
+    count: Int,
+): String {
+    return "共 " + count.toString() +
+        " 个收藏。朋友扫到的是收藏" +
+        "短码，粘贴到「收藏夹分享」页" +
+        "就能导入这份名单，不含安装包。"
+}
+
+internal fun qrCodeFavTooLongText(
+    count: Int,
+    length: Int,
+): String {
+    return "共 " + count.toString() +
+        " 个收藏，短码有 " +
+        length.toString() +
+        " 个字，超过二维码能装的容量，" +
+        "生成不了，也不摆糊成一团的" +
+        "假码。改用「复制收藏短码」或" +
+        "「分享收藏夹」发给朋友，" +
+        "名单一条不少。"
+}
+
+internal fun qrCodeSaveFeedbackText(
+    ok: Boolean,
+): String {
+    return if (ok) {
+        "已保存到相册的 TuxunOpen 文件夹。"
+    } else {
+        "保存到相册失败，换复制下面的" +
+            "文字发给朋友试试。"
+    }
+}
+
+internal fun qrCodeCopyFeedbackText(
+    ok: Boolean,
+    isLink: Boolean,
+): String {
+    if (ok) {
+        return if (isLink) {
+            "官方链接已复制。"
+        } else {
+            "收藏短码已复制。"
+        }
+    }
+    return "复制失败，文本太长或剪贴板忙，" +
+        "改用保存到相册再发。"
+}

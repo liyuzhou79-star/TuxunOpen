@@ -124,8 +124,14 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.FileProvider
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.tuxunopen.android.data.AppShareCard
 import com.tuxunopen.android.data.AppShareCards
+import com.tuxunopen.android.data.qrCodeCopyFeedbackText
+import com.tuxunopen.android.data.qrCodeSaveFeedbackText
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CatalogSubscription
 import com.tuxunopen.android.data.CatalogSubscriptionAlerts
@@ -3675,3 +3681,244 @@ private inline fun shareCardCaptionEntry(card: AppShareCard): String =
 // exact original. Same values, same look
 // and behaviour everywhere.
 
+
+// qr-code (v10.529.0): one shared QR
+// dialog for the detail official link
+// and the favorites short code. Encoding
+// is local (ZXing core, Apache-2.0);
+// black on white with a quiet margin in
+// both themes, because scanners need
+// the contrast. Content over capacity
+// comes back null and the dialog says
+// so with the caller's words instead of
+// showing an unscannable blur.
+private fun qrCodeBitmap(
+    content: String,
+): Bitmap? {
+    return try {
+        val hints = java.util.EnumMap<
+            EncodeHintType, Any>(
+            EncodeHintType::class.java
+        )
+        hints[EncodeHintType.CHARACTER_SET] =
+            "UTF-8"
+        hints[EncodeHintType.ERROR_CORRECTION] =
+            ErrorCorrectionLevel.M
+        hints[EncodeHintType.MARGIN] = 2
+        val matrix = QRCodeWriter().encode(
+            content,
+            BarcodeFormat.QR_CODE,
+            720,
+            720,
+            hints,
+        )
+        val width = matrix.width
+        val height = matrix.height
+        val pixels = IntArray(width * height)
+        var index = 0
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                pixels[index] =
+                    if (matrix.get(x, y)) {
+                        android.graphics.Color.BLACK
+                    } else {
+                        android.graphics.Color.WHITE
+                    }
+                index++
+            }
+        }
+        Bitmap.createBitmap(
+            pixels,
+            width,
+            height,
+            Bitmap.Config.ARGB_8888,
+        )
+    } catch (_: Exception) {
+        null
+    }
+}
+
+private fun saveQrCodeToGallery(
+    context: Context,
+    fileName: String,
+    bitmap: Bitmap,
+): Boolean {
+    return try {
+        val resolver = context.contentResolver
+        val collection = if (
+            SharedSdkInt >= SharedVersionCodeQ
+        ) {
+            MediaStore.Images.Media.getContentUri(
+                MediaStore.VOLUME_EXTERNAL_PRIMARY
+            )
+        } else {
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        }
+        val values = ContentValues().applyEntry {
+            put(
+                MediaStore.Images.Media.DISPLAY_NAME,
+                fileName,
+            )
+            put(
+                MediaStore.Images.Media.MIME_TYPE,
+                "image/png",
+            )
+            if (SharedSdkInt >= SharedVersionCodeQ) {
+                put(
+                    MediaStore.Images.Media.RELATIVE_PATH,
+                    "Pictures/TuxunOpen",
+                )
+                put(
+                    MediaStore.Images.Media.IS_PENDING,
+                    1,
+                )
+            }
+        }
+        val uri = resolver.insert(
+            collection, values
+        ) ?: return false
+        val written = resolver
+            .openOutputStream(uri)?.use { out ->
+                bitmap.compress(
+                    Bitmap.CompressFormat.PNG,
+                    100,
+                    out,
+                )
+            } ?: false
+        if (!written) {
+            resolver.delete(uri, null, null)
+            return false
+        }
+        if (SharedSdkInt >= SharedVersionCodeQ) {
+            val done = ContentValues().applyEntry {
+                put(
+                    MediaStore.Images.Media.IS_PENDING,
+                    0,
+                )
+            }
+            resolver.update(uri, done, null, null)
+        }
+        true
+    } catch (_: Exception) {
+        false
+    }
+}
+
+@Composable
+internal fun QrCodeDialog(
+    title: String,
+    content: String,
+    caption: String,
+    copyLabel: String,
+    isLink: Boolean,
+    fileName: String,
+    tooLongText: String,
+    onDismiss: () -> Unit,
+) {
+    val context = appContextEntry()
+    val clipboard = appClipboardManagerEntry()
+    var note by rememberNullState<String>(content)
+    val bitmap = rememberEntry(content) {
+        qrCodeBitmap(content)
+    }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = SharedDialogProperties,
+    ) {
+        AppCardEntry(
+            modifier = SharedFillMaxWidthHeightInMax760,
+            shape = appExtraLargeShapeEntry(),
+            containerColor = appSurfaceColor(),
+        ) {
+            AppColumnSpaced12Entry(
+                modifier = SharedFillMaxWidth
+                    .verticalScrollWithScrollbarEntry()
+                    .thenEntry(SharedPadding20)
+            ) {
+                AppHeadlineBoldTextEntry(title)
+                AppBodyTextEntry(
+                    caption,
+                    color =
+                        appOnSurfaceVariantColorEntry(),
+                )
+                val bmp = bitmap
+                if (bmp != null) {
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = title,
+                        modifier = SharedFillMaxWidth,
+                        contentScale =
+                            ContentScale.FillWidth,
+                    )
+                } else {
+                    EmptyStateEntry(
+                        icon = IconErrorOutline,
+                        title = "二维码生成不了",
+                        subtitle = tooLongText,
+                    )
+                }
+                AppSelectableTextEntry {
+                    AppBodyTextEntry(
+                        content,
+                        color =
+                            appOnSurfaceVariantColorEntry(),
+                    )
+                }
+                if (note != null) {
+                    AppBodySemiBoldTextEntry(
+                        note ?: "",
+                        color = appPrimaryColorEntry(),
+                    )
+                }
+                AppFlowRowSpaced8 {
+                    AppOutlinedButtonEntry(
+                        onClick = {
+                            val ready = bitmap
+                                ?: return@AppOutlinedButtonEntry
+                            note = null
+                            val ok = saveQrCodeToGallery(
+                                context,
+                                fileName,
+                                ready,
+                            )
+                            note =
+                                qrCodeSaveFeedbackText(ok)
+                            if (ok) {
+                                hapticsDoubleClickEntry()
+                            } else {
+                                hapticsTickEntry()
+                            }
+                        },
+                        enabled = bitmap != null,
+                        borderEnabled = bitmap != null,
+                    ) {
+                        AppIconEntry(IconSave)
+                        SpacerW8Entry()
+                        AppPlainTextEntry("保存到相册")
+                    }
+                    AppOutlinedButtonEntry(
+                        onClick = {
+                            note = null
+                            note = qrCodeCopyFeedbackText(
+                                tryCopyTextEntry(
+                                    clipboard,
+                                    content,
+                                ),
+                                isLink,
+                            )
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppIconEntry(IconContentCopy)
+                        SpacerW8Entry()
+                        AppPlainTextEntry(copyLabel)
+                    }
+                }
+                AppTextButtonEntry(
+                    onClick = onDismiss,
+                    modifier = SharedFillMaxWidth,
+                ) { AppPlainTextEntry("关闭") }
+            }
+        }
+    }
+}

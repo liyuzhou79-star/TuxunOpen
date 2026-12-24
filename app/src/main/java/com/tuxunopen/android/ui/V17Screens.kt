@@ -42,6 +42,8 @@ import com.tuxunopen.android.data.favShareMissingListText
 import com.tuxunopen.android.data.favShareFieldOverText
 import com.tuxunopen.android.data.favGroupStaleText
 import com.tuxunopen.android.data.favShareExpandText
+import com.tuxunopen.android.data.qrCodeFavCaption
+import com.tuxunopen.android.data.qrCodeFavTooLongText
 import com.tuxunopen.android.data.sortedEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
@@ -259,6 +261,9 @@ internal fun FavoritesShareScreen(
     var error by rememberNullState<String>()
     var note by rememberNullState<String>()
     var confirmReplace by rememberFalseStateEntry()
+    // qr-code (v10.529.0): favorites
+    // short-code QR dialog.
+    var showFavQr by rememberFalseStateEntry()
     // fav-group-copy (v10.320.0): feedback
     // shown inside the group card itself,
     // where the copy button was tapped.
@@ -545,6 +550,64 @@ internal fun FavoritesShareScreen(
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("复制收藏短码（一行）")
+                    }
+                    SpacerH10Entry()
+                    // qr-code (v10.529.0):
+                    // the copy feedback above
+                    // always said the short
+                    // code could be turned
+                    // into a QR code elsewhere;
+                    // now the store encodes
+                    // the same sorted-ids code
+                    // itself. Over capacity
+                    // the dialog refuses in
+                    // words, never a blur.
+                    AppOutlinedButtonEntry(
+                        onClick = {
+                            note = null
+                            showFavQr = true
+                            hapticsTickEntry()
+                        },
+                        enabled =
+                            state.favorites
+                                .isNotEmptyEntry(),
+                        modifier = SharedFillMaxWidth,
+                        borderEnabled =
+                            state.favorites
+                                .isNotEmptyEntry(),
+                    ) {
+                        AppIconEntry(IconQrCode)
+                        SpacerW8Entry()
+                        AppPlainTextEntry(
+                            "生成收藏二维码"
+                        )
+                    }
+                    if (showFavQr) {
+                        val favCode = FavoritesShare
+                            .compactCodeFavoritesShareEntry(
+                                state.favorites
+                                    .sortedEntry(),
+                            )
+                        QrCodeDialog(
+                            title = "扫码导入我的收藏",
+                            content = favCode,
+                            caption =
+                                qrCodeFavCaption(
+                                    totalFavCount
+                                ),
+                            copyLabel = "复制短码",
+                            isLink = false,
+                            fileName =
+                                "tuxunopen-favorites-qr.png",
+                            tooLongText =
+                                qrCodeFavTooLongText(
+                                    totalFavCount,
+                                    favCode.length,
+                                ),
+                            onDismiss = {
+                                showFavQr = false
+                            },
+                        )
                     }
                 }
             }
