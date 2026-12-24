@@ -84,7 +84,7 @@ import android.app.Application
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
@@ -112,6 +112,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.tuxunopen.android.ui.animateFloatEntry
+import com.tuxunopen.android.ui.SharedFloatSpring
 import androidx.core.content.ContextCompat
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CatalogOrigin
@@ -756,6 +761,17 @@ private fun StoreRoot(
     var apkOpenUri by rememberEntry {
         mutableStateEntry(apkUri)
     }
+    // predictive-back (v10.542.0):
+    // how far the edge-swipe back
+    // gesture has travelled (0 at
+    // rest) and which edge it came
+    // from; the page being left is
+    // shifted and shrunk by this in
+    // the draw layer only.
+    var backProgress by rememberEntry {
+        mutableStateEntry(0f)
+    }
+    var backFromRight by rememberFalseStateEntry()
     var sharedHandled by rememberFalseStateEntry()
     var sharedQuery by rememberEntry {
         mutableStateEntry<String?>(null)
@@ -883,11 +899,33 @@ private fun StoreRoot(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    BackHandler(
+    // predictive-back (v10.542.0):
+    // the same one-layer-at-a-time
+    // rule as the old BackHandler,
+    // but the gesture reports its
+    // progress first: the page
+    // follows the finger, letting
+    // go halfway cancels and stays,
+    // only a completed swipe (or
+    // the back key) steps back.
+    PredictiveBackHandler(
         enabled = apkOpenUri != null || comparing ||
             detailApp != null || searching ||
             depthOpen || recommendOpen || myPage != SharedMyPageRoot,
-    ) {
+    ) { progress ->
+        try {
+            progress.collect { event ->
+                backFromRight =
+                    event.swipeEdge ==
+                        androidx.activity.BackEventCompat
+                            .EDGE_RIGHT
+                backProgress = event.progress
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            backProgress = 0f
+            throw e
+        }
+        backProgress = 0f
         // detail-return-origin (v10.374.0):
         // back steps one layer only. Compare
         // over detail closes first, then
@@ -940,6 +978,36 @@ private fun StoreRoot(
         },
         amoled = state.amoledDark,
     ) {
+        // predictive-back (v10.542.0):
+        // smoothed gesture progress;
+        // read inside the draw layer
+        // below so a swipe never
+        // recomposes the whole store.
+        val animatedBack = animateFloatEntry(
+            targetValue = backProgress,
+            animationSpec = SharedFloatSpring,
+            label = "predictive-back",
+        )
+        AppBoxEntry(
+            modifier = Modifier.fillMaxSizeEntry()
+                .graphicsLayer {
+                    val p = animatedBack.value
+                        .coerceIn(0f, 1f)
+                    if (p > 0f) {
+                        val shift = size.width * 0.18f * p
+                        translationX =
+                            if (backFromRight) -shift else shift
+                        scaleX = 1f - 0.08f * p
+                        scaleY = 1f - 0.08f * p
+                        transformOrigin =
+                            TransformOrigin(0.5f, 0.5f)
+                        shape = RoundedCornerShape(
+                            (28f * p).dpEntry()
+                        )
+                        clip = true
+                    }
+                },
+        ) {
         // Crash notice dialog removed (v10.184.0):
         // the standalone CrashReportActivity shows
         // the record before the store starts; a
@@ -1402,6 +1470,7 @@ private fun StoreRoot(
                 }
             }
             }
+        }
         }
         }
         }

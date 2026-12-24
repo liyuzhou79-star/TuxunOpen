@@ -27,9 +27,16 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.TuxunOpen">
+        <!-- predictive-back (v10.542.0):
+             edge-swipe back reports its
+             progress, so the page being
+             left follows the finger and
+             letting go halfway cancels
+             instead of committing. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:enableOnBackInvokedCallback="true"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
