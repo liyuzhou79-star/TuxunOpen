@@ -23,6 +23,11 @@ import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.detailGroupButtonText
 import com.tuxunopen.android.data.detailRecommendHideButtonText
 import com.tuxunopen.android.data.detailRecommendHideFeedbackText
+import com.tuxunopen.android.data.detailTagButtonText
+import com.tuxunopen.android.data.detailTagDialogText
+import com.tuxunopen.android.data.detailTagFeedbackText
+import com.tuxunopen.android.data.splitTagEntry
+import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.detailGroupDialogText
 import com.tuxunopen.android.data.detailGroupRowText
 import com.tuxunopen.android.data.detailGroupFeedbackText
@@ -244,6 +249,16 @@ internal fun DetailScreen(
     // leaks onto the next detail page.
     var detailRecommendHideFeedback by
         rememberNullState<String>(app.id)
+    // detail-favorite-tag (v10.427.0):
+    // dialog + feedback keyed by app
+    // so neither leaks onto the next
+    // detail page.
+    var showDetailTagEdit by
+        rememberFalseStateEntry(app.id)
+    var detailTagEditText by
+        rememberEmptyStringStateEntry()
+    var detailTagFeedback by
+        rememberNullState<String>(app.id)
     val detailContext = appContextEntry()
 
     AppColumnFillMaxSize {
@@ -412,6 +427,27 @@ internal fun DetailScreen(
                                             null
                                     },
                                 )
+                                // detail-favorite-tag
+                                // (v10.427.0)
+                                SpacerH10Entry()
+                                DetailFavoriteTagEntry(
+                                    state = state,
+                                    app = app,
+                                    feedback =
+                                        detailTagFeedback,
+                                    onOpen = {
+                                        detailTagEditText =
+                                            state
+                                                .tagsOfEntry(
+                                                    app
+                                                )
+                                                .joinEntry(
+                                                    "，"
+                                                )
+                                        showDetailTagEdit =
+                                            true
+                                    },
+                                )
                                 // detail-recommend-hide
                                 // (v10.425.0)
                                 SpacerH10Entry()
@@ -538,6 +574,21 @@ internal fun DetailScreen(
                         onOpen = {
                             showDetailGroupMove = true
                             detailGroupError = null
+                        },
+                    )
+                    // detail-favorite-tag
+                    // (v10.427.0)
+                    SpacerH10Entry()
+                    DetailFavoriteTagEntry(
+                        state = state,
+                        app = app,
+                        feedback =
+                            detailTagFeedback,
+                        onOpen = {
+                            detailTagEditText =
+                                state.tagsOfEntry(app)
+                                    .joinEntry("，")
+                            showDetailTagEdit = true
                         },
                     )
                     // detail-recommend-hide
@@ -2091,6 +2142,116 @@ internal fun DetailScreen(
             }
         )
     }
+    // detail-favorite-tag (v10.427.0):
+    // same editor as the favorites page
+    // (split on comma/space, preset chips,
+    // caps in the clean step); saving a
+    // non-empty set on an unfavorited app
+    // also favorites it like a group move,
+    // clearing keeps favorite and group.
+    // Feedback reads the saved tags back.
+    if (showDetailTagEdit) {
+        val tagWasFavorited = app.id in state.favorites
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                showDetailTagEdit = false
+            },
+            title = {
+                AppPlainTextEntry(
+                    "给「" + app.name + "」打标签"
+                )
+            },
+            text = {
+                AppColumnEntry(
+                    modifier = Modifier
+                        .verticalScrollWithScrollbarEntry(),
+                ) {
+                    AppBodyTextEntry(
+                        detailTagDialogText(
+                            tagWasFavorited
+                        )
+                    )
+                    SpacerH10Entry()
+                    AppOutlinedTextFieldEntry(
+                        value = detailTagEditText,
+                        onValueChange = {
+                            detailTagEditText =
+                                it.takeEntry(200)
+                        },
+                        placeholder = {
+                            AppPlainTextEntry("常用，待试")
+                        },
+                        singleLine = true,
+                        shape = appLargeShapeEntry(),
+                        modifier = SharedFillMaxWidth
+                    )
+                    SpacerH8Entry()
+                    AppFlowRowSpaced8 {
+                        val tagParts =
+                            detailTagEditText
+                                .splitTagEntry()
+                        for (preset in DETAIL_TAG_PRESETS) {
+                            AppFilterChipEntry(
+                                selected =
+                                    preset in tagParts,
+                                onClick = {
+                                    detailTagEditText =
+                                        toggleDetailTagPreset(
+                                            tagParts,
+                                            preset,
+                                        )
+                                    hapticsTickEntry()
+                                },
+                                label = {
+                                    AppPlainTextEntry(
+                                        preset
+                                    )
+                                },
+                                border =
+                                    appFilterChipBorderEntry(
+                                        true,
+                                        preset in tagParts,
+                                    )
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        state.setFavoriteTagsEntry(
+                            app,
+                            detailTagEditText
+                                .splitTagEntry(),
+                        )
+                        val savedTags =
+                            state.tagsOfEntry(app)
+                        var autoFavorited = false
+                        if (savedTags.isNotEmptyEntry() &&
+                            !tagWasFavorited
+                        ) {
+                            state.toggleFavoriteEntry(app)
+                            autoFavorited = true
+                        }
+                        detailTagFeedback =
+                            detailTagFeedbackText(
+                                savedTags,
+                                autoFavorited,
+                            )
+                        showDetailTagEdit = false
+                    },
+                ) { AppPlainTextEntry("保存") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        showDetailTagEdit = false
+                    },
+                ) { AppPlainTextEntry("取消") }
+            }
+        )
+    }
     // detail-favorite-group (v10.333.0): tap a
     // group to put this app into it (moveApp
     // auto-favorites and removes from any other
@@ -2373,6 +2534,94 @@ private fun DetailFavoriteGroupEntry(
             color = appOnSurfaceVariantColorEntry()
         )
     }
+}
+
+/**
+ * detail-favorite-tag (v10.427.0):
+ * full-width outlined button under the
+ * favorite-group button, in both the
+ * portrait hero and the wide left pane,
+ * same shape as the group button. The
+ * label lists the tags this app really
+ * carries; tapping opens the same tag
+ * editor the favorites page uses and
+ * the feedback line under it reports
+ * the tags as saved.
+ */
+@Composable
+private fun DetailFavoriteTagEntry(
+    state: StoreState,
+    app: CatalogApp,
+    feedback: String?,
+    onOpen: () -> Unit,
+) {
+    AppOutlinedButtonEntry(
+        modifier = SharedFillMaxWidth,
+        onClick = {
+            hapticsTickEntry()
+            onOpen()
+        },
+    ) {
+        AppPlainTextEntry(
+            detailTagButtonText(
+                state.tagsOfEntry(app)
+            )
+        )
+    }
+    if (feedback != null) {
+        SpacerH6Entry()
+        AppBodyTextEntry(
+            feedback,
+            color = appOnSurfaceVariantColorEntry()
+        )
+    }
+}
+
+// detail-favorite-tag (v10.427.0): same
+// preset chips as the favorites page
+// tag editor, same order.
+private val DETAIL_TAG_PRESETS = listOfEntry(
+    "常用", "待试", "工具", "影音", "游戏"
+)
+
+// detail-favorite-tag (v10.427.0): flip
+// one preset in the editor text, same
+// result as the favorites page editor:
+// present presets come out, absent
+// ones go on the end, blanks dropped.
+private fun toggleDetailTagPreset(
+    parts: List<String>,
+    preset: String,
+): String {
+    var hasPreset = false
+    for (part in parts) {
+        if (part == preset) {
+            hasPreset = true
+            break
+        }
+    }
+    var text = ""
+    var first = true
+    for (part in parts) {
+        if (part.isBlankEntry()) {
+            continue
+        }
+        if (hasPreset && part == preset) {
+            continue
+        }
+        if (!first) {
+            text += "，"
+        }
+        first = false
+        text += part
+    }
+    if (!hasPreset) {
+        if (!first) {
+            text += "，"
+        }
+        text += preset
+    }
+    return text
 }
 
 /**

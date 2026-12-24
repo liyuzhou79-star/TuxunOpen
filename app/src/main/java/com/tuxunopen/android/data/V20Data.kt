@@ -9004,3 +9004,83 @@ internal fun homeHideAllFeedbackText(
         "顺序没动，点「全部显示」" +
         "能全回来。"
 }
+
+// detail-favorite-tag (v10.427.0):
+// favorite tags could only be set
+// from the favorites list row, so
+// tagging the app you are looking
+// at meant leaving the detail page
+// and hunting the row down. The
+// detail hero now carries the same
+// tag editor the favorites page
+// uses (same setFavoriteTags road,
+// same clean caps: at most 6 tags,
+// 12 chars each, deduped). Saving
+// a non-empty tag set on an app
+// that is not favorited yet also
+// favorites it, like putting it in
+// a group; clearing the tags keeps
+// the favorite and the group. The
+// feedback words the tags read
+// back after saving, so what was
+// trimmed by the caps is reported
+// as it really landed. Plain
+// branches, no wrappers.
+internal fun detailTagButtonText(
+    tags: List<String>,
+): String {
+    if (tags.isEmpty()) {
+        return "给收藏打标签"
+    }
+    var text = "标签："
+    var first = true
+    for (tag in tags) {
+        if (!first) {
+            text += "、"
+        }
+        first = false
+        text += tag
+    }
+    text += "（点开改）"
+    return text
+}
+
+internal fun detailTagDialogText(
+    wasFavorited: Boolean,
+): String {
+    var text = "用逗号或空格分开，最多 6 个，" +
+        "每个最多 12 个字。" +
+        "比如：常用、待试、影音。" +
+        "清空保存就是去掉全部标签，"
+    if (wasFavorited) {
+        text += "收藏和分组不动。"
+    } else {
+        text += "打上标签会顺带把这个 App " +
+            "收藏起来，收藏夹里就能按标签找它。"
+    }
+    return text
+}
+
+internal fun detailTagFeedbackText(
+    tags: List<String>,
+    autoFavorited: Boolean,
+): String {
+    if (tags.isEmpty()) {
+        return "标签已去掉，收藏还留着。"
+    }
+    var text = "标签已保存："
+    var first = true
+    for (tag in tags) {
+        if (!first) {
+            text += "、"
+        }
+        first = false
+        text += tag
+    }
+    text += "（共 " + tags.size.toString() +
+        " 个），去「我的收藏」能按标签找。"
+    if (autoFavorited) {
+        text += "这个 App 也顺带收藏了。"
+    }
+    return text
+}
