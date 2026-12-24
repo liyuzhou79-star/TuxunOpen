@@ -8672,6 +8672,68 @@ internal fun widgetExcludedUpdatesText(
         " 个外链 App 出了新版，要去官方页更新，店里下不了。"
 }
 
+// widget-refresh-honest (v10.484.0):
+// rebuildAndRefresh used to swallow
+// its own rebuild failure, so the
+// widget page always claimed the
+// refresh worked and the desktop
+// showed the newest numbers even
+// when the old snapshot stayed.
+// It now answers true only when a
+// fresh snapshot was stored, and
+// the page reports the real numbers
+// from that stored snapshot, or
+// says plainly the old one stayed.
+// Plain branches, no wrappers.
+internal fun widgetRefreshDoneText(
+    updateCount: Int,
+    recommendationCount: Int,
+    catalogCount: Int,
+    generatedAtText: String,
+    placedCount: Int,
+): String {
+    if (catalogCount <= 0) {
+        return "刷是刷了，但本机目录还是空的，" +
+            "小部件先按空目录显示（生成于 " +
+            generatedAtText +
+            "）。先回首页等目录加载好，" +
+            "或刷新一次目录，再回来点刷新。" +
+            "这次只用本机目录，没联网。"
+    }
+    var text = "小部件已刷新：现在 " +
+        updateCount.toString() +
+        " 个待更新、" +
+        recommendationCount.toString() +
+        " 个推荐，目录共 " +
+        catalogCount.toString() +
+        " 个 App，生成于 " +
+        generatedAtText + "。"
+    text += if (placedCount > 0) {
+        "桌面上的 " + placedCount.toString() +
+            " 个小部件显示的就是这份。"
+    } else {
+        "桌面上还没放，上面预览就是" +
+            "刷新后的样子，添加后显示这份。"
+    }
+    text += "这次只用本机目录，没联网。"
+    return text
+}
+
+internal fun widgetRefreshFailedText(
+    hasOldSnapshot: Boolean,
+    oldGeneratedAtText: String,
+): String {
+    if (hasOldSnapshot) {
+        return "刷新没成功，桌面上和上面预览" +
+            "还是旧的那份（生成于 " +
+            oldGeneratedAtText +
+            "），没被改动。过会儿再点一次。"
+    }
+    return "刷新没成功，现在还没有可显示的" +
+        "那份。过会儿再点一次，" +
+        "或先回首页等目录加载好再回来刷。"
+}
+
 // perf-trend-exact (v10.410.0): the perf
 // summary already computes an exact trend
 // percent (average of the newest up-to-10

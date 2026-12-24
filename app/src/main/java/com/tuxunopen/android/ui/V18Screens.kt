@@ -33,6 +33,8 @@ import com.tuxunopen.android.data.monthlyTopAppSubtitleText
 import com.tuxunopen.android.data.widgetPreviewLineText
 import com.tuxunopen.android.data.widgetPreviewHintText
 import com.tuxunopen.android.data.widgetExcludedUpdatesText
+import com.tuxunopen.android.data.widgetRefreshDoneText
+import com.tuxunopen.android.data.widgetRefreshFailedText
 import com.tuxunopen.android.data.monthlyLargestDownloadText
 import com.tuxunopen.android.data.monthlyComparePrevText
 import com.tuxunopen.android.data.monthlyOutcomeText
@@ -1286,18 +1288,65 @@ internal fun WidgetScreen(
                             }
                             refreshing = true
                             note = null
+                            // widget-refresh-honest
+                            // (v10.484.0): the old
+                            // snapshot on screen
+                            // before the tap, so a
+                            // failure can name the
+                            // copy that stayed.
+                            val oldCatalogCount =
+                                snapshot.catalogCount
+                            val oldGeneratedAtText =
+                                formatDateTimeEntry(
+                                    snapshot
+                                        .generatedAtMillis
+                                )
+                            val placedNow = placedCount
                             scope.launchEntry {
                                 try {
-                                    withIoEntry {
-                                        com.tuxunopen.android
-                                            .StoreWidgetProvider
-                                            .rebuildAndRefresh(context)
+                                    val stored =
+                                        withIoEntry {
+                                            com.tuxunopen.android
+                                                .StoreWidgetProvider
+                                                .rebuildAndRefresh(context)
+                                        }
+                                    note = if (stored) {
+                                        val fresh =
+                                            withIoEntry {
+                                                WidgetSnapshotStore
+                                                    .loadWidgetSnapshotStoreEntry(
+                                                        context
+                                                    )
+                                            }
+                                        if (fresh != null) {
+                                            widgetRefreshDoneText(
+                                                fresh.updateCount,
+                                                fresh.recommendations
+                                                    .sizeEntry(),
+                                                fresh.catalogCount,
+                                                formatDateTimeEntry(
+                                                    fresh.generatedAtMillis
+                                                ),
+                                                placedNow,
+                                            )
+                                        } else {
+                                            widgetRefreshFailedText(
+                                                oldCatalogCount > 0,
+                                                oldGeneratedAtText,
+                                            )
+                                        }
+                                    } else {
+                                        widgetRefreshFailedText(
+                                            oldCatalogCount > 0,
+                                            oldGeneratedAtText,
+                                        )
                                     }
-                                    note = "小部件已刷新，" +
-                                        "桌面上显示的就是最新数。"
-                                } catch (e: Exception) {
-                                    note = "刷新没成功：" +
-                                        (e.messageEntry() ?: "再试一次。")
+                                } catch (_: Exception) {
+                                    note =
+                                        widgetRefreshFailedText(
+                                            oldCatalogCount > 0,
+                                            oldGeneratedAtText,
+                                        )
                                 } finally {
                                     refreshing = false
                                     tick++

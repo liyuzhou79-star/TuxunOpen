@@ -244,14 +244,24 @@ class StoreWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        /** Rebuild the snapshot (local catalog only) + re-render. */
-        internal fun rebuildAndRefresh(context: Context) {
+        /**
+         * Rebuild the snapshot (local catalog only) + re-render.
+         * Answers true only when a fresh snapshot was stored
+         * (widget-refresh-honest, v10.484.0); on failure the old
+         * snapshot stays and is re-rendered as before, and the
+         * caller can say so instead of claiming success.
+         * Callers that ignore the answer behave as before.
+         */
+        internal fun rebuildAndRefresh(context: Context): Boolean {
+            var stored = false
             try {
                 WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(context)
+                stored = true
             } catch (_: Exception) {
                 // Old snapshot stays; timestamp shows its age.
             }
             refreshAllStoreWidgetProviderEntry(context)
+            return stored
         }
 
 private fun refreshAllStoreWidgetProviderEntry(context: Context) =
