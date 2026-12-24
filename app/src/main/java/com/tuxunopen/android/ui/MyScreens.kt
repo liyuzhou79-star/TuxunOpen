@@ -407,6 +407,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.508.0 · 7510" to "收藏分享能导入更多了：以前一次最多导入 1000 个，自己收藏超过 1000 个时，分享出去的整份清单朋友导不回来、自己也导不回来，短码还会悄悄只剩前 1000 个不报错。现在一次最多导入 10000 个，和设置备份一个口径，装得下整个目录的收藏；粘贴上限也从 100 万字提到 400 万字，大清单粘进来不再被截断。超了 10000 个会明说整份不导入。",
     "v10.507.0 · 7510" to "分类和作者订阅能订更多了：以前两样一共最多 200 个，界面上还从没写过这个上限，订满了再订新的，开关弹回去、回音还假报「已取消订阅」，明明从没订过。现在一共最多 1000 个，旧订阅原样保留；订阅管理汇总卡下面写明上限和满了会怎样，五处订阅入口满了都明说这次没有订上、先取消几个不用的再订。单应用更新订阅不在这个数里。",
     "v10.506.0 · 7510" to "目录变更历史能记更多了：以前只留最近 50 次，目录每次刷新带出增删或更新就记一条，第 51 次把最旧一次悄悄挤掉，标题还写「记了 N 次」像一共见证过多少次，只有空状态写了上限。现在最多记 200 次，旧记录原样保留；标题下面写明「最多记最近 200 次，满了最旧的一次会被挤掉」，空状态小字同步改成 200 次。订阅管理的最近命中扫的也是这份历史，更早的命中能留更久。",
     "v10.505.0 · 7510" to "通知中心能记更多了：以前只留最近 100 条，更新提醒、下载完成、目录变更和订阅命中都往这里记，装的 App 多时很快满，没来得及看的未读会被新通知悄悄挤掉，页头还从没写过上限。现在最多记 500 条，旧通知原样保留；汇总卡下面写明「最多记最近 500 条，满了最旧的会被挤掉，未读的也一样」。备份导入的回音改数真存下的条数。",
@@ -9467,18 +9468,18 @@ private fun FavoritesScreen(
                     ) {
                         AppBodyTextEntry(
                             "把之前导出的那段文本粘贴进来。导入是合并，" +
-                                "不会删掉你现在的收藏；目录里没有的会跳过并告诉你。"
+                                "不会删掉你现在的收藏；目录里没有的会跳过并告诉你。" +
+                                "一次最多导入 10000 个收藏。"
                         )
                         SpacerH10Entry()
                         AppOutlinedTextFieldEntry(
                             value = importText,
                             onValueChange = {
-                                // Paste cap (v9.8.0): a
-                                // multi-MB paste froze the
-                                // field layout and the
-                                // import parse; a full
-                                // export is ~90k chars.
-                                importText = it.takeEntry(1_000_000)
+                                // Paste cap (v10.508.0):
+                                // 4M chars so an export
+                                // carrying up to 10000
+                                // favorites fits whole.
+                                importText = it.takeEntry(4_000_000)
                                 importError = null
                             },
                             placeholder = { AppPlainTextEntry("粘贴导出的收藏文本") },
@@ -9492,7 +9493,7 @@ private fun FavoritesScreen(
                             val clip = favClipboard.getText()?.text
                             if (clip.isNullOrBlankEntry()) {
                                 importError = "剪贴板里没有文字，先复制导出的文本再来。"
-                            } else if (clip.lengthEntry() > 1_000_000) {
+                            } else if (clip.lengthEntry() > 4_000_000) {
                                 importError = "剪贴板里的内容太长了，不像导出的收藏文本，先确认复制对了。"
                             } else {
                                 importText = clip

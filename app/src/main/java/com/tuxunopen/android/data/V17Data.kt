@@ -640,7 +640,15 @@ return parts.joinEntry("，") +
 */
 internal object FavoritesShare {
 private const val EXPORT_VERSION = 1
-private const val MAX_IMPORT = 1000
+// fav-import-cap-10000 (v10.508.0):
+// favorites hold up to 20000 and
+// share/export send the whole list,
+// but import rejected anything over
+// 1000, so a big exported favorites
+// list could not be imported back.
+// Cap is 10000 now, same as the
+// settings-backup favorites cap.
+private const val MAX_IMPORT = 10_000
 
 /** Marker line between the human list and the import JSON. */
 private const val SHARE_DATA_MARKER =
@@ -954,15 +962,25 @@ val tail = text.substringEntry(compactAt + COMPACT_PREFIX.lengthEntry())
 val ids = runEntry {
 val seen = hashSetEntry<String>()
 val out = arrayListEntry<String>()
-for (part in tail.splitCharsEntry(',', ' ', '\n', '\t', ';', maxParts = 10_000)) {
+for (part in tail.splitCharsEntry(',', ' ', '\n', '\t', ';', maxParts = 20_000)) {
 val id = part.trimEntry()
 if (id.lengthEntry() in 1..128 && isValidIdEntry(id) &&
 seen.addEntry(id)) {
 out.addEntry(id)
-if (out.sizeEntry() >= MAX_IMPORT) break
+// fav-import-cap-10000
+// (v10.508.0): collect one past
+// the cap so an over-cap code is
+// refused whole below instead of
+// silently truncated to the cap.
+if (out.sizeEntry() > MAX_IMPORT) break
 }
 }
 out
+}
+if (ids.sizeEntry() > MAX_IMPORT) {
+throw illegalArgumentEntry(
+"导入的收藏太多了，最多 $MAX_IMPORT 个。"
+)
 }
 if (ids.isEmptyEntry()) {
 throw illegalArgumentEntry("短码里没有读到收藏名单。")

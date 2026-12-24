@@ -17233,7 +17233,13 @@ internal fun formatStars(stars: Long): String {
 internal object FavoritesStore {
     private const val PREFS = "tuxunopen-favorites"
     private const val EXPORT_VERSION = 1
-    private const val MAX_IMPORT = 1000
+    // fav-import-cap-10000 (v10.508.0):
+    // same 10000 import cap as the
+    // favorites share page and the
+    // settings backup; was 1000 while
+    // favorites hold up to 20000 and
+    // export sends the whole list.
+    private const val MAX_IMPORT = 10_000
     private const val MAX_FAVORITES = 20_000
 
     // Fail-safe (v10.6.0): a damaged restore could
@@ -17332,10 +17338,12 @@ internal object FavoritesStore {
      * on malformed JSON, like [parseImportIds].
      */
     internal fun parseImportGroups(text: String): List<FavoriteGroup> {
-        // Cap (v9.6.0): favorites cap at 1000 ids, so a real
-        // export is far under 2M chars; refuse a giant paste
-        // before JSON parsing can pin memory.
-        if (text.lengthEntry() > 2_000_000) {
+        // Cap (v10.508.0): favorites import caps at
+        // 10000 ids; a whole-catalog share text runs
+        // past 2M chars, so the paste ceiling is 4M.
+        // Still refuse a giant paste before JSON
+        // parsing can pin memory.
+        if (text.lengthEntry() > 4_000_000) {
             throw illegalArgumentEntry(
                 "导入内容太大了，请粘贴导出的完整文本。"
             )
@@ -17364,8 +17372,8 @@ internal object FavoritesStore {
      * with a plain-language reason on anything malformed.
      */
     private fun parseImportIds(text: String): List<String> {
-        // Cap (v9.6.0): same 2M-char paste ceiling as groups.
-        if (text.lengthEntry() > 2_000_000) {
+        // Cap (v10.508.0): same 4M-char paste ceiling as groups.
+        if (text.lengthEntry() > 4_000_000) {
             throw illegalArgumentEntry(
                 "导入内容太大了，请粘贴导出的完整文本。"
             )

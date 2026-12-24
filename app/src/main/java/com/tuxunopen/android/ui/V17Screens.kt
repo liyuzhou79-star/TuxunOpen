@@ -829,17 +829,20 @@ internal fun FavoritesShareScreen(
                     AppBodyTextEntry(
                         "把朋友分享的整段文字粘贴进来，先预览再决定" +
                             "导入哪些。合并导入不会动你现在的收藏；" +
-                            "目录里没有的 App 会单独列出来并跳过。",
+                            "目录里没有的 App 会单独列出来并跳过。" +
+                            "一次最多导入 10000 个收藏。",
                         color = appOnSurfaceVariantColorEntry()
                     )
                     SpacerH12Entry()
                     AppOutlinedTextFieldEntry(
                         value = importText,
                         onValueChange = {
-                            // Paste cap (v9.8.0): same
-                            // one-million-char ceiling as
-                            // the other import fields.
-                            importText = it.takeEntry(1_000_000)
+                            // Paste cap (v10.508.0):
+                            // 4M chars, so a share text
+                            // carrying up to 10000
+                            // favorites fits whole
+                            // instead of truncating.
+                            importText = it.takeEntry(4_000_000)
                             preview = null
                             error = null
                         },
@@ -854,7 +857,7 @@ internal fun FavoritesShareScreen(
                                 if (pasted.isNullOrBlankEntry()) {
                                     error = "剪贴板里没有文字，" +
                                         "先复制朋友分享的清单再回来。"
-                                } else if (pasted.lengthEntry() > 1_000_000) {
+                                } else if (pasted.lengthEntry() > 4_000_000) {
                                     error = "剪贴板里的内容太长了，" +
                                         "不像分享的收藏清单，先确认复制对了。"
                                 } else {
