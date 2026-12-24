@@ -32,6 +32,7 @@ import com.tuxunopen.android.data.formatTrafficSizeEntry
 import com.tuxunopen.android.data.monthlyTopAppSubtitleText
 import com.tuxunopen.android.data.widgetPreviewLineText
 import com.tuxunopen.android.data.widgetPreviewHintText
+import com.tuxunopen.android.data.widgetExcludedUpdatesText
 import com.tuxunopen.android.data.monthlyLargestDownloadText
 import com.tuxunopen.android.data.monthlyComparePrevText
 import com.tuxunopen.android.data.monthlyOutcomeText
@@ -1236,6 +1237,26 @@ internal fun WidgetScreen(
                                 color = appOnPrimaryContainerColorEntry()
                             )
                         }
+                    }
+                    // widget-excluded-updates
+                    // (v10.409.0): ignored and
+                    // external updates are counted
+                    // in the same snapshot but not
+                    // in the headline number; say
+                    // so under the preview card
+                    // (the card itself stays exactly
+                    // what the widget shows).
+                    val excludedText =
+                        widgetExcludedUpdatesText(
+                            snapshot.ignoredUpdateCount,
+                            snapshot.externalUpdateCount
+                        )
+                    if (excludedText != null) {
+                        SpacerH10Entry()
+                        AppBodyTextEntry(
+                            excludedText,
+                            color = appOnSurfaceVariantColorEntry()
+                        )
                     }
                     SpacerH10Entry()
                     AppBodyTextEntry(

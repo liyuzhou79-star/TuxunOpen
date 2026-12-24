@@ -8142,3 +8142,40 @@ internal fun monthlyOutcomeText(
         " 次，白花了 " +
         formatTrafficSize(failedBytes) + "。"
 }
+
+// widget-excluded-updates (v10.409.0): the
+// widget snapshot already counts ignored
+// updates and external-source updates
+// separately from the headline update count
+// (one pass over the same installed list,
+// mutually exclusive), but the widget page
+// never mentioned either, so a headline
+// saying everything is current could hide
+// both. Neither class is in the headline
+// number; external apps still update on
+// their official page, ignored updates stay
+// quiet until un-ignored. Both zero gets
+// null (no paragraph), never a made-up line.
+internal fun widgetExcludedUpdatesText(
+    ignoredCount: Int,
+    externalCount: Int,
+): String? {
+    if (ignoredCount <= 0 && externalCount <= 0) {
+        return null
+    }
+    if (ignoredCount > 0 && externalCount > 0) {
+        return "上面的更新数没算两类：你忽略的更新 " +
+            ignoredCount.toString() +
+            " 个；外链 App 有新版 " +
+            externalCount.toString() +
+            " 个，要去官方页更新。"
+    }
+    if (ignoredCount > 0) {
+        return "上面的更新数没算你忽略的更新：还有 " +
+            ignoredCount.toString() +
+            " 个被你忽略了，不取消忽略就不会提醒。"
+    }
+    return "上面的更新数没算外链 App：有 " +
+        externalCount.toString() +
+        " 个外链 App 出了新版，要去官方页更新，店里下不了。"
+}
