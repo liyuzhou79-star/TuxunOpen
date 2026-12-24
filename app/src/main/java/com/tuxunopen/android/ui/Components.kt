@@ -144,6 +144,7 @@ import com.tuxunopen.android.data.inputStreamEntry
 import com.tuxunopen.android.data.clearEntry
 import com.tuxunopen.android.data.removeEntry
 import com.tuxunopen.android.data.deleteEntry
+import com.tuxunopen.android.data.listFilesEntry
 import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.toIntEntry
 import com.tuxunopen.android.data.toLongEntry
@@ -800,6 +801,114 @@ internal suspend fun saveScreenshotToGallery(
         }
     } catch (_: Exception) {
         "这张截图没存上，可能是网络不通。过会儿再试，或先复制链接。"
+    }
+}
+
+// installed-apk-share (v10.523.0): how many split
+// APKs sit next to the installed base package;
+// -1 when the package cannot be read at all, so the
+// confirm dialog never invents a split count.
+internal fun installedApkSplitCount(
+    context: Context,
+    packageName: String,
+): Int {
+    return try {
+        if (!com.tuxunopen.android.data
+                .isValidPackageName(packageName)
+        ) {
+            -1
+        } else {
+            context.packageManager
+                .getApplicationInfo(packageName, 0)
+                .splitSourceDirs?.size ?: 0
+        }
+    } catch (_: Exception) {
+        -1
+    }
+}
+
+// installed-apk-share (v10.523.0): copy the
+// installed base APK into the download cache's
+// installed-share sub-directory so FileProvider can
+// hand it to the system share sheet, the same road
+// offline packages already take. The sub-directory
+// is not scanned as offline packages (that list
+// only takes direct children of downloads/), and
+// storage usage counts the copy as other cache.
+// Only the newest share copy is kept. Returns the
+// copied file, or null plus a plain reason.
+internal suspend fun copyInstalledApkForShare(
+    context: Context,
+    packageName: String,
+    versionName: String?,
+): Pair<File?, String> = withIoEntry {
+    try {
+        if (!com.tuxunopen.android.data
+                .isValidPackageName(packageName)
+        ) {
+            return@withIoEntry null to
+                "这个 App 的包名记录不对，" +
+                "找不到它装好的安装包。"
+        }
+        val sourceDir = context.packageManager
+            .getApplicationInfo(packageName, 0)
+            .sourceDir
+        if (sourceDir.isNullOrBlank()) {
+            return@withIoEntry null to
+                "没找到这个 App 装好的安装包，" +
+                "它可能刚被卸载。"
+        }
+        val source = fileEntry(sourceDir)
+        val sourceBytes = source.lengthEntry()
+        if (sourceBytes <= 0) {
+            return@withIoEntry null to
+                "这个 App 的安装包读不出来，" +
+                "它可能刚被卸载。"
+        }
+        var cleanVersion = ""
+        for (ch in (versionName ?: "")) {
+            cleanVersion += if (
+                ch.isLetterOrDigit() || ch == '.' ||
+                ch == '-' || ch == '_'
+            ) {
+                ch
+            } else {
+                '_'
+            }
+            if (cleanVersion.lengthEntry() >= 40) break
+        }
+        if (cleanVersion.isBlank()) {
+            cleanVersion = "installed"
+        }
+        val dir = fileEntry(
+            fileEntry(context.cacheDir, "downloads"),
+            "installed-share",
+        )
+        dir.mkdirsEntry()
+        val dest = fileEntry(
+            dir,
+            packageName + "-" + cleanVersion + ".apk",
+        )
+        val oldCopies = dir.listFilesEntry()
+        if (oldCopies != null) {
+            for (old in oldCopies) {
+                if (old.path != dest.path) {
+                    old.deleteEntry()
+                }
+            }
+        }
+        source.copyToEntry(dest, overwrite = true)
+        if (dest.lengthEntry() != sourceBytes) {
+            dest.deleteEntry()
+            return@withIoEntry null to
+                "复制出来的安装包不完整，" +
+                "可能是存储空间不够，清点空间再试。"
+        }
+        dest to ""
+    } catch (_: Exception) {
+        null to "复制安装包时出了问题，" +
+            "可能是存储空间不够，或这个 App " +
+            "刚被卸载。清点空间再试。"
     }
 }
 

@@ -13371,3 +13371,59 @@ internal fun sharedSearchNoteText(
         "先按「" + query + "」帮你搜，" +
         "改词就能重搜。"
 }
+
+// installed-apk-share (v10.523.0): the detail page
+// can share the installed copy's APK file, not only
+// a package the store downloaded itself. Plain text
+// functions; sizes and split counts come from the
+// real installed record, blank size stays honest.
+internal fun installedApkShareButtonText(
+    busy: Boolean,
+): String {
+    return if (busy) {
+        "正在复制安装包…"
+    } else {
+        "分享已装的安装包"
+    }
+}
+
+internal fun installedApkShareConfirmText(
+    appName: String,
+    versionName: String?,
+    sizeText: String,
+    splitCount: Int,
+): String {
+    var text = "分享的是手机上装好的「" + appName +
+        "」" + (versionName ?: "（版本号没读到）")
+    text += if (sizeText.isBlankEntry()) {
+        "，安装包大小没读到。"
+    } else {
+        "，安装包 " + sizeText + "。"
+    }
+    text += "会先复制一份到商店缓存，再打开" +
+        "系统分享，你选个应用发出去就行。" +
+        "原 App 和它的数据都不动；上一份" +
+        "分享副本会被清掉，只留最新一份，" +
+        "清缓存也能清掉它。"
+    if (splitCount > 0) {
+        text += "注意：这个 App 是拆分安装的，" +
+            "另外还有 " + splitCount +
+            " 个拆分包，这里只能分享主包，" +
+            "对方单独装主包可能装不上或缺功能。"
+    }
+    return text
+}
+
+internal fun installedApkShareDoneText(
+    appName: String,
+): String {
+    return "「" + appName +
+        "」的安装包复制好了，在分享面板里" +
+        "选个应用发出去就行。"
+}
+
+internal fun installedApkShareFailedText(
+    reason: String,
+): String {
+    return "没分享成。" + reason
+}

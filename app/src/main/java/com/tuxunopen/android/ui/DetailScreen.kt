@@ -74,6 +74,12 @@ import com.tuxunopen.android.data.detailCompletenessText
 import com.tuxunopen.android.data.detailCompletenessHelpText
 import com.tuxunopen.android.data.detailCategoryChipText
 import com.tuxunopen.android.data.detailLicenseChipText
+import com.tuxunopen.android.data.installedApkShareButtonText
+import com.tuxunopen.android.data.installedApkShareConfirmText
+import com.tuxunopen.android.data.installedApkShareDoneText
+import com.tuxunopen.android.data.installedApkShareFailedText
+import com.tuxunopen.android.data.SharedIntentFlagGrantRead
+import androidx.core.content.FileProvider
 import com.tuxunopen.android.data.detailCopyDigestText
 import com.tuxunopen.android.data.detailCopyCertText
 import com.tuxunopen.android.data.detailDigestCopiedText
@@ -324,6 +330,17 @@ internal fun DetailScreen(
     // the next detail page.
     var detailCompareFeedback by
         rememberNullState<String>(app.id)
+    // installed-apk-share (v10.523.0): confirm,
+    // busy and feedback keyed by app so none of
+    // them leaks onto the next detail page.
+    var showInstalledApkShareConfirm by
+        rememberFalseStateEntry(app.id)
+    var installedApkShareBusy by
+        rememberFalseStateEntry(app.id)
+    var installedApkShareFeedback by
+        rememberNullState<String>(app.id)
+    var installedApkSplitCount by
+        rememberEntry(app.id) { mutableStateEntry(-1) }
     val detailContext = appContextEntry()
 
     AppColumnFillMaxSize {
@@ -770,6 +787,181 @@ internal fun DetailScreen(
                             AppIconEntry(IconSettings)
                             SpacerW6Entry()
                             AppPlainTextEntry("应用设置")
+                        }
+                        // installed-apk-share
+                        // (v10.523.0): share the
+                        // installed copy's APK,
+                        // not only a package the
+                        // store downloaded. The
+                        // license-blocked external
+                        // tier never gets this
+                        // button; its download
+                        // stays on the official
+                        // page.
+                        if (!app.isExternal) {
+                            val installedApkShareScope =
+                                appCoroutineScopeEntry()
+                            SpacerH10Entry()
+                            AppOutlinedButtonEntry(
+                                modifier = SharedFillMaxWidth,
+                                enabled = !installedApkShareBusy,
+                                onClick = {
+                                    installedApkShareFeedback =
+                                        null
+                                    installedApkSplitCount =
+                                        installedApkSplitCount(
+                                            detailContext,
+                                            app.packageName,
+                                        )
+                                    showInstalledApkShareConfirm =
+                                        true
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppIconEntry(IconShare)
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    installedApkShareButtonText(
+                                        installedApkShareBusy
+                                    )
+                                )
+                            }
+                            val installedApkShareNote =
+                                installedApkShareFeedback
+                            if (installedApkShareNote != null) {
+                                SpacerH6Entry()
+                                AppSmallTextEntry(
+                                    installedApkShareNote,
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                            }
+                            if (showInstalledApkShareConfirm) {
+                                AppAlertDialogEntry(
+                                    onDismissRequest = {
+                                        showInstalledApkShareConfirm =
+                                            false
+                                    },
+                                    title = {
+                                        AppPlainTextEntry(
+                                            "分享已装的安装包？"
+                                        )
+                                    },
+                                    text = {
+                                        AppPlainTextEntry(
+                                            installedApkShareConfirmText(
+                                                app.name,
+                                                installed.versionName,
+                                                if (installed.apkBytes > 0) {
+                                                    formatSizeEntry(
+                                                        installed.apkBytes
+                                                    )
+                                                } else {
+                                                    ""
+                                                },
+                                                installedApkSplitCount,
+                                            )
+                                        )
+                                    },
+                                    confirmButton = {
+                                        AppButtonEntry(
+                                            onClick = {
+                                                showInstalledApkShareConfirm =
+                                                    false
+                                                installedApkShareBusy =
+                                                    true
+                                                installedApkShareFeedback =
+                                                    null
+                                                hapticsTickEntry()
+                                                val shareAppName =
+                                                    app.name
+                                                val sharePackage =
+                                                    app.packageName
+                                                val shareVersion =
+                                                    installed.versionName
+                                                installedApkShareScope
+                                                    .launchEntry {
+                                                        val copied =
+                                                            copyInstalledApkForShare(
+                                                                detailContext,
+                                                                sharePackage,
+                                                                shareVersion,
+                                                            )
+                                                        installedApkShareBusy =
+                                                            false
+                                                        val copiedFile =
+                                                            copied.first
+                                                        if (copiedFile == null) {
+                                                            installedApkShareFeedback =
+                                                                installedApkShareFailedText(
+                                                                    copied.second
+                                                                )
+                                                        } else {
+                                                            try {
+                                                                val uri =
+                                                                    FileProvider
+                                                                        .getUriForFile(
+                                                                            detailContext,
+                                                                            detailContext
+                                                                                .packageName +
+                                                                                ".fileprovider",
+                                                                            copiedFile,
+                                                                        )
+                                                                val intent =
+                                                                    intentEntry(
+                                                                        SharedIntentActionSend,
+                                                                    ).applyEntry {
+                                                                        type =
+                                                                            "application/vnd.android.package-archive"
+                                                                        putExtra(
+                                                                            android.content.Intent.EXTRA_STREAM,
+                                                                            uri,
+                                                                        )
+                                                                        addFlags(
+                                                                            SharedIntentFlagGrantRead
+                                                                        )
+                                                                    }
+                                                                detailContext
+                                                                    .safeStartActivityEntry(
+                                                                        createChooserEntry(
+                                                                            intent,
+                                                                            "分享 " +
+                                                                                shareAppName +
+                                                                                " 安装包",
+                                                                        )
+                                                                    )
+                                                                installedApkShareFeedback =
+                                                                    installedApkShareDoneText(
+                                                                        shareAppName
+                                                                    )
+                                                            } catch (_: Exception) {
+                                                                installedApkShareFeedback =
+                                                                    installedApkShareFailedText(
+                                                                        "安装包复制好了，但系统分享面板没打开。再点一次试试。"
+                                                                    )
+                                                            }
+                                                        }
+                                                    }
+                                            },
+                                        ) {
+                                            AppPlainTextEntry(
+                                                "复制并分享"
+                                            )
+                                        }
+                                    },
+                                    dismissButton = {
+                                        AppTextButtonEntry(
+                                            onClick = {
+                                                showInstalledApkShareConfirm =
+                                                    false
+                                            },
+                                        ) {
+                                            AppPlainTextEntry(
+                                                "先不"
+                                            )
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
