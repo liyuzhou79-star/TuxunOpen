@@ -16537,6 +16537,13 @@ data class NonCatalogInstalledApp(
     val label: String,
     val packageName: String,
     val versionName: String?,
+    // non-catalog-installed-size
+    // (v10.482.0): base APK bytes from
+    // the same sourceDir length the
+    // catalog installed rows use;
+    // 0 when unreadable. Split APKs
+    // and app data are not counted.
+    val apkBytes: Long = 0L,
 )
 
 data class InstalledInfo(
@@ -16696,6 +16703,9 @@ object InstalledApps {
                         },
                         name,
                         pkg.versionName,
+                        // non-catalog-installed-size
+                        // (v10.482.0)
+                        apkBytesOf(info.sourceDir),
                     )
                 )
             }

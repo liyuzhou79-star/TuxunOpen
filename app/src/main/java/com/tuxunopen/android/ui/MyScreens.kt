@@ -81,6 +81,7 @@ import com.tuxunopen.android.data.nonCatalogInstalledMoreText
 import com.tuxunopen.android.data.nonCatalogInstalledOpenFailedText
 import com.tuxunopen.android.data.nonCatalogInstalledRowText
 import com.tuxunopen.android.data.nonCatalogInstalledTitleText
+import com.tuxunopen.android.data.nonCatalogInstalledTotalText
 import com.tuxunopen.android.data.nonCatalogUninstallTitleText
 import com.tuxunopen.android.data.nonCatalogUninstallConfirmText
 import com.tuxunopen.android.data.nonCatalogUninstallFailedText
@@ -394,6 +395,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.482.0 · 7510" to "已装清单里「目录里没有的已装 App」也能看安装包多大了：每行多写安装包大小，卡头多一行全部合计，读不到大小的明说几个没读到；大小只算安装包本身，不含拆分包和应用数据。",
     "v10.481.0 · 7510" to "在目录变更中心、目录覆盖报告和设置里点刷新目录，结果当场显示在这一页了：离线模式开着会写清没刷新、关掉再点，在线刷完新增几个、更新几个或失败原因也当场能看到，不用回首页找。",
     "v10.480.0 · 7510" to "下载队列里取消、先放着、清除点了有回音了：取消的进度不保留、先放着的安装包还留着、清除的进度没删，都写清，还剩几条也写清；清到最后一行回音还在。",
     "v10.479.0 · 7510" to "下载记录单条删除点了有回音了：删掉哪条、还剩几条都写清，有一模一样的另一条留着也明说；这条已经不在了也不会假装删成功。",
@@ -6741,6 +6743,31 @@ private fun InstalledScreen(
                                     nonCatalogInstalledHintText(),
                                     color = appOnSurfaceVariantColorEntry()
                                 )
+                                // non-catalog-installed-size
+                                // (v10.482.0): whole-card
+                                // total, known + unknown
+                                // sums back to the title
+                                // count.
+                                var nonCatalogTotalBytes = 0L
+                                var nonCatalogKnown = 0
+                                for (other in nonCatalogInstalled) {
+                                    if (other.apkBytes > 0) {
+                                        nonCatalogTotalBytes +=
+                                            other.apkBytes
+                                        nonCatalogKnown++
+                                    }
+                                }
+                                SpacerH6Entry()
+                                AppBodySemiBoldTextEntry(
+                                    nonCatalogInstalledTotalText(
+                                        nonCatalogTotalBytes,
+                                        nonCatalogKnown,
+                                        nonCatalogInstalled
+                                            .sizeEntry() -
+                                            nonCatalogKnown,
+                                    ),
+                                    color = appPrimaryColorEntry()
+                                )
                                 for (other in shownNonCatalog) {
                                     SpacerH10Entry()
                                     AppCenterRowEntry(
@@ -6769,6 +6796,7 @@ private fun InstalledScreen(
                                                 nonCatalogInstalledRowText(
                                                     other.packageName,
                                                     other.versionName,
+                                                    other.apkBytes,
                                                 ),
                                                 color = appOnSurfaceVariantColorEntry()
                                             )

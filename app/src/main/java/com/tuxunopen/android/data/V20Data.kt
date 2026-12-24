@@ -7025,8 +7025,9 @@ internal fun nonCatalogInstalledHintText(): String {
     sb.appendEntry("找不到的，只列能在桌面打开的、")
     sb.appendEntry("非系统自带的。店里管不了")
     sb.appendEntry("它们的更新，点一行打开它，")
-    sb.appendEntry("行尾两个按钮一个复制包名、")
-    sb.appendEntry("一个进应用设置清缓存改权限。")
+    sb.appendEntry("行尾三个按钮一个复制包名、")
+    sb.appendEntry("一个进应用设置清缓存改权限、")
+    sb.appendEntry("一个卸载。")
     sb.appendEntry("搜索和排序不影响这张卡。")
     return sb.toStringEntry()
 }
@@ -7034,6 +7035,7 @@ internal fun nonCatalogInstalledHintText(): String {
 internal fun nonCatalogInstalledRowText(
     packageName: String,
     versionName: String?,
+    apkBytes: Long,
 ): String {
     val sb = StringBuilder()
     sb.appendEntry(packageName)
@@ -7042,6 +7044,48 @@ internal fun nonCatalogInstalledRowText(
         sb.appendEntry("没写明")
     } else {
         sb.appendEntry(versionName)
+    }
+    // non-catalog-installed-size
+    // (v10.482.0): base APK only, so
+    // the label says 安装包, never
+    // total storage; unreadable says
+    // so instead of showing 0.
+    if (apkBytes > 0) {
+        sb.appendEntry(" · 安装包 ")
+        sb.appendEntry(formatSizeEntry(apkBytes))
+    } else {
+        sb.appendEntry(" · 安装包大小没读到")
+    }
+    return sb.toStringEntry()
+}
+
+// non-catalog-installed-size
+// (v10.482.0): card-head total over
+// the whole card, not just the
+// fifteen shown; unknown sizes are
+// counted out loud, never as 0.
+internal fun nonCatalogInstalledTotalText(
+    totalBytes: Long,
+    knownCount: Int,
+    unknownCount: Int,
+): String {
+    val sb = StringBuilder()
+    if (knownCount <= 0) {
+        sb.appendEntry("安装包大小都没读到，")
+        sb.appendEntry("合计算不出来。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("全部安装包合计约 ")
+    sb.appendEntry(formatSizeEntry(totalBytes))
+    if (unknownCount > 0) {
+        sb.appendEntry("（只算读得到的 ")
+        sb.appendEntry(knownCount)
+        sb.appendEntry(" 个，")
+        sb.appendEntry(unknownCount)
+        sb.appendEntry(" 个没读到大小；")
+        sb.appendEntry("不含拆分包和应用数据）。")
+    } else {
+        sb.appendEntry("（不含拆分包和应用数据）。")
     }
     return sb.toStringEntry()
 }
