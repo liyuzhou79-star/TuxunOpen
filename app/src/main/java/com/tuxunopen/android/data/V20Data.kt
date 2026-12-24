@@ -12385,3 +12385,51 @@ internal fun witnessedNewlyExpandText(
     if (showAll) return "收起，只看前十个"
     return "展开全部 " + total.toString() + " 个"
 }
+
+// related-pool-honest (v10.496.0):
+// the detail related shelf kept only
+// the top twelve scored apps but the
+// expand button called that capped
+// pool the total, while hundreds in
+// the catalog actually match. The
+// pool is now twenty-four and the
+// matched total is counted in the
+// same scan that builds the pool.
+internal fun relatedTitleText(
+    matched: Int,
+): String {
+    return "同类推荐 · 相符 " +
+        matched.toString() + " 个"
+}
+
+internal fun relatedPoolNoteText(
+    matched: Int,
+    pool: Int,
+    hasSameAuthor: Boolean,
+): String {
+    var note = ""
+    if (matched > pool) {
+        note = "这里只列评分最高的 " +
+            pool.toString() + " 个，其余 " +
+            (matched - pool).toString() +
+            " 个没列进来。"
+    }
+    if (hasSameAuthor) {
+        note += "同一作者的在上面单独列，" +
+            "没算进相符数。"
+    }
+    return note
+}
+
+internal fun relatedExpandText(
+    matched: Int,
+    pool: Int,
+    expanded: Boolean,
+): String {
+    if (expanded) return "收起，只看前四个"
+    if (matched > pool) {
+        return "展开评分最高的 " +
+            pool.toString() + " 个"
+    }
+    return "展开全部 " + matched.toString() + " 个"
+}

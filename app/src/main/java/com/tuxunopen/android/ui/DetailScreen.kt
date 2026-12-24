@@ -45,6 +45,9 @@ import com.tuxunopen.android.data.detailGroupFeedbackText
 import com.tuxunopen.android.data.sameAuthorDownloadButtonText
 import com.tuxunopen.android.data.sameAuthorDownloadConfirmText
 import com.tuxunopen.android.data.sameAuthorDownloadFeedbackText
+import com.tuxunopen.android.data.relatedTitleText
+import com.tuxunopen.android.data.relatedPoolNoteText
+import com.tuxunopen.android.data.relatedExpandText
 import com.tuxunopen.android.data.detailLinkHealthText
 import com.tuxunopen.android.data.detailPermissionDiffText
 import com.tuxunopen.android.data.historyCadenceText
@@ -177,15 +180,20 @@ private object DetailRelatedCache {
     private var source: List<CatalogApp>? = null
     private val entries = LinkedHashMap<
         String,
-        Pair<List<CatalogApp>, List<Pair<CatalogApp, Int>>>,
+        Triple<
+            List<CatalogApp>,
+            List<Pair<CatalogApp, Int>>,
+            Int,
+        >,
     >()
 
     fun get(
         apps: List<CatalogApp>,
         id: String,
-    ): Pair<
+    ): Triple<
         List<CatalogApp>,
         List<Pair<CatalogApp, Int>>,
+        Int,
     >? {
         if (source !== apps) {
             source = apps
@@ -198,9 +206,10 @@ private object DetailRelatedCache {
     fun put(
         apps: List<CatalogApp>,
         id: String,
-        value: Pair<
+        value: Triple<
             List<CatalogApp>,
             List<Pair<CatalogApp, Int>>,
+            Int,
         >,
     ) {
         if (source !== apps) {
@@ -2170,7 +2179,15 @@ internal fun DetailScreen(
                 // hit and full-sorting. Strict comparison
                 // keeps the stable-sort tie order (catalog
                 // order), as on the home sections.
-                val scored = arrayListEntry<Pair<CatalogApp, Int>>(12)
+                // related-pool-honest
+                // (v10.496.0): pool holds
+                // the top twenty-four and
+                // the same scan counts every
+                // match, so the title can
+                // state the real total
+                // instead of the capped pool.
+                val scored = arrayListEntry<Pair<CatalogApp, Int>>(24)
+                var relatedMatched = 0
                 // Perf (v6.89.0): license family cached per
                 // license string within this pass; the
                 // catalog has few distinct licenses.
@@ -2215,6 +2232,7 @@ internal fun DetailScreen(
                         }
                     }
                     if (score > 0) {
+                        relatedMatched++
                         var pos = scored.sizeEntry()
                         while (pos > 0) {
                             val prev = scored[pos - 1]
@@ -2230,9 +2248,9 @@ internal fun DetailScreen(
                             if (!better) break
                             pos--
                         }
-                        if (pos < 12) {
+                        if (pos < 24) {
                             scored.addEntry(pos, rel to score)
-                            if (scored.sizeEntry() > 12) {
+                            if (scored.sizeEntry() > 24) {
                                 scored.removeAtEntry(
                                     scored.lastIndexEntry()
                                 )
@@ -2240,14 +2258,16 @@ internal fun DetailScreen(
                         }
                     }
                 }
-                (sameAuthor to scored).alsoEntry { built ->
+                Triple(
+                    sameAuthor, scored, relatedMatched
+                ).alsoEntry { built ->
                     DetailRelatedCache.put(
                         state.apps, app.id, built
                     )
                 }
                 }
             }
-            val sameAuthor = detailRelated.firstEntry()
+            val sameAuthor = detailRelated.first
             // same-author-download-missing
             // (v10.353.0): one pass, buckets
             // mutually exclusive and summing
@@ -2426,9 +2446,24 @@ internal fun DetailScreen(
             // license and similar size (v3.4.0: no reason
             // narration under rows). Same-author apps are
             // already listed above, not repeated.
-            val related = detailRelated.secondEntry()
+            val related = detailRelated.second
+            val relatedMatched = detailRelated.third
             if (related.isNotEmptyEntry()) {
-                SectionTitleEntry("同类推荐")
+                SectionTitleEntry(
+                    relatedTitleText(relatedMatched)
+                )
+                val relatedNote = relatedPoolNoteText(
+                    relatedMatched,
+                    related.sizeEntry(),
+                    sameAuthor.isNotEmptyEntry(),
+                )
+                if (relatedNote.isNotEmptyEntry()) {
+                    AppBodyTextEntry(
+                        relatedNote,
+                        color = appOnSurfaceVariantColorEntry()
+                    )
+                    SpacerH6Entry()
+                }
                 GroupCard {
                     Column {
                         val shownRelated =
@@ -2474,12 +2509,11 @@ internal fun DetailScreen(
                     )
                     SpacerW6Entry()
                     AppPlainTextEntry(
-                        if (relatedExpanded) {
-                            "收起，只看前四个"
-                        } else {
-                            "展开更多推荐（共 " +
-                    related.sizeEntry() + " 个）"
-                        }
+                        relatedExpandText(
+                            relatedMatched,
+                            related.sizeEntry(),
+                            relatedExpanded,
+                        )
                     )
                 }
             }
