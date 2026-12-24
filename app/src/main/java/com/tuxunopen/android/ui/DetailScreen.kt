@@ -29,6 +29,8 @@ import com.tuxunopen.android.data.detailTagFeedbackText
 import com.tuxunopen.android.data.detailIgnoreUpdateButtonText
 import com.tuxunopen.android.data.detailIgnoreUpdateFeedbackText
 import com.tuxunopen.android.data.detailPinShortcutFeedbackText
+import com.tuxunopen.android.data.categorySubscribeChipText
+import com.tuxunopen.android.data.categorySubscribeFeedbackText
 import com.tuxunopen.android.data.splitTagEntry
 import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.detailGroupDialogText
