@@ -41,6 +41,9 @@ import com.tuxunopen.android.data.starredUnstarFeedbackText
 import com.tuxunopen.android.data.starredUnstarOfflineText
 import com.tuxunopen.android.data.detailStarOfflineButtonText
 import com.tuxunopen.android.data.detailStarOfflineNoteText
+import com.tuxunopen.android.data.githubOfflinePageText
+import com.tuxunopen.android.data.githubOfflineRefreshButtonText
+import com.tuxunopen.android.data.githubOfflineLoginButtonText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.emptyListEntry
@@ -180,6 +183,14 @@ internal fun GitHubScreen(
     }
 
     fun loadStarred() {
+        // github-offline-guard
+        // (v10.478.0): never send
+        // the shelf request while
+        // offline mode is on.
+        if (state.offlineMode) {
+            message = githubOfflinePageText(true)
+            return
+        }
         val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return
         busy = true
         scope.launchEntry {
@@ -338,6 +349,7 @@ internal fun GitHubScreen(
     }
 
     fun refreshUser() {
+        if (state.offlineMode) return
         val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return
         scope.launchEntry {
             try {
@@ -365,6 +377,10 @@ internal fun GitHubScreen(
     }
 
     fun startLogin() {
+        if (state.offlineMode) {
+            message = githubOfflinePageText(false)
+            return
+        }
         message = null
         busy = true
         pollJob = scope.launchEntry {
@@ -457,10 +473,29 @@ internal fun GitHubScreen(
         }
     }
 
-    launchedEffectEntry(Unit) {
-        if (signedIn) {
-            refreshUser()
-            loadStarred()
+    // github-offline-guard
+    // (v10.478.0): keyed by the
+    // offline switch, so entry
+    // while offline sends
+    // nothing and coming back
+    // with offline off loads
+    // the shelf on its own.
+    launchedEffectEntry(state.offlineMode) {
+        if (state.offlineMode) {
+            message =
+                githubOfflinePageText(signedIn)
+        } else {
+            if (message ==
+                githubOfflinePageText(true) ||
+                message ==
+                githubOfflinePageText(false)
+            ) {
+                message = null
+            }
+            if (signedIn) {
+                refreshUser()
+                loadStarred()
+            }
         }
     }
     DisposableEffect(Unit) {
@@ -572,8 +607,18 @@ internal fun GitHubScreen(
                         }
                         shelf == null -> AppOutlinedButtonEntry(
                             onClick = { loadStarred() },
+                            enabled =
+                                !state.offlineMode,
+                            borderEnabled =
+                                !state.offlineMode,
                         ) {
-                            AppPlainTextEntry("重试拉星标名单")
+                            AppPlainTextEntry(
+                                if (state.offlineMode) {
+                                    githubOfflineRefreshButtonText()
+                                } else {
+                                    "重试拉星标名单"
+                                }
+                            )
                         }
                         shelf.isEmptyEntry() && unmatchedRepos.isEmptyEntry() -> AppLargeTextEntry(
                             "还没星标过店里的 App。去任意 App 的" +
@@ -1077,12 +1122,20 @@ internal fun GitHubScreen(
                     AppOutlinedButtonEntry(
                         onClick = { loadStarred() },
                         enabled = !busy &&
-                            unstarBusyRepo == null,
+                            unstarBusyRepo == null &&
+                            !state.offlineMode,
                         modifier = SharedFillMaxWidth,
                         borderEnabled = !busy &&
-                            unstarBusyRepo == null,
+                            unstarBusyRepo == null &&
+                            !state.offlineMode,
                     ) {
-                        AppPlainTextEntry("刷新星标名单")
+                        AppPlainTextEntry(
+                            if (state.offlineMode) {
+                                githubOfflineRefreshButtonText()
+                            } else {
+                                "刷新星标名单"
+                            }
+                        )
                     }
                     AppOutlinedButtonEntry(
                         onClick = {
@@ -1189,10 +1242,17 @@ internal fun GitHubScreen(
                                     hapticsTickEntry()
                                     startLogin()
                                 },
-                                enabled = !busy,
+                                enabled = !busy &&
+                                    !state.offlineMode,
                                 modifier = SharedFillMaxWidth,
                             ) {
-                                AppPlainTextEntry("用 GitHub 登录")
+                                AppPlainTextEntry(
+                                    if (state.offlineMode) {
+                                        githubOfflineLoginButtonText()
+                                    } else {
+                                        "用 GitHub 登录"
+                                    }
+                                )
                             }
                         }
                     }

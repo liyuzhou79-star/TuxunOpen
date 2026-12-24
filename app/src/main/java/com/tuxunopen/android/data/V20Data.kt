@@ -11147,6 +11147,50 @@ internal fun keepAwakeSubtitleText(
         "下载时不用反复点亮屏幕。"
 }
 
+// github-offline-guard
+// (v10.478.0): the GitHub
+// account page auto-loaded
+// the starred shelf and
+// refreshed the account on
+// entry, its retry/refresh/
+// login buttons sent
+// requests, and the About
+// update check fetched and
+// opened the releases page,
+// all with offline mode on.
+// Plain functions for the
+// offline wording.
+internal fun githubOfflinePageText(
+    signedIn: Boolean,
+): String {
+    return if (signedIn) {
+        "离线模式开着，星标名单没有拉，" +
+            "也没有联网刷新账号。" +
+            "去「我的 → 设置」关掉离线模式" +
+            "再回来，会自动拉。"
+    } else {
+        "离线模式开着，先不能登录 GitHub。" +
+            "去「我的 → 设置」关掉离线模式" +
+            "再回来登录。"
+    }
+}
+
+internal fun githubOfflineRefreshButtonText(
+): String {
+    return "离线模式开着，星标先不能刷新"
+}
+
+internal fun githubOfflineLoginButtonText(
+): String {
+    return "离线模式开着，先不能登录"
+}
+
+internal fun aboutUpdateOfflineText(
+): String {
+    return "离线模式开着，先不能查新版，" +
+        "关掉离线模式再点"
+}
+
 // detail-compare-feedback
 // (v10.477.0): the detail
 // compare chip was the only

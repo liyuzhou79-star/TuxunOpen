@@ -42,6 +42,7 @@ import com.tuxunopen.android.data.logClearDoneText
 import com.tuxunopen.android.data.logClearEmptyText
 import com.tuxunopen.android.data.feedbackInfoText
 import com.tuxunopen.android.data.feedbackInfoFeedbackText
+import com.tuxunopen.android.data.aboutUpdateOfflineText
 import com.tuxunopen.android.data.clearDownloadRecordsEntry
 import com.tuxunopen.android.data.clearLastCrashAppLogEntry
 import com.tuxunopen.android.data.countDownloadRecordsEntry
@@ -389,6 +390,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.478.0 · 7510" to "GitHub 账号页和关于页查新版离线时真拦住了：离线开着进账号页不再自动联网拉星标名单，刷新和登录按钮变灰写明原因，关于页点取得更新也不再偷偷查。",
     "v10.477.0 · 7510" to "详情页「加入对比」点了有回音：加入第一个还差几个、凑满两个点哪看都写清；已满两个再加第三个时，最早选的谁被换下去也明说，不再默默换人。",
     "v10.476.0 · 7510" to "详情页「更新提醒」和「关注作者」点了有回音：写清订阅或取消了谁，眼前这版不会再提醒也说清，没写作者的 App 不假装关注成功。",
     "v10.475.0 · 7510" to "详情页星标按钮离线时真拦住了：离线开着按钮变灰写明先不能点，进详情也不再自动联网查星标状态，和星标货架一个口径。",
@@ -8122,7 +8124,24 @@ private fun AboutScreen(
                     mutableStateEntry("看商店自己的新版")
                 }
                 val scope = appCoroutineScopeEntry()
-                MenuRowEntry(IconSystemUpdate, "取得更新", updateText) {
+                MenuRowEntry(
+                    IconSystemUpdate, "取得更新",
+                    if (state.offlineMode) {
+                        aboutUpdateOfflineText()
+                    } else {
+                        updateText
+                    }
+                ) {
+                    // github-offline-guard
+                    // (v10.478.0): offline
+                    // tap neither fetches
+                    // nor opens the
+                    // releases page.
+                    if (state.offlineMode) {
+                        updateText =
+                            aboutUpdateOfflineText()
+                        return@MenuRowEntry
+                    }
                     updateText = "正在检查…"
                     scope.launchIoEntry {
                         val result = try {
