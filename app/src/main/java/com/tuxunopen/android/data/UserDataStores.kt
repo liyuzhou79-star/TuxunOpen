@@ -1745,7 +1745,14 @@ internal inline fun personalRatingLabel(rating: Int): String = when (rating) {
 internal object PersonalNotesStore {
     private const val PREFS = "tuxunopen-personal-notes"
     private const val KEY = "notes"
-    private const val MAX_ENTRIES = 2000
+    // ratings-cap-10000 (v10.510.0): was
+    // 2000 entries, stated nowhere, so
+    // rating a 2001st app failed with a
+    // numberless error and backup import
+    // silently skipped the rest. One
+    // entry per app; MAX_NOTE (chars per
+    // note) is a different cap, unchanged.
+    private const val MAX_ENTRIES = 10_000
     private const val MAX_NOTE = 2000
 
     /** Show this wherever the stars/note box appear. It is true. */
@@ -1827,7 +1834,7 @@ internal object PersonalNotesStore {
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
+            for (i in 0 until minEntry(arr.lengthEntry(), 20_000)) {
                 if (list.sizeEntry() >= MAX_ENTRIES) break
                 val note = arr.optJSONObjectEntry(i)
                     ?.letEntry { noteFromJson(it) }
@@ -1916,7 +1923,10 @@ internal object PersonalNotesStore {
             entries[index] = next
         } else {
             requireEntry(entries.sizeEntry() < MAX_ENTRIES) {
-                "本机评分和笔记存得太多了，先删掉一些旧的。"
+                "本机评分和笔记最多存 $MAX_ENTRIES 条，" +
+                    "已经满了，这次没有存上；" +
+                    "先删掉一些旧的再存新的，" +
+                    "改已有的一条不受影响。"
             }
             entries.addEntry(next)
         }
@@ -2051,7 +2061,7 @@ internal object PersonalNotesStore {
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
+        for (i in 0 until minEntry(arr.lengthEntry(), 20_000)) {
             if (out.sizeEntry() >= MAX_ENTRIES) break
             val note = arr.optJSONObjectEntry(i)
                 ?.letEntry { noteFromJson(it) } ?: continue

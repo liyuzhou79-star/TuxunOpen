@@ -9459,6 +9459,20 @@ internal fun inboxCapText(): String {
         "未读的也一样，先看先清更稳妥。"
 }
 
+// ratings-cap-10000 (v10.510.0):
+// personal ratings/notes capped at
+// 2000 entries (one per app), stated
+// nowhere. Cap is 10000 now (matches
+// PersonalNotesStore) and the
+// ratings summary card states it.
+// Plain fun.
+internal fun ratingsCapText(): String {
+    return "评分和笔记一共最多存 10000 条" +
+        "（一个 App 一条），满了再给新 App " +
+        "存会存不上、也不会挤掉旧的；" +
+        "改已有的一条不受影响。"
+}
+
 // inbox already counts unread per kind and
 // can mark one kind read, but the center
 // only showed the total and marked all.

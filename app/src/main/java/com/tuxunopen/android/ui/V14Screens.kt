@@ -88,6 +88,7 @@ import com.tuxunopen.android.data.ratingClearOneDialogText
 import com.tuxunopen.android.data.ratingClearOneFeedbackText
 import com.tuxunopen.android.data.ratingClearOneFailedText
 import com.tuxunopen.android.data.ratingsDistributionTitleText
+import com.tuxunopen.android.data.ratingsCapText
 import com.tuxunopen.android.data.ratingsDistributionHintText
 import com.tuxunopen.android.data.ratingsDistributionRowLabelText
 import com.tuxunopen.android.data.ratingsDistributionRowValueText
@@ -654,6 +655,15 @@ internal fun RatingsScreen(
                             },
                             color = appOnPrimaryContainerColorEntry()
                         )
+                        if (state.ratingNotes
+                                .isNotEmptyEntry()
+                        ) {
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                ratingsCapText(),
+                                color = appOnPrimaryContainerColorEntry()
+                            )
+                        }
                         if (ratingsUpdateIds
                                 .isNotEmptyEntry()
                         ) {
