@@ -4174,6 +4174,39 @@ internal fun batchFavoriteButtonText(
     return sb.toStringEntry()
 }
 
+// batch-selected-size (v10.436.0):
+// one line for the batch header and
+// the batch-uninstall confirm: the
+// picked apps' installed base APK
+// sizes added up, from the same
+// apkBytes each row shows. Picks
+// with no recorded size are counted
+// apart and never enter the total
+// as a fake zero; data and split
+// APKs are not counted, so the
+// wording says about that much.
+internal fun batchSelectedSizeText(
+    knownBytes: Long,
+    unknownCount: Int,
+): String {
+    val sb = StringBuilder()
+    if (knownBytes <= 0L) {
+        sb.appendEntry("勾选的都没记到安装包大小，")
+        sb.appendEntry("算不出共占多大。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("勾选的安装包共 ")
+    sb.appendEntry(formatSizeEntry(knownBytes))
+    sb.appendEntry("，批量卸载完大约腾出这么多")
+    sb.appendEntry("（只算安装包本身，不含数据和分包）。")
+    if (unknownCount > 0) {
+        sb.appendEntry("其中 ")
+        sb.appendEntry(unknownCount)
+        sb.appendEntry(" 个没记到大小，没算进去。")
+    }
+    return sb.toStringEntry()
+}
+
 internal fun batchFavoriteFeedbackText(
     added: Int,
     already: Int,

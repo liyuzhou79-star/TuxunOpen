@@ -350,6 +350,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.436.0 · 7426" to "批量管理勾选后头卡直接报这一批安装包共占多大、批量卸载完大约腾多少，卸载确认框里也是同一句，不用逐个加。",
     "v10.435.0 · 7426" to "关于页侦错组能复制反馈信息：商店版本、目录个数、安卓版本和机型一段话复制好，反馈问题不用逐个报，不含账号和名单。",
     "v10.434.0 · 7426" to "应用对比头卡能直接收藏：比完不用进详情，安装按钮下面点一下就收藏，已收藏的也能当场取消，两边各自独立。",
     "v10.433.0 · 7426" to "我的收藏能随机挑一个看：从现在筛出的这批收藏里抽，个数写清、不连着重复，抽中直接打开详情，返回筛选不变。",

@@ -33,6 +33,7 @@ import com.tuxunopen.android.data.inboxDownloadButtonText
 import com.tuxunopen.android.data.inboxDownloadFeedbackText
 import com.tuxunopen.android.data.batchFavoriteButtonText
 import com.tuxunopen.android.data.batchFavoriteFeedbackText
+import com.tuxunopen.android.data.batchSelectedSizeText
 import com.tuxunopen.android.data.batchUnfavoriteButtonText
 import com.tuxunopen.android.data.batchUnfavoriteConfirmTitleText
 import com.tuxunopen.android.data.batchUnfavoriteConfirmText
@@ -310,6 +311,21 @@ internal fun BatchManageScreen(
     }
     val selected = batchLists.secondEntry()
     val selectedUpdatable = batchLists.third
+    // batch-selected-size (v10.436.0):
+    // picked base-APK total from the
+    // same installedById snapshot the
+    // rows read; no recorded size is
+    // counted apart, never as zero.
+    var selectedKnownBytes = 0L
+    var selectedUnknownSizeCount = 0
+    for (app in selected) {
+        val bytes = installedById[app]?.apkBytes ?: 0L
+        if (bytes > 0L) {
+            selectedKnownBytes += bytes
+        } else {
+            selectedUnknownSizeCount++
+        }
+    }
     // batch-favorite (v10.322.0): picked apps not
     // favorited yet, from the same selected list;
     // already-favorited + this = picked total.
@@ -508,6 +524,16 @@ internal fun BatchManageScreen(
                                     "。"
                                 }
                         )
+                        if (selected.isNotEmptyEntry()) {
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                batchSelectedSizeText(
+                                    selectedKnownBytes,
+                                    selectedUnknownSizeCount,
+                                ),
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                        }
                         SpacerH10Entry()
                         AppFlowRowFillSpaced8 {
                             for (name in BATCH_FILTERS) {
@@ -1751,7 +1777,12 @@ internal fun BatchManageScreen(
                                 appendEntry(app.name)
                             }
                         } +
-                            "。\n系统会逐个弹卸载确认，每个" +
+                            "。\n" +
+                            batchSelectedSizeText(
+                                selectedKnownBytes,
+                                selectedUnknownSizeCount,
+                            ) +
+                            "\n系统会逐个弹卸载确认，每个" +
                             "都要你点一次；中途取消某个，" +
                             "后面的还会继续问，取消的会记成" +
                             "「已跳过」。数据会一起删掉，" +
