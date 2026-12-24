@@ -909,7 +909,7 @@ internal val maxMillis: Long?,
 * Recent-vs-earlier average change, percent: negative means
 * getting faster. Null until both windows have samples.
 */
-private val trendPercent: Int?,
+internal val trendPercent: Int?,
 ) {
 val isEmpty get() = sampleCount == 0 && failureCount == 0
 

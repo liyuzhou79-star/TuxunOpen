@@ -8179,3 +8179,46 @@ internal fun widgetExcludedUpdatesText(
         externalCount.toString() +
         " 个外链 App 出了新版，要去官方页更新，店里下不了。"
 }
+
+// perf-trend-exact (v10.410.0): the perf
+// summary already computes an exact trend
+// percent (average of the newest up-to-10
+// successful samples vs the up-to-10 before
+// them, at least 3 each side, truncated
+// toward zero; failures never averaged in),
+// but the card only said faster/slower/
+// stable in words. Show the number itself;
+// too few successful samples says so with
+// the real count instead of hiding the row;
+// no successful samples gets null (no row),
+// never a made-up trend.
+internal fun perfTrendText(
+    trendPercent: Int?,
+    sampleCount: Int,
+): String? {
+    if (sampleCount <= 0) {
+        return null
+    }
+    if (trendPercent == null) {
+        if (sampleCount < 6) {
+            return "趋势还算不出来：最近和之前各要" +
+                "至少 3 条成功记录，现在成功记录 " +
+                sampleCount.toString() + " 条。"
+        }
+        return null
+    }
+    if (trendPercent < 0) {
+        return "最近平均比之前快 " +
+            (-trendPercent).toString() +
+            "%，这是最近最多 10 条和再往前最多 " +
+            "10 条成功记录的平均比出来的。"
+    }
+    if (trendPercent > 0) {
+        return "最近平均比之前慢 " +
+            trendPercent.toString() +
+            "%，这是最近最多 10 条和再往前最多 " +
+            "10 条成功记录的平均比出来的。"
+    }
+    return "最近平均和之前基本一样，差不到 1%" +
+        "（最近最多 10 条对再往前最多 10 条）。"
+}

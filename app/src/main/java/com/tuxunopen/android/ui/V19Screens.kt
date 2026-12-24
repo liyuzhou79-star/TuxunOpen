@@ -33,6 +33,7 @@ import com.tuxunopen.android.data.subSingleQueuedText
 import com.tuxunopen.android.data.subSingleOfflineText
 import com.tuxunopen.android.data.perfPresetCode
 import com.tuxunopen.android.data.perfPresetCurrentText
+import com.tuxunopen.android.data.perfTrendText
 import com.tuxunopen.android.data.perfPresetButtonText
 import com.tuxunopen.android.data.perfPresetBalancedFeedbackText
 import com.tuxunopen.android.data.authorAppsButtonText
@@ -1777,6 +1778,32 @@ private fun PerfKindCard(summary: PerfKindSummary) {
             AppBodySemiBoldTextEntry(
                 summary.verdict()
             )
+            // perf-trend-exact (v10.410.0):
+            // exact trend percent under the
+            // verdict; too few samples says
+            // why, no successful samples
+            // shows no row.
+            val trendPercent = summary.trendPercent
+            val trendText = perfTrendText(
+                trendPercent,
+                summary.sampleCount
+            )
+            if (trendText != null) {
+                SpacerH4Entry()
+                AppBodyTextEntry(
+                    trendText,
+                    color = when {
+                        summary.trendPercent != null &&
+                            summary.trendPercent < 0 ->
+                            appPrimaryColorEntry()
+                        summary.trendPercent != null &&
+                            summary.trendPercent > 0 ->
+                            appErrorColorEntry()
+                        else ->
+                            appOnSurfaceVariantColorEntry()
+                    }
+                )
+            }
             if (summary.sampleCount > 0) {
                 SpacerH4Entry()
                 AppBodyTextEntry(
