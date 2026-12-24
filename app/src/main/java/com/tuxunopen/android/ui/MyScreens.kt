@@ -79,6 +79,9 @@ import com.tuxunopen.android.data.nonCatalogInstalledMoreText
 import com.tuxunopen.android.data.nonCatalogInstalledOpenFailedText
 import com.tuxunopen.android.data.nonCatalogInstalledRowText
 import com.tuxunopen.android.data.nonCatalogInstalledTitleText
+import com.tuxunopen.android.data.nonCatalogUninstallTitleText
+import com.tuxunopen.android.data.nonCatalogUninstallConfirmText
+import com.tuxunopen.android.data.nonCatalogUninstallFailedText
 import com.tuxunopen.android.data.recordsDistributionTitleText
 import com.tuxunopen.android.data.recordsDistributionHintText
 import com.tuxunopen.android.data.recordsDistributionRowLabelText
@@ -287,6 +290,7 @@ import com.tuxunopen.android.data.AppLog
 import com.tuxunopen.android.data.GitHubAuth
 import com.tuxunopen.android.data.USER_AGENT
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.NonCatalogInstalledApp
 import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.takeCachedEntry
@@ -350,6 +354,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.443.0 · 7426" to "目录里没有的 App 也能直接卸载：已装清单那组每行多一个垃圾桶，先确认、再走系统卸载，卸掉下不回来会先说清。",
     "v10.442.0 · 7426" to "我的评分名单里点星直接改分：每行一排五颗星，点一下改好存上，笔记不动，只写笔记的也能补打分。",
     "v10.441.0 · 7426" to "名单行里直接收藏：首页、分类、搜索、更新等名单右上角多一颗心，点一下收藏好，不用点进详情再返回。",
     "v10.440.0 · 7426" to "订阅命中的新应用卡里就能直接下载：介绍下面就是下载按钮，装好的能打开、有新版能更新，外链去官方页，不用逐个点进详情。",
@@ -5374,6 +5379,9 @@ private fun InstalledScreen(
         rememberFalseStateEntry()
     var nonCatalogFeedback by
         rememberNullState<String>()
+    // non-catalog-uninstall (v10.443.0)
+    var nonCatalogUninstallTarget by
+        rememberNullState<NonCatalogInstalledApp>()
     val nonCatalogClipboard =
         LocalClipboardManager.current
     var installedFavoriteFeedback by
@@ -6064,6 +6072,28 @@ private fun InstalledScreen(
                                                 contentDescription = "应用设置"
                                             )
                                         }
+                                        // non-catalog-uninstall
+                                        // (v10.443.0): same
+                                        // confirm-then-system
+                                        // road as catalog
+                                        // installed rows; the
+                                        // button only opens the
+                                        // confirm dialog, the
+                                        // system asks again.
+                                        AppIconButtonEntry(
+                                            onClick = {
+                                                nonCatalogUninstallTarget =
+                                                    other
+                                                hapticsTickEntry()
+                                            }
+                                        ) {
+                                            AppDescribedIconEntry(
+                                                IconDelete,
+                                                contentDescription =
+                                                    "卸载 " + other.label,
+                                                tint = appOnSurfaceVariantColorEntry()
+                                            )
+                                        }
                                     }
                                 }
                                 if (!showAllNonCatalog &&
@@ -6562,6 +6592,70 @@ private fun InstalledScreen(
             dismissButton = {
                 AppTextButtonEntry( onClick = { uninstallTarget = null }) {
                     AppPlainTextEntry("取消")
+                }
+            }
+        )
+    }
+    // non-catalog-uninstall (v10.443.0):
+    // confirm first, then the same
+    // validated system uninstall road as
+    // catalog rows. Returning from the
+    // system screen refreshes the list
+    // through the installed tick, so a
+    // removed row disappears on its own;
+    // cancelling there keeps the row and
+    // nothing claims success.
+    nonCatalogUninstallTarget?.letEntry { other ->
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                nonCatalogUninstallTarget = null
+            },
+            title = {
+                AppPlainTextEntry(
+                    nonCatalogUninstallTitleText(
+                        other.label
+                    )
+                )
+            },
+            text = {
+                AppPlainTextEntry(
+                    nonCatalogUninstallConfirmText(
+                        other.label
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        nonCatalogUninstallTarget = null
+                        val intent =
+                            uninstallIntentOrNullEntry(
+                                other.packageName
+                            )
+                        if (intent == null) {
+                            nonCatalogFeedback =
+                                nonCatalogUninstallFailedText(
+                                    other.label
+                                )
+                        } else {
+                            context.safeStartActivityEntry(
+                                intent,
+                                nonCatalogUninstallFailedText(
+                                    other.label
+                                )
+                            )
+                        }
+                        hapticsTickEntry()
+                    },
+                ) { AppPlainTextEntry("去卸载") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        nonCatalogUninstallTarget = null
+                    }
+                ) {
+                    AppPlainTextEntry("先留着")
                 }
             }
         )

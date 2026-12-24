@@ -9671,3 +9671,50 @@ internal fun ratingsRestarFailedText(
     sb.appendEntry("」的星没存上，再试一次。")
     return sb.toStringEntry()
 }
+
+// non-catalog-uninstall (v10.443.0):
+// apps the catalog does not carry
+// could be opened, copied and sent
+// to system settings from the
+// installed list, but not uninstalled
+// there, while catalog rows could.
+// The row now carries the same
+// uninstall road; the confirm words
+// differ in one honest place: this
+// app is not in the store, so it
+// cannot be downloaded back here.
+// Plain branches, no wrappers.
+internal fun nonCatalogUninstallTitleText(
+    label: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("卸载 ")
+    sb.appendEntry(label)
+    sb.appendEntry("？")
+    return sb.toStringEntry()
+}
+
+internal fun nonCatalogUninstallConfirmText(
+    label: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(label)
+    sb.appendEntry("」不在商店目录里。点了「去卸载」")
+    sb.appendEntry("会打开系统卸载界面，系统会再让你")
+    sb.appendEntry("确认一次；确认后这个 App 和它的")
+    sb.appendEntry("数据都会被删掉，商店里没有它，")
+    sb.appendEntry("卸掉后不能在商店里下回来。")
+    return sb.toStringEntry()
+}
+
+internal fun nonCatalogUninstallFailedText(
+    label: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(label)
+    sb.appendEntry("」没调起卸载，可以去系统设置里")
+    sb.appendEntry("手动卸。")
+    return sb.toStringEntry()
+}
