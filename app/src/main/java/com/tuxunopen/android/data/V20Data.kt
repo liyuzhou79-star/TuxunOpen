@@ -8483,6 +8483,62 @@ internal fun compareDigestText(
     return "官方没提供，装前核对包名与签名"
 }
 
+// compare-win-names (v10.431.0): the
+// compare verdict only counted wins;
+// name the winning rows per side, in
+// table order, from the same rows the
+// counts came from. A side with no
+// wins says so; the rest count is
+// total rows minus both win counts
+// (tied, unknown, or not judged).
+// Plain branches, no wrapper helpers.
+internal fun compareWinNamesText(
+    leftName: String,
+    leftLabels: List<String>,
+    rightName: String,
+    rightLabels: List<String>,
+    restCount: Int,
+): String {
+    val sb = StringBuilder()
+    if (leftLabels.isEmptyEntry()) {
+        sb.appendEntry(leftName)
+        sb.appendEntry(" 没有占优项。")
+    } else {
+        sb.appendEntry(leftName)
+        sb.appendEntry(" 占优的是：")
+        for (i in leftLabels.indicesEntry()) {
+            if (i > 0) {
+                sb.appendEntry("、")
+            }
+            sb.appendEntry(leftLabels[i])
+        }
+        sb.appendEntry("。")
+    }
+    if (rightLabels.isEmptyEntry()) {
+        sb.appendEntry(rightName)
+        sb.appendEntry(" 没有占优项。")
+    } else {
+        sb.appendEntry(rightName)
+        sb.appendEntry(" 占优的是：")
+        for (i in rightLabels.indicesEntry()) {
+            if (i > 0) {
+                sb.appendEntry("、")
+            }
+            sb.appendEntry(rightLabels[i])
+        }
+        sb.appendEntry("。")
+    }
+    if (restCount > 0) {
+        sb.appendEntry("其余 ")
+        sb.appendEntry(restCount.toString())
+        sb.appendEntry(
+            " 项没分出高下（两边一样、" +
+                "目录没数据，或本来就不判高下）。"
+        )
+    }
+    return sb.toStringEntry()
+}
+
 // installed-update-split (v10.416.0):
 // the installed page header used to say
 // "no new versions" whenever the waiting

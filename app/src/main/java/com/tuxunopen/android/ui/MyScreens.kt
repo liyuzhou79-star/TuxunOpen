@@ -347,6 +347,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.431.0 · 7426" to "应用对比小结写清两边各占优哪几项：名字直接摆出来不用逐行找勾，其余几项没分出高下也写明，分享导出的小结带同一句。",
     "v10.430.0 · 7426" to "我的收藏按标签筛时，下载还没装和更新新版会写清只管这个标签，分组和标签一起选也都写出来，不再像要动全部收藏。",
     "v10.429.0 · 7426" to "目录里没有的已装 App 每行也能直接进应用设置了：清缓存、强行停止、改权限不用再去系统设置里找。",
     "v10.428.0 · 7426" to "有新版时详情页里就能先不更新了：已忽略的也能在详情里恢复提醒，不用退回更新页找行。",

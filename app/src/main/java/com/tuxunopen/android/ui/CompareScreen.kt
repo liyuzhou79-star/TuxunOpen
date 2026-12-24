@@ -62,6 +62,7 @@ import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.compareQuickPickHeadText
+import com.tuxunopen.android.data.compareWinNamesText
 import com.tuxunopen.android.data.compareQuickPickMetaText
 import com.tuxunopen.android.data.hashSetEntry
 
@@ -549,9 +550,23 @@ private fun CompareTable(
     // loop counts both sides, numbers unchanged.
     var leftWins = 0
     var rightWins = 0
+    // compare-win-names (v10.431.0):
+    // winning row labels collected in
+    // the same pass as the win counts,
+    // so names and numbers cannot
+    // disagree; table order kept.
+    val leftWinLabels =
+        arrayListEntry<String>(rows.sizeEntry())
+    val rightWinLabels =
+        arrayListEntry<String>(rows.sizeEntry())
     for (row in rows) {
-        if (row.winner == -1) leftWins++
-        else if (row.winner == 1) rightWins++
+        if (row.winner == -1) {
+            leftWins++
+            leftWinLabels.addEntry(row.label)
+        } else if (row.winner == 1) {
+            rightWins++
+            rightWinLabels.addEntry(row.label)
+        }
     }
     // compare-diff-only (v10.298.0): the switch hides
     // rows whose two sides read the same; the count
@@ -608,6 +623,19 @@ private fun CompareTable(
                             else ->
                                 "能比的项目里两边各占优 $leftWins 项，打平。"
                         }
+                    )
+                    SpacerH4Entry()
+                    AppBodyTextEntry(
+                        compareWinNamesText(
+                            a.name,
+                            leftWinLabels,
+                            b.name,
+                            rightWinLabels,
+                            rows.sizeEntry() -
+                                leftWins - rightWins,
+                        ),
+                        color =
+                            appOnSurfaceVariantColorEntry()
                     )
                 }
             }

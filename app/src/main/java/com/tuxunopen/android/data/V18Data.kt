@@ -71,7 +71,7 @@ fun verdict(comparison: AppComparison): String {
 val (leftWins, rightWins) = winCountsAppCompareExportEntry(comparison)
 val left = comparison.left.name
 val right = comparison.right.name
-return when {
+val base = when {
 leftWins == 0 && rightWins == 0 ->
 "能分高下的几项都打平，或者目录里还没数据，" +
 "分不出来。"
@@ -84,6 +84,34 @@ rightWins > leftWins ->
 else ->
 "能比的项目里两边各占优 $leftWins 项，打平。"
 }
+// compare-win-names (v10.431.0): the
+// exported verdict names the winning
+// rows too, same sentence as the
+// page; rest counts only the rows
+// the export actually shows (the
+// name row is not in the table).
+val leftLabels = arrayListEntry<String>(
+comparison.rows.sizeEntry()
+)
+val rightLabels = arrayListEntry<String>(
+comparison.rows.sizeEntry()
+)
+var shownRows = 0
+for (row in comparison.rows) {
+if (row.key != "name") shownRows++
+if (row.better == 1) {
+leftLabels.addEntry(row.label)
+} else if (row.better == -1) {
+rightLabels.addEntry(row.label)
+}
+}
+return base + compareWinNamesText(
+left,
+leftLabels,
+right,
+rightLabels,
+shownRows - leftWins - rightWins,
+)
 }
 
 private fun installedText(
