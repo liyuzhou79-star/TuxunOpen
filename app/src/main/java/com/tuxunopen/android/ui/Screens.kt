@@ -31,6 +31,7 @@ import com.tuxunopen.android.data.updatesAllConfirmText
 import com.tuxunopen.android.data.updatesAllConfirmButtonText
 import com.tuxunopen.android.data.updatesAllQueuedText
 import com.tuxunopen.android.data.sharedSearchNoteText
+import com.tuxunopen.android.data.selectedSearchNoteText
 import com.tuxunopen.android.data.updatesSmallHintText
 import com.tuxunopen.android.data.updatesUnknownSizeSuffixText
 import com.tuxunopen.android.data.restoreIgnoredButtonText
@@ -3726,6 +3727,7 @@ private fun CategoryFeaturedRow(
 internal fun SearchScreen(
     state: StoreState,
     initialQuery: String = "",
+    fromSelection: Boolean = false,
     onApp: (CatalogApp) -> Unit,
 ) {
     var query by rememberSaveableEmptyStringStateEntry()
@@ -3885,7 +3887,15 @@ internal fun SearchScreen(
             query == initialQuery
         ) {
             AppSmallTextEntry(
-                sharedSearchNoteText(initialQuery),
+                if (fromSelection) {
+                    selectedSearchNoteText(
+                        initialQuery
+                    )
+                } else {
+                    sharedSearchNoteText(
+                        initialQuery
+                    )
+                },
                 color = appOnSurfaceVariantColorEntry(),
                 modifier = SharedPaddingH16V2
             )

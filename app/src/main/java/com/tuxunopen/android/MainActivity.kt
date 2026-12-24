@@ -195,6 +195,37 @@ internal fun sharedTextOrNull(
     return trimmed.takeEntry(4000)
 }
 
+// process-text (v10.538.0): text
+// selected in another app, handed
+// over from the selection toolbar.
+// Same guard shape as share-in:
+// action, type, bounded trimmed
+// text; anything else stays out
+// exactly like an unknown shortcut
+// word. Parsed locally only.
+internal fun selectedTextOrNull(
+    intent: Intent?,
+): String? {
+    if (intent == null) return null
+    if (intent.action !=
+        Intent.ACTION_PROCESS_TEXT
+    ) {
+        return null
+    }
+    val type = intent.type
+    if (type != null &&
+        !type.startsWith("text/plain")
+    ) {
+        return null
+    }
+    val raw = intent.getCharSequenceExtra(
+        Intent.EXTRA_PROCESS_TEXT
+    ) ?: return null
+    val trimmed = raw.toString().trim()
+    if (trimmed.isEmpty()) return null
+    return trimmed.takeEntry(4000)
+}
+
 // apk-open (v10.530.0): an APK handed
 // to the store by a file manager or a
 // chat download. Only a VIEW intent
@@ -317,6 +348,16 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {
             null
         }
+        // process-text (v10.538.0):
+        // selected text lands through
+        // the same match-or-search
+        // pipeline as share-in, with
+        // its origin kept for the note.
+        val selectedText = try {
+            selectedTextOrNull(intent)
+        } catch (_: Exception) {
+            null
+        }
         val apkUri = try {
             apkUriOrNull(intent)
         } catch (_: Exception) {
@@ -327,8 +368,10 @@ class MainActivity : ComponentActivity() {
                 shortcut?.takeIfEntry {
                     isKnownShortcutTarget(it)
                 },
-                sharedText,
+                sharedText ?: selectedText,
                 apkUri,
+                sharedText == null &&
+                    selectedText != null,
             )
         }
         // Slim (v6.22.0): shortcut install (IPC) and the
@@ -374,6 +417,16 @@ class MainActivity : ComponentActivity() {
             null
         }
         if (sharedText != null) {
+            setIntent(intent)
+            recreate()
+            return
+        }
+        val selectedText = try {
+            selectedTextOrNull(intent)
+        } catch (_: Exception) {
+            null
+        }
+        if (selectedText != null) {
             setIntent(intent)
             recreate()
             return
@@ -518,6 +571,7 @@ private fun StoreRoot(
     shortcut: String? = null,
     sharedText: String? = null,
     apkUri: String? = null,
+    fromSelection: Boolean = false,
 ) {
     val context = appContextEntry()
     val scope = appCoroutineScopeEntry()
@@ -1086,6 +1140,7 @@ private fun StoreRoot(
                         isSearching -> SearchScreen(
                             state,
                             sharedQuery ?: "",
+                            fromSelection,
                         ) { detailApp = it }
                         currentTab == Tab.HOME -> HomeScreen(
                             state,

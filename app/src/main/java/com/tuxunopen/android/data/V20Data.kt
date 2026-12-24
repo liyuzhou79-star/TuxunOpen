@@ -14382,3 +14382,17 @@ internal fun voiceSearchFeedbackText(
             "说一次，或直接打字。"
     }
 }
+
+// process-text (v10.538.0): note under
+// the search box when the words came
+// from text selected in another app,
+// kept apart from the share-in note
+// so the origin is never misstated.
+// Plain fun, ordinary concatenation.
+internal fun selectedSearchNoteText(
+    query: String,
+): String {
+    return "从选中的文字打开的：目录里" +
+        "没直接对上，先按「" + query +
+        "」帮你搜，改词就能重搜。"
+}

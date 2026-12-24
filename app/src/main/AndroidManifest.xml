@@ -65,6 +65,25 @@
                 <data android:mimeType="application/vnd.android.package-archive" />
             </intent-filter>
         </activity>
+        <!-- process-text (v10.538.0): text
+             selected in another app can
+             come straight here from the
+             selection toolbar. The alias
+             carries its own label so the
+             launcher name stays put; the
+             text is only parsed locally,
+             never opened as a link. -->
+        <activity-alias
+            android:name=".ProcessTextAlias"
+            android:exported="true"
+            android:label="@string/process_text_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name=".CrashReportActivity"
             android:exported="false"
