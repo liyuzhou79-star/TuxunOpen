@@ -8621,3 +8621,78 @@ internal fun recentClearFeedbackText(
     return "已清空最近看过的 " +
         stored.toString() + " 个。"
 }
+
+// health-issue-breakdown (v10.420.0):
+// the health header split only four
+// of the seven issue groups the
+// checker can find (many-permissions,
+// size-mismatch and low-quality were
+// missing), and its wording put the
+// issue-item total next to per-group
+// app counts as if they added up.
+// This words all seven groups, zero
+// groups omitted, and says plainly
+// one app can sit in several groups.
+// Plain branches, no wrappers.
+internal fun healthIssueBreakdownText(
+    checked: Int,
+    issueCount: Int,
+    update: Int,
+    stale: Int,
+    highRisk: Int,
+    manyPerm: Int,
+    oversized: Int,
+    sizeMismatch: Int,
+    lowQuality: Int,
+): String {
+    if (issueCount <= 0) {
+        return "体检了 " + checked.toString() +
+            " 个已装 App，没发现问题项。"
+    }
+    var text = "体检了 " + checked.toString() +
+        " 个已装 App，共发现 " +
+        issueCount.toString() +
+        " 项问题，按类看" +
+        "（一个 App 可能占好几类）："
+    var first = true
+    if (update > 0) {
+        text += "有新版 " + update.toString() + " 个"
+        first = false
+    }
+    if (stale > 0) {
+        if (!first) text += "、"
+        text += "可能停更 " + stale.toString() + " 个"
+        first = false
+    }
+    if (highRisk > 0) {
+        if (!first) text += "、"
+        text += "高风险权限 " +
+            highRisk.toString() + " 个"
+        first = false
+    }
+    if (manyPerm > 0) {
+        if (!first) text += "、"
+        text += "权限偏多 " +
+            manyPerm.toString() + " 个"
+        first = false
+    }
+    if (oversized > 0) {
+        if (!first) text += "、"
+        text += "体积异常 " +
+            oversized.toString() + " 个"
+        first = false
+    }
+    if (sizeMismatch > 0) {
+        if (!first) text += "、"
+        text += "体积和目录对不上 " +
+            sizeMismatch.toString() + " 个"
+        first = false
+    }
+    if (lowQuality > 0) {
+        if (!first) text += "、"
+        text += "目录质量分偏低 " +
+            lowQuality.toString() + " 个"
+    }
+    text += "。"
+    return text
+}

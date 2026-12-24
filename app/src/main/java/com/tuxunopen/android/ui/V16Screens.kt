@@ -72,6 +72,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import com.tuxunopen.android.data.AppHealthCheck
 import com.tuxunopen.android.data.AppHealthEntry
+import com.tuxunopen.android.data.AppHealthIssueKind
+import com.tuxunopen.android.data.healthIssueBreakdownText
 import com.tuxunopen.android.data.AppRecommendation
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CategoryBoard
@@ -216,6 +218,52 @@ internal fun AppHealthScreen(
         }
         AppHealthCheck.check(state.apps, installed)
     }
+    // health-issue-breakdown (v10.420.0):
+    // seven groups counted in one pass
+    // over the same report entries the
+    // list below shows; each app counts
+    // at most once per group, all nine
+    // issue kinds covered.
+    val healthGroups = rememberEntry(report) {
+        val counts = IntArray(7)
+        for (entry in report.entries) {
+            var hasUpdate = false
+            var hasStale = false
+            var hasHighRisk = false
+            var hasManyPerm = false
+            var hasOversized = false
+            var hasSizeMismatch = false
+            var hasLowQuality = false
+            for (issue in entry.issues) {
+                when (issue.kind) {
+                    AppHealthIssueKind.UPDATE_AVAILABLE,
+                    AppHealthIssueKind.UPDATE_OVERDUE ->
+                        hasUpdate = true
+                    AppHealthIssueKind.SOURCE_STALE,
+                    AppHealthIssueKind.LONG_UNUPDATED ->
+                        hasStale = true
+                    AppHealthIssueKind.HIGH_RISK_PERMISSIONS ->
+                        hasHighRisk = true
+                    AppHealthIssueKind.MANY_PERMISSIONS ->
+                        hasManyPerm = true
+                    AppHealthIssueKind.OVERSIZED ->
+                        hasOversized = true
+                    AppHealthIssueKind.SIZE_MISMATCH ->
+                        hasSizeMismatch = true
+                    AppHealthIssueKind.LOW_QUALITY ->
+                        hasLowQuality = true
+                }
+            }
+            if (hasUpdate) counts[0]++
+            if (hasStale) counts[1]++
+            if (hasHighRisk) counts[2]++
+            if (hasManyPerm) counts[3]++
+            if (hasOversized) counts[4]++
+            if (hasSizeMismatch) counts[5]++
+            if (hasLowQuality) counts[6]++
+        }
+        counts
+    }
     val shown = rememberEntry(report, filter) {
         // Perf (v10.25.0): re-entry cache keyed
         // by report identity + filter; same rows.
@@ -273,12 +321,17 @@ internal fun AppHealthScreen(
                         SpacerH8Entry()
                         AppBodyTextEntry(
                             report.verdict + "\n" +
-                                "体检了 ${report.checkedCount} 个已装 App，" +
-                                "共发现 ${report.issueCount} 项：" +
-                                "有新版 ${report.updateCount} 个、" +
-                                "可能停更 ${report.staleCount} 个、" +
-                                "高风险权限 ${report.permissionRiskCount} 个、" +
-                                "体积异常 ${report.oversizedCount} 个。" +
+                                healthIssueBreakdownText(
+                                    report.checkedCount,
+                                    report.issueCount,
+                                    healthGroups[0],
+                                    healthGroups[1],
+                                    healthGroups[2],
+                                    healthGroups[3],
+                                    healthGroups[4],
+                                    healthGroups[5],
+                                    healthGroups[6],
+                                ) +
                                 "已装安装包合计 " +
                                 formatSizeEntry(report.totalInstalledBytes) +
                                 "。体检时间 " +
