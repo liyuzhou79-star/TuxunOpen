@@ -7993,3 +7993,78 @@ internal fun detailCategorySizeHelpText(): String {
         "大小口径不一样，所以不摆这一行。" +
         "实际下载的大小可能和目录标的略有出入。"
 }
+
+// detail-completeness (v10.406.0): the catalog
+// completeness score (icon, screenshots,
+// permissions, history, digest, intro) showed
+// in compare and category depth but never on
+// the detail page. Score is the catalog value
+// as-is; missing parts are checked against
+// this record's own fields. Unscored (quality
+// < 0) gets no row (null), never a made-up
+// score. External listings never list the
+// digest as missing (crawler counts it as
+// satisfied by policy).
+internal fun detailCompletenessText(
+    app: CatalogApp,
+): String? {
+    if (app.quality < 0) {
+        return null
+    }
+    var missing = ""
+    var missingCount = 0
+    if (app.iconUrl.isNullOrBlank()) {
+        missing += "图标"
+        missingCount++
+    }
+    if (app.screenshots.isEmpty()) {
+        if (missingCount > 0) missing += "、"
+        missing += "截图"
+        missingCount++
+    }
+    if (app.permissions.isEmpty()) {
+        if (missingCount > 0) missing += "、"
+        missing += "权限还没收集"
+        missingCount++
+    }
+    if (app.history.isEmpty()) {
+        if (missingCount > 0) missing += "、"
+        missing += "版本历史"
+        missingCount++
+    }
+    if (!app.isExternal &&
+        app.digest.isNullOrBlank()
+    ) {
+        if (missingCount > 0) missing += "、"
+        missing += "校验值"
+        missingCount++
+    }
+    if (app.intro.trim().length < 10) {
+        if (missingCount > 0) missing += "、"
+        missing += "像样的介绍"
+        missingCount++
+    }
+    if (missingCount == 0) {
+        return app.quality.toString() +
+            " 分 · 图标、截图、权限、" +
+            "版本历史、校验值、介绍" +
+            "都收集到了"
+    }
+    return app.quality.toString() +
+        " 分 · 还缺" + missing
+}
+
+internal fun detailCompletenessHelpText(): String {
+    return "这一行说的是商店对这个 App 的资料" +
+        "收集齐了没有，不是给 App 本身打分。" +
+        "分数是目录收集时按图标、截图、权限、" +
+        "版本历史、校验值、介绍六项打的，" +
+        "满分 100；后面列的还缺什么，是按" +
+        "现在这条记录逐项核的。" +
+        "写「权限还没收集」是商店还没收集到，" +
+        "不代表这个 App 不要权限，装之前" +
+        "照旧看权限区和系统安装界面。" +
+        "官方外链的 App 不在店里下、没有店内" +
+        "校验值这一说，所以不算缺。" +
+        "资料缺一点不拦下载，按钮照旧能点。"
+}

@@ -43,6 +43,8 @@ import com.tuxunopen.android.data.detailPermissionTitleText
 import com.tuxunopen.android.data.detailPermissionUnknownText
 import com.tuxunopen.android.data.detailCategorySizeText
 import com.tuxunopen.android.data.detailCategorySizeHelpText
+import com.tuxunopen.android.data.detailCompletenessText
+import com.tuxunopen.android.data.detailCompletenessHelpText
 import com.tuxunopen.android.data.detailCategoryChipText
 import com.tuxunopen.android.data.detailCopyDigestText
 import com.tuxunopen.android.data.detailCopyCertText
@@ -1006,6 +1008,23 @@ internal fun DetailScreen(
                                 "「同分类里算大算小」是什么？",
                             helpBody =
                                 detailCategorySizeHelpText()
+                        )
+                    }
+                    // detail-completeness
+                    // (v10.406.0): how complete
+                    // the catalog record is and
+                    // what is still missing;
+                    // unscored, no row.
+                    val completenessText =
+                        detailCompletenessText(app)
+                    if (completenessText != null) {
+                        HelpRowEntry(
+                            label = "资料完整度",
+                            value = completenessText,
+                            helpTitle =
+                                "「资料完整度」是什么？",
+                            helpBody =
+                                detailCompletenessHelpText()
                         )
                     }
                     SpacerH6Entry()

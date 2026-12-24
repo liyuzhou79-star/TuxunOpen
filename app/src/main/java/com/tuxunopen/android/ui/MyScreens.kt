@@ -341,6 +341,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.406.0 · 7426" to "详情页摆出资料完整度，目录收集到了多少、还缺什么下载前先看清。",
     "v10.405.0 · 7426" to "详情页写清包大小在同分类里排第几大，不用只看一个绝对数字猜。",
     "v10.404.0 · 7426" to "应用对比多一行链接健康，链接坏的那个摆一起一眼看清。",
     "v10.403.0 · 7426" to "详情页权限没收集到就明说没收集，不再整区藏起来装没事。",
