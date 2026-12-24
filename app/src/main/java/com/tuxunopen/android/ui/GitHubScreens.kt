@@ -25,6 +25,11 @@ import com.tuxunopen.android.data.tokenGitHubAuthEntry
 import com.tuxunopen.android.data.starredSummaryText
 import com.tuxunopen.android.data.starredRowStatusText
 import com.tuxunopen.android.data.starredUnmatchedHeadText
+import com.tuxunopen.android.data.starredSearchFoundText
+import com.tuxunopen.android.data.starredSearchEmptyText
+import com.tuxunopen.android.data.containsEntry
+import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.starredUnmatchedNoteText
 import com.tuxunopen.android.data.starredUnmatchedMoreButtonText
 import com.tuxunopen.android.data.starredUnmatchedCollapseButtonText
@@ -184,6 +189,12 @@ internal fun GitHubScreen(
     // round-trip keeps the place.
     var unmatchedMoreSteps by
         rememberSaveableZeroIntState()
+    // starred-search (v10.516.0):
+    // filters the already-fetched
+    // shelf in place; saveable so a
+    // detail round-trip keeps it.
+    var starredQuery by
+        rememberSaveableEmptyStringStateEntry()
 
     fun stopPolling() {
         pollJob?.cancelEntry()
@@ -925,8 +936,141 @@ internal fun GitHubScreen(
                                     }
                                 )
                             }
+                            // starred-search
+                            // (v10.516.0): one
+                            // box filters both
+                            // lists below by
+                            // name, author,
+                            // package or repo;
+                            // summary and batch
+                            // buttons above
+                            // still cover the
+                            // whole shelf.
+                            val starredQ =
+                                starredQuery.trimEntry()
+                            val filteredShelf =
+                                arrayListEntry<CatalogApp>(
+                                    shelf.sizeEntry()
+                                )
+                            for (app in shelf) {
+                                if (starredQ.isEmptyEntry() ||
+                                    app.name.containsEntry(
+                                        starredQ,
+                                        ignoreCase = true,
+                                    ) ||
+                                    app.author.containsEntry(
+                                        starredQ,
+                                        ignoreCase = true,
+                                    ) ||
+                                    app.packageName
+                                        .containsEntry(
+                                            starredQ,
+                                            ignoreCase = true,
+                                        ) ||
+                                    (GitHubAuth
+                                        .repoOfGitHubAuthEntry(
+                                            app
+                                        )?.containsEntry(
+                                            starredQ,
+                                            ignoreCase = true,
+                                        ) == true)
+                                ) {
+                                    filteredShelf
+                                        .addEntry(app)
+                                }
+                            }
+                            val filteredUnmatchedRepos =
+                                arrayListEntry<String>(
+                                    unmatchedRepos
+                                        .sizeEntry()
+                                )
+                            for (repoName in
+                                unmatchedRepos) {
+                                if (starredQ.isEmptyEntry() ||
+                                    repoName.containsEntry(
+                                        starredQ,
+                                        ignoreCase = true,
+                                    )
+                                ) {
+                                    filteredUnmatchedRepos
+                                        .addEntry(repoName)
+                                }
+                            }
+                            AppOutlinedTextFieldEntry(
+                                value = starredQuery,
+                                onValueChange = {
+                                    starredQuery =
+                                        it.takeEntry(100)
+                                },
+                                modifier =
+                                    SharedFillMaxWidth,
+                                placeholder = {
+                                    AppPlainTextEntry(
+                                        "在星标里搜名称、作者、包名或仓库"
+                                    )
+                                },
+                                leadingIcon = {
+                                    AppIconEntry(IconSearch)
+                                },
+                                trailingIcon = if (
+                                    starredQuery
+                                        .isNotEmptyEntry()
+                                ) {
+                                    {
+                                        AppIconButtonEntry(
+                                            onClick = {
+                                                starredQuery =
+                                                    ""
+                                                hapticsTickEntry()
+                                            }
+                                        ) {
+                                            AppDescribedIconEntry(
+                                                IconClose,
+                                                contentDescription =
+                                                    "清空搜索"
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
+                                singleLine = true,
+                                shape =
+                                    appExtraLargeShapeEntry()
+                            )
+                            if (starredQ.isNotEmptyEntry()) {
+                                AppBodyTextEntry(
+                                    starredSearchFoundText(
+                                        filteredShelf
+                                            .sizeEntry(),
+                                        filteredUnmatchedRepos
+                                            .sizeEntry(),
+                                    ),
+                                    color =
+                                        appOnSurfaceVariantColorEntry()
+                                )
+                            }
+                            if (starredQ.isNotEmptyEntry() &&
+                                filteredShelf
+                                    .isEmptyEntry() &&
+                                filteredUnmatchedRepos
+                                    .isEmptyEntry()
+                            ) {
+                                EmptyStateEntry(
+                                    icon = IconSearchOff,
+                                    title = "没搜到星标",
+                                    subtitle =
+                                        starredSearchEmptyText(),
+                                    actionLabel = "清空搜索",
+                                    onAction = {
+                                        starredQuery = ""
+                                    }
+                                )
+                            }
+                            if (filteredShelf
+                                    .isNotEmptyEntry()) {
                             GroupCard {
-                                for (app in shelf) {
+                                for (app in filteredShelf) {
                                     AppCenterRowEntry(
                                         modifier = SharedFillMaxWidth
                                             .clickableEntry(
@@ -1032,6 +1176,7 @@ internal fun GitHubScreen(
                                     }
                                 }
                             }
+                            }
                             // starred-unmatched-list
                             // (v10.352.0): starred but
                             // not collected here; rows
@@ -1049,26 +1194,26 @@ internal fun GitHubScreen(
                             // unstarring or refreshing
                             // never goes out of range
                             // or jumps back.
-                            if (unmatchedRepos.isNotEmptyEntry()) {
+                            if (filteredUnmatchedRepos.isNotEmptyEntry()) {
                                 var unmatchedShown =
                                     20 + unmatchedMoreSteps * 40
                                 if (unmatchedShown >
-                                    unmatchedRepos.sizeEntry()
+                                    filteredUnmatchedRepos.sizeEntry()
                                 ) {
                                     unmatchedShown =
-                                        unmatchedRepos.sizeEntry()
+                                        filteredUnmatchedRepos.sizeEntry()
                                 }
                                 var unmatchedNext =
                                     unmatchedShown + 40
                                 if (unmatchedNext >
-                                    unmatchedRepos.sizeEntry()
+                                    filteredUnmatchedRepos.sizeEntry()
                                 ) {
                                     unmatchedNext =
-                                        unmatchedRepos.sizeEntry()
+                                        filteredUnmatchedRepos.sizeEntry()
                                 }
                                 SectionTitleEntry(
                                     starredUnmatchedHeadText(
-                                        unmatchedRepos.sizeEntry(),
+                                        filteredUnmatchedRepos.sizeEntry(),
                                         unmatchedShown,
                                     )
                                 )
@@ -1080,7 +1225,7 @@ internal fun GitHubScreen(
                                     var unmatchedIndex = 0
                                     while (unmatchedIndex < unmatchedShown) {
                                         val repoName =
-                                            unmatchedRepos[unmatchedIndex]
+                                            filteredUnmatchedRepos[unmatchedIndex]
                                         AppCenterRowEntry(
                                             modifier = SharedFillMaxWidth
                                                 .clickableEntry(
@@ -1146,7 +1291,7 @@ internal fun GitHubScreen(
                                     }
                                 }
                                 if (unmatchedShown <
-                                    unmatchedRepos.sizeEntry()
+                                    filteredUnmatchedRepos.sizeEntry()
                                 ) {
                                     AppTextButtonEntry(
                                         onClick = {
@@ -1164,14 +1309,14 @@ internal fun GitHubScreen(
                                                 unmatchedNext -
                                                     unmatchedShown,
                                                 unmatchedShown,
-                                                unmatchedRepos
+                                                filteredUnmatchedRepos
                                                     .sizeEntry(),
                                             )
                                         )
                                     }
                                 }
                                 if (unmatchedMoreSteps > 0 &&
-                                    unmatchedRepos.sizeEntry() > 20
+                                    filteredUnmatchedRepos.sizeEntry() > 20
                                 ) {
                                     AppTextButtonEntry(
                                         onClick = {
@@ -1217,6 +1362,7 @@ internal fun GitHubScreen(
                             user = null
                             starredApps = null
                             unmatchedRepos = emptyListEntry()
+                            starredQuery = ""
                             message = "已退出登录，本机令牌已删除"
                         },
                         enabled = unstarBusyRepo == null,

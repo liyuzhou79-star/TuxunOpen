@@ -3446,6 +3446,35 @@ internal fun starredUnmatchedHeadText(
     return sb.toStringEntry()
 }
 
+// starred-search (v10.516.0): the
+// starred shelf was the last long
+// list with no search box; every
+// other list got one in the
+// v267-v293 line. Found counts
+// split in-store vs not-in-catalog
+// from the same two filtered
+// lists, and the batch buttons
+// above still cover the whole
+// shelf, said out loud here.
+internal fun starredSearchFoundText(
+    inStore: Int,
+    unmatched: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("找到 ")
+    sb.appendEntry(inStore + unmatched)
+    sb.appendEntry(" 个（店里 ")
+    sb.appendEntry(inStore)
+    sb.appendEntry(" 个 · 店里没有 ")
+    sb.appendEntry(unmatched)
+    sb.appendEntry(" 个）。上面两个批量按钮仍管整份名单。")
+    return sb.toStringEntry()
+}
+
+internal fun starredSearchEmptyText(): String {
+    return "换个词试试，或者清空搜索看全部星标。"
+}
+
 internal fun starredUnmatchedNoteText(): String {
     val sb = StringBuilder()
     sb.appendEntry("这些是你星标过、但本店还没收录的项目，")
