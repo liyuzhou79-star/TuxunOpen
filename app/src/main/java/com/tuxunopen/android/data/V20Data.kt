@@ -3,6 +3,7 @@ package com.tuxunopen.android.data
 import android.os.Build
 import androidx.compose.runtime.Immutable
 import org.json.JSONObject
+import java.util.Calendar
 
 /**
  * v2.0.0 data layer: the milestone audit data.
@@ -10001,5 +10002,74 @@ internal fun singleSubClearFeedbackText(
     sb.appendEntry("分类与作者订阅没动。")
     sb.appendEntry("想恢复去详情页逐个重新")
     sb.appendEntry("打开「更新提醒」。")
+    return sb.toStringEntry()
+}
+
+// records-day-groups (v10.453.0):
+// download records were one long
+// newest-first list with a full date
+// on every row; finding yesterday's
+// download meant reading every date.
+// Plain functions for the day bucket
+// and the group header wording.
+// Buckets are local calendar days:
+// 0 today (future times from a fast
+// clock count as today), 1 yesterday,
+// 2 the rest of the last seven days,
+// 3 earlier, 4 time not recorded
+// (never dressed up as an old date).
+internal fun recordsDayBucket(
+    timeMillis: Long,
+    nowMillis: Long,
+): Int {
+    if (timeMillis <= 0L) return 4
+    val cal = Calendar.getInstance()
+    cal.timeInMillis = nowMillis
+    cal.set(Calendar.HOUR_OF_DAY, 0)
+    cal.set(Calendar.MINUTE, 0)
+    cal.set(Calendar.SECOND, 0)
+    cal.set(Calendar.MILLISECOND, 0)
+    val todayStart = cal.timeInMillis
+    cal.timeInMillis = timeMillis
+    cal.set(Calendar.HOUR_OF_DAY, 0)
+    cal.set(Calendar.MINUTE, 0)
+    cal.set(Calendar.SECOND, 0)
+    cal.set(Calendar.MILLISECOND, 0)
+    val dayStart = cal.timeInMillis
+    val diffDays = Math.round(
+        (todayStart - dayStart).toDouble() /
+            86400000.0
+    )
+    return when {
+        diffDays <= 0L -> 0
+        diffDays == 1L -> 1
+        diffDays <= 6L -> 2
+        else -> 3
+    }
+}
+
+internal fun recordsDayHeaderText(
+    bucket: Int,
+    count: Int,
+    filtered: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(
+        when (bucket) {
+            0 -> "今天"
+            1 -> "昨天"
+            2 -> "近一周"
+            4 -> "时间没记清"
+            else -> "更早"
+        }
+    )
+    sb.appendEntry(" · ")
+    if (filtered) {
+        sb.appendEntry("筛出 ")
+    } else {
+        sb.appendEntry("共 ")
+    }
+    sb.appendEntry(count)
+    sb.appendEntry(" 条")
     return sb.toStringEntry()
 }

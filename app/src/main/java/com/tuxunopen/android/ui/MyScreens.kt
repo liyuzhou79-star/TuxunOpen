@@ -98,6 +98,8 @@ import com.tuxunopen.android.data.recordsClearAllConfirmButtonText
 import com.tuxunopen.android.data.recordsClearAllFeedbackText
 import com.tuxunopen.android.data.recordsClearSucceededFeedbackText
 import com.tuxunopen.android.data.recordsClearFailedFeedbackText
+import com.tuxunopen.android.data.recordsDayBucket
+import com.tuxunopen.android.data.recordsDayHeaderText
 import com.tuxunopen.android.data.favDownloadSummaryText
 import com.tuxunopen.android.data.favScopeLabelText
 import com.tuxunopen.android.data.favRandomSummaryText
@@ -357,6 +359,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.453.0 · 7426" to "下载记录按天分组了：今天、昨天、近一周、更早各一组，组头写清这一组几条，找昨天下的不用逐行对日期。",
     "v10.452.0 · 7426" to "订阅管理能一次全取消单应用更新订阅了：单应用区下面点「清空单应用更新订阅」，先确认个数，目录里找不到的也一起取消，分类与作者订阅不动。",
     "v10.451.0 · 7426" to "批量管理能一次恢复勾选 App 的更新提醒了：勾好被忽略的几个，点「勾选的恢复提醒」就全恢复，没勾选的一个不碰。",
     "v10.450.0 · 7426" to "收藏分组能自己排顺序了：选中一个分组，那一行多了「往前挪」「往后挪」，点一下和相邻组换一位，芯片顺序立刻跟着变并存下来。",
@@ -4837,6 +4840,36 @@ private fun RecordsScreen(
     // counts are okCount/failedCount.
     val recordsDistributionMax =
         if (okCount > failedCount) okCount else failedCount
+    // records-day-groups (v10.453.0):
+    // one pass over the same filtered
+    // list the rows come from counts
+    // each day bucket; the five counts
+    // are mutually exclusive and sum
+    // to the filtered total. The now
+    // rides with the counts so row
+    // buckets and header counts always
+    // agree. Order is untouched.
+    val recordsDayPair = rememberEntry(
+        recordsFiltered,
+    ) {
+        val now = nowMillisEntry()
+        val counts = intArrayEntry(5)
+        for (record in recordsFiltered) {
+            counts[recordsDayBucket(
+                record.timeMillis, now,
+            )]++
+        }
+        now to counts
+    }
+    val shownRecords = if (recordsExpanded) {
+        recordsFiltered
+    } else {
+        recordsFiltered.takeCachedEntry(15)
+    }
+    val recordsFilterActive =
+        recordsQuery.trimEntry()
+            .isNotEmptyEntry() ||
+            recordsResult != 0
     AppColumnFillMaxSize {
         SubTopBarEntry("下载记录", onBack)
         val recordsContext = appContextEntry()
@@ -5117,11 +5150,44 @@ private fun RecordsScreen(
                     }
                 }
                 itemsIndexedEntry(
-                    if (recordsExpanded) recordsFiltered else recordsFiltered.takeCachedEntry(15),
+                    shownRecords,
                     key = { index, record -> record.appId + record.timeMillis + index },
                     contentType = { _, _ -> "record" },
-                ) { _, record ->
+                ) { index, record ->
                     val recordApp = appById[record.appId]
+                    // records-day-groups
+                    // (v10.453.0): header
+                    // above the first shown
+                    // row of each day group;
+                    // the count is the whole
+                    // filtered group, so a
+                    // collapsed list never
+                    // hides the rest.
+                    val recordBucket =
+                        recordsDayBucket(
+                            record.timeMillis,
+                            recordsDayPair.firstEntry(),
+                        )
+                    val showDayHeader =
+                        index == 0 ||
+                            recordsDayBucket(
+                                shownRecords[index - 1]
+                                    .timeMillis,
+                                recordsDayPair
+                                    .firstEntry(),
+                            ) != recordBucket
+                    Column {
+                    if (showDayHeader) {
+                        SectionTitleEntry(
+                            recordsDayHeaderText(
+                                recordBucket,
+                                recordsDayPair
+                                    .secondEntry()[
+                                    recordBucket],
+                                recordsFilterActive,
+                            )
+                        )
+                    }
                     AppCardEntry(
                         onClick = { recordApp?.letEntry(onApp) },
                         modifier = sharedAnimateItem().thenEntry(SharedFillMaxWidth),
@@ -5273,6 +5339,7 @@ private fun RecordsScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
                 if (recordsFiltered.sizeEntry() > 15) {
