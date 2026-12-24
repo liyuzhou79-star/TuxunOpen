@@ -9984,8 +9984,10 @@ private fun FavoritesScreen(
             // the meantime falls back to the
             // snapshot and the merge itself
             // reports it gone.
-            var mergeSourceFresh = mergeSource
-            var mergeTargetFresh = mergeTarget
+            var mergeSourceFresh: FavoriteGroup =
+                mergeSource
+            var mergeTargetFresh: FavoriteGroup =
+                mergeTarget
             for (group in state.favoriteGroups) {
                 if (group.id == mergeSource.id) {
                     mergeSourceFresh = group
