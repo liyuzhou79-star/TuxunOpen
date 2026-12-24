@@ -31,6 +31,9 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.State
@@ -6017,14 +6020,39 @@ internal fun AppRow(
                 })
         }
     }
+    // swipe-row-actions (v10.546.0):
+    // right-swipe favorites, left-swipe
+    // compares, through the same callbacks
+    // as the row tail buttons. Rows with
+    // neither callback skip the swipe layer
+    // entirely and look exactly as before;
+    // the caller's modifier (animateItem
+    // and friends) stays on the outermost
+    // element either way.
+    val rowSwipeEnabled =
+        onToggleFavorite != null ||
+            onToggleCompare != null
+    val rowOuterModifier =
+        if (modifier === Modifier) {
+            SharedFillMaxWidth
+        } else {
+            modifier.thenEntry(SharedFillMaxWidth)
+        }
+    AppRowSwipeBox(
+        favorite = favorite,
+        compareSelected = compareSelected,
+        onToggleFavorite = onToggleFavorite,
+        onToggleCompare = onToggleCompare,
+        modifier = rowOuterModifier,
+    ) {
     // 大换新第二波 (v6.90.0): extraLarge shape and a
     // step-up container for every catalog list.
     AppCardEntry(
         onClick = onClick,
-        modifier = (if (modifier === Modifier) {
+        modifier = (if (rowSwipeEnabled) {
             SharedFillMaxWidth
         } else {
-            modifier.thenEntry(SharedFillMaxWidth)
+            rowOuterModifier
         }).thenEntry(
             Modifier.pointerInput(app.id) {
                 awaitPointerEventScope {
@@ -6315,6 +6343,135 @@ internal fun AppRow(
             }
         }
     }
+    }
+}
+
+// swipe-row-actions (v10.546.0): official
+// Material 3 SwipeToDismissBox around one
+// catalog row. Passing the threshold and
+// letting go runs the same toggle the row
+// tail button runs, then the row settles
+// back (confirmValueChange returns false:
+// nothing is dismissed or deleted). A
+// direction whose callback is null is not
+// enabled, and with neither callback the
+// content renders bare, no swipe layer.
+@Composable
+private fun AppRowSwipeBox(
+    favorite: Boolean,
+    compareSelected: Boolean,
+    onToggleFavorite: (() -> Unit)?,
+    onToggleCompare: (() -> Unit)?,
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
+    if (onToggleFavorite == null &&
+        onToggleCompare == null
+    ) {
+        content()
+        return
+    }
+    val swipeState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            when (value) {
+                SwipeToDismissBoxValue.StartToEnd ->
+                    onToggleFavorite?.invoke()
+                SwipeToDismissBoxValue.EndToStart ->
+                    onToggleCompare?.invoke()
+                SwipeToDismissBoxValue.Settled -> Unit
+            }
+            false
+        },
+    )
+    SwipeToDismissBox(
+        state = swipeState,
+        modifier = modifier,
+        enableDismissFromStartToEnd =
+            onToggleFavorite != null,
+        enableDismissFromEndToStart =
+            onToggleCompare != null,
+        backgroundContent = {
+            when (swipeState.dismissDirection) {
+                SwipeToDismissBoxValue.StartToEnd ->
+                    AppBoxAllEntry(
+                        modifier = SharedFillMaxSize
+                            .clipEntry(
+                                appExtraLargeShapeEntry()
+                            )
+                            .backgroundEntry(
+                                appErrorContainerColorEntry()
+                            ),
+                        contentAlignment =
+                            Alignment.CenterStart,
+                    ) {
+                        AppCenterRowEntry(
+                            modifier = SharedPadding20,
+                        ) {
+                            AppDescribedIconEntry(
+                                if (favorite) {
+                                    IconFavorite
+                                } else {
+                                    IconFavoriteBorder
+                                },
+                                contentDescription = null,
+                                tint =
+                                    appOnErrorContainerColorEntry(),
+                                modifier = SharedSize22,
+                            )
+                            SpacerW8Entry()
+                            AppBodyTextEntry(
+                                text = if (favorite) {
+                                    "取消收藏"
+                                } else {
+                                    "收藏"
+                                },
+                                color =
+                                    appOnErrorContainerColorEntry(),
+                            )
+                        }
+                    }
+                SwipeToDismissBoxValue.EndToStart ->
+                    AppBoxAllEntry(
+                        modifier = SharedFillMaxSize
+                            .clipEntry(
+                                appExtraLargeShapeEntry()
+                            )
+                            .backgroundEntry(
+                                appPrimaryContainerColorEntry()
+                            ),
+                        contentAlignment =
+                            Alignment.CenterEnd,
+                    ) {
+                        AppCenterRowEntry(
+                            modifier = SharedPadding20,
+                        ) {
+                            AppBodyTextEntry(
+                                text = if (compareSelected) {
+                                    "移出对比"
+                                } else {
+                                    "加入对比"
+                                },
+                                color =
+                                    appOnPrimaryContainerColorEntry(),
+                            )
+                            SpacerW8Entry()
+                            AppDescribedIconEntry(
+                                IconCompareArrows,
+                                contentDescription = null,
+                                tint =
+                                    appOnPrimaryContainerColorEntry(),
+                                modifier = SharedSize22,
+                            )
+                        }
+                    }
+                SwipeToDismissBoxValue.Settled ->
+                    AppBoxAllEntry(
+                        modifier = SharedFillMaxSize,
+                    ) {}
+            }
+        },
+        content = content,
+    )
 }
 
 /** Proper empty state: icon + one line + optional action. Never a blank board. */
