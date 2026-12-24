@@ -10232,3 +10232,40 @@ internal fun changelogRowIgnoreFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+// newly-remove-one (v10.456.0): the
+// newly-added log kept up to 80 rows
+// with no way to drop one already
+// seen; it only left when newer
+// rows pushed it out. Plain
+// functions for the row button and
+// its feedback. Removing a row only
+// deletes this local log line; the
+// app, the catalog and the known-id
+// baseline all stay, so it never
+// counts as newly added again on
+// the next refresh.
+internal fun newlyRemoveButtonText(): String {
+    return "看过了，移掉这条"
+}
+
+internal fun newlyRemoveFeedbackText(
+    name: String,
+    remaining: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已移掉「")
+    sb.appendEntry(name)
+    sb.appendEntry("」这条新收录记录。")
+    if (remaining > 0) {
+        sb.appendEntry("日志里还剩 ")
+        sb.appendEntry(remaining)
+        sb.appendEntry(" 条。")
+    } else {
+        sb.appendEntry(
+            "日志已经空了，下次目录新增" +
+                " App 时会再记在这里。"
+        )
+    }
+    return sb.toStringEntry()
+}

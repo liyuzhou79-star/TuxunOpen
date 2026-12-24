@@ -464,6 +464,63 @@ internal object CatalogSnapshotStore {
         pointsCache = PointsCache(raw, out)
         return out
     }
+
+    // newly-remove-one (v10.456.0):
+    // drop exactly one log row (first
+    // time+id match, so the same app
+    // logged at another time, and an
+    // exact duplicate row, both keep
+    // their other copy). Only KEY_LOG
+    // is rewritten; KEY_IDS (the
+    // known baseline) and KEY_POINTS
+    // stay untouched, so a removed
+    // app never counts as newly
+    // added again on the next
+    // refresh. Returns the remaining
+    // log, newest first as before.
+    fun removeLogEntry(
+        context: Context,
+        timeMillis: Long,
+        appId: String,
+    ): List<NewlyAddedEntry> {
+        val current = log(context)
+        val out = arrayListEntry<NewlyAddedEntry>(
+            current.sizeEntry()
+        )
+        var removed = false
+        for (entry in current) {
+            if (!removed &&
+                entry.timeMillis == timeMillis &&
+                entry.appId == appId
+            ) {
+                removed = true
+                continue
+            }
+            out.addEntry(entry)
+        }
+        if (!removed) return current
+        val editor = context.cachedPrefsEntry(PREFS)
+            .editEntry()
+        if (out.isEmptyEntry()) {
+            editor.removeEntry(KEY_LOG)
+        } else {
+            val rows = arrayListEntry<String>(
+                out.sizeEntry()
+            )
+            for (entry in out) {
+                rows.addEntry(
+                    "${entry.timeMillis}$SEP" +
+                        "${entry.appId}$SEP" +
+                        entry.appName
+                )
+            }
+            editor.putStringEntry(
+                KEY_LOG, rows.joinEntry(ROW)
+            )
+        }
+        editor.applyEntry()
+        return out
+    }
 }
 
 /** One downloaded package sitting in the store cache. */

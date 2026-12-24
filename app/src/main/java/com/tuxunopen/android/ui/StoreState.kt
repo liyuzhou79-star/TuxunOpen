@@ -1835,6 +1835,24 @@ internal class StoreState(private val context: Context, private val scope: Corou
         recentlyViewed = emptyListEntry()
     }
 
+    // newly-remove-one (v10.456.0):
+    // drop one newly-added log row;
+    // returns how many rows remain.
+    // The known-id baseline is not
+    // touched, so the app does not
+    // count as newly added again.
+    internal fun removeNewlyAddedEntry(
+        entry: NewlyAddedEntry,
+    ): Int {
+        newlyAddedLog =
+            CatalogSnapshotStore.removeLogEntry(
+                context, entry.timeMillis,
+                entry.appId,
+            )
+        hapticsTickEntry()
+        return newlyAddedLog.sizeEntry()
+    }
+
     // recent-remove-one (v10.274.0)
     internal fun removeRecentlyViewed(app: CatalogApp) {
         recentlyViewed =

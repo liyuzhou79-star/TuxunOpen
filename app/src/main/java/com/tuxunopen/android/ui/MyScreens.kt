@@ -181,6 +181,8 @@ import com.tuxunopen.android.data.backupFileReadFailedText
 import com.tuxunopen.android.data.newlyFavoriteButtonText
 import com.tuxunopen.android.data.newlyFavoriteConfirmText
 import com.tuxunopen.android.data.newlyFavoriteFeedbackText
+import com.tuxunopen.android.data.newlyRemoveButtonText
+import com.tuxunopen.android.data.newlyRemoveFeedbackText
 import com.tuxunopen.android.data.newlyDownloadSummaryText
 import com.tuxunopen.android.data.newlyDownloadButtonText
 import com.tuxunopen.android.data.newlyDownloadConfirmText
@@ -359,6 +361,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.456.0 · 7426" to "新收录日志每条能单独移掉：看过不感兴趣的点「看过了，移掉这条」就走，不用等它被挤出日志，老 App 也不会重新算新收录。",
     "v10.455.0 · 7426" to "更新日志聚合每行能直接跳过或恢复提醒：不用先展开说明，点完行还在原地，汇总个数当场跟着变。",
     "v10.454.0 · 7426" to "我的评分多了一区「已装还没评分」：装了还没打星的列出来，点星直接打分，不用逐个进详情补。",
     "v10.453.0 · 7426" to "下载记录按天分组了：今天、昨天、近一周、更早各一组，组头写清这一组几条，找昨天下的不用逐行对日期。",
@@ -3505,6 +3508,9 @@ private fun NewlyScreen(
         rememberSaveableFalseStateEntry()
     var newlyFavoriteFeedback by
         rememberNullState<String>()
+    // newly-remove-one (v10.456.0)
+    var newlyRemoveFeedback by
+        rememberNullState<String>()
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsByIdEntry()
@@ -3760,6 +3766,17 @@ private fun NewlyScreen(
     AppColumnFillMaxSize {
         SubTopBarEntry("新收录日志", onBack)
         if (state.newlyAddedLog.isEmptyEntry()) {
+            // newly-remove-one (v10.456.0):
+            // removing the last row lands
+            // here; keep its feedback on
+            // screen above the empty state.
+            if (newlyRemoveFeedback != null) {
+                AppBodySemiBoldTextEntry(
+                    newlyRemoveFeedback ?: "",
+                    color = appPrimaryColorEntry(),
+                    modifier = SharedPaddingH18V12
+                )
+            }
             EmptyStateEntry(
                 icon = IconNewReleases,
                 title = "还没有新收录记录",
@@ -3911,6 +3928,15 @@ private fun NewlyScreen(
                         )
                     }
                 }
+                // newly-remove-one (v10.456.0)
+                if (newlyRemoveFeedback != null) {
+                    itemEntry(key = "newly-remove-feedback", contentType = "newly-remove") {
+                        AppBodySemiBoldTextEntry(
+                            newlyRemoveFeedback ?: "",
+                            color = appPrimaryColorEntry(),
+                        )
+                    }
+                }
                 if (newlyQuery.trimEntry().isNotEmptyEntry()) {
                     itemEntry(key = "newly-found", contentType = "newly-found") {
                         AppBodyTextEntry(
@@ -3988,6 +4014,29 @@ private fun NewlyScreen(
                                 color = appPrimaryColorEntry(),
                                 modifier = SharedPaddingStart8Top4
                             )
+                            // newly-remove-one
+                            // (v10.456.0): only
+                            // this log row goes;
+                            // download, favorite
+                            // and installed state
+                            // all stay.
+                            AppTextButtonEntry(
+                                onClick = {
+                                    val remaining =
+                                        state.removeNewlyAddedEntry(
+                                            entry
+                                        )
+                                    newlyRemoveFeedback =
+                                        newlyRemoveFeedbackText(
+                                            app.name,
+                                            remaining,
+                                        )
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    newlyRemoveButtonText()
+                                )
+                            }
                         }
                     } else {
                         GroupCard {
@@ -4003,6 +4052,25 @@ private fun NewlyScreen(
                                     ) + "，现在目录里已经没有它了。",
                                     color = appOnSurfaceVariantColorEntry()
                                 )
+                                // newly-remove-one
+                                // (v10.456.0)
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        val remaining =
+                                            state.removeNewlyAddedEntry(
+                                                entry
+                                            )
+                                        newlyRemoveFeedback =
+                                            newlyRemoveFeedbackText(
+                                                entry.appName,
+                                                remaining,
+                                            )
+                                    },
+                                ) {
+                                    AppPlainTextEntry(
+                                        newlyRemoveButtonText()
+                                    )
+                                }
                             }
                         }
                     }
