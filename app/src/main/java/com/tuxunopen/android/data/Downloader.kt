@@ -1170,6 +1170,37 @@ object Downloader {
         pausedAllState.value = false
     }
 
+    // queue-pause-one (v10.461.0): ids
+    // paused on their own, beside the
+    // global gate. In-memory only, like
+    // pause-all: a process restart
+    // resumes normally, nothing stays
+    // stuck paused. Cancelling clears
+    // the mark (see cancel), so a fresh
+    // download never starts paused.
+    private val pausedIdsState =
+        MutableStateFlow<Set<String>>(emptySet())
+
+    /** Observe for per-row pause button state. */
+    internal val pausedIds: StateFlow<Set<String>> =
+        pausedIdsState.asStateFlow()
+
+    internal fun isPausedOne(appId: String): Boolean =
+        appId in pausedIdsState.value
+
+    /** Pause just this download in place. */
+    internal fun pauseOne(appId: String) {
+        pausedIdsState.value = pausedIdsState.value + appId
+    }
+
+    /** Release just this download's gate. */
+    internal fun resumeOne(appId: String) {
+        pausedIdsState.value = pausedIdsState.value - appId
+    }
+
+    private fun isPausedFor(appId: String): Boolean =
+        isPausedAll || isPausedOne(appId)
+
     /**
      * Blocking gate for the (non-suspend) progress callback: waits
      * while paused, calling [onPaused] once per pause episode so the
@@ -1180,14 +1211,14 @@ object Downloader {
         appId: String,
         onPaused: () -> Unit,
     ): Long {
-        if (!isPausedAll) return 0L
+        if (!isPausedFor(appId)) return 0L
         // Monotonic (v10.31.0): paused time
         // feeds the speed math; the wall clock
         // could make it negative or huge when
         // the system time moves mid-pause.
         val since = nanoTimeEntry()
         onPaused()
-        while (isPausedAll) {
+        while (isPausedFor(appId)) {
             if (isCancelled(appId)) {
                 throw CancellationException("cancelled")
             }
@@ -1215,7 +1246,13 @@ object Downloader {
         else -> false
     }
 
-    fun cancel(appId: String) { cancelledIds.addDirect(appId) }
+    fun cancel(appId: String) {
+        cancelledIds.addDirect(appId)
+        // queue-pause-one (v10.461.0):
+        // a cancelled download drops its
+        // single-pause mark with it.
+        resumeOne(appId)
+    }
     private fun isCancelled(appId: String): Boolean = appId in cancelledIds
 
     private inline fun downloadDir(context: Context): File =
@@ -1318,7 +1355,7 @@ object Downloader {
                 // Paused before this attempt even starts (pause-all,
                 // then a new download): wait here instead of opening
                 // a connection just to block inside it.
-                if (isPausedAll) {
+                if (isPausedFor(app.id)) {
                     val keptPaused = part.lengthEntry()
                     onState(
                         downloadDownloadingEntry(
@@ -1326,10 +1363,14 @@ object Downloader {
                             app.apkSize,
                             bytesPerSecond = 0L,
                             attempt = attempt,
-                            note = "已全部暂停，点继续恢复下载",
+                            note = if (isPausedAll) {
+                                "已全部暂停，点继续恢复下载"
+                            } else {
+                                "已暂停这个下载，点继续恢复"
+                            },
                         )
                     )
-                    while (isPausedAll) {
+                    while (isPausedFor(app.id)) {
                         if (isCancelled(app.id)) {
                             throw CancellationException(
                                 "cancelled"
@@ -1425,7 +1466,11 @@ object Downloader {
                                     percentOfDownloaderEntry(done, total), done, total,
                                     bytesPerSecond = 0L,
                                     attempt = attempt,
-                                    note = "已全部暂停，点继续恢复下载",
+                                    note = if (isPausedAll) {
+                                "已全部暂停，点继续恢复下载"
+                            } else {
+                                "已暂停这个下载，点继续恢复"
+                            },
                                 )
                             )
                         }

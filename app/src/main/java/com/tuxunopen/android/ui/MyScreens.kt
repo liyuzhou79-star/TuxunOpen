@@ -160,6 +160,8 @@ import com.tuxunopen.android.data.downloadQueueSnapshotEntry
 import com.tuxunopen.android.data.queueProgressText
 import com.tuxunopen.android.data.queuePositionText
 import com.tuxunopen.android.data.queuePrioritizeFeedbackText
+import com.tuxunopen.android.data.queuePauseOneButtonText
+import com.tuxunopen.android.data.queuePauseOneFeedbackText
 import com.tuxunopen.android.data.favDownloadConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmButtonText
 import com.tuxunopen.android.data.favDownloadQueuedText
@@ -368,6 +370,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.461.0 · 7426" to "下载队列里下载中的能单独暂停了：点「暂停这个」只停这一个、其它照常下，已下部分留着，点「继续这个」从停下的地方接着下，不用全部停或取消重下。",
     "v10.460.0 · 7426" to "离线安装包单个删除先弹确认：写清删哪个、多大、已装的 App 不动，确认了才删；删没删成照实说，删光最后一个回音也不丢。",
     "v10.459.0 · 7426" to "我的评分每行能直接改笔记了：有笔记的点「改笔记」、只有评分的点「写笔记」，不用进详情；目录里已经没有的那种也能改，星数不动。",
     "v10.458.0 · 7426" to "下载队列待安装的能逐个装了：汇总卡多了「逐个安装待安装的」，系统逐个弹确认，装好一个自动弹下一个，取消就停、剩下的留在队列里。",
@@ -4357,6 +4360,9 @@ private fun DownloadQueueScreen(
     // True pause-all (v1.1.0): gate in the data layer, entries
     // stay in the queue with progress kept.
     val pausedAll = state.pausedAll
+    // queue-pause-one (v10.461.0):
+    // rows paused on their own.
+    val pausedIds = state.pausedDownloadIds
     // queue-install-ready (v10.458.0):
     // one partition of the ready rows
     // in queue order. Batchable =
@@ -4789,6 +4795,12 @@ private fun DownloadQueueScreen(
                                             .sizeEntry(),
                                         pausedAll,
                                     )
+                                } else if (download is
+                                    DownloadState.Downloading &&
+                                    app.id in pausedIds
+                                ) {
+                                    "已暂停这个 · " +
+                                        queueStatusTextEntry(download)
                                 } else if (pausedAll &&
                                     (download is
                                         DownloadState.Downloading ||
@@ -4835,6 +4847,37 @@ private fun DownloadQueueScreen(
                             AppFlowRowFillSpaced8 {
                                 when (download) {
                                     is DownloadState.Downloading -> {
+                                        // queue-pause-one
+                                        // (v10.461.0): pause
+                                        // just this one;
+                                        // the rest keep
+                                        // going, progress
+                                        // stays.
+                                        AppOutlinedButtonFullEntry(
+                                            onClick = {
+                                                val wasPaused =
+                                                    app.id in pausedIds
+                                                val ok = if (wasPaused) {
+                                                    state.resumeOneDownload(app)
+                                                } else {
+                                                    state.pauseOneDownload(app)
+                                                }
+                                                queueFeedback =
+                                                    queuePauseOneFeedbackText(
+                                                        app.name,
+                                                        !wasPaused,
+                                                        pausedAll,
+                                                        ok,
+                                                    )
+                                                hapticsTickEntry()
+                                            },
+                                        ) {
+                                            AppPlainTextEntry(
+                                                queuePauseOneButtonText(
+                                                    app.id in pausedIds
+                                                )
+                                            )
+                                        }
                                         AppOutlinedButtonFullEntry(
                                             onClick = {
                                                 state.cancelDownloadEntry(app)

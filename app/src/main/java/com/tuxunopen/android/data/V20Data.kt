@@ -10609,3 +10609,67 @@ internal fun offlineDeleteOneFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+// queue-pause-one (v10.461.0): the
+// queue could only pause everything
+// at once; pausing one big download
+// meant stopping all of them or
+// cancelling it and losing progress.
+// Plain functions for the per-row
+// pause/resume button and feedback.
+internal fun queuePauseOneButtonText(
+    paused: Boolean,
+): String {
+    return if (paused) {
+        "继续这个"
+    } else {
+        "暂停这个"
+    }
+}
+
+internal fun queuePauseOneFeedbackText(
+    name: String,
+    paused: Boolean,
+    pausedAll: Boolean,
+    ok: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (!ok) {
+        sb.appendEntry("「")
+        sb.appendEntry(name)
+        sb.appendEntry("」已经不在下载中了，")
+        sb.appendEntry("这次没有")
+        if (paused) {
+            sb.appendEntry("暂停")
+        } else {
+            sb.appendEntry("继续")
+        }
+        sb.appendEntry("它。")
+        return sb.toStringEntry()
+    }
+    if (paused) {
+        sb.appendEntry("已暂停「")
+        sb.appendEntry(name)
+        sb.appendEntry("」这一个，")
+        sb.appendEntry("其它下载照常；")
+        sb.appendEntry("已下好的部分留着，")
+        sb.appendEntry("点「继续这个」")
+        sb.appendEntry("从停下的地方接着下。")
+        if (pausedAll) {
+            sb.appendEntry("现在全部暂停也开着，")
+            sb.appendEntry("点「继续全部」后")
+            sb.appendEntry("这个仍单独暂停，")
+            sb.appendEntry("要再点「继续这个」。")
+        }
+    } else {
+        sb.appendEntry("「")
+        sb.appendEntry(name)
+        sb.appendEntry("」接着下载了。")
+        if (pausedAll) {
+            sb.appendEntry("不过全部暂停还开着，")
+            sb.appendEntry("它要等点「继续全部」后")
+            sb.appendEntry("才真正走。")
+        }
+    }
+    return sb.toStringEntry()
+}

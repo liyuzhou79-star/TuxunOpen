@@ -1934,6 +1934,17 @@ internal class StoreState(private val context: Context, private val scope: Corou
     var pausedAll by mutableStateEntry(Downloader.isPausedAll)
         private set
 
+    // queue-pause-one (v10.461.0):
+    // downloads paused on their own,
+    // mirrored from the Downloader flow
+    // so the queue rows agree with the
+    // gate.
+    var pausedDownloadIds by
+        mutableStateEntry<Set<String>>(
+            Downloader.pausedIds.value
+        )
+        private set
+
     init {
         // One-time sync: the update-reminder switch lived in a
         // UI pref before v1.2.0; the data layer now reads
@@ -1945,6 +1956,11 @@ internal class StoreState(private val context: Context, private val scope: Corou
         }
         scope.launchEntry {
             Downloader.pausedAll.collect { pausedAll = it }
+        }
+        scope.launchEntry {
+            Downloader.pausedIds.collect {
+                pausedDownloadIds = it
+            }
         }
         // Slim (v6.20.0): these 15 stores used to be read
         // synchronously on the main thread while StoreState
@@ -2075,6 +2091,38 @@ internal class StoreState(private val context: Context, private val scope: Corou
         pausedAll = false
         hapticsTickEntry()
         return count
+    }
+
+    // queue-pause-one (v10.461.0):
+    // pause just this download in
+    // place; the others keep going and
+    // the partial file stays. Only a
+    // download actually in flight can
+    // be paused this way; queued rows
+    // have not started. Returns whether
+    // it really paused.
+    internal fun pauseOneDownload(app: CatalogApp): Boolean {
+        if (downloads[app.id] !is DownloadState.Downloading) {
+            return false
+        }
+        Downloader.pauseOne(app.id)
+        pausedDownloadIds = Downloader.pausedIds.value
+        hapticsTickEntry()
+        return true
+    }
+
+    // queue-pause-one (v10.461.0):
+    // release just this download. The
+    // global gate, if shut, still holds
+    // it; the feedback says so.
+    internal fun resumeOneDownload(app: CatalogApp): Boolean {
+        if (app.id !in Downloader.pausedIds.value) {
+            return false
+        }
+        Downloader.resumeOne(app.id)
+        pausedDownloadIds = Downloader.pausedIds.value
+        hapticsTickEntry()
+        return true
     }
 
     internal fun cancelDownload(app: CatalogApp) {
