@@ -30,6 +30,7 @@ import com.tuxunopen.android.data.updatesAllButtonText
 import com.tuxunopen.android.data.updatesAllConfirmText
 import com.tuxunopen.android.data.updatesAllConfirmButtonText
 import com.tuxunopen.android.data.updatesAllQueuedText
+import com.tuxunopen.android.data.sharedSearchNoteText
 import com.tuxunopen.android.data.updatesSmallHintText
 import com.tuxunopen.android.data.updatesUnknownSizeSuffixText
 import com.tuxunopen.android.data.restoreIgnoredButtonText
@@ -3714,8 +3715,25 @@ private fun CategoryFeaturedRow(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
+internal fun SearchScreen(
+    state: StoreState,
+    initialQuery: String = "",
+    onApp: (CatalogApp) -> Unit,
+) {
     var query by rememberSaveableEmptyStringStateEntry()
+    // share-in (v10.521.0): a shared
+    // text that matched nothing exact
+    // lands here prefilled; the note
+    // under the box says where the
+    // words came from until they are
+    // edited. Manual entry passes an
+    // empty initial query and is
+    // unchanged, saved query included.
+    launchedEffectEntry(initialQuery) {
+        if (initialQuery.isNotEmptyEntry()) {
+            query = initialQuery
+        }
+    }
     val context = appContextEntry()
     var history by rememberEntry {
         mutableStateEntry(
@@ -3764,6 +3782,15 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             singleLine = true,
             shape = appExtraLargeShapeEntry()
         )
+        if (initialQuery.isNotEmptyEntry() &&
+            query == initialQuery
+        ) {
+            AppSmallTextEntry(
+                sharedSearchNoteText(initialQuery),
+                color = appOnSurfaceVariantColorEntry(),
+                modifier = SharedPaddingH16V2
+            )
+        }
         if (query.isEmptyEntry()) {
             if (history.isNotEmptyEntry()) {
                 AppTitleSemiBoldTextEntry(

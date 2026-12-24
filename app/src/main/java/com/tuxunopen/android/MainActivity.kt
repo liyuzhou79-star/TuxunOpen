@@ -130,6 +130,8 @@ import com.tuxunopen.android.ui.appNavigationBarWindowInsets
 import com.tuxunopen.android.ui.appScaffoldContainerColor
 import com.tuxunopen.android.ui.appScaffoldContentColor
 import com.tuxunopen.android.ui.appScaffoldContentWindowInsets
+import com.tuxunopen.android.data.sharedTextMatch
+import com.tuxunopen.android.data.sharedTextQuery
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.takeIfEntry
@@ -158,6 +160,37 @@ internal fun pinnedAppIdOrNull(
         if (!ok) return null
     }
     return id
+}
+
+// share-in (v10.521.0): plain text
+// shared into the store. Body first,
+// subject as fallback, bounded and
+// trimmed; anything else (other
+// actions, other types, blank text)
+// stays out exactly like an unknown
+// shortcut word. The text is only
+// parsed locally in StoreRoot.
+internal fun sharedTextOrNull(
+    intent: Intent?,
+): String? {
+    if (intent == null) return null
+    if (intent.action != Intent.ACTION_SEND) {
+        return null
+    }
+    val type = intent.type
+    if (type != null &&
+        !type.startsWith("text/plain")
+    ) {
+        return null
+    }
+    val raw = intent.getStringExtraEntry(
+        Intent.EXTRA_TEXT
+    ) ?: intent.getStringExtraEntry(
+        Intent.EXTRA_SUBJECT
+    ) ?: return null
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return null
+    return trimmed.takeEntry(4000)
 }
 
 internal fun isKnownShortcutTarget(
@@ -239,11 +272,17 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {
             null
         }
+        val sharedText = try {
+            sharedTextOrNull(intent)
+        } catch (_: Exception) {
+            null
+        }
         setContent {
             StoreRoot(
                 shortcut?.takeIfEntry {
                     isKnownShortcutTarget(it)
-                }
+                },
+                sharedText,
             )
         }
         // Slim (v6.22.0): shortcut install (IPC) and the
@@ -273,6 +312,16 @@ class MainActivity : ComponentActivity() {
         // Only a known shortcut target re-runs
         // StoreRoot; anything else must not recreate
         // the activity and throw away scroll/state.
+        val sharedText = try {
+            sharedTextOrNull(intent)
+        } catch (_: Exception) {
+            null
+        }
+        if (sharedText != null) {
+            setIntent(intent)
+            recreate()
+            return
+        }
         val target = try {
             intent.getStringExtraEntry(EXTRA_SHORTCUT)
         } catch (_: Exception) {
@@ -409,7 +458,10 @@ private data class NavTarget(
 )
 
 @Composable
-private fun StoreRoot(shortcut: String? = null) {
+private fun StoreRoot(
+    shortcut: String? = null,
+    sharedText: String? = null,
+) {
     val context = appContextEntry()
     val scope = appCoroutineScopeEntry()
     val state = rememberEntry { StoreState(context.applicationContext, scope) }
@@ -507,6 +559,48 @@ private fun StoreRoot(shortcut: String? = null) {
     // so a just-added app still lands and
     // a removed app never jumps late.
     var pinnedAppHandled by rememberFalseStateEntry()
+    // share-in (v10.521.0): shared text
+    // lands once the catalog is in. A
+    // unique exact repo/package match
+    // opens its detail page; no match
+    // waits for the online catalog (or
+    // its failure) before falling back
+    // to search prefilled, same waiting
+    // rule as the pinned icon above, so
+    // a just-added app is not missed.
+    var sharedHandled by rememberFalseStateEntry()
+    var sharedQuery by rememberEntry {
+        mutableStateEntry<String?>(null)
+    }
+    launchedEffectEntry(
+        state.catalogState,
+        sharedHandled,
+    ) {
+        if (sharedText == null || sharedHandled) {
+            return@launchedEffectEntry
+        }
+        val catalogState = state.catalogState
+            ?: return@launchedEffectEntry
+        if (state.apps.isEmptyEntry()) {
+            return@launchedEffectEntry
+        }
+        val found = sharedTextMatch(
+            state.apps, sharedText
+        )
+        if (found != null) {
+            sharedHandled = true
+            detailApp = found
+        } else if (catalogState.origin ==
+            CatalogOrigin.NETWORK ||
+            catalogState.refreshError != null
+        ) {
+            sharedHandled = true
+            sharedQuery = sharedTextQuery(
+                sharedText
+            )
+            searching = true
+        }
+    }
     launchedEffectEntry(
         state.catalogState,
         pinnedAppHandled,
@@ -621,7 +715,10 @@ private fun StoreRoot(shortcut: String? = null) {
             comparing -> comparing = false
             depthOpen -> depthOpen = false
             recommendOpen -> recommendOpen = false
-            searching -> searching = false
+            searching -> {
+                searching = false
+                sharedQuery = null
+            }
             else -> myPage = SharedMyPageRoot
         }
     }
@@ -902,7 +999,10 @@ private fun StoreRoot(shortcut: String? = null) {
                                 detailApp = null
                             }
                         }
-                        isSearching -> SearchScreen(state) { detailApp = it }
+                        isSearching -> SearchScreen(
+                            state,
+                            sharedQuery ?: "",
+                        ) { detailApp = it }
                         currentTab == Tab.HOME -> HomeScreen(
                             state,
                             onApp = { detailApp = it },

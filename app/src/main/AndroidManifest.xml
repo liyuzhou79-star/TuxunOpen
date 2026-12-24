@@ -34,6 +34,17 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- share-in (v10.521.0): plain text
+                 shared from a browser or GitHub
+                 lands on the matching detail page,
+                 or on search prefilled. The text
+                 is only parsed locally, never
+                 opened as a link. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
         <activity
             android:name=".CrashReportActivity"

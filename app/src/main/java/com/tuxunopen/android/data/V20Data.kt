@@ -13127,3 +13127,247 @@ internal fun monthlyPackagesExpandText(
     }
     return "展开全部 " + total.toString() + " 个"
 }
+
+// share-in (v10.521.0): text shared
+// from another app (a GitHub or
+// F-Droid link, a package name, or
+// plain words) is parsed locally
+// only. A unique exact repo or
+// package match opens that detail
+// page; anything else, including a
+// repo or package the catalog
+// carries more than once, falls
+// back to search prefilled with the
+// words below. Nothing is opened
+// as a link and nothing is sent.
+internal fun sharedTextRepo(
+    text: String,
+): String? {
+    val lower = text.lowercaseEntry()
+    val marker = "github.com/"
+    val at = lower.indexOfEntry(marker)
+    if (at < 0) return null
+    val rest = text.substringEntry(
+        at + marker.lengthEntry()
+    )
+    var owner = ""
+    var repo = ""
+    var part = 0
+    var i = 0
+    while (i < rest.lengthEntry()) {
+        val ch = rest[i]
+        val ok = ch in 'a'..'z' ||
+            ch in 'A'..'Z' ||
+            ch in '0'..'9' ||
+            ch == '-' || ch == '_' ||
+            ch == '.'
+        if (ch == '/' && part == 0 &&
+            owner.isNotEmptyEntry()
+        ) {
+            part = 1
+            i++
+            continue
+        }
+        if (!ok) break
+        if (part == 0) {
+            owner += ch
+        } else {
+            repo += ch
+        }
+        i++
+    }
+    while (repo.endsWithEntry(".")) {
+        repo = repo.substringEntry(
+            0, repo.lengthEntry() - 1
+        )
+    }
+    if (repo.lowercaseEntry()
+            .endsWithEntry(".git")
+    ) {
+        repo = repo.substringEntry(
+            0, repo.lengthEntry() - 4
+        )
+    }
+    if (owner.isEmptyEntry() ||
+        repo.isEmptyEntry()
+    ) {
+        return null
+    }
+    val ownerLower = owner.lowercaseEntry()
+    if (ownerLower == "orgs" ||
+        ownerLower == "topics" ||
+        ownerLower == "search" ||
+        ownerLower == "settings" ||
+        ownerLower == "marketplace" ||
+        ownerLower == "explore" ||
+        ownerLower == "features" ||
+        ownerLower == "about" ||
+        ownerLower == "login" ||
+        ownerLower == "join" ||
+        ownerLower == "sponsors" ||
+        ownerLower == "trending" ||
+        ownerLower == "collections" ||
+        ownerLower == "events" ||
+        ownerLower == "notifications" ||
+        ownerLower == "issues" ||
+        ownerLower == "pulls" ||
+        ownerLower == "codespaces"
+    ) {
+        return null
+    }
+    return owner + "/" + repo
+}
+
+internal fun sharedTextPackage(
+    text: String,
+): String? {
+    val lower = text.lowercaseEntry()
+    val marker = "f-droid.org/packages/"
+    val at = lower.indexOfEntry(marker)
+    if (at >= 0) {
+        val rest = text.substringEntry(
+            at + marker.lengthEntry()
+        )
+        var pkg = ""
+        var i = 0
+        while (i < rest.lengthEntry()) {
+            val ch = rest[i]
+            val ok = ch in 'a'..'z' ||
+                ch in 'A'..'Z' ||
+                ch in '0'..'9' ||
+                ch == '_' || ch == '.'
+            if (!ok) break
+            pkg += ch
+            i++
+        }
+        while (pkg.endsWithEntry(".")) {
+            pkg = pkg.substringEntry(
+                0, pkg.lengthEntry() - 1
+            )
+        }
+        if (isValidPackageName(pkg)) {
+            return pkg
+        }
+        return null
+    }
+    val trimmed = text.trimEntry()
+    if (trimmed.indexOfEntry(' ') < 0 &&
+        trimmed.indexOfEntry('/') < 0 &&
+        trimmed.indexOfEntry(':') < 0 &&
+        trimmed.indexOfEntry('.') > 0 &&
+        isValidPackageName(trimmed)
+    ) {
+        return trimmed
+    }
+    return null
+}
+
+internal fun sharedTextQuery(
+    text: String,
+): String {
+    val repo = sharedTextRepo(text)
+    if (repo != null) {
+        val slash = repo.indexOfEntry('/')
+        return repo.substringEntry(slash + 1)
+            .takeEntry(100)
+    }
+    val pkg = sharedTextPackage(text)
+    if (pkg != null) {
+        return pkg.takeEntry(100)
+    }
+    var line = ""
+    var i = 0
+    while (i < text.lengthEntry()) {
+        val ch = text[i]
+        if (ch == '\n' || ch == '\r') {
+            if (line.trimEntry()
+                    .isNotEmptyEntry()
+            ) {
+                break
+            }
+            line = ""
+        } else {
+            line += ch
+        }
+        i++
+    }
+    line = line.trimEntry()
+    val scheme = line.indexOfEntry("://")
+    if (scheme >= 0) {
+        val path = line.substringEntry(
+            scheme + 3
+        )
+        val slash = path.lastIndexOfEntry('/')
+        if (slash >= 0 &&
+            slash + 1 < path.lengthEntry()
+        ) {
+            line = path.substringEntry(
+                slash + 1
+            )
+        }
+        var cleaned = ""
+        var j = 0
+        while (j < line.lengthEntry()) {
+            val ch = line[j]
+            if (ch == '?' || ch == '#') break
+            if (ch == '-' || ch == '_') {
+                cleaned += ' '
+            } else {
+                cleaned += ch
+            }
+            j++
+        }
+        line = cleaned.trimEntry()
+    }
+    return line.takeEntry(100)
+}
+
+internal fun sharedTextMatch(
+    apps: List<CatalogApp>,
+    text: String,
+): CatalogApp? {
+    val repo = sharedTextRepo(text)
+    if (repo != null) {
+        var found: CatalogApp? = null
+        var count = 0
+        for (app in apps) {
+            val sourceRepo = app.sourceRepo
+            if (sourceRepo != null &&
+                sourceRepo.equalsIgnoreCaseEntry(
+                    repo, ignoreCase = true
+                )
+            ) {
+                found = app
+                count++
+            }
+        }
+        if (count == 1) return found
+        return null
+    }
+    val pkg = sharedTextPackage(text)
+    if (pkg != null) {
+        var found: CatalogApp? = null
+        var count = 0
+        for (app in apps) {
+            if (app.packageName
+                    .equalsIgnoreCaseEntry(
+                        pkg, ignoreCase = true
+                    )
+            ) {
+                found = app
+                count++
+            }
+        }
+        if (count == 1) return found
+        return null
+    }
+    return null
+}
+
+internal fun sharedSearchNoteText(
+    query: String,
+): String {
+    return "从分享打开的：目录里没直接对上，" +
+        "先按「" + query + "」帮你搜，" +
+        "改词就能重搜。"
+}
