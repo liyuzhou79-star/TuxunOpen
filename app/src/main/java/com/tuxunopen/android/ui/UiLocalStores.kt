@@ -1309,6 +1309,8 @@ internal object V12Prefs {
         "hiddenRecommendIds"
     private const val KEY_DISMISSED_HITS =
         "dismissedSubscriptionHitIds"
+    private const val KEY_PINNED_FAVORITES =
+        "pinnedFavoriteIds"
 
     // Perf (v10.20.0): raw parse cache, same shape
     // as above. Same ids, same order.
@@ -1461,6 +1463,54 @@ internal object V12Prefs {
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(
                 KEY_DISMISSED_HITS, out.joinEntry("\n")
+            )
+            .applyEntry()
+    }
+
+    // favorites-pin-row (v10.464.0):
+    // pinned favorite ids in pin order
+    // (newest pin first), same newline
+    // shape and caps as dismissedHitIds;
+    // order is kept, duplicates dropped.
+    internal fun pinnedFavoriteIds(
+        context: Context,
+    ): List<String> {
+        val raw = context
+            .cachedPrefsEntry(PREFS)
+            .getStringEntry(KEY_PINNED_FAVORITES, "")
+            ?: return emptyListEntry()
+        val out = arrayListEntry<String>(64)
+        var start = 0
+        while (start <= raw.lengthEntry() &&
+            out.sizeEntry() < 5000
+        ) {
+            val hit = raw.indexOfEntry('\n', start)
+            val end = if (hit < 0) raw.lengthEntry() else hit
+            if (end > start && end - start <= 200) {
+                val id = raw.substringEntry(start, end)
+                if (id.isNotBlankEntry() && id !in out) {
+                    out.addEntry(id)
+                }
+            }
+            if (hit < 0) break
+            start = hit + 1
+        }
+        return out
+    }
+
+    internal fun savePinnedFavoriteIds(
+        context: Context,
+        ids: List<String>,
+    ) {
+        val out = arrayListEntry<String>(64)
+        for (id in ids) {
+            if (id.isBlankEntry() || id in out) continue
+            out.addEntry(id)
+            if (out.sizeEntry() >= 5000) break
+        }
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putStringEntry(
+                KEY_PINNED_FAVORITES, out.joinEntry("\n")
             )
             .applyEntry()
     }

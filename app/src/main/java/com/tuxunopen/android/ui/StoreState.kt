@@ -437,6 +437,45 @@ internal class StoreState(private val context: Context, private val scope: Corou
         return true
     }
 
+    // favorites-pin-row (v10.464.0):
+    // pinned favorite ids, newest pin
+    // first. Only the favorites page
+    // default order reads this; the
+    // favorites set, groups, tags and
+    // export order stay untouched.
+    // Stored on-device only (V12Prefs),
+    // backfilled below. Unfavoriting
+    // keeps the pin record, same as
+    // tags and groups.
+    var pinnedFavoriteIds by
+        mutableStateEntry<List<String>>(
+            emptyListEntry()
+        )
+        private set
+
+    internal fun togglePinnedFavorite(
+        app: CatalogApp,
+    ): Boolean {
+        val nowPinned = app.id !in pinnedFavoriteIds
+        val out = arrayListEntry<String>(
+            pinnedFavoriteIds.sizeEntry() + 1
+        )
+        if (nowPinned) {
+            out.addEntry(app.id)
+        }
+        for (id in pinnedFavoriteIds) {
+            if (id != app.id) {
+                out.addEntry(id)
+            }
+        }
+        pinnedFavoriteIds = out
+        V12Prefs.savePinnedFavoriteIds(
+            context, pinnedFavoriteIds
+        )
+        hapticsTickEntry()
+        return nowPinned
+    }
+
     /** Download speed limit in KB/s, 0 = unlimited (v1.2.0).
      *  Lives in data settings; Downloader's pacing gate reads
      *  it live, so changing it also caps running downloads. */
@@ -2021,6 +2060,8 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 V12Prefs.hiddenRecommendIds(context)
             val loadedDismissedHits =
                 V12Prefs.dismissedHitIds(context)
+            val loadedPinned =
+                V12Prefs.pinnedFavoriteIds(context)
             val loadedSubs = UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context)
             val loadedCatalogSubs =
                 CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context)
@@ -2057,6 +2098,25 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 if (loadedDismissedHits.isNotEmptyEntry()) {
                     dismissedHitIds =
                         loadedDismissedHits + dismissedHitIds
+                }
+                // favorites-pin-row
+                // (v10.464.0): loaded order
+                // first, a pin tapped before
+                // backfill stays after it.
+                if (loadedPinned.isNotEmptyEntry()) {
+                    val merged = arrayListEntry<String>(
+                        loadedPinned.sizeEntry() +
+                            pinnedFavoriteIds.sizeEntry()
+                    )
+                    for (id in loadedPinned) {
+                        merged.addEntry(id)
+                    }
+                    for (id in pinnedFavoriteIds) {
+                        if (id !in merged) {
+                            merged.addEntry(id)
+                        }
+                    }
+                    pinnedFavoriteIds = merged
                 }
                 if (subscriptions.isEmptyEntry()) {
                     subscriptions = loadedSubs
@@ -2229,6 +2289,12 @@ internal class StoreState(private val context: Context, private val scope: Corou
         FavoriteTagsStore.save(context, favoriteTags)
         FavoriteGroups.clearFavoriteGroupsEntry(context)
         favoriteGroups = emptyListEntry()
+        // favorites-pin-row (v10.464.0):
+        // pins clear with tags and groups.
+        pinnedFavoriteIds = emptyListEntry()
+        V12Prefs.savePinnedFavoriteIds(
+            context, pinnedFavoriteIds
+        )
         hapticsTickEntry()
     }
 

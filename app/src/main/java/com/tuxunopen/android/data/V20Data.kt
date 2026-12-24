@@ -10815,3 +10815,38 @@ internal fun subscriptionHitRemoveFeedbackText(
         "以后同分类、同作者的新应用还会提醒；" +
         "这个 App 不会再出现在这份名单里。"
 }
+
+// favorites-pin-row (v10.464.0):
+// favorites had no way to put one
+// often-used app first; the default order
+// is catalog order and the sorts are
+// whole-list rules. Plain functions
+// for the pin button and feedback.
+internal fun favoritePinButtonText(
+    pinned: Boolean,
+): String {
+    return if (pinned) "取消置顶" else "置顶"
+}
+
+internal fun favoritePinFeedbackText(
+    name: String,
+    pinned: Boolean,
+    pinnedCount: Int,
+    defaultSort: Boolean,
+): String {
+    if (!pinned) {
+        return "已取消置顶「" + name +
+            "」，它回到默认顺序原来的位置" +
+            "（名单长时点「展开全部」能找到）。" +
+            "现在共 " + pinnedCount + " 个置顶。"
+    }
+    if (defaultSort) {
+        return "已把「" + name +
+            "」置顶，默认顺序下排在最前面。" +
+            "现在共 " + pinnedCount + " 个置顶。"
+    }
+    return "已把「" + name +
+        "」置顶。现在按所选排序排，" +
+        "切回「默认顺序」它就在最前面。" +
+        "现在共 " + pinnedCount + " 个置顶。"
+}

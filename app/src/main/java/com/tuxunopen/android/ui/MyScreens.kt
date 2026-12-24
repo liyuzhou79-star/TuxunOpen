@@ -145,6 +145,8 @@ import com.tuxunopen.android.data.favoriteGroupMergeConfirmTitleText
 import com.tuxunopen.android.data.favoriteGroupMergeFeedbackText
 import com.tuxunopen.android.data.favoriteGroupMergePickHintText
 import com.tuxunopen.android.data.favoriteGroupMergePickTitleText
+import com.tuxunopen.android.data.favoritePinButtonText
+import com.tuxunopen.android.data.favoritePinFeedbackText
 import com.tuxunopen.android.data.ungroupedMoveFeedbackText
 import com.tuxunopen.android.data.ungroupedMoveGroupRowText
 import com.tuxunopen.android.data.ungroupedMoveHintText
@@ -377,6 +379,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.464.0 · 7426" to "我的收藏常用的能置顶了：每行点「置顶」就排到默认顺序最前面，多个置顶按置顶先后排，取消置顶回到原来的位置；按星标等排序时照所选规则排。",
     "v10.463.0 · 7426" to "订阅管理最近命中的新应用能逐条移掉了：看过不感兴趣的点「看过了，移掉这条」就走，订阅本身不动，以后同分类同作者的新应用还会提醒。",
     "v10.462.0 · 7426" to "我的收藏的分组能合并了：选中一个组点「合并到…」，选好目标组确认后整组 App 一次并过去、源组删掉，收藏和标签都不动，不用逐个移动。",
     "v10.461.0 · 7426" to "下载队列里下载中的能单独暂停了：点「暂停这个」只停这一个、其它照常下，已下部分留着，点「继续这个」从停下的地方接着下，不用全部停或取消重下。",
@@ -8836,7 +8839,10 @@ private fun FavoritesScreen(
             out
         }
     }
-    val favoritesSortedShown = rememberEntry(favoritesFiltered, favSortMode) {
+    val favoritesSortedShown = rememberEntry(
+        favoritesFiltered, favSortMode,
+        state.pinnedFavoriteIds,
+    ) {
         when (favSortMode) {
             1 -> {
                 val out = arrayListEntry<CatalogApp>(
@@ -8868,7 +8874,48 @@ private fun FavoritesScreen(
                 }
                 out
             }
-            else -> favoritesFiltered
+            else -> {
+                // favorites-pin-row
+                // (v10.464.0): default order
+                // only; pinned favorites
+                // first in pin order, the
+                // rest keep their order.
+                // Other sorts above never
+                // let pins jump the queue.
+                if (state.pinnedFavoriteIds
+                        .isEmptyEntry()
+                ) {
+                    favoritesFiltered
+                } else {
+                    val byId =
+                        hashMapEntry<String, CatalogApp>(
+                            favoritesFiltered
+                                .sizeEntry() * 2 + 2
+                        )
+                    for (app in favoritesFiltered) {
+                        byId[app.id] = app
+                    }
+                    val out =
+                        arrayListEntry<CatalogApp>(
+                            favoritesFiltered.sizeEntry()
+                        )
+                    for (id in
+                        state.pinnedFavoriteIds) {
+                        val app = byId[id]
+                        if (app != null) {
+                            out.addEntry(app)
+                        }
+                    }
+                    for (app in favoritesFiltered) {
+                        if (app.id !in
+                            state.pinnedFavoriteIds
+                        ) {
+                            out.addEntry(app)
+                        }
+                    }
+                    out
+                }
+            }
         }
     }
     val shownFavorites = if (favoritesExpanded) {
@@ -10939,6 +10986,40 @@ private fun FavoritesScreen(
                             AppTextButtonEntry( onClick = {
                                 moveGroupApp = app
                             }) { AppPlainTextEntry("移动分组") }
+                            // favorites-pin-row
+                            // (v10.464.0): pin this
+                            // favorite first in the
+                            // default order; other
+                            // sorts keep their rule
+                            // and the feedback says
+                            // so instead of faking
+                            // a move.
+                            AppTextButtonEntry( onClick = {
+                                val nowPinned =
+                                    state.togglePinnedFavorite(app)
+                                var pinCount = 0
+                                for (fav in favoritesRaw) {
+                                    if (fav.id in
+                                        state.pinnedFavoriteIds
+                                    ) {
+                                        pinCount++
+                                    }
+                                }
+                                favFeedback =
+                                    favoritePinFeedbackText(
+                                        app.name,
+                                        nowPinned,
+                                        pinCount,
+                                        favSortMode == 0,
+                                    )
+                            }) {
+                                AppPlainTextEntry(
+                                    favoritePinButtonText(
+                                        app.id in
+                                            state.pinnedFavoriteIds
+                                    )
+                                )
+                            }
                             // favorites-unfavorite-row
                             // (v10.314.0)
                             AppTextButtonEntry( onClick = {
