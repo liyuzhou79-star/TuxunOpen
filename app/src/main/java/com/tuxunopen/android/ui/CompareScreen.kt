@@ -64,6 +64,14 @@ import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.compareQuickPickHeadText
 import com.tuxunopen.android.data.compareWinNamesText
 import com.tuxunopen.android.data.compareFavoriteButtonText
+import com.tuxunopen.android.data.compareHistoryButtonText
+import com.tuxunopen.android.data.compareHistorySaveFeedbackText
+import com.tuxunopen.android.data.compareHistoryHeadText
+import com.tuxunopen.android.data.compareHistoryRowText
+import com.tuxunopen.android.data.compareHistoryMetaText
+import com.tuxunopen.android.data.compareHistoryRemoveButtonText
+import com.tuxunopen.android.data.compareHistoryRemoveFeedbackText
+import com.tuxunopen.android.data.compareHistoryMissingFeedbackText
 import com.tuxunopen.android.data.compareQuickPickMetaText
 import com.tuxunopen.android.data.hashSetEntry
 
@@ -196,6 +204,16 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     // with every match); expand shows all, changing the
     // query collapses again. Nothing is hidden for good.
     var pickerExpanded by rememberSaveableFalseStateEntry(query)
+    // compare-history (v10.465.0):
+    // remove/missing feedback stays
+    // above the saved list, so
+    // removing the last pair does
+    // not lose the message.
+    var historyFeedback by
+        rememberNullState<String>()
+    val historyById = rememberEntry(state.apps) {
+        state.appsByIdEntry()
+    }
     val q = query.trimEntry()
     // Perf (v10.17.0): file-local candidate cache;
     // re-entering the picker rescanned the whole
@@ -298,6 +316,122 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         AppIconEntry(IconSearch)
                     }
                 )
+            }
+        }
+        if (q.isEmptyEntry() &&
+            historyFeedback != null
+        ) {
+            itemEntry(
+                key = "picker-history-feedback",
+                contentType = "picker-history-feedback",
+            ) {
+                AppBodySemiBoldTextEntry(
+                    historyFeedback ?: "",
+                    color = appPrimaryColorEntry()
+                )
+            }
+        }
+        if (q.isEmptyEntry() &&
+            state.compareHistory.isNotEmptyEntry()
+        ) {
+            itemEntry(
+                key = "picker-history-head",
+                contentType = "picker-history-head",
+            ) {
+                AppBodySemiBoldTextEntry(
+                    compareHistoryHeadText(
+                        state.compareHistory
+                            .sizeEntry(),
+                        picked.isNotEmptyEntry(),
+                    )
+                )
+            }
+            itemsEntry(
+                state.compareHistory,
+                key = {
+                    "history-" + it[0] + "|" + it[1]
+                },
+                contentType = { "history" },
+            ) { entry ->
+                val liveA = historyById[entry[0]]
+                val liveB = historyById[entry[1]]
+                val shownNameA =
+                    liveA?.name ?: entry[2]
+                val shownNameB =
+                    liveB?.name ?: entry[3]
+                AppCardEntry(
+                    onClick = {
+                        if (liveA != null &&
+                            liveB != null
+                        ) {
+                            state
+                                .restoreCompareHistoryPair(
+                                    entry[0],
+                                    entry[1],
+                                )
+                        } else {
+                            historyFeedback =
+                                compareHistoryMissingFeedbackText(
+                                    shownNameA,
+                                    shownNameB,
+                                )
+                            hapticsTickEntry()
+                        }
+                    },
+                    modifier = sharedFillAnimateItem(),
+                    shape = appLargeShapeEntry(),
+                    containerColor =
+                        appSurfaceContainerLowColorEntry(),
+                ) {
+                    AppCenterRowEntry(
+                        modifier =
+                            SharedFillMaxWidthPadding14,
+                    ) {
+                        AppColumnEntry(
+                            modifier =
+                                sharedWeightEntry(1f)
+                        ) {
+                            AppTitleSemiBoldTextEntry(
+                                compareHistoryRowText(
+                                    shownNameA,
+                                    shownNameB,
+                                )
+                            )
+                            AppBodyTextEntry(
+                                compareHistoryMetaText(
+                                    liveA?.category
+                                        ?: "",
+                                    liveB?.category
+                                        ?: "",
+                                    liveA == null,
+                                    liveB == null,
+                                ),
+                                color =
+                                    appOnSurfaceVariantColorEntry()
+                            )
+                        }
+                        AppTextButtonEntry(
+                            onClick = {
+                                state
+                                    .removeCompareHistoryPair(
+                                        entry[0],
+                                        entry[1],
+                                    )
+                                historyFeedback =
+                                    compareHistoryRemoveFeedbackText(
+                                        shownNameA,
+                                        shownNameB,
+                                        state.compareHistory
+                                            .sizeEntry(),
+                                    )
+                            },
+                        ) {
+                            AppPlainTextEntry(
+                                compareHistoryRemoveButtonText()
+                            )
+                        }
+                    }
+                }
             }
         }
         if (q.isEmptyEntry() &&
@@ -573,6 +707,21 @@ private fun CompareTable(
     // rows whose two sides read the same; the count
     // and the shown list come from the same rows.
     var diffOnly by rememberSaveableFalseStateEntry()
+    // compare-history (v10.465.0):
+    // save feedback under the save
+    // button in the actions area.
+    var historyFeedback by
+        rememberNullState<String>()
+    var historySaved = false
+    for (entry in state.compareHistory) {
+        if (entry.sizeEntry() >= 2 &&
+            entry[0] == a.id &&
+            entry[1] == b.id
+        ) {
+            historySaved = true
+            break
+        }
+    }
     var diffCount = 0
     for (row in rows) {
         if (row.left != row.right) diffCount++
@@ -744,6 +893,45 @@ private fun CompareTable(
             CompareExportCard(state, a, b)
         }
         itemEntry(key = "compare-actions", contentType = "compare-actions") {
+            // compare-history (v10.465.0):
+            // remember this pair for a
+            // one-tap revisit from the
+            // picker; an already saved
+            // pair says so and cannot be
+            // saved twice.
+            AppOutlinedButtonEntry(
+                onClick = {
+                    val dropped =
+                        state.saveCompareHistoryPair(
+                            a, b,
+                        )
+                    historyFeedback =
+                        compareHistorySaveFeedbackText(
+                            a.name,
+                            b.name,
+                            dropped,
+                            state.compareHistory
+                                .sizeEntry(),
+                        )
+                },
+                modifier = SharedFillMaxWidth,
+                enabled = !historySaved,
+                borderEnabled = !historySaved,
+            ) {
+                AppPlainTextEntry(
+                    compareHistoryButtonText(
+                        historySaved
+                    )
+                )
+            }
+            if (historyFeedback != null) {
+                SpacerH8Entry()
+                AppBodySemiBoldTextEntry(
+                    historyFeedback ?: "",
+                    color = appPrimaryColorEntry()
+                )
+            }
+            SpacerH10Entry()
             AppFillRowSpaced10 {
                 AppOutlinedButtonEntry(
                     onClick = { state.clearCompareEntry() },

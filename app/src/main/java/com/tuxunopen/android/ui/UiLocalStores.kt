@@ -1311,6 +1311,8 @@ internal object V12Prefs {
         "dismissedSubscriptionHitIds"
     private const val KEY_PINNED_FAVORITES =
         "pinnedFavoriteIds"
+    private const val KEY_COMPARE_HISTORY =
+        "compareHistoryPairs"
 
     // Perf (v10.20.0): raw parse cache, same shape
     // as above. Same ids, same order.
@@ -1511,6 +1513,122 @@ internal object V12Prefs {
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(
                 KEY_PINNED_FAVORITES, out.joinEntry("\n")
+            )
+            .applyEntry()
+    }
+
+    // compare-history (v10.465.0):
+    // saved compare pairs, newest
+    // first, one pair per line as
+    // idA tab idB tab nameA tab nameB.
+    // Names ride along so a delisted
+    // pair can still be shown and
+    // removed; order is the saved
+    // left/right order, duplicates
+    // dropped, capped at 20 pairs.
+    internal fun compareHistory(
+        context: Context,
+    ): List<List<String>> {
+        val raw = context
+            .cachedPrefsEntry(PREFS)
+            .getStringEntry(KEY_COMPARE_HISTORY, "")
+            ?: return emptyListEntry()
+        val out = arrayListEntry<List<String>>(20)
+        var start = 0
+        while (start <= raw.lengthEntry() &&
+            out.sizeEntry() < 20
+        ) {
+            val hit = raw.indexOfEntry('\n', start)
+            val end = if (hit < 0) raw.lengthEntry() else hit
+            if (end > start && end - start <= 600) {
+                val parts = raw
+                    .substringEntry(start, end)
+                    .splitEntry('\t')
+                if (parts.sizeEntry() >= 4) {
+                    val idA = parts[0]
+                    val idB = parts[1]
+                    var seen = false
+                    for (entry in out) {
+                        if (entry[0] == idA &&
+                            entry[1] == idB
+                        ) {
+                            seen = true
+                            break
+                        }
+                    }
+                    if (!seen &&
+                        idA.isNotBlankEntry() &&
+                        idB.isNotBlankEntry() &&
+                        idA != idB &&
+                        idA.lengthEntry() <= 200 &&
+                        idB.lengthEntry() <= 200
+                    ) {
+                        out.addEntry(
+                            listOfEntry(
+                                idA,
+                                idB,
+                                parts[2].takeEntry(80),
+                                parts[3].takeEntry(80),
+                            )
+                        )
+                    }
+                }
+            }
+            if (hit < 0) break
+            start = hit + 1
+        }
+        return out
+    }
+
+    internal fun saveCompareHistory(
+        context: Context,
+        entries: List<List<String>>,
+    ) {
+        val lines = arrayListEntry<String>(20)
+        for (entry in entries) {
+            if (entry.sizeEntry() < 4) continue
+            val idA = entry[0]
+            val idB = entry[1]
+            if (idA.isBlankEntry() ||
+                idB.isBlankEntry() ||
+                idA == idB ||
+                idA.lengthEntry() > 200 ||
+                idB.lengthEntry() > 200
+            ) {
+                continue
+            }
+            var seen = false
+            for (line in lines) {
+                val parts = line.splitEntry('\t')
+                if (parts.sizeEntry() >= 2 &&
+                    parts[0] == idA &&
+                    parts[1] == idB
+                ) {
+                    seen = true
+                    break
+                }
+            }
+            if (seen) continue
+            val nameA = entry[2]
+                .replaceEntry("\t", " ")
+                .replaceEntry("\n", " ")
+                .replaceEntry("\r", " ")
+                .takeEntry(80)
+            val nameB = entry[3]
+                .replaceEntry("\t", " ")
+                .replaceEntry("\n", " ")
+                .replaceEntry("\r", " ")
+                .takeEntry(80)
+            lines.addEntry(
+                idA + "\t" + idB + "\t" +
+                    nameA + "\t" + nameB
+            )
+            if (lines.sizeEntry() >= 20) break
+        }
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putStringEntry(
+                KEY_COMPARE_HISTORY,
+                lines.joinEntry("\n"),
             )
             .applyEntry()
     }

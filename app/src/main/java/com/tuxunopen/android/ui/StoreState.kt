@@ -207,6 +207,8 @@ import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.emptyMapEntry
 import com.tuxunopen.android.data.mutableMapOfEntry
 import com.tuxunopen.android.data.listOfEntry
+import com.tuxunopen.android.data.replaceEntry
+import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.removeAtEntry
@@ -474,6 +476,102 @@ internal class StoreState(private val context: Context, private val scope: Corou
         )
         hapticsTickEntry()
         return nowPinned
+    }
+
+    // compare-history (v10.465.0):
+    // saved compare pairs as
+    // [idA, idB, nameA, nameB] in
+    // saved left/right order, newest
+    // first, at most 20. Saving or
+    // removing a pair never touches
+    // the current picks, favorites
+    // or downloads. Stored on-device
+    // only (V12Prefs), backfilled
+    // below.
+    var compareHistory by
+        mutableStateEntry<List<List<String>>>(
+            emptyListEntry()
+        )
+        private set
+
+    // Returns true when the oldest
+    // saved pair was squeezed out.
+    internal fun saveCompareHistoryPair(
+        a: CatalogApp,
+        b: CatalogApp,
+    ): Boolean {
+        val nameA = a.name
+            .replaceEntry("\t", " ")
+            .replaceEntry("\n", " ")
+            .replaceEntry("\r", " ")
+            .takeEntry(80)
+        val nameB = b.name
+            .replaceEntry("\t", " ")
+            .replaceEntry("\n", " ")
+            .replaceEntry("\r", " ")
+            .takeEntry(80)
+        val out =
+            arrayListEntry<List<String>>(20)
+        out.addEntry(
+            listOfEntry(a.id, b.id, nameA, nameB)
+        )
+        for (entry in compareHistory) {
+            if (entry.sizeEntry() >= 2 &&
+                entry[0] == a.id &&
+                entry[1] == b.id
+            ) {
+                continue
+            }
+            out.addEntry(entry)
+        }
+        var droppedOldest = false
+        while (out.sizeEntry() > 20) {
+            out.removeAtEntry(out.sizeEntry() - 1)
+            droppedOldest = true
+        }
+        compareHistory = out
+        V12Prefs.saveCompareHistory(
+            context, compareHistory
+        )
+        hapticsTickEntry()
+        return droppedOldest
+    }
+
+    internal fun removeCompareHistoryPair(
+        idA: String,
+        idB: String,
+    ): Boolean {
+        var removed = false
+        val out =
+            arrayListEntry<List<String>>(20)
+        for (entry in compareHistory) {
+            if (entry.sizeEntry() >= 2 &&
+                entry[0] == idA &&
+                entry[1] == idB
+            ) {
+                removed = true
+                continue
+            }
+            out.addEntry(entry)
+        }
+        if (!removed) return false
+        compareHistory = out
+        V12Prefs.saveCompareHistory(
+            context, compareHistory
+        )
+        hapticsTickEntry()
+        return true
+    }
+
+    internal fun restoreCompareHistoryPair(
+        idA: String,
+        idB: String,
+    ) {
+        compareIds = listOfEntry(idA, idB)
+        V12Prefs.saveCompareIdsV12PrefsEntry(
+            context, compareIds
+        )
+        hapticsTickEntry()
     }
 
     /** Download speed limit in KB/s, 0 = unlimited (v1.2.0).
@@ -2062,6 +2160,8 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 V12Prefs.dismissedHitIds(context)
             val loadedPinned =
                 V12Prefs.pinnedFavoriteIds(context)
+            val loadedCompareHistory =
+                V12Prefs.compareHistory(context)
             val loadedSubs = UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context)
             val loadedCatalogSubs =
                 CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context)
@@ -2117,6 +2217,49 @@ internal class StoreState(private val context: Context, private val scope: Corou
                         }
                     }
                     pinnedFavoriteIds = merged
+                }
+                // compare-history
+                // (v10.465.0): loaded order
+                // first, a pair saved
+                // before backfill stays
+                // after it, capped at 20.
+                if (loadedCompareHistory
+                        .isNotEmptyEntry()
+                ) {
+                    val mergedHistory =
+                        arrayListEntry<List<String>>(
+                            20
+                        )
+                    for (entry in
+                        loadedCompareHistory) {
+                        mergedHistory.addEntry(entry)
+                    }
+                    for (entry in compareHistory) {
+                        var seen = false
+                        for (kept in mergedHistory) {
+                            if (kept.sizeEntry() >= 2 &&
+                                entry.sizeEntry() >= 2 &&
+                                kept[0] == entry[0] &&
+                                kept[1] == entry[1]
+                            ) {
+                                seen = true
+                                break
+                            }
+                        }
+                        if (!seen) {
+                            mergedHistory.addEntry(
+                                entry
+                            )
+                        }
+                    }
+                    while (mergedHistory
+                            .sizeEntry() > 20
+                    ) {
+                        mergedHistory.removeAtEntry(
+                            mergedHistory.sizeEntry() - 1
+                        )
+                    }
+                    compareHistory = mergedHistory
                 }
                 if (subscriptions.isEmptyEntry()) {
                     subscriptions = loadedSubs

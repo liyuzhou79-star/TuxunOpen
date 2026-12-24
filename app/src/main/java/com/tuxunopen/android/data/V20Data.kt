@@ -10850,3 +10850,101 @@ internal fun favoritePinFeedbackText(
         "切回「默认顺序」它就在最前面。" +
         "现在共 " + pinnedCount + " 个置顶。"
 }
+
+// compare-history (v10.465.0): saved
+// compare pairs. The current picks
+// only ever held one pair; clearing
+// or picking another pair lost the
+// last one. Plain functions for the
+// save button, the saved list head,
+// rows and feedback.
+internal fun compareHistoryButtonText(
+    saved: Boolean,
+): String {
+    return if (saved) {
+        "这组已经记下了"
+    } else {
+        "记下这组对比"
+    }
+}
+
+internal fun compareHistorySaveFeedbackText(
+    nameA: String,
+    nameB: String,
+    droppedOldest: Boolean,
+    count: Int,
+): String {
+    if (droppedOldest) {
+        return "已记下「" + nameA + " 对 " +
+            nameB + "」。只记最近 20 组，" +
+            "最旧一组被挤掉了，现在共 " +
+            count + " 组；点「清空重选」" +
+            "后在选 App 的页面能一键再看。"
+    }
+    return "已记下「" + nameA + " 对 " +
+        nameB + "」，现在共 " + count +
+        " 组；点「清空重选」后在选 App " +
+        "的页面能一键再看。"
+}
+
+internal fun compareHistoryHeadText(
+    count: Int,
+    pickedOne: Boolean,
+): String {
+    if (pickedOne) {
+        return "记下的对比 · " + count +
+            " 组（点一组直接看，" +
+            "会换掉现在选的）"
+    }
+    return "记下的对比 · " + count +
+        " 组（点一组直接看）"
+}
+
+internal fun compareHistoryRowText(
+    nameA: String,
+    nameB: String,
+): String {
+    return nameA + " 对 " + nameB
+}
+
+internal fun compareHistoryMetaText(
+    categoryA: String,
+    categoryB: String,
+    missingA: Boolean,
+    missingB: Boolean,
+): String {
+    if (missingA && missingB) {
+        return "两个都已经不在目录里了，" +
+            "点移掉清掉这一组"
+    }
+    if (missingA || missingB) {
+        return "有一个已经不在目录里了，" +
+            "这一组看不了，点移掉清掉"
+    }
+    return categoryA + " · " + categoryB
+}
+
+internal fun compareHistoryRemoveButtonText(): String {
+    return "移掉"
+}
+
+internal fun compareHistoryRemoveFeedbackText(
+    nameA: String,
+    nameB: String,
+    remaining: Int,
+): String {
+    return "已移掉记下的「" + nameA +
+        " 对 " + nameB + "」，还剩 " +
+        remaining + " 组。当前选的和" +
+        "收藏、下载都不动。"
+}
+
+internal fun compareHistoryMissingFeedbackText(
+    nameA: String,
+    nameB: String,
+): String {
+    return "「" + nameA + " 对 " + nameB +
+        "」里有 App 已经不在目录里了，" +
+        "这一组看不了；点行尾「移掉」" +
+        "能清掉它。"
+}
