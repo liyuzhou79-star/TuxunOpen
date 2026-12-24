@@ -314,6 +314,7 @@ import androidx.compose.runtime.Immutable
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.os.PowerManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
@@ -418,6 +419,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.533.0 · 7510" to "设置页有「系统」区了：下载在后台跑，但系统电池优化会不会把商店暂停、下载切后台变慢是不是被它拦的，以前店里看不见也无处可改。现在设置页「通知」区下面多了「系统」区，第一行「电池优化」写清系统现在是已把商店放行、还是管着商店可能暂停后台下载，点开直达系统电池优化名单页，放不放行你在系统页自己定，改完返回状态当场对上。第二行「TuxunOpen 应用信息」直达商店自己的系统应用信息页，清缓存、改权限、强行停止、看占用不用再退出去系统设置翻名单——已装 App 早就能这样跳，商店自己以前反而没有。",
     "v10.532.0 · 7510" to "通知分类在店里能看能改了：商店的通知分四类——下载进度、下载完成、更新提醒、订阅提醒，以前在通知栏长按把某一类关掉，设置页还写着提醒能发出来，那一类却永远收不到，店里也无处可改。现在设置页「通知」区把四类逐行摆出来，每行写清系统里是已开启、已关闭还是还没发过这类；点一行直达系统里这一类的设置页，关掉的能打开、响铃震动能调，改完返回店里状态当场对上。系统通知总权限没开时四行会明说这一类也发不出来，不冒充已开启。店里的通知开关照旧管发不发，系统分类管发出来什么样，两层互不冒充。",
     "v10.531.0 · 7510" to "下载有进度通知了：以前下载一开始切到别的 App，下拉通知栏什么都看不到，下到百分之几、想暂停或取消都得切回商店。现在通知栏有一条下载进度，百分比、已下大小和速度都写清，还带「暂停/继续」和「取消下载」两个按钮，点通知本体直达下载队列；校验时写明正在校验，下完照旧发完成通知，没下载成会换一条写清原因。跟设置里「下载完成提醒」同一个开关，关掉就没有进度通知。外链 App 不在店内下载，不产生这条通知。",
     "v10.530.0 · 7510" to "能用 TuxunOpen 打开安装包了：朋友发来的包、文件管理器里的 .apk，点开选图寻开源商店，先看清它叫什么、版本多大、申请哪些权限，比手机里已装的新还是旧、签名对不对得上，目录里有没有这个 App、目录记的版本和这个文件谁新谁旧，全写在一页上；看完点「安装这个包」才进系统安装确认。比已装旧或签名不一样会先明说系统会拒，不假装能装；目录里没有的明说不认识。复制解析全程本机、不联网，离线照样能看能装。",
@@ -8057,6 +8059,113 @@ private fun SettingsScreen(
                         "subscriptions", "订阅提醒",
                         NotificationManager
                             .IMPORTANCE_DEFAULT,
+                    )
+                }
+            }
+            // system-section (v10.533.0):
+            // battery-optimization state for
+            // background downloads plus the
+            // store's own system app-info
+            // page. Downloads run in the
+            // background (progress notice
+            // v10.531.0), but whether the
+            // system battery optimization may
+            // pause the store was invisible
+            // here; installed apps could jump
+            // to their app-info page since
+            // v10.309.0, the store itself
+            // could not. State is read live
+            // and re-read on resume; no
+            // exemption permission is
+            // requested, the user decides on
+            // the system page.
+            SectionTitleEntry("系统")
+            GroupCard {
+                val systemContext = appContextEntry()
+                var systemTick by
+                    rememberZeroIntStateEntry()
+                val systemLifecycleOwner =
+                    LocalLifecycleOwner.current
+                DisposableEffect(systemLifecycleOwner) {
+                    val observer =
+                        LifecycleEventObserver { _, event ->
+                            if (event ==
+                                Lifecycle.Event.ON_RESUME
+                            ) {
+                                systemTick++
+                            }
+                        }
+                    systemLifecycleOwner.lifecycle
+                        .addObserver(observer)
+                    onDispose {
+                        systemLifecycleOwner.lifecycle
+                            .removeObserver(observer)
+                    }
+                }
+                // 1 = exempt, 0 = restricted,
+                // -1 = could not read.
+                val batteryState =
+                    rememberEntry(systemTick) {
+                        try {
+                            val power = systemContext
+                                .getSystemService(
+                                    PowerManager::class.java
+                                )
+                            if (power == null) {
+                                -1
+                            } else if (power
+                                    .isIgnoringBatteryOptimizations(
+                                        systemContext
+                                            .packageName
+                                    )
+                            ) {
+                                1
+                            } else {
+                                0
+                            }
+                        } catch (_: Exception) {
+                            -1
+                        }
+                    }
+                fun batterySubtitle(): String =
+                    when (batteryState) {
+                        1 -> "系统已把商店放行，" +
+                            "后台下载不会被" +
+                            "电池优化暂停"
+                        0 -> "系统电池优化管着商店，" +
+                            "切到后台下载可能被" +
+                            "暂停，点开去放行"
+                        else -> "读不到系统电池优化" +
+                            "状态，点开去系统里看"
+                    }
+                MenuRowEntry(
+                    IconBatteryChargingFull, "电池优化",
+                    batterySubtitle(),
+                ) {
+                    hapticsTickEntry()
+                    try {
+                        systemContext.startActivity(
+                            intentEntry(
+                                Settings
+                                    .ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS
+                            )
+                        )
+                    } catch (_: Exception) {
+                        openAppSettings(
+                            systemContext,
+                            systemContext.packageName,
+                        )
+                    }
+                }
+                MenuRowEntry(
+                    IconInfo, "TuxunOpen 应用信息",
+                    "清缓存、改权限、强行停止、" +
+                        "看占用都在系统这一页",
+                ) {
+                    hapticsTickEntry()
+                    openAppSettings(
+                        systemContext,
+                        systemContext.packageName,
                     )
                 }
             }
