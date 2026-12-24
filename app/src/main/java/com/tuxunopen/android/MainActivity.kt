@@ -40,6 +40,7 @@ import com.tuxunopen.android.ui.rememberFalseStateEntry
 import com.tuxunopen.android.ui.appTextButtonColorsEntry
 import com.tuxunopen.android.ui.appButtonShapesEntry
 import com.tuxunopen.android.ui.AppBoxEntry
+import com.tuxunopen.android.ui.AppRowEntry
 import com.tuxunopen.android.ui.AppDescribedIconEntry
 import com.tuxunopen.android.ui.AppColumnEntry
 import com.tuxunopen.android.ui.AppPlainTextEntry
@@ -53,6 +54,7 @@ import com.tuxunopen.android.data.intentEntry
 
 import com.tuxunopen.android.ui.paddingEntry
 import com.tuxunopen.android.data.sizeEntry
+import com.tuxunopen.android.data.dpEntry
 
 import com.tuxunopen.android.data.SharedSdkInt
 import com.tuxunopen.android.data.SharedVersionCodeTiramisu
@@ -89,6 +91,9 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
@@ -98,6 +103,8 @@ import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.runtime.Composable
@@ -951,15 +958,29 @@ private fun StoreRoot(
         } else if (!state.onboardingDone) {
             OnboardingScreen { state.finishOnboardingEntry() }
         } else {
+        // navigation-rail (v10.541.0): wide
+        // windows (landscape phones, tablets,
+        // unfolded foldables) move the four
+        // main entries from the bottom bar to
+        // a left rail, so the short height is
+        // spent on the list, not the bar.
+        // Narrow windows keep the bottom bar
+        // exactly as before; the show/hide
+        // rule (detail/search/compare/depth/
+        // recommend hide the nav) is shared.
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSizeEntry(),
+        ) {
+        val wideNav = maxWidth >= 600.dpEntry()
+        val showNav = detailApp == null && !searching &&
+            !comparing && !depthOpen && !recommendOpen
         Scaffold(
             containerColor = appScaffoldContainerColor(),
             contentColor = appScaffoldContentColor(),
             contentWindowInsets =
                 appScaffoldContentWindowInsets(),
             bottomBar = {
-                if (detailApp == null && !searching && !comparing &&
-                    !depthOpen && !recommendOpen
-                ) {
+                if (!wideNav && showNav) {
                     NavigationBar(
                         containerColor =
                             appNavigationBarContainerColor(),
@@ -1049,6 +1070,81 @@ private fun StoreRoot(
             AppBoxEntry(
                 modifier = Modifier.fillMaxSizeEntry().paddingEntry(padding),
             ) {
+            AppRowEntry(
+                modifier = Modifier.fillMaxSizeEntry(),
+            ) {
+                if (wideNav && showNav) {
+                    NavigationRail(
+                        containerColor =
+                            appNavigationBarContainerColor(),
+                        contentColor =
+                            appNavigationBarContentColor(),
+                        windowInsets = WindowInsets(0, 0, 0, 0),
+                    ) {
+                        NavigationRailItem(
+                            selected = tab == Tab.HOME,
+                            onClick = {
+                                tab = Tab.HOME
+                                hapticsTickEntry()
+                            },
+                            icon = { AppDescribedIconEntry(Icons.Filled.Home, contentDescription = "首页") },
+                            label = { AppPlainTextEntry("首页") }
+                        )
+                        NavigationRailItem(
+                            selected = tab == Tab.CATEGORY,
+                            onClick = {
+                                tab = Tab.CATEGORY
+                                hapticsTickEntry()
+                            },
+                            icon = {
+                                AppDescribedIconEntry(Icons.Filled.Category, contentDescription = "分类")
+                            },
+                            label = { AppPlainTextEntry("分类") }
+                        )
+                        NavigationRailItem(
+                            selected = tab == Tab.UPDATES,
+                            onClick = {
+                                tab = Tab.UPDATES
+                                hapticsTickEntry()
+                            },
+                            icon = {
+                                BadgedBox(
+                                    badge = {
+                                        if (state.showUpdateBadge &&
+                                            updateCount > 0
+                                        ) {
+                                            BadgeEntry { AppPlainTextEntry(updateCount.toStringEntry()) }
+                                        }
+                                    },
+                                ) {
+                                    AppDescribedIconEntry(
+                                        Icons.Filled.SystemUpdate,
+                                        contentDescription = "更新"
+                                    )
+                                }
+                            },
+                            label = { AppPlainTextEntry("更新") }
+                        )
+                        NavigationRailItem(
+                            selected = tab == Tab.MY,
+                            onClick = {
+                                tab = Tab.MY
+                                hapticsTickEntry()
+                            },
+                            icon = {
+                                AppDescribedIconEntry(
+                                    Icons.Filled.Person,
+                                    contentDescription = "我的"
+                                )
+                            },
+                            label = { AppPlainTextEntry("我的") }
+                        )
+                    }
+                }
+                AppBoxEntry(
+                    modifier = Modifier.weight(1f)
+                        .fillMaxHeight(),
+                ) {
                 AnimatedContentEntry(
                     // Target carries the WHOLE nav state
                     // (v2.8.1 crash audit): v2.7.0 keyed the
@@ -1303,7 +1399,10 @@ private fun StoreRoot(
                         CompareTray(state) { comparing = true }
                     }
                 }
+                }
             }
+            }
+        }
         }
         }
     }
