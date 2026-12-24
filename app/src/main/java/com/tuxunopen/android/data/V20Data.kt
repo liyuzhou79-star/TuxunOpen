@@ -8414,3 +8414,24 @@ internal fun historySizeTrendText(
     text += "。"
     return text
 }
+
+// compare-digest (v10.415.0): one honest
+// digest line per side for the compare
+// table. External entries never count as
+// missing a digest (they are not
+// downloaded in-store); an in-store app
+// with no digest from the source says so
+// plainly, never as a fault. Plain
+// branches, no wrapper helpers.
+internal fun compareDigestText(
+    isExternal: Boolean,
+    hasDigest: Boolean,
+): String {
+    if (isExternal) {
+        return "官方外链，不在店内下"
+    }
+    if (hasDigest) {
+        return "目录有记录，下完能核对"
+    }
+    return "官方没提供，装前核对包名与签名"
+}

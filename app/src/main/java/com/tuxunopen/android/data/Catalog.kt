@@ -18241,6 +18241,33 @@ internal fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
                     ?.toLongEntry()
             ),
         ),
+        // compare-digest (v10.415.0):
+        // whether the catalog carries an
+        // official digest to verify the
+        // download against, same fields
+        // the detail page and coverage
+        // report read. Only two in-store
+        // sides can win this row, and
+        // only the side that has one.
+        row(
+            "digest", "校验值",
+            compareDigestText(
+                left.isExternal,
+                !left.digest.isNullOrBlankEntry()
+            ),
+            compareDigestText(
+                right.isExternal,
+                !right.digest.isNullOrBlankEntry()
+            ),
+            better = when {
+                left.isExternal ||
+                    right.isExternal -> 0
+                left.digest.isNullOrBlankEntry() ==
+                    right.digest.isNullOrBlankEntry() -> 0
+                left.digest.isNullOrBlankEntry() -> -1
+                else -> 1
+            },
+        ),
         row("packageName", "包名", known(left.packageName), known(right.packageName))
     )
     return AppComparison(
