@@ -14396,3 +14396,18 @@ internal fun selectedSearchNoteText(
         "没直接对上，先按「" + query +
         "」帮你搜，改词就能重搜。"
 }
+
+// market-link (v10.539.0): note under
+// the search box when the words came
+// from another app's store link,
+// kept apart from the share-in and
+// selected-text notes so the origin
+// is never misstated. Plain fun,
+// ordinary concatenation.
+internal fun marketSearchNoteText(
+    query: String,
+): String {
+    return "从商店链接打开的：目录里" +
+        "没直接对上，先按「" + query +
+        "」帮你搜，改词就能重搜。"
+}

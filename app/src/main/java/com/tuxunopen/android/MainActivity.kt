@@ -226,6 +226,38 @@ internal fun selectedTextOrNull(
     return trimmed.takeEntry(4000)
 }
 
+// market-link (v10.539.0): the
+// standard store link another app
+// fired (market://details?id=pkg
+// or market://search?q=words).
+// Only that exact shape is
+// trusted; the id/q parameter is
+// bounded and trimmed, anything
+// else stays out exactly like an
+// unknown shortcut word. Parsed
+// locally only, never opened as
+// a web page.
+internal fun marketLinkTextOrNull(
+    intent: Intent?,
+): String? {
+    if (intent == null) return null
+    if (intent.action != Intent.ACTION_VIEW) {
+        return null
+    }
+    val data = intent.data ?: return null
+    if (data.scheme != "market") {
+        return null
+    }
+    val raw = when (data.host) {
+        "details" -> data.getQueryParameter("id")
+        "search" -> data.getQueryParameter("q")
+        else -> null
+    } ?: return null
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return null
+    return trimmed.takeEntry(4000)
+}
+
 // apk-open (v10.530.0): an APK handed
 // to the store by a file manager or a
 // chat download. Only a VIEW intent
@@ -363,15 +395,28 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {
             null
         }
+        // market-link (v10.539.0): a
+        // store link lands through the
+        // same match-or-search pipeline
+        // as share-in, origin kept.
+        val marketText = try {
+            marketLinkTextOrNull(intent)
+        } catch (_: Exception) {
+            null
+        }
         setContent {
             StoreRoot(
                 shortcut?.takeIfEntry {
                     isKnownShortcutTarget(it)
                 },
-                sharedText ?: selectedText,
+                sharedText ?: selectedText
+                    ?: marketText,
                 apkUri,
                 sharedText == null &&
                     selectedText != null,
+                sharedText == null &&
+                    selectedText == null &&
+                    marketText != null,
             )
         }
         // Slim (v6.22.0): shortcut install (IPC) and the
@@ -427,6 +472,16 @@ class MainActivity : ComponentActivity() {
             null
         }
         if (selectedText != null) {
+            setIntent(intent)
+            recreate()
+            return
+        }
+        val marketText = try {
+            marketLinkTextOrNull(intent)
+        } catch (_: Exception) {
+            null
+        }
+        if (marketText != null) {
             setIntent(intent)
             recreate()
             return
@@ -572,6 +627,7 @@ private fun StoreRoot(
     sharedText: String? = null,
     apkUri: String? = null,
     fromSelection: Boolean = false,
+    fromMarketLink: Boolean = false,
 ) {
     val context = appContextEntry()
     val scope = appCoroutineScopeEntry()
@@ -1141,6 +1197,7 @@ private fun StoreRoot(
                             state,
                             sharedQuery ?: "",
                             fromSelection,
+                            fromMarketLink,
                         ) { detailApp = it }
                         currentTab == Tab.HOME -> HomeScreen(
                             state,

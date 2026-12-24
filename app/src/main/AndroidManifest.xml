@@ -64,6 +64,26 @@
                 <data android:scheme="file" />
                 <data android:mimeType="application/vnd.android.package-archive" />
             </intent-filter>
+            <!-- market-link (v10.539.0): the
+                 standard store links other
+                 apps fire for "rate us" /
+                 "more apps" / "update in
+                 store" (market://details and
+                 market://search) can land
+                 here: a package the catalog
+                 carries opens its detail
+                 page, anything else lands on
+                 search prefilled. Only the
+                 id/q parameter is read,
+                 locally; the link itself is
+                 never opened as a web page. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="market" android:host="details" />
+                <data android:scheme="market" android:host="search" />
+            </intent-filter>
         </activity>
         <!-- process-text (v10.538.0): text
              selected in another app can
