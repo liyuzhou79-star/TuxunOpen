@@ -350,6 +350,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.439.0 · 7426" to "我的评分里有新版的当场就能更新：页头先报几个能直接更新，名单行写清已装和新版版本，点按钮就排队。",
     "v10.438.0 · 7426" to "目录变更中心的下架名单标出和你有关的：收藏过、订过更新提醒、打过分的行尾都有标记，说明行先报个数。",
     "v10.437.0 · 7426" to "目录覆盖报告的重复条目改成逐行可点，每行带分类、作者、版本和来源，点进去就能核对哪条对哪条。",
     "v10.436.0 · 7426" to "批量管理勾选后头卡直接报这一批安装包共占多大、批量卸载完大约腾多少，卸载确认框里也是同一句，不用逐个加。",

@@ -4174,6 +4174,86 @@ internal fun batchFavoriteButtonText(
     return sb.toStringEntry()
 }
 
+// ratings-update (v10.439.0): summary
+// line for the ratings page head when
+// some rated / noted apps can update
+// in-store right from the list; zero
+// = empty, the card reads as before.
+// The count is the same eligible set
+// that puts a button on each row.
+internal fun ratingsUpdateSummaryText(
+    count: Int,
+): String {
+    if (count <= 0) {
+        return ""
+    }
+    return "全部评分里有 " + count.toStringEntry() +
+        " 个有新版，能在店内直接更新，" +
+        "名单里点「更新」就行；" +
+        "官方外链和被你忽略的不算。"
+}
+
+// ratings-update (v10.439.0): one
+// version line on a rated row that
+// can update; unknown installed
+// version and unknown size are said
+// plainly / left out, never faked.
+internal fun ratingsUpdateRowText(
+    installedVersion: String,
+    newVersion: String,
+    sizeText: String,
+): String {
+    val sb = StringBuilder()
+    if (installedVersion.isBlankEntry()) {
+        sb.appendEntry("已装（版本没记下）")
+    } else {
+        sb.appendEntry("已装 ")
+        sb.appendEntry(installedVersion)
+    }
+    sb.appendEntry(" → 新版 ")
+    if (newVersion.isBlankEntry()) {
+        sb.appendEntry("（版本没标）")
+    } else {
+        sb.appendEntry(newVersion)
+    }
+    if (sizeText.isNotBlankEntry()) {
+        sb.appendEntry(" · 安装包约 ")
+        sb.appendEntry(sizeText)
+    }
+    return sb.toStringEntry()
+}
+
+// ratings-update (v10.439.0): the
+// row button; blank new version
+// keeps the plain word.
+internal fun ratingsUpdateButtonText(
+    newVersion: String,
+): String {
+    if (newVersion.isBlankEntry()) {
+        return "更新"
+    }
+    return "更新到 " + newVersion
+}
+
+// ratings-update (v10.439.0):
+// feedback after queueing one rated
+// app's update from the list.
+internal fun ratingsUpdateFeedbackText(
+    name: String,
+    newVersion: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已排队更新「")
+    sb.appendEntry(name)
+    sb.appendEntry("」")
+    if (newVersion.isNotBlankEntry()) {
+        sb.appendEntry("到 ")
+        sb.appendEntry(newVersion)
+    }
+    sb.appendEntry("，去下载队列看进度，下完点安装。")
+    return sb.toStringEntry()
+}
+
 // changes-removed-mine (v10.438.0):
 // mark for one removed entry that
 // the user had favorited, subscribed

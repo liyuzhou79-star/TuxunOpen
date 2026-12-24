@@ -55,6 +55,11 @@ import com.tuxunopen.android.data.retryWaitPreviewTitleText
 import com.tuxunopen.android.data.retryWaitRowLabelText
 import com.tuxunopen.android.data.removedMineMarkText
 import com.tuxunopen.android.data.removedMineSummaryText
+import com.tuxunopen.android.data.hasUpdateEntry
+import com.tuxunopen.android.data.ratingsUpdateSummaryText
+import com.tuxunopen.android.data.ratingsUpdateRowText
+import com.tuxunopen.android.data.ratingsUpdateButtonText
+import com.tuxunopen.android.data.ratingsUpdateFeedbackText
 import com.tuxunopen.android.data.retryWaitRowValueText
 import com.tuxunopen.android.data.retryWaitTotalText
 import com.tuxunopen.android.data.retryWaitOffText
@@ -335,6 +340,8 @@ internal fun RatingsScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
+    @Suppress("UNUSED_EXPRESSION")
+    state.installedTick
     val ratingsContext = appContextEntry()
     val ratingsClipboard = appClipboardManagerEntry()
     var deleteTarget by rememberNullState<PersonalAppNote>()
@@ -478,6 +485,45 @@ internal fun RatingsScreen(
     val ratedCount = ratingSummary.firstEntry()
     val noted = ratingSummary.secondEntry()
 
+    // ratings-update (v10.439.0): rated /
+    // noted apps that can update in-store
+    // right from this list. One eligible
+    // set serves the head count and every
+    // row button, de-duped by entry id;
+    // external, ignored, not installed,
+    // already latest and already busy
+    // (queued / downloading / verifying /
+    // ready) never enter. Search and
+    // star filters only change what is
+    // shown, never this count.
+    val ratingsUpdateIds =
+        linkedHashSetEntry<String>(
+            sorted.sizeEntry() * 2 + 2
+        )
+    for (entry in sorted) {
+        val ratedApp = appById[entry.appId]
+            ?: continue
+        if (ratedApp.isExternal) continue
+        if (ratedApp.id in state.ignoredUpdates) {
+            continue
+        }
+        val ratedInfo =
+            state.installedEntry(ratedApp)
+                ?: continue
+        if (!hasUpdateEntry(ratedApp, ratedInfo)) {
+            continue
+        }
+        val ratedDownload =
+            state.downloads[ratedApp.id]
+        if (ratedDownload != null &&
+            ratedDownload != SharedDownloadIdle &&
+            ratedDownload !is DownloadState.Failed
+        ) {
+            continue
+        }
+        ratingsUpdateIds.addEntry(entry.appId)
+    }
+
     AppColumnFillMaxSize {
         SubTopBarEntry("我的评分", onBack)
         AppPageList {
@@ -513,6 +559,18 @@ internal fun RatingsScreen(
                             },
                             color = appOnPrimaryContainerColorEntry()
                         )
+                        if (ratingsUpdateIds
+                                .isNotEmptyEntry()
+                        ) {
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                ratingsUpdateSummaryText(
+                                    ratingsUpdateIds
+                                        .sizeEntry()
+                                ),
+                                color = appOnPrimaryContainerColorEntry()
+                            )
+                        }
                     }
                 }
             }
@@ -875,6 +933,48 @@ internal fun RatingsScreen(
                                         "笔记还留着，可以删掉。",
                                     color = appOnSurfaceVariantColorEntry()
                                 )
+                            }
+                            if (app != null &&
+                                entry.appId in
+                                ratingsUpdateIds
+                            ) {
+                                SpacerH6Entry()
+                                AppBodyTextEntry(
+                                    ratingsUpdateRowText(
+                                        state.installedEntry(
+                                            app
+                                        )?.versionName ?: "",
+                                        app.versionName,
+                                        if (app.apkSize > 0) {
+                                            formatSizeEntry(
+                                                app.apkSize
+                                            )
+                                        } else {
+                                            ""
+                                        },
+                                    ),
+                                    color = appPrimaryColorEntry()
+                                )
+                                SpacerH6Entry()
+                                AppButtonEntry(
+                                    onClick = {
+                                        state.downloadEntry(
+                                            app
+                                        )
+                                        clearFeedback =
+                                            ratingsUpdateFeedbackText(
+                                                app.name,
+                                                app.versionName,
+                                            )
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppPlainTextEntry(
+                                        ratingsUpdateButtonText(
+                                            app.versionName
+                                        )
+                                    )
+                                }
                             }
                             if (entry.hasRating &&
                                 entry.hasNote
