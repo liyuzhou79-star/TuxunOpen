@@ -11147,6 +11147,52 @@ internal fun keepAwakeSubtitleText(
         "下载时不用反复点亮屏幕。"
 }
 
+// detail-sub-feedback
+// (v10.476.0): the detail
+// update-reminder and
+// follow-author chips were
+// the only chips in the row
+// with no feedback line;
+// category subscribe and
+// pin-to-desktop already
+// report their result.
+// Plain functions for the
+// two feedback lines.
+internal fun detailUpdateSubFeedbackText(
+    appName: String,
+    subscribed: Boolean,
+): String {
+    return if (subscribed) {
+        "已打开「" + appName +
+            "」的更新提醒，有新版就" +
+            "提醒你；眼前这版不会再提醒。"
+    } else {
+        "已关掉「" + appName +
+            "」的更新提醒，不再提醒" +
+            "它的新版；收藏和下载不受影响。"
+    }
+}
+
+internal fun detailAuthorSubFeedbackText(
+    author: String,
+    subscribed: Boolean,
+): String {
+    return if (author.isBlank()) {
+        if (subscribed) {
+            "这个 App 没写作者，这次" +
+                "关注不会带来新收录提醒；" +
+                "再点一次可取消。"
+        } else {
+            "已取消关注（这个 App 没写作者）。"
+        }
+    } else if (subscribed) {
+        "已关注作者「" + author +
+            "」，他有新收录就提醒你。"
+    } else {
+        "已取消关注作者「" + author + "」。"
+    }
+}
+
 // detail-star-offline
 // (v10.475.0): the detail
 // star button was the one

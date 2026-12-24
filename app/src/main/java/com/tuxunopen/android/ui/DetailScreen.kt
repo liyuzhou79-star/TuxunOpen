@@ -31,6 +31,8 @@ import com.tuxunopen.android.data.detailIgnoreUpdateFeedbackText
 import com.tuxunopen.android.data.detailPinShortcutFeedbackText
 import com.tuxunopen.android.data.categorySubscribeChipText
 import com.tuxunopen.android.data.categorySubscribeFeedbackText
+import com.tuxunopen.android.data.detailUpdateSubFeedbackText
+import com.tuxunopen.android.data.detailAuthorSubFeedbackText
 import com.tuxunopen.android.data.saveAllShotsButtonText
 import com.tuxunopen.android.data.saveAllShotsBusyText
 import com.tuxunopen.android.data.saveAllShotsFeedbackText
@@ -292,6 +294,15 @@ internal fun DetailScreen(
     // by app so it never leaks
     // onto the next detail page.
     var detailCatSubFeedback by
+        rememberNullState<String>(app.id)
+    // detail-sub-feedback
+    // (v10.476.0): shared by the
+    // update-reminder and
+    // follow-author chips,
+    // keyed by app so it never
+    // leaks onto the next
+    // detail page.
+    var detailSubFeedback by
         rememberNullState<String>(app.id)
     val detailContext = appContextEntry()
 
@@ -1063,6 +1074,12 @@ internal fun DetailScreen(
                     selected = app.id in state.subscriptions,
                     onClick = {
                         state.toggleSubscriptionEntry(app)
+                        detailSubFeedback =
+                            detailUpdateSubFeedbackText(
+                                app.name,
+                                app.id in
+                                    state.subscriptions,
+                            )
                         hapticsTickEntry()
                     },
                     label = { AppPlainTextEntry("更新提醒") }, border = appFilterChipBorderEntry(true, app.id in state.subscriptions)
@@ -1072,9 +1089,16 @@ internal fun DetailScreen(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     ),
                     onClick = {
-                        state.toggleCatalogSubscriptionEntry(
-                            CatalogSubscriptionKind.AUTHOR, app.author
-                        )
+                        val nowOn = state
+                            .toggleCatalogSubscriptionEntry(
+                                CatalogSubscriptionKind
+                                    .AUTHOR,
+                                app.author,
+                            )
+                        detailSubFeedback =
+                            detailAuthorSubFeedbackText(
+                                app.author, nowOn,
+                            )
                         hapticsTickEntry()
                     },
                     label = { AppPlainTextEntry("关注作者") }, border = appFilterChipBorderEntry(true, state.isCatalogSubscribedEntry(
@@ -1162,6 +1186,13 @@ internal fun DetailScreen(
                 SpacerH8Entry()
                 AppBodyTextEntry(
                     detailCatSubFeedback ?: "",
+                    color = appPrimaryColorEntry()
+                )
+            }
+            if (detailSubFeedback != null) {
+                SpacerH8Entry()
+                AppBodyTextEntry(
+                    detailSubFeedback ?: "",
                     color = appPrimaryColorEntry()
                 )
             }
