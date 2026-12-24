@@ -12477,3 +12477,69 @@ internal fun vizExpandAllSlicesText(
         tailClasses.toString() +
         " 类现在合并成「其他」）"
 }
+
+// monthly-packages-by-size
+// (v10.498.0): the monthly report's
+// offline-package section took the
+// first five of a newest-first list
+// under a title about taking up
+// space, so the biggest packages
+// could be missing entirely and the
+// rest had no way in. The section
+// now sorts a copy by size, states
+// the total and the complete /
+// partial split, and expands.
+internal fun monthlyPackagesTitleText(
+    shown: Int,
+    total: Int,
+): String {
+    if (shown < total) {
+        return "占地方的离线包 · 前 " +
+            shown.toString() +
+            " 个（共 " +
+            total.toString() + " 个）"
+    }
+    return "占地方的离线包 · 共 " +
+        total.toString() + " 个"
+}
+
+internal fun monthlyPackagesSummaryText(
+    total: Int,
+    totalSize: String,
+    completeCount: Int,
+    completeSize: String,
+    partialCount: Int,
+    partialSize: String,
+): String {
+    var text = "共 " + total.toString() +
+        " 个离线包，合计 " + totalSize + "。"
+    if (completeCount > 0) {
+        text += "可离线安装的 " +
+            completeCount.toString() +
+            " 个占 " + completeSize + "。"
+    }
+    if (partialCount > 0) {
+        text += "还没下完的 " +
+            partialCount.toString() +
+            " 个占 " + partialSize + "。"
+    }
+    return text
+}
+
+internal fun monthlyPackagesRestText(
+    restCount: Int,
+    restSize: String,
+): String {
+    return "其余 " + restCount.toString() +
+        " 个合计 " + restSize + "。"
+}
+
+internal fun monthlyPackagesExpandText(
+    total: Int,
+    expanded: Boolean,
+): String {
+    if (expanded) {
+        return "收起，只看前 5 个"
+    }
+    return "展开全部 " + total.toString() + " 个"
+}

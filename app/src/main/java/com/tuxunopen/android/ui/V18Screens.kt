@@ -41,6 +41,10 @@ import com.tuxunopen.android.data.monthlyOutcomeText
 import com.tuxunopen.android.data.monthlyTopTitleText
 import com.tuxunopen.android.data.monthlyDaysTitleText
 import com.tuxunopen.android.data.monthlyDaysRestText
+import com.tuxunopen.android.data.monthlyPackagesTitleText
+import com.tuxunopen.android.data.monthlyPackagesSummaryText
+import com.tuxunopen.android.data.monthlyPackagesRestText
+import com.tuxunopen.android.data.monthlyPackagesExpandText
 import com.tuxunopen.android.data.trafficRestText
 import com.tuxunopen.android.data.getOrNullEntry
 import com.tuxunopen.android.data.indexOfEntry
@@ -246,8 +250,52 @@ internal fun MonthlyReportScreen(
     // default to first 15, reset on month change. The
     // export still covers the whole month.
     var showAllEntries by rememberFalseStateEntry(selectedKey)
+    // monthly-packages-by-size
+    // (v10.498.0): expand state for
+    // the offline-package section.
+    var showAllPackages by
+        rememberSaveableFalseStateEntry()
     val packages = rememberEntry(state.apps) {
         OfflinePackages.list(context, state.apps)
+    }
+    // monthly-packages-by-size
+    // (v10.498.0): list() is newest
+    // first, so the old first five
+    // were the newest, not the
+    // biggest. Sort a copy by size
+    // (stable: ties keep newest
+    // first); the totals and the
+    // complete / partial split come
+    // from this same list, so the
+    // parts sum to the whole.
+    val packagesBySize = rememberEntry(packages) {
+        val out = arrayListEntry(packages)
+        out.sortByLongDescendingEntry { it.sizeBytes }
+        out
+    }
+    var packagesTotalBytes = 0L
+    var packagesCompleteCount = 0
+    var packagesCompleteBytes = 0L
+    var packagesPartialCount = 0
+    var packagesPartialBytes = 0L
+    for (pkg in packagesBySize) {
+        packagesTotalBytes += pkg.sizeBytes
+        if (pkg.isPartial) {
+            packagesPartialCount++
+            packagesPartialBytes += pkg.sizeBytes
+        } else {
+            packagesCompleteCount++
+            packagesCompleteBytes += pkg.sizeBytes
+        }
+    }
+    val shownPackages = if (showAllPackages) {
+        packagesBySize
+    } else {
+        packagesBySize.takeCachedEntry(5)
+    }
+    var shownPackagesBytes = 0L
+    for (pkg in shownPackages) {
+        shownPackagesBytes += pkg.sizeBytes
     }
     // Slim (v6.13.0): id index remembered; each list row
     // used to scan the whole catalog to find its app.
@@ -868,13 +916,51 @@ internal fun MonthlyReportScreen(
             }
             if (report.isCurrentMonth && packages.isNotEmptyEntry()) {
                 itemEntry(key = "storage-largest-title", contentType = "storage-largest-title") {
-                    SectionTitleEntry("占地方的离线包")
+                    Column {
+                        SectionTitleEntry(
+                            monthlyPackagesTitleText(
+                                shownPackages.sizeEntry(),
+                                packagesBySize.sizeEntry(),
+                            )
+                        )
+                        AppBodyTextEntry(
+                            monthlyPackagesSummaryText(
+                                packagesBySize.sizeEntry(),
+                                formatSizeEntry(
+                                    packagesTotalBytes
+                                ),
+                                packagesCompleteCount,
+                                formatSizeEntry(
+                                    packagesCompleteBytes
+                                ),
+                                packagesPartialCount,
+                                formatSizeEntry(
+                                    packagesPartialBytes
+                                ),
+                            ),
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                        if (!showAllPackages &&
+                            packagesBySize.sizeEntry() > 5
+                        ) {
+                            AppBodyTextEntry(
+                                monthlyPackagesRestText(
+                                    packagesBySize.sizeEntry() - 5,
+                                    formatSizeEntry(
+                                        packagesTotalBytes -
+                                            shownPackagesBytes
+                                    ),
+                                ),
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                        }
+                    }
                 }
                 // v6.27.0: file.name alone can repeat across
                 // folders; absolutePath is the unique key (same
                 // as the offline-packages page).
                 itemsEntry(
-                    packages.takeCachedEntry(5),
+                    shownPackages,
                     key = { "pkg-${it.file.absolutePathEntry()}" },
                     contentType = { "pkg" },
                 ) { pkg ->
@@ -913,6 +999,29 @@ internal fun MonthlyReportScreen(
                                 formatSizeEntry(pkg.sizeBytes)
                             )
                         }
+                    }
+                }
+            }
+            if (report.isCurrentMonth &&
+                packagesBySize.sizeEntry() > 5
+            ) {
+                itemEntry(
+                    key = "storage-largest-expand",
+                    contentType = "storage-largest-expand",
+                ) {
+                    AppTextButtonEntry(
+                        onClick = {
+                            showAllPackages =
+                                !showAllPackages
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            monthlyPackagesExpandText(
+                                packagesBySize.sizeEntry(),
+                                showAllPackages,
+                            )
+                        )
                     }
                 }
             }
