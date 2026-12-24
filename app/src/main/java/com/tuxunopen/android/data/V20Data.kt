@@ -8871,3 +8871,36 @@ internal fun offlineHeaderBreakdownText(
         "不碰正在下载的），和这里对不上是正常的。"
     return text
 }
+
+// records-clear-succeeded (v10.424.0):
+// The records page could clear only the
+// failures (v10.299.0) or everything, so
+// keeping just the failures for retry
+// meant deleting successes one by one.
+// The mirror clear now exists in the data
+// layer; both one-kind clears report the
+// count the data layer really removed,
+// not the pre-tap estimate, and say so
+// plainly when nothing went. Plain
+// branches, no wrappers.
+internal fun recordsClearSucceededFeedbackText(
+    removed: Int,
+    keptFailed: Int,
+): String {
+    if (removed <= 0) {
+        return "没有可清的下成记录，一条没删。"
+    }
+    return "已清掉下成的记录 " + removed +
+        " 条，没下成的 " + keptFailed + " 条还留着。"
+}
+
+internal fun recordsClearFailedFeedbackText(
+    removed: Int,
+    keptOk: Int,
+): String {
+    if (removed <= 0) {
+        return "没有可清的没下成记录，一条没删。"
+    }
+    return "已清掉没下成的记录 " + removed +
+        " 条，成功的 " + keptOk + " 条还留着。"
+}

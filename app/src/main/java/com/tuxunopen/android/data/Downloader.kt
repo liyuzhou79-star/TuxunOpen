@@ -187,6 +187,23 @@ object DownloadRecords {
         return removed
     }
 
+    // records-clear-succeeded (v10.424.0): the
+    // mirror of clearFailed — drop only the
+    // succeeded records, keep every failure
+    // for later retry; returns how many
+    // really went, writes nothing on zero.
+    internal fun clearSucceeded(context: Context): Int {
+        val rows = listIdleEntry(context)
+        val kept = arrayListEntry<DownloadRecord>(rows.sizeEntry())
+        var removed = 0
+        for (row in rows) {
+            if (row.ok) removed++ else kept.addEntry(row)
+        }
+        if (removed == 0) return 0
+        persistIdleEntry(context, kept)
+        return removed
+    }
+
     private fun persist(context: Context, rows: List<DownloadRecord>) {
         if (rows.isEmptyEntry()) {
             clear(context)

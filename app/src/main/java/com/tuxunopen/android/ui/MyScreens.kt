@@ -90,6 +90,8 @@ import com.tuxunopen.android.data.recordsClearAllTitleText
 import com.tuxunopen.android.data.recordsClearAllConfirmText
 import com.tuxunopen.android.data.recordsClearAllConfirmButtonText
 import com.tuxunopen.android.data.recordsClearAllFeedbackText
+import com.tuxunopen.android.data.recordsClearSucceededFeedbackText
+import com.tuxunopen.android.data.recordsClearFailedFeedbackText
 import com.tuxunopen.android.data.favDownloadSummaryText
 import com.tuxunopen.android.data.favDownloadButtonText
 import com.tuxunopen.android.data.clearFinishedButtonText
@@ -344,6 +346,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.424.0 · 7426" to "下载记录补齐「只清下成的」：想只留没下成的慢慢重试不用逐条删成功的；只清哪一类都报实际清掉几条。",
     "v10.423.0 · 7426" to "离线安装包页头把五类包拆开写清：还没装的、已经装好的、没下完的、目录里找不到的、正在下载的，个数和占用都对得上总数。",
     "v10.422.0 · 7426" to "存储占用页头拆分补全六项，目录缓存和调试日志不再藏着，几项加起来对得上总数。",
     "v10.421.0 · 7426" to "分类深度趋势句补上近 180 天那一档，前四档是累计数、短的含在长的里写清，不再看着像能加起来。",
@@ -4663,6 +4666,8 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     var recordsResult by rememberSaveableZeroIntState()
     // records-clear-failed (v10.299.0)
     var confirmClearFailed by rememberFalseStateEntry()
+    // records-clear-succeeded (v10.424.0)
+    var confirmClearSucceeded by rememberFalseStateEntry()
     // records-clear-all-confirm (v10.386.0)
     var confirmClearAll by rememberFalseStateEntry()
     // records-redownload-all (v10.301.0)
@@ -4782,6 +4787,20 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 }, shapes = appButtonShapesEntry(), contentPadding = SharedButtonContentPadding, colors = appTextButtonColorsEntry()) {
                     AppPlainTextEntry(
                         "只清没下成的（" + failedCount + "）"
+                    )
+                }
+            }
+            // records-clear-succeeded (v10.424.0):
+            // mirror of the clear-failed button
+            // above; shown only when a success
+            // record exists to clear.
+            if (okCount > 0) {
+                TextButton(onClick = {
+                    confirmClearSucceeded = true
+                    hapticsTickEntry()
+                }, shapes = appButtonShapesEntry(), contentPadding = SharedButtonContentPadding, colors = appTextButtonColorsEntry()) {
+                    AppPlainTextEntry(
+                        "只清下成的（" + okCount + "）"
                     )
                 }
             }
@@ -5212,7 +5231,15 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
             },
             confirmButton = {
                 AppTextButtonEntry( onClick = {
-                    DownloadRecords.clearFailed(context)
+                    // records-clear-succeeded
+                    // (v10.424.0): report the count
+                    // the data layer really removed.
+                    val removedFailed =
+                        DownloadRecords.clearFailed(context)
+                    recordsFeedback =
+                        recordsClearFailedFeedbackText(
+                            removedFailed, okCount,
+                        )
                     confirmClearFailed = false
                     recordsTick++
                     hapticsTickEntry()
@@ -5222,6 +5249,48 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 AppTextButtonEntry(
                     onClick = {
                         confirmClearFailed = false
+                    }
+                ) {
+                    AppPlainTextEntry("先不")
+                }
+            }
+        )
+    }
+    // records-clear-succeeded (v10.424.0)
+    if (confirmClearSucceeded) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmClearSucceeded = false
+            },
+            title = {
+                AppPlainTextEntry("只清下成的？")
+            },
+            text = {
+                AppPlainTextEntry(
+                    "会清掉 " + okCount +
+                        " 条下成的记录，没下成的 " +
+                        failedCount + " 条不动。" +
+                        "清掉的记录不能恢复，" +
+                        "App 本身和离线安装包都不受影响。"
+                )
+            },
+            confirmButton = {
+                AppTextButtonEntry( onClick = {
+                    val removedOk =
+                        DownloadRecords.clearSucceeded(context)
+                    recordsFeedback =
+                        recordsClearSucceededFeedbackText(
+                            removedOk, failedCount,
+                        )
+                    confirmClearSucceeded = false
+                    recordsTick++
+                    hapticsTickEntry()
+                }) { AppPlainTextEntry("清掉") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmClearSucceeded = false
                     }
                 ) {
                     AppPlainTextEntry("先不")
