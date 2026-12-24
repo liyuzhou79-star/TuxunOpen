@@ -3745,6 +3745,17 @@ private fun ScreenshotGallery(
     // until back at 1x, zoom resets on page change.
     var zoomScale by rememberEntry { mutableFloatStateOf(1f) }
     var zoomOffset by rememberEntry { mutableStateEntry(SharedOffsetZero) }
+    // screenshot-wallpaper (v10.534.0):
+    // confirm dialog, busy flag and the
+    // in-place result line for setting
+    // the shot on this page as wallpaper.
+    var showWallpaperConfirm by
+        rememberFalseStateEntry()
+    var wallpaperBusy by rememberEntry {
+        mutableStateEntry(false)
+    }
+    var wallpaperFeedback by
+        rememberNullState<String>()
     val transformState = rememberTransformableState {
         zoomChange, panChange, _ ->
         zoomScale = (zoomScale * zoomChange)
@@ -3764,6 +3775,7 @@ private fun ScreenshotGallery(
         hapticsTickEntry()
         zoomScale = 1f
         zoomOffset = SharedOffsetZero
+        wallpaperFeedback = null
     }
     val galleryScope = appCoroutineScopeEntry()
     // screenshot-save-gallery (v10.356.0)
@@ -4067,8 +4079,218 @@ private fun ScreenshotGallery(
                     style = sharedTextStyleEntry(7, SharedFontWeightSemiBold),
                     color = appOnSurfaceVariantColorEntry()
                 )
+                // screenshot-wallpaper
+                // (v10.534.0): set the shot on
+                // this page as wallpaper; the
+                // result line sits above the
+                // button and clears on paging
+                // or a new tap.
+                val wallpaperText = wallpaperFeedback
+                if (wallpaperText != null) {
+                    SpacerH4Entry()
+                    AppSmallTextEntry(
+                        wallpaperText,
+                        modifier = SharedPaddingH12V10,
+                        color = appOnSurfaceVariantColorEntry(),
+                        textAlign = SharedTextAlignCenter,
+                    )
+                }
+                AppTextButtonEntry(
+                    onClick = {
+                        hapticsTickEntry()
+                        wallpaperFeedback = null
+                        val shot = screenshots
+                            .getOrNullEntry(
+                                pagerState.currentPage
+                            )
+                        if (shot == null ||
+                            shot.isBlankEntry()
+                        ) {
+                            wallpaperFeedback =
+                                "这张截图没有链接，" +
+                                    "没法设为壁纸。"
+                        } else {
+                            showWallpaperConfirm = true
+                        }
+                    },
+                    enabled = !wallpaperBusy,
+                ) {
+                    AppPlainTextEntry(
+                        if (wallpaperBusy) {
+                            "正在设置壁纸…"
+                        } else {
+                            "把这张设为壁纸"
+                        }
+                    )
+                }
             }
         }
+    }
+    if (showWallpaperConfirm) {
+        val wallpaperContext = appContextEntry()
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                showWallpaperConfirm = false
+            },
+            title = {
+                AppPlainTextEntry(
+                    "把这张截图设为壁纸？"
+                )
+            },
+            text = {
+                AppColumnSpaced8 {
+                    AppPlainTextEntry(
+                        "这是第 " +
+                            (pagerState.currentPage + 1) +
+                            " 张，共 " +
+                            screenshots.sizeEntry() +
+                            " 张。设好会换掉现在的壁纸；" +
+                            "截图是竖版界面图，系统会按" +
+                            "屏幕比例居中裁切。要联网拉" +
+                            "原图，离线模式开着设不了，" +
+                            "先关掉或先保存到相册。" +
+                            "不会往相册里存副本。"
+                    )
+                    AppOutlinedButtonEntry(
+                        modifier = SharedFillMaxWidth,
+                        onClick = {
+                            showWallpaperConfirm = false
+                            wallpaperBusy = true
+                            wallpaperFeedback = null
+                            hapticsTickEntry()
+                            val shot = screenshots
+                                .getOrNullEntry(
+                                    pagerState.currentPage
+                                )
+                            if (shot == null ||
+                                shot.isBlankEntry()
+                            ) {
+                                wallpaperBusy = false
+                                wallpaperFeedback =
+                                    "这张截图没有链接，" +
+                                        "没法设为壁纸。"
+                            } else {
+                                galleryScope.launchEntry {
+                                    val msg =
+                                        setScreenshotWallpaper(
+                                            wallpaperContext,
+                                            shot,
+                                            android.app
+                                                .WallpaperManager
+                                                .FLAG_SYSTEM,
+                                        )
+                                    wallpaperBusy = false
+                                    wallpaperFeedback = msg
+                                    toastMakeTextEntry(
+                                        wallpaperContext,
+                                        msg,
+                                        SharedToastLengthShort,
+                                    ).showEntry()
+                                }
+                            }
+                        },
+                    ) {
+                        AppPlainTextEntry("只设主屏幕")
+                    }
+                    AppOutlinedButtonEntry(
+                        modifier = SharedFillMaxWidth,
+                        onClick = {
+                            showWallpaperConfirm = false
+                            wallpaperBusy = true
+                            wallpaperFeedback = null
+                            hapticsTickEntry()
+                            val shot = screenshots
+                                .getOrNullEntry(
+                                    pagerState.currentPage
+                                )
+                            if (shot == null ||
+                                shot.isBlankEntry()
+                            ) {
+                                wallpaperBusy = false
+                                wallpaperFeedback =
+                                    "这张截图没有链接，" +
+                                        "没法设为壁纸。"
+                            } else {
+                                galleryScope.launchEntry {
+                                    val msg =
+                                        setScreenshotWallpaper(
+                                            wallpaperContext,
+                                            shot,
+                                            android.app
+                                                .WallpaperManager
+                                                .FLAG_LOCK,
+                                        )
+                                    wallpaperBusy = false
+                                    wallpaperFeedback = msg
+                                    toastMakeTextEntry(
+                                        wallpaperContext,
+                                        msg,
+                                        SharedToastLengthShort,
+                                    ).showEntry()
+                                }
+                            }
+                        },
+                    ) {
+                        AppPlainTextEntry("只设锁屏")
+                    }
+                    AppOutlinedButtonEntry(
+                        modifier = SharedFillMaxWidth,
+                        onClick = {
+                            showWallpaperConfirm = false
+                            wallpaperBusy = true
+                            wallpaperFeedback = null
+                            hapticsTickEntry()
+                            val shot = screenshots
+                                .getOrNullEntry(
+                                    pagerState.currentPage
+                                )
+                            if (shot == null ||
+                                shot.isBlankEntry()
+                            ) {
+                                wallpaperBusy = false
+                                wallpaperFeedback =
+                                    "这张截图没有链接，" +
+                                        "没法设为壁纸。"
+                            } else {
+                                galleryScope.launchEntry {
+                                    val msg =
+                                        setScreenshotWallpaper(
+                                            wallpaperContext,
+                                            shot,
+                                            android.app
+                                                .WallpaperManager
+                                                .FLAG_SYSTEM or
+                                                android.app
+                                                    .WallpaperManager
+                                                    .FLAG_LOCK,
+                                        )
+                                    wallpaperBusy = false
+                                    wallpaperFeedback = msg
+                                    toastMakeTextEntry(
+                                        wallpaperContext,
+                                        msg,
+                                        SharedToastLengthShort,
+                                    ).showEntry()
+                                }
+                            }
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            "主屏幕和锁屏都设"
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        showWallpaperConfirm = false
+                    },
+                ) {
+                    AppPlainTextEntry("取消")
+                }
+            },
+        )
     }
 }
 

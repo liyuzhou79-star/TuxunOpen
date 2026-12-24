@@ -7,11 +7,15 @@
 package com.tuxunopen.android.ui
 
 import android.app.Activity
+import android.app.WallpaperManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
+import android.media.ExifInterface
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.LruCache
@@ -45,6 +49,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import com.tuxunopen.android.data.SettingsStore
 import com.tuxunopen.android.data.launchEntry
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -656,34 +661,90 @@ internal suspend fun loadImageCached(
 }
 
 /**
- * screenshot-save-gallery (v10.356.0):
- * save one catalog screenshot to the
- * system gallery as the original file,
- * not the 512px display bitmap. Same
- * guards as loadImageCached: https
+ * screenshot-original (v10.534.0): the
+ * guarded original-file fetch behind
+ * save-to-gallery (v10.356.0) and the
+ * new set-as-wallpaper, shared so both
+ * keep the exact same guards: https
  * only, safe authority, at most 3
  * hand-followed redirects each through
  * the same guard, offline mode blocks
- * the fetch. Image types the gallery
- * understands only, 20MB cap, written
- * IS_PENDING then published; any
- * failure deletes the half row and
- * returns plain words saying it did
- * not save. Returns the user message.
+ * the fetch, gallery/wallpaper image
+ * types only, 20MB cap. errorKind 0 =
+ * fetched; the caller words the failure
+ * for its own action.
  */
-internal suspend fun saveScreenshotToGallery(
+internal class ScreenshotOriginal(
+    val bytes: ByteArray?,
+    val ext: String,
+    val mime: String,
+    val errorKind: Int,
+    val errorCode: Int,
+)
+
+private fun screenshotFetchErrorText(
+    kind: Int,
+    code: Int,
+    forWallpaper: Boolean,
+): String {
+    val fail = if (forWallpaper) "没设上" else "没存上"
+    return when (kind) {
+        1 -> if (forWallpaper) {
+            "离线模式开着，这张截图没设上。" +
+                "关掉离线模式再试，或先保存到相册。"
+        } else {
+            "离线模式开着，这张截图没存上。" +
+                "关掉离线模式再试，或先复制链接。"
+        }
+        2 -> "这张截图的链接不安全，" + fail +
+            if (forWallpaper) {
+                "。可以先保存到相册再设。"
+            } else {
+                "。可以复制链接自己打开看看。"
+            }
+        3 -> "这张截图的链接跳转太多次，" + fail +
+            "。可以复制链接自己打开看看。"
+        9 -> "这张截图的链接跳到了不安全的地方，" +
+            fail + "。可以复制链接自己打开看看。"
+        4 -> "这张截图没拉下来（服务器回了 " +
+            code + "），" + fail +
+            "。过会儿再试，或先复制链接。"
+        5 -> if (forWallpaper) {
+            "这张截图的格式认不出来，没设上。" +
+                "可以复制链接自己打开看看。"
+        } else {
+            "这张截图的格式相册不认，没存上。" +
+                "可以复制链接自己打开看看。"
+        }
+        6 -> "这张截图太大了（超过 20MB），" + fail +
+            "。可以复制链接自己打开看看。"
+        7 -> "这张截图拉下来是空的，" + fail +
+            "。过会儿再试，或先复制链接。"
+        else -> if (forWallpaper) {
+            "这张截图没设上，可能是网络不通。" +
+                "过会儿再试，或先保存到相册。"
+        } else {
+            "这张截图没存上，可能是网络不通。" +
+                "过会儿再试，或先复制链接。"
+        }
+    }
+}
+
+private suspend fun fetchScreenshotOriginal(
     context: Context,
     url: String,
-    appName: String,
-    index: Int,
-): String = withIoEntry {
+): ScreenshotOriginal = withIoEntry {
     if (SettingsStore.offlineModeEnabled(context)) {
-        return@withIoEntry "离线模式开着，这张截图没存上。关掉离线模式再试，或先复制链接。"
+        return@withIoEntry ScreenshotOriginal(
+            null, "", "", 1, 0
+        )
     }
     if (!url.startsWithEntry("https://", true) ||
         !isSafeHttpsAuthorityEntry(url)
     ) {
-        return@withIoEntry "这张截图的链接不安全，没存上。可以复制链接自己打开看看。"
+        return@withIoEntry ScreenshotOriginal(
+            null, "", "", 2, 0
+        )
     }
     try {
         var parsed = urlEntry(url)
@@ -705,20 +766,25 @@ internal suspend fun saveScreenshotToGallery(
                 ?.trimEntry()
             conn.disconnectEntry()
             if (location.isNullOrEmpty() || ++hops > 3) {
-                return@withIoEntry "这张截图的链接跳转太多次，没存上。可以复制链接自己打开看看。"
+                return@withIoEntry ScreenshotOriginal(
+                    null, "", "", 3, 0
+                )
             }
             parsed = urlEntry(parsed, location)
             if (!isSafeHttpsAuthorityEntry(
                     parsed.toStringEntry()
                 )
             ) {
-                return@withIoEntry "这张截图的链接跳到了不安全的地方，没存上。可以复制链接自己打开看看。"
+                return@withIoEntry ScreenshotOriginal(
+                    null, "", "", 9, 0
+                )
             }
         }
         try {
             if (code !in 200..299) {
-                return@withIoEntry "这张截图没拉下来（服务器回了 " +
-                    code + "），没存上。过会儿再试，或先复制链接。"
+                return@withIoEntry ScreenshotOriginal(
+                    null, "", "", 4, code
+                )
             }
             val rawType = conn.contentType ?: ""
             var ext = ""
@@ -736,7 +802,9 @@ internal suspend fun saveScreenshotToGallery(
                 rawType.startsWithEntry("image/gif", true) -> {
                     ext = "gif"; saveMime = "image/gif"
                 }
-                else -> return@withIoEntry "这张截图的格式相册不认，没存上。可以复制链接自己打开看看。"
+                else -> return@withIoEntry ScreenshotOriginal(
+                    null, "", "", 5, 0
+                )
             }
             val bytes = conn.inputStreamEntry().use { input ->
                 val out = ByteArrayOutputStream()
@@ -748,15 +816,56 @@ internal suspend fun saveScreenshotToGallery(
                     if (n < 0) break
                     total += n
                     if (total > 20 * 1024 * 1024) {
-                        return@withIoEntry "这张截图太大了（超过 20MB），没存上。可以复制链接自己打开看看。"
+                        return@withIoEntry ScreenshotOriginal(
+                            null, "", "", 6, 0
+                        )
                     }
                     out.write(buf, 0, n)
                 }
                 out.toByteArray()
             }
             if (bytes.isEmpty()) {
-                return@withIoEntry "这张截图拉下来是空的，没存上。过会儿再试，或先复制链接。"
+                return@withIoEntry ScreenshotOriginal(
+                    null, "", "", 7, 0
+                )
             }
+            ScreenshotOriginal(bytes, ext, saveMime, 0, 0)
+        } finally {
+            conn.disconnectEntry()
+        }
+    } catch (_: Exception) {
+        ScreenshotOriginal(null, "", "", 8, 0)
+    }
+}
+
+/**
+ * screenshot-save-gallery (v10.356.0):
+ * save one catalog screenshot to the
+ * system gallery as the original file,
+ * not the 512px display bitmap. Fetch
+ * guards live in fetchScreenshotOriginal
+ * (v10.534.0, wording unchanged); the
+ * row is written IS_PENDING then
+ * published, any failure deletes the
+ * half row. Returns the user message.
+ */
+internal suspend fun saveScreenshotToGallery(
+    context: Context,
+    url: String,
+    appName: String,
+    index: Int,
+): String {
+    val fetched = fetchScreenshotOriginal(context, url)
+    val bytes = fetched.bytes
+    if (bytes == null) {
+        return screenshotFetchErrorText(
+            fetched.errorKind, fetched.errorCode, false
+        )
+    }
+    val ext = fetched.ext
+    val saveMime = fetched.mime
+    return withIoEntry {
+        try {
             val resolver = context.contentResolver
             val collection = MediaStore.Images.Media
                 .getContentUri(
@@ -798,11 +907,161 @@ internal suspend fun saveScreenshotToGallery(
             }
             resolver.update(uri, done, null, null)
             "已存到相册 Pictures/TuxunOpen，去相册看。"
-        } finally {
-            conn.disconnectEntry()
+        } catch (_: Exception) {
+            "这张截图没存上，可能是网络不通。" +
+                "过会儿再试，或先复制链接。"
+        }
+    }
+}
+
+// screenshot-wallpaper (v10.534.0):
+// decode the fetched original for the
+// wallpaper: long edge capped at
+// 4096px and ~16MP by sampling (the
+// system crops to the screen anyway),
+// EXIF orientation turned upright.
+// GIF decodes as its first frame.
+// Null when the bytes do not decode.
+private fun decodeWallpaperBitmap(
+    bytes: ByteArray,
+): Bitmap? {
+    val bounds = BitmapFactory.Options()
+        .applyEntry { inJustDecodeBounds = true }
+    try {
+        BitmapFactory.decodeByteArray(
+            bytes, 0, bytes.sizeEntry(), bounds
+        )
+    } catch (_: OutOfMemoryError) {
+        return null
+    } catch (_: Exception) {
+        return null
+    }
+    if (bounds.outWidth <= 0 ||
+        bounds.outHeight <= 0
+    ) {
+        return null
+    }
+    var sample = 1
+    val longEdge = maxEntry(
+        bounds.outWidth, bounds.outHeight
+    )
+    while (sample <= 32768 &&
+        longEdge / (sample * 2) >= 4096
+    ) {
+        sample *= 2
+    }
+    while (sample <= 32768 &&
+        (bounds.outWidth / sample).toLongEntry() *
+        (bounds.outHeight / sample).toLongEntry() >
+        16_777_216L
+    ) {
+        sample *= 2
+    }
+    bounds.inJustDecodeBounds = false
+    bounds.inSampleSize = sample
+    val bitmap = try {
+        BitmapFactory.decodeByteArray(
+            bytes, 0, bytes.sizeEntry(), bounds
+        )
+    } catch (_: OutOfMemoryError) {
+        null
+    } catch (_: Exception) {
+        null
+    } ?: return null
+    val degrees = try {
+        val exif = ExifInterface(
+            ByteArrayInputStream(bytes)
+        )
+        when (exif.getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL,
+        )) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> 0f
         }
     } catch (_: Exception) {
-        "这张截图没存上，可能是网络不通。过会儿再试，或先复制链接。"
+        0f
+    }
+    if (degrees == 0f) return bitmap
+    val matrix = Matrix()
+    matrix.postRotate(degrees)
+    val rotated = try {
+        Bitmap.createBitmap(
+            bitmap, 0, 0,
+            bitmap.width, bitmap.height,
+            matrix, true,
+        )
+    } catch (_: OutOfMemoryError) {
+        null
+    } catch (_: Exception) {
+        null
+    }
+    if (rotated == null) return bitmap
+    if (rotated !== bitmap) bitmap.recycle()
+    return rotated
+}
+
+private fun wallpaperDoneText(which: Int): String {
+    return when (which) {
+        WallpaperManager.FLAG_LOCK ->
+            "已设为锁屏壁纸，锁屏看看。"
+        WallpaperManager.FLAG_SYSTEM or
+            WallpaperManager.FLAG_LOCK ->
+            "已设为主屏幕和锁屏壁纸，回到桌面看看。"
+        else -> "已设为主屏幕壁纸，回到桌面看看。"
+    }
+}
+
+/**
+ * screenshot-wallpaper (v10.534.0): set
+ * one catalog screenshot as the system
+ * wallpaper (home, lock, or both).
+ * Same guarded original fetch as
+ * save-to-gallery; the image is never
+ * written to the gallery. Devices that
+ * refuse app-set wallpapers say so
+ * before any network request. Returns
+ * the user message.
+ */
+internal suspend fun setScreenshotWallpaper(
+    context: Context,
+    url: String,
+    which: Int,
+): String {
+    val manager = try {
+        WallpaperManager.getInstance(context)
+    } catch (_: Exception) {
+        null
+    }
+    if (manager == null ||
+        !manager.isWallpaperSupported ||
+        !manager.isSetWallpaperAllowed
+    ) {
+        return "这台手机不让应用设壁纸，这张没设上。" +
+            "可以先保存到相册，再去系统壁纸设置里设。"
+    }
+    val fetched = fetchScreenshotOriginal(context, url)
+    val bytes = fetched.bytes
+    if (bytes == null) {
+        return screenshotFetchErrorText(
+            fetched.errorKind, fetched.errorCode, true
+        )
+    }
+    return withIoEntry {
+        val bitmap = decodeWallpaperBitmap(bytes)
+            ?: return@withIoEntry "这张截图解不开，" +
+                "没设上。可以先保存到相册看看。"
+        try {
+            manager.setBitmap(bitmap, null, true, which)
+            wallpaperDoneText(which)
+        } catch (_: Exception) {
+            "系统没把这张设上，可能是图片太大了。" +
+                "先保存到相册，再去系统壁纸设置里设。"
+        } finally {
+            bitmap.recycle()
+        }
     }
 }
 

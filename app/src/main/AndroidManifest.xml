@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Setting a catalog screenshot as wallpaper (v10.534.0). -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Installing the APKs the user downloads inside the store. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
