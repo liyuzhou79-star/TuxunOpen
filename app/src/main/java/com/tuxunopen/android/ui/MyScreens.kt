@@ -67,6 +67,7 @@ import com.tuxunopen.android.data.installedFavoriteConfirmTitleText
 import com.tuxunopen.android.data.installedFavoriteConfirmText
 import com.tuxunopen.android.data.installedFavoriteConfirmButtonText
 import com.tuxunopen.android.data.installedFavoriteFeedbackText
+import com.tuxunopen.android.data.installedUpdateSplitText
 import com.tuxunopen.android.data.nonCatalogInstalledCollapseText
 import com.tuxunopen.android.data.nonCatalogInstalledCopiedText
 import com.tuxunopen.android.data.nonCatalogInstalledCopyFailedText
@@ -342,6 +343,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.416.0 · 7426" to "已装清单页头把三类拆开写：几个有新版、几个有新版但被你忽略了、几个已是最新，不再把忽略了的更新说成没有新版。",
     "v10.415.0 · 7426" to "应用对比表多一行校验值：目录里有没有官方校验值、下完能不能核对文件，两个 App 并排一眼看清，不用逐个进详情翻。",
     "v10.414.0 · 7426" to "详情页版本历史多一行包体积变化：现在多大、比最早一条有大小记录的旧版大了还是小了多少，一眼看清这个 App 是越更新越臃肿还是瘦下来了。",
     "v10.413.0 · 7426" to "收藏夹分享里未分组的收藏也能单独分享、单独复制，不用先建个组塞进去，也不用连已分组的一起发。",
@@ -5412,6 +5414,28 @@ private fun InstalledScreen(
     ) {
         state.nonCatalogInstalledApps()
     }
+    // installed-update-split (v10.416.0):
+    // updates the user ignored, counted
+    // over the same installed list with
+    // the same hasUpdate verdict as the
+    // header waiting count, so waiting +
+    // ignored + latest = installed total.
+    val ignoredUpdateCount = rememberEntry(
+        installed, state.ignoredUpdates,
+        state.installedTick,
+    ) {
+        var ignored = 0
+        for (app in installed) {
+            val info = state.installedEntry(app)
+            if (info != null &&
+                hasUpdateEntry(app, info) &&
+                app.id in state.ignoredUpdates
+            ) {
+                ignored++
+            }
+        }
+        ignored
+    }
     AppColumnFillMaxSize {
         SubTopBarEntry("已装清单", onBack)
         if (installed.isEmptyEntry() &&
@@ -5434,11 +5458,11 @@ private fun InstalledScreen(
                                         .formatSize(total)
                             )
                             AppBodyTextEntry(
-                                if (updateCount > 0) {
-                                        "其中 $updateCount 个有新版。"
-                                    } else {
-                                        "暂时都没有新版。"
-                                    },
+                                installedUpdateSplitText(
+                                    installed.sizeEntry(),
+                                    updateCount,
+                                    ignoredUpdateCount,
+                                ),
                                 color = appOnSurfaceVariantColorEntry()
                             )
                             SpacerH10Entry()

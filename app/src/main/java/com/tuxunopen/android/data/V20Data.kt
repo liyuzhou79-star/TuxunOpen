@@ -8435,3 +8435,46 @@ internal fun compareDigestText(
     }
     return "官方没提供，装前核对包名与签名"
 }
+
+// installed-update-split (v10.416.0):
+// the installed page header used to say
+// "no new versions" whenever the waiting
+// count was zero, even when updates the
+// user ignored were sitting there. Split
+// the same installed list three ways:
+// waiting, ignored, already latest. The
+// three counts are mutually exclusive
+// and sum to the installed total; a zero
+// class is simply not mentioned. Plain
+// branches, no wrapper helpers.
+internal fun installedUpdateSplitText(
+    total: Int,
+    updateCount: Int,
+    ignoredCount: Int,
+): String {
+    if (updateCount == 0 && ignoredCount == 0) {
+        return "暂时都没有新版，" + total +
+            " 个都是最新。"
+    }
+    var text = ""
+    if (updateCount > 0) {
+        text += "其中 " + updateCount +
+            " 个有新版。"
+    }
+    if (ignoredCount > 0) {
+        text += if (updateCount > 0) {
+            "另有 "
+        } else {
+            "没有等着更新的，但有 "
+        }
+        text += ignoredCount +
+            " 个有新版但你忽略了，" +
+            "不取消忽略就不会提醒。"
+    }
+    val latest = total - updateCount - ignoredCount
+    if (latest > 0) {
+        text += "其余 " + latest +
+            " 个已是最新。"
+    }
+    return text
+}
