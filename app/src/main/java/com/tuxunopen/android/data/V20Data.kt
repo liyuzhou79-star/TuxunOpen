@@ -8344,3 +8344,73 @@ internal fun favUngroupedCopyFeedbackText(
         count.toString() +
         " 个），粘贴给朋友就能导入。"
 }
+
+// detail-history-size-trend (v10.414.0): one
+// honest size-trend line for the detail
+// version-history card. The current size is
+// the catalog apkSize; the baseline is the
+// earliest history entry that carries both
+// a size and a parseable date, named in the
+// line so the comparison can be checked
+// against the rows below. No current size
+// or no such baseline returns null and the
+// row simply does not show. Plain
+// concatenation, no wrapper helpers.
+internal fun historySizeTrendText(
+    currentBytes: Long,
+    history: List<HistoryEntry>,
+    recentOnly: Boolean,
+): String? {
+    if (currentBytes <= 0L) {
+        return null
+    }
+    var baseVersion: String? = null
+    var baseBytes = 0L
+    var baseDay = 0L
+    for (entry in history) {
+        if (entry.apkSize <= 0L) {
+            continue
+        }
+        val day = catalogEpochDayEntry(entry.publishedAt)
+        if (day == null) {
+            continue
+        }
+        if (baseVersion == null || day < baseDay) {
+            baseVersion = entry.version
+            baseBytes = entry.apkSize
+            baseDay = day
+        }
+    }
+    val version = baseVersion
+    if (version == null || baseBytes <= 0L) {
+        return null
+    }
+    var text = "包体积："
+    if (recentOnly) {
+        text += "按目录里最近几条算，"
+    }
+    text += "现在 " + formatSizeEntry(currentBytes) +
+        "，比最早一条有大小记录的 " + version +
+        " 版（" + formatSizeEntry(baseBytes) + "）"
+    if (currentBytes == baseBytes) {
+        text += "一样大。"
+        return text
+    }
+    val diff = if (currentBytes > baseBytes) {
+        currentBytes - baseBytes
+    } else {
+        baseBytes - currentBytes
+    }
+    val percent = (diff * 100L + baseBytes / 2L) / baseBytes
+    text += if (currentBytes > baseBytes) {
+        "大了 "
+    } else {
+        "小了 "
+    }
+    text += formatSizeEntry(diff)
+    if (percent >= 1L) {
+        text += "（约 " + percent.toString() + "%）"
+    }
+    text += "。"
+    return text
+}

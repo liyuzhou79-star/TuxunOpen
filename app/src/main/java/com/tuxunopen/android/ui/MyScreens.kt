@@ -342,6 +342,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.414.0 · 7426" to "详情页版本历史多一行包体积变化：现在多大、比最早一条有大小记录的旧版大了还是小了多少，一眼看清这个 App 是越更新越臃肿还是瘦下来了。",
     "v10.413.0 · 7426" to "收藏夹分享里未分组的收藏也能单独分享、单独复制，不用先建个组塞进去，也不用连已分组的一起发。",
     "v10.412.0 · 7426" to "更新日志聚合先说清几个写了说明、几个没写，还能只展开有说明的，不用在一堆占位卡里找。",
     "v10.411.0 · 7426" to "通知中心未读按类拆开写清，还能只标一类已读，其它类的未读不动。",

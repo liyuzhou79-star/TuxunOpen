@@ -30,6 +30,7 @@ import com.tuxunopen.android.data.sameAuthorDownloadFeedbackText
 import com.tuxunopen.android.data.detailLinkHealthText
 import com.tuxunopen.android.data.detailPermissionDiffText
 import com.tuxunopen.android.data.historyCadenceText
+import com.tuxunopen.android.data.historySizeTrendText
 import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.listDownloadRecordsEntry
 import com.tuxunopen.android.data.detailDownloadHistoryText
@@ -1471,6 +1472,35 @@ internal fun DetailScreen(
                         if (cadenceText != null) {
                             AppBodySemiBoldTextEntry(
                                 cadenceText
+                            )
+                            SpacerH10Entry()
+                        }
+                        // detail-history-size-trend
+                        // (v10.414.0): size trend
+                        // from the same sizes the
+                        // rows below show; null
+                        // (no current size or no
+                        // dated sized baseline)
+                        // shows nothing.
+                        val sizeTrendText =
+                            rememberEntry(
+                                app.apkSize,
+                                olderHistory,
+                                state.catalogState
+                                    ?.catalog
+                                    ?.historyDepth,
+                            ) {
+                                historySizeTrendText(
+                                    app.apkSize,
+                                    olderHistory,
+                                    state.catalogState
+                                        ?.catalog
+                                        ?.historyDepth == 3,
+                                )
+                            }
+                        if (sizeTrendText != null) {
+                            AppBodySemiBoldTextEntry(
+                                sizeTrendText
                             )
                             SpacerH10Entry()
                         }
