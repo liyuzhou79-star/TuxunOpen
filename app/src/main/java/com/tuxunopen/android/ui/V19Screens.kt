@@ -44,6 +44,7 @@ import com.tuxunopen.android.data.hitsFavoriteConfirmButtonText
 import com.tuxunopen.android.data.hitsFavoriteConfirmText
 import com.tuxunopen.android.data.hitsFavoriteConfirmTitleText
 import com.tuxunopen.android.data.hitsFavoriteFeedbackText
+import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
 
@@ -331,6 +332,11 @@ internal fun SubscriptionManageScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
+    // hits-download (v10.440.0): hit-card
+    // buttons read installed state, so
+    // install / uninstall refreshes them.
+    @Suppress("UNUSED_EXPRESSION")
+    state.installedTick
     val subs = state.catalogSubscriptions
     // Slim (v5.4.0): my subscriptions default to first 15
     // and recent hits to first 10, so the category/author
@@ -851,6 +857,48 @@ internal fun SubscriptionManageScreen(
                                     app.intro,
                                     color = appOnSurfaceVariantColorEntry(),
                                     maxLines = 3
+                                )
+                                // hits-download
+                                // (v10.440.0): the
+                                // same install
+                                // button as the
+                                // catalog rows.
+                                // External goes
+                                // to the official
+                                // page, offline
+                                // disables it,
+                                // busy states
+                                // show as-is and
+                                // never re-queue.
+                                SpacerH10Entry()
+                                InstallButtonEntry(
+                                    app = app,
+                                    installed = state
+                                        .installedEntry(app),
+                                    download = state
+                                        .downloads[app.id]
+                                        ?: SharedDownloadIdle,
+                                    onDownload = {
+                                        state.downloadEntry(
+                                            app
+                                        )
+                                    },
+                                    onInstall = {
+                                        state.installEntry(
+                                            app
+                                        )
+                                    },
+                                    onOpen = {
+                                        state.openEntry(app)
+                                    },
+                                    onCancel = {
+                                        state
+                                            .cancelDownloadEntry(
+                                                app
+                                            )
+                                    },
+                                    modifier =
+                                        SharedFillMaxWidth,
                                 )
                             }
                             AppDescribedIconEntry(
