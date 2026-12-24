@@ -35,6 +35,9 @@ import com.tuxunopen.android.data.widgetPreviewHintText
 import com.tuxunopen.android.data.widgetExcludedUpdatesText
 import com.tuxunopen.android.data.widgetRefreshDoneText
 import com.tuxunopen.android.data.widgetRefreshFailedText
+import com.tuxunopen.android.data.SharedSdkInt
+import com.tuxunopen.android.data.tileAddManualText
+import com.tuxunopen.android.data.tileAddResultText
 import com.tuxunopen.android.data.monthlyLargestDownloadText
 import com.tuxunopen.android.data.monthlyComparePrevText
 import com.tuxunopen.android.data.monthlyOutcomeText
@@ -1613,6 +1616,96 @@ internal fun WidgetScreen(
                         note.orEmptyEntry(),
                         color = appPrimaryColorEntry()
                     )
+                }
+                // qs-tile (v10.525.0): the same
+                // update count can also live in
+                // the quick-settings shade.
+                // Android 13+ gets the system
+                // add-tile prompt and the real
+                // result lands in the note
+                // above; older systems get the
+                // manual steps instead of a
+                // dead button. The old note is
+                // cleared before the tap so a
+                // stale result never poses as
+                // this tap's answer.
+                SpacerH12Entry()
+                AppBodyTextEntry(
+                    "下拉栏也能放一个磁贴：" +
+                        "下拉打开快捷设置就看见" +
+                        "几个应用有新版，点它" +
+                        "直达更新页。数字和上面" +
+                        "小部件同一个数，只读" +
+                        "本机快照，不联网。",
+                    color = appOnSurfaceVariantColorEntry()
+                )
+                SpacerH10Entry()
+                AppOutlinedButtonEntry(
+                    onClick = {
+                        note = null
+                        if (SharedSdkInt >= 33) {
+                            try {
+                                val manager = context
+                                    .getSystemService(
+                                        android.app
+                                            .StatusBarManager
+                                            ::class.java
+                                    )
+                                if (manager == null) {
+                                    note =
+                                        tileAddManualText()
+                                } else {
+                                    manager
+                                        .requestAddTileService(
+                                            ComponentName(
+                                                context,
+                                                com.tuxunopen
+                                                    .android
+                                                    .StoreTileService
+                                                    ::class.java,
+                                            ),
+                                            "TuxunOpen 更新",
+                                            android.graphics
+                                                .drawable.Icon
+                                                .createWithResource(
+                                                    context,
+                                                    android.R
+                                                        .drawable
+                                                        .stat_notify_sync,
+                                                ),
+                                            context.mainExecutor,
+                                        ) { result ->
+                                            note =
+                                                tileAddResultText(
+                                                    when (result) {
+                                                        android.app
+                                                            .StatusBarManager
+                                                            .TILE_ADD_REQUEST_RESULT_TILE_ADDED ->
+                                                            2
+                                                        android.app
+                                                            .StatusBarManager
+                                                            .TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED ->
+                                                            1
+                                                        else -> 0
+                                                    }
+                                                )
+                                        }
+                                }
+                            } catch (_: Exception) {
+                                note = tileAddManualText()
+                            }
+                        } else {
+                            note = tileAddManualText()
+                        }
+                    },
+                    modifier = SharedFillMaxWidth,
+                ) {
+                    AppIconEntry(
+                        IconSystemUpdate,
+                        modifier = SharedSize18
+                    )
+                    SpacerW6Entry()
+                    AppPlainTextEntry("加到下拉栏")
                 }
             }
             if (snapshot.updates.isNotEmptyEntry()) {

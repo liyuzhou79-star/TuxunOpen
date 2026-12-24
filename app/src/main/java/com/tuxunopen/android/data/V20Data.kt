@@ -13450,3 +13450,55 @@ internal fun widgetLineTargetText(
     }
     return "app:" + appId
 }
+
+// qs-tile (v10.525.0): the quick-settings tile
+// reads the same persisted widget snapshot the
+// desktop widget renders, so its number is the
+// same updateCount (in-store updates only;
+// ignored and external-source updates stay out,
+// exactly like the widget headline). No
+// snapshot yet never claims everything is
+// current.
+internal fun tileSubtitleText(
+    updateCount: Int,
+    installedCount: Int,
+    catalogCount: Int,
+): String {
+    if (updateCount > 0) {
+        return updateCount.toString() +
+            " 个应用有新版"
+    }
+    if (catalogCount <= 0) {
+        return "点开查看更新"
+    }
+    if (installedCount > 0) {
+        return "都最新"
+    }
+    return "点开查看更新"
+}
+
+// qs-tile (v10.525.0): the add-tile request
+// result, mapped by the caller from the
+// StatusBarManager constants (2 = added,
+// 1 = already there, anything else = not
+// added). The not-added line always carries
+// the manual way in, never a dead end.
+internal fun tileAddResultText(kind: Int): String {
+    if (kind == 2) {
+        return "加好了。下拉打开快捷设置，" +
+            "就能看见「TuxunOpen 更新」磁贴，" +
+            "点它直达更新页。"
+    }
+    if (kind == 1) {
+        return "这个磁贴本来就在下拉栏里了，" +
+            "下拉打开快捷设置就能看见，" +
+            "点它直达更新页。"
+    }
+    return "这次没加成。" + tileAddManualText()
+}
+
+internal fun tileAddManualText(): String {
+    return "手动加也行：从屏幕顶部下拉两次" +
+        "打开快捷设置，点「编辑」，" +
+        "找到「TuxunOpen 更新」拖到上面就行。"
+}

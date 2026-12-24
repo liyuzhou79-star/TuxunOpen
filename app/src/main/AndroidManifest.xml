@@ -59,6 +59,22 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <!-- qs-tile (v10.525.0): quick-settings
+             tile showing the waiting in-store
+             update count from the local widget
+             snapshot, tapping through to the
+             updates page. No network, no new
+             runtime permission. -->
+        <service
+            android:name=".StoreTileService"
+            android:exported="true"
+            android:icon="@android:drawable/stat_notify_sync"
+            android:label="@string/tile_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <receiver
             android:name=".StoreWidgetProvider"
             android:exported="false"
