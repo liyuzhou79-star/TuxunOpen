@@ -369,7 +369,7 @@ internal fun DetailScreen(
         }
         readAloudFeedback = null
         val chunks = readAloudChunks(text)
-        if (chunks.isEmptyEntry()) {
+        if (chunks.isEmpty()) {
             readAloudKind = -1
             readAloudPhase = 0
             readAloudFeedbackKind = kind
