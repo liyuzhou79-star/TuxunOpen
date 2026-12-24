@@ -61,6 +61,7 @@ import com.tuxunopen.android.data.SharedVersionCodeTiramisu
 import com.tuxunopen.android.ui.SharedMyPageChangelog
 import com.tuxunopen.android.ui.SharedMyPageFavShare
 import com.tuxunopen.android.ui.SharedMyPageFavorites
+import com.tuxunopen.android.ui.SharedMyPageHelp
 import com.tuxunopen.android.ui.SharedMyPageHomeLayout
 import com.tuxunopen.android.ui.SharedMyPageInbox
 import com.tuxunopen.android.ui.SharedMyPageLicenses
@@ -83,6 +84,7 @@ import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.setContent
@@ -334,6 +336,42 @@ class TuxunOpenApp : Application() {
 }
 
 class MainActivity : ComponentActivity() {
+
+    // keyboard-shortcuts (v10.543.0):
+    // StoreRoot registers the one
+    // handler that knows the nav
+    // state; the activity only
+    // forwards Ctrl combos and Esc.
+    // Every other key (typing,
+    // Ctrl+A/C/V/X/Z editing) goes
+    // to the focused field exactly
+    // as before.
+    internal var keyboardShortcutHandler:
+        ((Int, Boolean) -> Boolean)? = null
+
+    override fun dispatchKeyEvent(
+        event: KeyEvent,
+    ): Boolean {
+        if (event.action ==
+            KeyEvent.ACTION_DOWN &&
+            event.repeatCount == 0
+        ) {
+            val ctrl = event.isCtrlPressed
+            if (ctrl ||
+                event.keyCode ==
+                KeyEvent.KEYCODE_ESCAPE
+            ) {
+                val handler =
+                    keyboardShortcutHandler
+                if (handler != null &&
+                    handler(event.keyCode, ctrl)
+                ) {
+                    return true
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
 
     companion object {
         /** Dynamic-shortcut target extra (v1.7.0). Values:
@@ -775,6 +813,170 @@ private fun StoreRoot(
     var sharedHandled by rememberFalseStateEntry()
     var sharedQuery by rememberEntry {
         mutableStateEntry<String?>(null)
+    }
+    // keyboard-shortcuts (v10.543.0):
+    // a hardware keyboard gets the
+    // usual store keys: Ctrl+K or
+    // Ctrl+F search, Ctrl+1..4 the
+    // four main entries, Ctrl+,
+    // settings, Ctrl+/ help, Esc
+    // steps back one layer by the
+    // same rule as the back key.
+    // Jumps close the overlays they
+    // pass over; onboarding and the
+    // opened-APK page never jump.
+    val shortcutActivity = context as? MainActivity
+    DisposableEffect(shortcutActivity) {
+        val activity = shortcutActivity
+        if (activity == null) {
+            return@DisposableEffect onDispose { }
+        }
+        val handler: (Int, Boolean) -> Boolean =
+            { keyCode, ctrl ->
+                if (!ctrl) {
+                    // Esc: one layer back,
+                    // same order as
+                    // PredictiveBackHandler.
+                    when {
+                        apkOpenUri != null -> {
+                            apkOpenUri = null
+                            true
+                        }
+                        !state.onboardingDone ->
+                            false
+                        comparing &&
+                            compareOverDetail -> {
+                            comparing = false
+                            compareOverDetail =
+                                false
+                            true
+                        }
+                        detailApp != null -> {
+                            detailApp = null
+                            true
+                        }
+                        comparing -> {
+                            comparing = false
+                            true
+                        }
+                        depthOpen -> {
+                            depthOpen = false
+                            true
+                        }
+                        recommendOpen -> {
+                            recommendOpen = false
+                            true
+                        }
+                        searching -> {
+                            searching = false
+                            sharedQuery = null
+                            true
+                        }
+                        myPage !=
+                            SharedMyPageRoot -> {
+                            myPage =
+                                SharedMyPageRoot
+                            true
+                        }
+                        else -> false
+                    }
+                } else if (!state.onboardingDone ||
+                    apkOpenUri != null
+                ) {
+                    false
+                } else {
+                    when (keyCode) {
+                        KeyEvent.KEYCODE_K,
+                        KeyEvent.KEYCODE_F -> {
+                            if (!searching) {
+                                sharedQuery = null
+                            }
+                            detailApp = null
+                            comparing = false
+                            compareOverDetail =
+                                false
+                            depthOpen = false
+                            recommendOpen = false
+                            searching = true
+                            hapticsTickEntry()
+                            true
+                        }
+                        KeyEvent.KEYCODE_1,
+                        KeyEvent.KEYCODE_NUMPAD_1,
+                        KeyEvent.KEYCODE_2,
+                        KeyEvent.KEYCODE_NUMPAD_2,
+                        KeyEvent.KEYCODE_3,
+                        KeyEvent.KEYCODE_NUMPAD_3,
+                        KeyEvent.KEYCODE_4,
+                        KeyEvent.KEYCODE_NUMPAD_4 -> {
+                            detailApp = null
+                            comparing = false
+                            compareOverDetail =
+                                false
+                            depthOpen = false
+                            recommendOpen = false
+                            searching = false
+                            sharedQuery = null
+                            licenseJump = null
+                            tab = when (keyCode) {
+                                KeyEvent.KEYCODE_2,
+                                KeyEvent
+                                    .KEYCODE_NUMPAD_2 ->
+                                    Tab.CATEGORY
+                                KeyEvent.KEYCODE_3,
+                                KeyEvent
+                                    .KEYCODE_NUMPAD_3 ->
+                                    Tab.UPDATES
+                                KeyEvent.KEYCODE_4,
+                                KeyEvent
+                                    .KEYCODE_NUMPAD_4 ->
+                                    Tab.MY
+                                else -> Tab.HOME
+                            }
+                            if (tab == Tab.MY) {
+                                myPage =
+                                    SharedMyPageRoot
+                            }
+                            hapticsTickEntry()
+                            true
+                        }
+                        KeyEvent.KEYCODE_COMMA,
+                        KeyEvent.KEYCODE_SLASH -> {
+                            detailApp = null
+                            comparing = false
+                            compareOverDetail =
+                                false
+                            depthOpen = false
+                            recommendOpen = false
+                            searching = false
+                            sharedQuery = null
+                            licenseJump = null
+                            myPage =
+                                if (keyCode ==
+                                    KeyEvent
+                                        .KEYCODE_COMMA
+                                ) {
+                                    SharedMyPageSettings
+                                } else {
+                                    SharedMyPageHelp
+                                }
+                            tab = Tab.MY
+                            hapticsTickEntry()
+                            true
+                        }
+                        else -> false
+                    }
+                }
+            }
+        activity.keyboardShortcutHandler = handler
+        onDispose {
+            if (activity.keyboardShortcutHandler ===
+                handler
+            ) {
+                activity.keyboardShortcutHandler =
+                    null
+            }
+        }
     }
     launchedEffectEntry(
         state.catalogState,
