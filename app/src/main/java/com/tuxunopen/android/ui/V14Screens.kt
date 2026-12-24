@@ -73,6 +73,9 @@ import com.tuxunopen.android.data.unratedInstalledRowSubText
 import com.tuxunopen.android.data.unratedInstalledMoreButtonText
 import com.tuxunopen.android.data.unratedInstalledFeedbackText
 import com.tuxunopen.android.data.unratedInstalledFailedText
+import com.tuxunopen.android.data.witnessedNewlyTitleText
+import com.tuxunopen.android.data.witnessedNewlyGoneText
+import com.tuxunopen.android.data.witnessedNewlyExpandText
 import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.retryWaitRowValueText
 import com.tuxunopen.android.data.retryWaitTotalText
@@ -1873,6 +1876,13 @@ internal fun CatalogChangesScreen(
     var showAllUpdated by rememberSaveableFalseStateEntry()
     var showAllRemoved by rememberSaveableFalseStateEntry()
     var showAllHistory by rememberSaveableFalseStateEntry()
+    // witnessed-newly-expand
+    // (v10.495.0): expand state for
+    // the witnessed-newly section,
+    // saveable like its siblings so a
+    // detail round-trip keeps it.
+    var showAllWitnessed by
+        rememberSaveableFalseStateEntry()
     // Slim (v6.14.0): every row scanned the whole catalog
     // by id; one remembered index serves them all.
     // Perf (v10.10.0): central id index, see
@@ -2529,11 +2539,49 @@ internal fun CatalogChangesScreen(
                 }
             }
             if (state.dataNewlyAddedIds.isNotEmptyEntry()) {
+                // witnessed-newly-expand
+                // (v10.495.0): title states
+                // the batch total, rows past
+                // ten expand like every
+                // sibling section here; the
+                // gone split is only counted
+                // once the catalog is loaded,
+                // never faked from an empty
+                // catalog. In-catalog plus
+                // gone sums to the total.
+                var witnessedGone = 0
+                if (state.apps.isNotEmptyEntry()) {
+                    for (id in state.dataNewlyAddedIds) {
+                        if (appOf(id) == null) {
+                            witnessedGone++
+                        }
+                    }
+                }
                 itemEntry(key = "title-newly-log", contentType = "title-newly-log") {
-                    SectionTitleEntry("这台手机见证的新收录")
+                    SectionTitleEntry(
+                        witnessedNewlyTitleText(
+                            state.dataNewlyAddedIds
+                                .sizeEntry(),
+                            showAllWitnessed,
+                        )
+                    )
+                    if (witnessedGone > 0) {
+                        AppBodyTextEntry(
+                            witnessedNewlyGoneText(
+                                witnessedGone
+                            ),
+                            color = appOnSurfaceVariantColorEntry(),
+                            modifier = SharedPaddingH4V6
+                        )
+                    }
                 }
                 itemsIndexedEntry(
-                    state.dataNewlyAddedIds.takeCachedEntry(10),
+                    if (showAllWitnessed) {
+                        state.dataNewlyAddedIds
+                    } else {
+                        state.dataNewlyAddedIds
+                            .takeCachedEntry(10)
+                    },
                     key = { index, id -> "newlog-$id-$index" },
                     contentType = { _, _ -> "chg" },
                 ) { _, id ->
@@ -2546,6 +2594,34 @@ internal fun CatalogChangesScreen(
                             color = appOnSurfaceVariantColorEntry(),
                             modifier = SharedPaddingH4V6
                         )
+                    }
+                }
+                if (state.dataNewlyAddedIds.sizeEntry() > 10) {
+                    itemEntry(key = "newly-log-expand", contentType = "newly-log-expand") {
+                        AppTextButtonEntry(
+                            onClick = {
+                                showAllWitnessed =
+                                    !showAllWitnessed
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppIconEntry(
+                                if (showAllWitnessed) {
+                                    IconExpandLess
+                                } else {
+                                    IconExpandMore
+                                },
+                                modifier = SharedSize18
+                            )
+                            SpacerW6Entry()
+                            AppPlainTextEntry(
+                                witnessedNewlyExpandText(
+                                    state.dataNewlyAddedIds
+                                        .sizeEntry(),
+                                    showAllWitnessed,
+                                )
+                            )
+                        }
                     }
                 }
             }

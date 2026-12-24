@@ -12351,3 +12351,37 @@ internal fun resetSettingsDoneText(): String {
     return "设置已恢复默认，下载计划、流量" +
         "上限和新开关也都恢复了。"
 }
+
+// witnessed-newly-expand (v10.495.0):
+// the witnessed-newly section on the
+// catalog changes page hard-capped
+// at ten rows with a bare title, so
+// row eleven onward was unreachable
+// while every sibling section on
+// the same page could expand.
+internal fun witnessedNewlyTitleText(
+    total: Int,
+    showAll: Boolean,
+): String {
+    if (total > 10 && !showAll) {
+        return "这台手机见证的新收录 · 前 10 个" +
+            "（共 " + total.toString() + " 个）"
+    }
+    return "这台手机见证的新收录 · 共 " +
+        total.toString() + " 个"
+}
+
+internal fun witnessedNewlyGoneText(
+    goneCount: Int,
+): String {
+    return "其中 " + goneCount.toString() +
+        " 个已不在目录里，下面只写 id"
+}
+
+internal fun witnessedNewlyExpandText(
+    total: Int,
+    showAll: Boolean,
+): String {
+    if (showAll) return "收起，只看前十个"
+    return "展开全部 " + total.toString() + " 个"
+}
