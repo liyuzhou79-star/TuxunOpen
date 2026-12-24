@@ -73,6 +73,7 @@ import com.tuxunopen.android.data.compareHistoryRemoveButtonText
 import com.tuxunopen.android.data.compareHistoryRemoveFeedbackText
 import com.tuxunopen.android.data.compareHistoryMissingFeedbackText
 import com.tuxunopen.android.data.compareQuickPickMetaText
+import com.tuxunopen.android.data.compareQuickPickExpandText
 import com.tuxunopen.android.data.hashSetEntry
 
 /**
@@ -204,6 +205,11 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     // with every match); expand shows all, changing the
     // query collapses again. Nothing is hidden for good.
     var pickerExpanded by rememberSaveableFalseStateEntry(query)
+    // compare-quick-expand (v10.502.0):
+    // shortcut list expands past the
+    // first ten; survives searching
+    // and returning from the table.
+    var quickExpanded by rememberSaveableFalseStateEntry()
     // compare-history (v10.465.0):
     // remove/missing feedback stays
     // above the saved list, so
@@ -231,12 +237,19 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     // compare-quick-pick (v10.350.0):
     // favorites first (catalog order),
     // then recently viewed (view order),
-    // deduped, picked and not-in-catalog
-    // excluded; first ten shown, total
+    // deduped, picked excluded; first
+    // ten shown until expanded, total
     // counted from the same list.
+    // compare-quick-expand (v10.502.0):
+    // expanded stores them all, and
+    // favorites/recently-viewed ids no
+    // longer in the catalog are counted
+    // (deduped union, picked excluded)
+    // so the header can state them.
     val quickPickPair = rememberEntry(
         state.apps, state.favorites,
         state.recentlyViewed, state.compareIds,
+        quickExpanded,
     ) {
         val byId = state.appsByIdEntry()
         val out =
@@ -252,7 +265,9 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 seen.addEntry(app.id)
             ) {
                 total++
-                if (out.sizeEntry() < 10) {
+                if (quickExpanded ||
+                    out.sizeEntry() < 10
+                ) {
                     out.addEntry(app to 0)
                 }
             }
@@ -262,11 +277,34 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             if (!seen.addEntry(id)) continue
             val app = byId[id] ?: continue
             total++
-            if (out.sizeEntry() < 10) {
+            if (quickExpanded ||
+                out.sizeEntry() < 10
+            ) {
                 out.addEntry(app to 1)
             }
         }
-        out to total
+        var missing = 0
+        val missingSeen = hashSetEntry<String>(
+            (state.favorites.sizeEntry() +
+                state.recentlyViewed.sizeEntry()) * 2
+        )
+        for (id in state.favorites) {
+            if (id !in state.compareIds &&
+                id !in byId &&
+                missingSeen.addEntry(id)
+            ) {
+                missing++
+            }
+        }
+        for (id in state.recentlyViewed) {
+            if (id !in state.compareIds &&
+                id !in byId &&
+                missingSeen.addEntry(id)
+            ) {
+                missing++
+            }
+        }
+        Triple(out, total, missing)
     }
     AppPageList {
         itemEntry(key = "picker-head", contentType = "picker-head") {
@@ -435,7 +473,9 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             }
         }
         if (q.isEmptyEntry() &&
-            quickPickPair.secondEntry() > 0
+            state.apps.isNotEmptyEntry() &&
+            (quickPickPair.secondEntry() > 0 ||
+                quickPickPair.third > 0)
         ) {
             itemEntry(
                 key = "picker-quick-head",
@@ -446,6 +486,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         quickPickPair.secondEntry(),
                         quickPickPair.firstEntry()
                             .sizeEntry(),
+                        quickPickPair.third,
                     )
                 )
             }
@@ -523,6 +564,35 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             }
                         )
                     }
+                }
+            }
+        }
+        if (q.isEmptyEntry() &&
+            quickPickPair.secondEntry() > 10
+        ) {
+            itemEntry(
+                key = "picker-quick-expand",
+                contentType = "picker-quick-expand",
+            ) {
+                AppTextButtonEntry(
+                    onClick = {
+                        quickExpanded = !quickExpanded
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppPlainTextEntry(
+                        compareQuickPickExpandText(
+                            quickPickPair.secondEntry(),
+                            quickExpanded,
+                        )
+                    )
+                    AppIconEntry(
+                        if (quickExpanded) {
+                            IconExpandLess
+                        } else {
+                            IconExpandMore
+                        }
+                    )
                 }
             }
         }

@@ -3499,21 +3499,45 @@ internal fun starredUnmatchedCollapseButtonText(): String {
  * the shown count come from the same
  * deduped list; capped lists say so.
  */
+// compare-quick-expand (v10.502.0):
+// the shortcut list stored and
+// showed only the first ten, with
+// no way to reach the rest except
+// searching one by one, and apps
+// no longer in the catalog were
+// dropped without a word. The
+// list expands to all of them now
+// and the header states the
+// missing count from the same
+// deduped union.
 internal fun compareQuickPickHeadText(
     total: Int,
     shown: Int,
+    missing: Int,
 ): String {
-    val sb = StringBuilder()
-    sb.appendEntry("先从你收藏和最近看过的里选（共 ")
-    sb.appendEntry(total)
-    sb.appendEntry(" 个")
+    var text = "先从你收藏和最近看过的里选（共 " +
+        total.toString() + " 个"
     if (shown < total) {
-        sb.appendEntry("，先列前 ")
-        sb.appendEntry(shown)
-        sb.appendEntry(" 个")
+        text += "，先列前 " + shown.toString() + " 个"
+    } else if (total > 10) {
+        text += "，已全部列出"
     }
-    sb.appendEntry("）")
-    return sb.toStringEntry()
+    if (missing > 0) {
+        text += "；另有 " + missing.toString() +
+            " 个已不在目录里，没列"
+    }
+    return text + "）"
+}
+
+internal fun compareQuickPickExpandText(
+    total: Int,
+    expanded: Boolean,
+): String {
+    return if (expanded) {
+        "收起，只看前十个"
+    } else {
+        "展开全部 " + total.toString() + " 个"
+    }
 }
 
 internal fun compareQuickPickMetaText(
