@@ -35,6 +35,7 @@ import com.tuxunopen.android.data.restoreIgnoredConfirmButtonText
 import com.tuxunopen.android.data.savedSearchRenameDialogText
 import com.tuxunopen.android.data.savedSearchRenameFeedbackText
 import com.tuxunopen.android.data.savedSearchRenameDuplicateText
+import com.tuxunopen.android.data.savedSearchCapText
 import com.tuxunopen.android.data.CatalogSubscriptionKind
 import com.tuxunopen.android.data.categorySubscribeChipText
 import com.tuxunopen.android.data.categorySubscribeFeedbackText
@@ -3973,6 +3974,14 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             "会保存关键词和分类，下次点一下" +
                                 "就套用。"
                         )
+                        SpacerH8Entry()
+                        AppBodyTextEntry(
+                            savedSearchCapText(
+                                state.savedSearches
+                                    .sizeEntry()
+                            ),
+                            color = appOnSurfaceVariantColorEntry()
+                        )
                         SpacerH10Entry()
                         AppOutlinedTextFieldEntry(
                             value = saveSearchName,
@@ -4052,6 +4061,13 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 title = { AppPlainTextEntry("管理保存的搜索") },
                 text = {
                     AppColumnSpaced10Entry(modifier = Modifier.verticalScrollWithScrollbarEntry()) {
+                        AppBodyTextEntry(
+                            savedSearchCapText(
+                                state.savedSearches
+                                    .sizeEntry()
+                            ),
+                            color = appOnSurfaceVariantColorEntry()
+                        )
                         // saved-search-clear-unpinned
                         // (v10.300.0): the unpinned list
                         // is counted once here; the

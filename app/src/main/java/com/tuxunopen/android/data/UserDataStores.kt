@@ -1127,7 +1127,16 @@ data class SavedSearch(
 internal object SavedSearches {
     private const val PREFS = "tuxunopen-saved-searches"
     private const val KEY = "searches"
-    private const val MAX_SAVED = 50
+    // saved-search-cap-200 (v10.513.0):
+    // only 50 saved searches could
+    // exist while subscriptions hold
+    // 1000 and groups hold 200;
+    // importing a backup with more
+    // silently dropped the rest.
+    // Cap is 200 now; read-back,
+    // save, import merge and parse
+    // all eat this constant.
+    private const val MAX_SAVED = 200
     private const val MAX_NAME = 40
     private const val MAX_QUERY = 100
 

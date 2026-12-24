@@ -9490,6 +9490,24 @@ internal fun favoriteGroupCapText(
         "会建不上、也不会挤掉旧的。"
 }
 
+// saved-search-cap-200 (v10.513.0):
+// saved searches capped at 50 while
+// subscriptions hold 1000 and groups
+// hold 200, stated in neither the
+// save dialog nor the manager. Cap
+// is 200 now (matches SavedSearches)
+// and both dialogs state the
+// current count plus the cap.
+// Plain fun.
+internal fun savedSearchCapText(
+    count: Int,
+): String {
+    return "现在存了 " + count.toString() +
+        " 个保存的搜索，最多存 200 个，" +
+        "满了再存新的会存不上、也不会" +
+        "挤掉旧的。"
+}
+
 // inbox already counts unread per kind and
 // can mark one kind read, but the center
 // only showed the total and marked all.
