@@ -327,16 +327,18 @@ internal object FavoriteGroups {
         ) {
             return false
         }
-        val moved = groups[index]
-        groups[index] = groups[target]
-        groups[target] = moved
         val next =
             arrayListEntry<FavoriteGroup>(
                 groups.sizeEntry()
             )
         for (i in groups.indicesEntry()) {
+            val group = when (i) {
+                index -> groups[target]
+                target -> groups[index]
+                else -> groups[i]
+            }
             next.addEntry(
-                groups[i].copy(sortOrder = i)
+                group.copy(sortOrder = i)
             )
         }
         persist(context, next)
