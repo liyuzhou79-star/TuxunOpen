@@ -53,6 +53,9 @@ import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.recentFavoriteButtonText
 import com.tuxunopen.android.data.recentFavoriteConfirmText
 import com.tuxunopen.android.data.recentFavoriteFeedbackText
+import com.tuxunopen.android.data.recentClearConfirmText
+import com.tuxunopen.android.data.recentClearConfirmButtonText
+import com.tuxunopen.android.data.recentClearFeedbackText
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
@@ -642,6 +645,11 @@ internal fun HomeScreen(
     var showRecentFavoriteConfirm by
         rememberFalseStateEntry()
     var recentFavoriteFeedback by
+        rememberNullState<String>()
+    // recent-clear-confirm (v10.419.0)
+    var showRecentClearConfirm by
+        rememberFalseStateEntry()
+    var recentClearFeedback by
         rememberNullState<String>()
     // Slim (v5.6.0): home category lists expanded every
     // category in full; each now defaults to first 5 like
@@ -1875,7 +1883,16 @@ internal fun HomeScreen(
                                     SectionTitleEntry("最近看过 · " + recentViewed.sizeEntry() + " 个")
                                 }
                                 TextButton(
-                                    onClick = { state.clearRecentlyViewedEntry() },
+                                    onClick = {
+                                        // recent-clear-confirm
+                                        // (v10.419.0):
+                                        // stored count
+                                        // first, clear
+                                        // only on confirm.
+                                        showRecentClearConfirm =
+                                            true
+                                        hapticsTickEntry()
+                                    },
                                     shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
                                     colors = appTextButtonColorsEntry(),
@@ -1990,6 +2007,82 @@ internal fun HomeScreen(
                                                         false
                                                 },
                                             ) { AppPlainTextEntry("先不") }
+                                        }
+                                    )
+                                }
+                            }
+                            // recent-clear-confirm
+                            // (v10.419.0): stored
+                            // count is what clear
+                            // really removes; the
+                            // shown count is the
+                            // home section's five.
+                            if (recentClearFeedback != null &&
+                                recentViewed.isEmptyEntry()
+                            ) {
+                                itemEntry(key = "recent-clear-feedback", contentType = "recent-clear") {
+                                    AppBodySemiBoldTextEntry(
+                                        recentClearFeedback ?: "",
+                                        color = appPrimaryColorEntry(),
+                                    )
+                                }
+                            }
+                            if (showRecentClearConfirm) {
+                                itemEntry(key = "recent-clear-dialog", contentType = "recent-clear") {
+                                    AppAlertDialogEntry(
+                                        onDismissRequest = {
+                                            showRecentClearConfirm =
+                                                false
+                                        },
+                                        title = {
+                                            AppPlainTextEntry(
+                                                "清空最近看过？"
+                                            )
+                                        },
+                                        text = {
+                                            AppPlainTextEntry(
+                                                recentClearConfirmText(
+                                                    state.recentlyViewed
+                                                        .sizeEntry(),
+                                                    recentViewed
+                                                        .sizeEntry(),
+                                                )
+                                            )
+                                        },
+                                        confirmButton = {
+                                            AppButtonEntry(
+                                                onClick = {
+                                                    showRecentClearConfirm =
+                                                        false
+                                                    val cleared =
+                                                        state.recentlyViewed
+                                                            .sizeEntry()
+                                                    state
+                                                        .clearRecentlyViewedEntry()
+                                                    recentClearFeedback =
+                                                        recentClearFeedbackText(
+                                                            cleared
+                                                        )
+                                                    hapticsTickEntry()
+                                                },
+                                            ) {
+                                                AppPlainTextEntry(
+                                                    recentClearConfirmButtonText(
+                                                        state.recentlyViewed
+                                                            .sizeEntry()
+                                                    )
+                                                )
+                                            }
+                                        },
+                                        dismissButton = {
+                                            AppTextButtonEntry(
+                                                onClick = {
+                                                    showRecentClearConfirm =
+                                                        false
+                                                },
+                                            ) {
+                                                AppPlainTextEntry("先不")
+                                            }
                                         }
                                     )
                                 }

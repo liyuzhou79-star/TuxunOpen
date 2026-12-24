@@ -8576,3 +8576,48 @@ internal fun starredDownloadConfirmButtonText(
 ): String {
     return "下载 " + count.toString() + " 个"
 }
+
+// recent-clear-confirm (v10.419.0):
+// the home recently-viewed clear was
+// one tap with no confirm and no
+// feedback, and it clears the whole
+// stored list (up to 10) while the
+// home section only shows the newest
+// 5. The confirm words name the
+// stored count that will really be
+// cleared and, when it is larger
+// than the shown count, say the
+// unshown remainder goes too. Plain
+// branches, no wrapper helpers.
+internal fun recentClearConfirmText(
+    stored: Int,
+    shown: Int,
+): String {
+    var text = "最近看过名单一共记了 " +
+        stored.toString() +
+        " 个，清掉之后找不回来。"
+    if (stored > shown) {
+        text += "首页只摆了最近 " +
+            shown.toString() +
+            " 个，没摆出来的 " +
+            (stored - shown).toString() +
+            " 个也会一起清掉。"
+    }
+    text += "收藏、已装的 App 和下载记录" +
+        "都不动；之后再看 App，" +
+        "会从头重新记。"
+    return text
+}
+
+internal fun recentClearConfirmButtonText(
+    stored: Int,
+): String {
+    return "清空 " + stored.toString() + " 个"
+}
+
+internal fun recentClearFeedbackText(
+    stored: Int,
+): String {
+    return "已清空最近看过的 " +
+        stored.toString() + " 个。"
+}
