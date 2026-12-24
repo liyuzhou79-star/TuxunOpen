@@ -613,6 +613,32 @@ internal class StoreState(private val context: Context, private val scope: Corou
         return ignoredUpdates.sizeEntry() - before
     }
 
+    /**
+     * batch-unignore (v10.451.0): restore
+     * update reminders for every picked app
+     * currently ignored, in one persist;
+     * picks that were never ignored and
+     * unpicked ignored apps stay untouched.
+     * Returns the real restored count.
+     */
+    internal fun unignoreApps(
+        apps: List<CatalogApp>,
+    ): Int {
+        val ids = linkedHashSetEntry<String>(
+            apps.sizeEntry() * 2 + 2
+        )
+        for (app in apps) {
+            if (app.id in ignoredUpdates) {
+                ids.addEntry(app.id)
+            }
+        }
+        if (ids.isEmptyEntry()) return 0
+        val before = ignoredUpdates.sizeEntry()
+        setIgnored(ignoredUpdates - ids)
+        hapticsTickEntry()
+        return before - ignoredUpdates.sizeEntry()
+    }
+
     /** Category/author subscriptions (v1.9.0, data store):
      *  "tell me when a new app lands in this category / from
      *  this author". Alerts are detected after each catalog

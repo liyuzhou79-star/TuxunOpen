@@ -58,6 +58,8 @@ import com.tuxunopen.android.data.batchUnsubscribeFeedbackText
 import com.tuxunopen.android.data.batchIgnoreButtonText
 import com.tuxunopen.android.data.batchIgnoreDialogText
 import com.tuxunopen.android.data.batchIgnoreFeedbackText
+import com.tuxunopen.android.data.batchUnignoreButtonText
+import com.tuxunopen.android.data.batchUnignoreFeedbackText
 import com.tuxunopen.android.data.linkedHashMapEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.formatSizeEntry
@@ -372,6 +374,17 @@ internal fun BatchManageScreen(
     val selectedAlreadyIgnoredCount =
         selectedUpdatable.sizeEntry() -
             selectedIgnoreTargetCount
+    // batch-unignore (v10.451.0): picked
+    // apps currently ignored, from the
+    // same selected list the button acts
+    // on; ignored + not ignored = picked
+    // total, whatever their update state.
+    var selectedIgnoredCount = 0
+    for (app in selected) {
+        if (app.id in state.ignoredUpdates) {
+            selectedIgnoredCount++
+        }
+    }
     // batch-tag (v10.335.0): tag every picked
     // app with one tag. Buckets from the same
     // selected list: newly tagged + already
@@ -869,6 +882,49 @@ internal fun BatchManageScreen(
                                     batchIgnoreButtonText(
                                         selected.sizeEntry(),
                                         selectedIgnoreTargetCount,
+                                    )
+                                )
+                            }
+                            // batch-unignore
+                            // (v10.451.0): restore
+                            // reminders for the
+                            // picked apps that are
+                            // currently ignored;
+                            // restoring is turning
+                            // a reminder back on,
+                            // so like batch-
+                            // subscribe it runs
+                            // directly with a
+                            // feedback line, and
+                            // the selection is
+                            // kept.
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    val restoredCount =
+                                        state.unignoreApps(
+                                            selected,
+                                        )
+                                    feedback =
+                                        batchUnignoreFeedbackText(
+                                            restoredCount,
+                                            selected.sizeEntry() -
+                                                selectedIgnoredCount,
+                                        )
+                                    hapticsTickEntry()
+                                },
+                                enabled =
+                                    selectedIgnoredCount > 0,
+                                borderEnabled =
+                                    selectedIgnoredCount > 0,
+                            ) {
+                                AppIconEntry(
+                                    IconNotifications
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    batchUnignoreButtonText(
+                                        selected.sizeEntry(),
+                                        selectedIgnoredCount,
                                     )
                                 )
                             }

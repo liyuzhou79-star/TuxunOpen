@@ -357,6 +357,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.451.0 · 7426" to "批量管理能一次恢复勾选 App 的更新提醒了：勾好被忽略的几个，点「勾选的恢复提醒」就全恢复，没勾选的一个不碰。",
     "v10.450.0 · 7426" to "收藏分组能自己排顺序了：选中一个分组，那一行多了「往前挪」「往后挪」，点一下和相邻组换一位，芯片顺序立刻跟着变并存下来。",
     "v10.449.0 · 7426" to "详情页版本历史里的长说明能展开看完了：超过 300 字被截断的那条，下面多一个「展开看完这条说明」按钮，点开原地看完，再点收起。",
     "v10.448.0 · 7426" to "下载队列、离线安装包、下载记录三页空着的时候，正文下面多了「去首页逛逛」按钮，点一下直达首页，不用自己退回再切页。",

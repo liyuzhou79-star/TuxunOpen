@@ -4066,8 +4066,10 @@ internal fun batchIgnoreDialogText(
     }
     sb.appendEntry("。没勾选的待更新一个")
     sb.appendEntry("不碰。想恢复，去更新页")
-    sb.appendEntry("「已忽略」里恢复，或者")
-    sb.appendEntry("全部恢复提醒。")
+    sb.appendEntry("「已忽略」里恢复、全部")
+    sb.appendEntry("恢复提醒，或者在批量")
+    sb.appendEntry("管理勾选后点「勾选的")
+    sb.appendEntry("恢复提醒」。")
     return sb.toStringEntry()
 }
 
@@ -9877,5 +9879,56 @@ internal fun favoriteGroupMoveFeedbackText(
     sb.appendEntry(" 个分组（一共 ")
     sb.appendEntry(total)
     sb.appendEntry(" 个）。")
+    return sb.toStringEntry()
+}
+
+// batch-unignore (v10.451.0): batch
+// manage could ignore a picked batch
+// (v10.345.0) but restoring reminders
+// was one-by-one or all on the updates
+// tab. Plain functions for the restore
+// button and feedback line, no wrappers.
+// Counts come from the same selected
+// list the button acts on: currently
+// ignored picks + not-ignored picks =
+// picked total.
+internal fun batchUnignoreButtonText(
+    selectedCount: Int,
+    ignoredCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("勾选的恢复提醒（")
+    if (selectedCount <= 0) {
+        sb.appendEntry("先勾选）")
+    } else if (ignoredCount <= 0) {
+        sb.appendEntry("没有可恢复的）")
+    } else {
+        sb.appendEntry(ignoredCount)
+        sb.appendEntry(" 个）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun batchUnignoreFeedbackText(
+    restored: Int,
+    notIgnoredCount: Int,
+): String {
+    val sb = StringBuilder()
+    if (restored <= 0) {
+        sb.appendEntry("勾选的没有被忽略的，")
+        sb.appendEntry("没有改动。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已恢复 ")
+    sb.appendEntry(restored)
+    sb.appendEntry(" 个 App 的更新提醒，")
+    sb.appendEntry("有新版时更新页会再催它们")
+    if (notIgnoredCount > 0) {
+        sb.appendEntry("；勾选里本来没被忽略的 ")
+        sb.appendEntry(notIgnoredCount)
+        sb.appendEntry(" 个没动")
+    }
+    sb.appendEntry("。没勾选的被忽略 App")
+    sb.appendEntry("一个不碰，勾选还留着。")
     return sb.toStringEntry()
 }
