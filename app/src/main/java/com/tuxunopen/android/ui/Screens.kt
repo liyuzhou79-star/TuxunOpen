@@ -30,6 +30,8 @@ import com.tuxunopen.android.data.updatesAllButtonText
 import com.tuxunopen.android.data.updatesAllConfirmText
 import com.tuxunopen.android.data.updatesAllConfirmButtonText
 import com.tuxunopen.android.data.updatesAllQueuedText
+import com.tuxunopen.android.data.updatesSmallHintText
+import com.tuxunopen.android.data.updatesUnknownSizeSuffixText
 import com.tuxunopen.android.data.restoreIgnoredButtonText
 import com.tuxunopen.android.data.restoreIgnoredConfirmText
 import com.tuxunopen.android.data.restoreIgnoredConfirmButtonText
@@ -5531,7 +5533,13 @@ internal fun UpdatesScreen(
                     updatesAllTarget.sizeEntry()
                 )
             for (app in updatesAllTarget) {
-                if (app.apkSize <=
+                // updates-unknown-size
+                // (v10.520.0): no recorded
+                // size is never a small
+                // package; unknown stays
+                // for all-update / single.
+                if (app.apkSize > 0L &&
+                    app.apkSize <=
                     50L * 1024L * 1024L
                 ) {
                     out.addEntry(app)
@@ -5542,6 +5550,23 @@ internal fun UpdatesScreen(
         var updatesSmallBytes = 0L
         for (app in updatesSmall) {
             updatesSmallBytes += app.apkSize
+        }
+        // updates-unknown-size (v10.520.0):
+        // unknown-size counts from the same
+        // lists the totals sum: target set
+        // for button/confirm, all in-store
+        // updates for the summary headline.
+        var updatesTargetUnknownSize = 0
+        for (app in updatesAllTarget) {
+            if (app.apkSize <= 0L) {
+                updatesTargetUnknownSize++
+            }
+        }
+        var inStoreUnknownSize = 0
+        for (app in inStoreUpdates) {
+            if (app.apkSize <= 0L) {
+                inStoreUnknownSize++
+            }
         }
         if (confirmAllUpdates ||
             confirmSmallUpdates
@@ -5584,6 +5609,7 @@ internal fun UpdatesScreen(
                             externalUpdates
                                 .sizeEntry(),
                             ignored.sizeEntry(),
+                            updatesTargetUnknownSize,
                         )
                     )
                 },
@@ -5803,7 +5829,10 @@ internal fun UpdatesScreen(
                                                         .android.data
                                                         .formatSize(
                                                             inStoreUpdateBytes
-                                                        )
+                                                        ) +
+                                                    updatesUnknownSizeSuffixText(
+                                                        inStoreUnknownSize
+                                                    )
                                             } else {
                                                 ""
                                             } +
@@ -5894,9 +5923,9 @@ internal fun UpdatesScreen(
                                         )
                                     }
                                     AppSmallTextEntry(
-                                        text = "大包先留着，" +
-                                            "连上 Wi-Fi 再点" +
-                                            "全部更新。",
+                                        text = updatesSmallHintText(
+                                            updatesTargetUnknownSize
+                                        ),
                                         color =
                                             appOnSurfaceVariantColorEntry(),
                                         modifier =

@@ -6351,6 +6351,13 @@ internal fun updatesAllButtonText(
     return sb.toStringEntry()
 }
 
+// updates-unknown-size (v10.520.0):
+// unknownSize counts the target-set
+// apps with no recorded apk size.
+// Small-only leaves them out (never
+// fake small); all-update queues them
+// but the size total excludes them.
+// Either way the confirm names them.
 internal fun updatesAllConfirmText(
     smallOnly: Boolean,
     count: Int,
@@ -6358,6 +6365,7 @@ internal fun updatesAllConfirmText(
     active: Int,
     external: Int,
     ignored: Int,
+    unknownSize: Int,
 ): String {
     val sb = StringBuilder()
     if (smallOnly) {
@@ -6388,10 +6396,56 @@ internal fun updatesAllConfirmText(
         sb.appendEntry(" 个被你忽略了更新，")
         sb.appendEntry("不动；")
     }
+    if (unknownSize > 0) {
+        if (smallOnly) {
+            sb.appendEntry("另有 ")
+            sb.appendEntry(unknownSize)
+            sb.appendEntry(" 个没记大小，")
+            sb.appendEntry("不算小包，这次不排；")
+        } else {
+            sb.appendEntry("这批里 ")
+            sb.appendEntry(unknownSize)
+            sb.appendEntry(" 个没记大小，")
+            sb.appendEntry("合计没算它们，")
+            sb.appendEntry("实际会更大；")
+        }
+    }
     sb.appendEntry("离线模式或流量计划")
     sb.appendEntry("拦下的会在下载队列")
     sb.appendEntry("里写明原因。")
     return sb.toStringEntry()
+}
+
+// updates-unknown-size (v10.520.0):
+// hint under the small-only button;
+// names the unknown-size updates the
+// small batch now leaves behind.
+internal fun updatesSmallHintText(
+    unknownSize: Int,
+): String {
+    return if (unknownSize > 0) {
+        "另有 " + unknownSize.toString() +
+            " 个没记大小，不算小包；" +
+            "大包和它们先留着，" +
+            "连上 Wi-Fi 再点全部更新。"
+    } else {
+        "大包先留着，连上 Wi-Fi 再" +
+            "点全部更新。"
+    }
+}
+
+// updates-unknown-size (v10.520.0):
+// suffix for update totals that sum
+// recorded sizes only.
+internal fun updatesUnknownSizeSuffixText(
+    unknownSize: Int,
+): String {
+    return if (unknownSize > 0) {
+        "（另有 " + unknownSize.toString() +
+            " 个没记大小，合计没算它们）"
+    } else {
+        ""
+    }
 }
 
 internal fun updatesAllConfirmButtonText(
@@ -8932,11 +8986,18 @@ internal fun policyManualConfirmText(
     active: Int,
     external: Int,
     ignored: Int,
+    unknownSize: Int,
 ): String {
     var text = "这次排队更新店内的 " +
         count.toString() +
         " 个 App，安装包合计约 " + sizeText +
-        "（只算这批，没标大小的按 0 算）。" +
+        if (unknownSize > 0) {
+            "（只算这批，其中 " +
+                unknownSize.toString() +
+                " 个没记大小，合计没算它们，实际会更大）。"
+        } else {
+            "（只算这批）。"
+        } +
         "确认后把它们排进下载队列，" +
         "下完自己点安装，不会自动装。"
     if (active > 0) {

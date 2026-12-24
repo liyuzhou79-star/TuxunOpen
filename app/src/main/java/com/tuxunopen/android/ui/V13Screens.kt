@@ -30,6 +30,7 @@ import com.tuxunopen.android.data.updatesAllButtonText
 import com.tuxunopen.android.data.updatesAllConfirmText
 import com.tuxunopen.android.data.updatesAllConfirmButtonText
 import com.tuxunopen.android.data.updatesAllQueuedText
+import com.tuxunopen.android.data.updatesUnknownSizeSuffixText
 import com.tuxunopen.android.data.changelogNotesSplitText
 import com.tuxunopen.android.data.changelogExpandNotedButtonText
 import com.tuxunopen.android.data.changelogExpandNotedFeedbackText
@@ -753,6 +754,21 @@ internal fun ChangelogScreen(
         changelogAllBuckets.firstEntry()
     val changelogAllActive =
         changelogAllBuckets.secondEntry()
+    // updates-unknown-size (v10.520.0):
+    // unknown-size counts from the same
+    // lists the totals sum.
+    var changelogTargetUnknownSize = 0
+    for (app in changelogAllTarget) {
+        if (app.apkSize <= 0L) {
+            changelogTargetUnknownSize++
+        }
+    }
+    var changelogInStoreUnknownSize = 0
+    for (app in inStoreActive) {
+        if (app.apkSize <= 0L) {
+            changelogInStoreUnknownSize++
+        }
+    }
     var confirmChangelogAll by
         rememberFalseStateEntry()
     var changelogQueuedFeedback by
@@ -828,7 +844,10 @@ internal fun ChangelogScreen(
                                         "，店内可直接更新 " +
                                             inStoreActive.sizeEntry() +
                                             " 个共 " +
-                                            formatSizeEntry(activeBytes)
+                                            formatSizeEntry(activeBytes) +
+                                            updatesUnknownSizeSuffixText(
+                                                changelogInStoreUnknownSize
+                                            )
                                     } else {
                                         ""
                                     } +
@@ -975,6 +994,7 @@ internal fun ChangelogScreen(
                                             externalActiveCount,
                                             updates.sizeEntry() -
                                                 active.sizeEntry(),
+                                            changelogTargetUnknownSize,
                                         )
                                     )
                                 },

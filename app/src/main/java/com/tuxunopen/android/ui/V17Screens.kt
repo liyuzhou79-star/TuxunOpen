@@ -1272,9 +1272,16 @@ internal fun UpdatePolicyScreen(
     val manualActive = pending.sizeEntry() -
         manualTarget.sizeEntry()
     var manualBytes = 0L
+    var manualUnknownSize = 0
     for (app in manualTarget) {
         manualBytes +=
             app.apkSize.coerceAtLeastEntry(0L)
+        // updates-unknown-size
+        // (v10.520.0): same target list,
+        // named in the confirm.
+        if (app.apkSize <= 0L) {
+            manualUnknownSize++
+        }
     }
     val matchingPreset = rememberEntry(settings) {
         // Perf (v10.28.0): re-entry cache keyed by
@@ -1443,6 +1450,7 @@ internal fun UpdatePolicyScreen(
                                     manualActive,
                                     externalUpdateCount,
                                     ignoredUpdateCount,
+                                    manualUnknownSize,
                                 )
                             )
                         },
