@@ -63,6 +63,10 @@ import com.tuxunopen.android.data.ratingsUpdateFeedbackText
 import com.tuxunopen.android.data.ratingsRestarHintText
 import com.tuxunopen.android.data.ratingsRestarFeedbackText
 import com.tuxunopen.android.data.ratingsRestarFailedText
+import com.tuxunopen.android.data.ratingsNoteEditButtonText
+import com.tuxunopen.android.data.ratingsNoteEditTitleText
+import com.tuxunopen.android.data.ratingsNoteEditDialogText
+import com.tuxunopen.android.data.ratingsNoteEditFeedbackText
 import com.tuxunopen.android.data.unratedInstalledTitleText
 import com.tuxunopen.android.data.unratedInstalledHintText
 import com.tuxunopen.android.data.unratedInstalledRowSubText
@@ -361,6 +365,16 @@ internal fun RatingsScreen(
     var clearTarget by rememberNullState<PersonalAppNote>()
     var clearRatingOnly by rememberFalseStateEntry()
     var clearFeedback by rememberNullState<String>()
+    // ratings-note-edit-row
+    // (v10.459.0): the row whose note
+    // is being edited and its draft;
+    // the draft is seeded from the
+    // full stored note on tap.
+    var editNoteTarget by
+        rememberNullState<PersonalAppNote>()
+    var editNoteDraft by rememberEntry {
+        mutableStateEntry("")
+    }
     // ratings-stale-cleanup (v10.377.0)
     var confirmStaleRating by
         rememberFalseStateEntry()
@@ -1218,6 +1232,27 @@ internal fun RatingsScreen(
                                     overflow = SharedOverflowEllipsis
                                 )
                             }
+                            // ratings-note-edit-row
+                            // (v10.459.0): edit or
+                            // write the note right
+                            // here; rows no longer
+                            // in the catalog get it
+                            // too, since they have
+                            // no detail page.
+                            AppTextButtonEntry(
+                                onClick = {
+                                    editNoteTarget = entry
+                                    editNoteDraft =
+                                        entry.note
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    ratingsNoteEditButtonText(
+                                        entry.hasNote
+                                    )
+                                )
+                            }
                             if (app == null) {
                                 AppSmallTextEntry(
                                     "这个 App 已经不在当前目录里了，" +
@@ -1432,6 +1467,103 @@ internal fun RatingsScreen(
                     onClick = { clearTarget = null }
                 ) {
                     AppPlainTextEntry("先留着")
+                }
+            }
+        )
+    }
+    // ratings-note-edit-row (v10.459.0):
+    // full-note editor, same field and
+    // 2000-char cap as the detail
+    // rating card. Save stays disabled
+    // until the trimmed draft differs,
+    // so an unchanged note is never
+    // reported as saved. Feedback
+    // lands in the summary feedback
+    // line and survives the row
+    // leaving a search/star filter.
+    val editTarget = editNoteTarget
+    if (editTarget != null) {
+        val editName =
+            appById[editTarget.appId]?.name
+                ?: editTarget.appId
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                editNoteTarget = null
+            },
+            title = {
+                AppPlainTextEntry(
+                    ratingsNoteEditTitleText(
+                        editTarget.hasNote
+                    )
+                )
+            },
+            text = {
+                AppColumnEntry {
+                    AppPlainTextEntry(
+                        ratingsNoteEditDialogText(
+                            editName,
+                            editTarget.rating,
+                        )
+                    )
+                    SpacerH10Entry()
+                    AppOutlinedTextFieldEntry(
+                        value = editNoteDraft,
+                        onValueChange = {
+                            editNoteDraft =
+                                it.takeEntry(
+                                    MAX_NOTE_LENGTH
+                                )
+                        },
+                        label = {
+                            AppPlainTextEntry("笔记")
+                        },
+                        supportingText = if (
+                            editNoteDraft
+                                .isNotEmptyEntry()
+                        ) {
+                            {
+                                AppPlainTextEntry(
+                                    "${editNoteDraft.lengthEntry()} / $MAX_NOTE_LENGTH 字"
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        minLines = 2,
+                        modifier = SharedFillMaxWidth
+                    )
+                }
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val result =
+                            state.saveNoteOnly(
+                                editTarget.appId,
+                                editNoteDraft,
+                            )
+                        clearFeedback =
+                            ratingsNoteEditFeedbackText(
+                                editName,
+                                result,
+                            )
+                        editNoteTarget = null
+                        hapticsTickEntry()
+                    },
+                    enabled =
+                        editNoteDraft.trimEntry() !=
+                            editTarget.note,
+                ) {
+                    AppPlainTextEntry("保存笔记")
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        editNoteTarget = null
+                    },
+                ) {
+                    AppPlainTextEntry("先不")
                 }
             }
         )

@@ -10444,3 +10444,87 @@ internal fun queueInstallReadyNoPermissionText(
             "应用，再回来装。"
     }
 }
+
+// ratings-note-edit-row (v10.459.0):
+// the ratings page could re-star,
+// clear one field or delete a row,
+// but the note itself could only
+// be edited on the detail page --
+// and rows no longer in the catalog
+// have no detail page at all.
+// Plain functions for the row
+// button, its dialog and the
+// feedback. Saving keeps the stars
+// exactly as stored; clearing the
+// note of a note-only row removes
+// the whole record, said up front.
+internal fun ratingsNoteEditButtonText(
+    hasNote: Boolean,
+): String {
+    return if (hasNote) "改笔记" else "写笔记"
+}
+
+internal fun ratingsNoteEditTitleText(
+    hasNote: Boolean,
+): String {
+    return if (hasNote) "改笔记" else "写笔记"
+}
+
+internal fun ratingsNoteEditDialogText(
+    name: String,
+    rating: Int,
+): String {
+    val sb = StringBuilder()
+    if (rating > 0) {
+        sb.appendEntry("「")
+        sb.appendEntry(name)
+        sb.appendEntry("」的 ")
+        sb.appendEntry(rating)
+        sb.appendEntry(" 星评分不动，只改笔记。")
+        sb.appendEntry("把笔记清空保存，")
+        sb.appendEntry("这一行就只剩评分。")
+    } else {
+        sb.appendEntry("「")
+        sb.appendEntry(name)
+        sb.appendEntry("」还没打分，只写笔记。")
+        sb.appendEntry("把笔记清空保存，")
+        sb.appendEntry("整条记录会一起删掉。")
+    }
+    sb.appendEntry("最多 2000 字，")
+    sb.appendEntry("只存在这台手机上。")
+    return sb.toStringEntry()
+}
+
+internal fun ratingsNoteEditFeedbackText(
+    name: String,
+    result: Int,
+): String {
+    val sb = StringBuilder()
+    when (result) {
+        1 -> {
+            sb.appendEntry("已保存「")
+            sb.appendEntry(name)
+            sb.appendEntry("」的笔记，评分没动。")
+        }
+        2 -> {
+            sb.appendEntry("已清空「")
+            sb.appendEntry(name)
+            sb.appendEntry("」的笔记，它还没打分，")
+            sb.appendEntry("整条记录一起没了。")
+        }
+        0 -> {
+            sb.appendEntry("「")
+            sb.appendEntry(name)
+            sb.appendEntry("」这条评分已经不在了，")
+            sb.appendEntry("笔记没存上。")
+        }
+        else -> {
+            sb.appendEntry("笔记没存上，")
+            sb.appendEntry("再点「改笔记」试一次，")
+            sb.appendEntry("「")
+            sb.appendEntry(name)
+            sb.appendEntry("」原来的笔记还在。")
+        }
+    }
+    return sb.toStringEntry()
+}

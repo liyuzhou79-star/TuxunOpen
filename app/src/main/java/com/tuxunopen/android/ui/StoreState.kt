@@ -1234,6 +1234,52 @@ internal class StoreState(private val context: Context, private val scope: Corou
         }
     }
 
+    // ratings-note-edit-row
+    // (v10.459.0): replace only the
+    // note of one stored entry, judged
+    // on the newest stored entry so a
+    // star tapped just before is never
+    // overwritten by a stale rating.
+    // Works by id, so rows no longer
+    // in the catalog can be edited
+    // too. Result: 1 saved, 2 the
+    // record is gone (note cleared on
+    // a note-only row), 0 the entry
+    // was already gone, -1 failed.
+    internal fun saveNoteOnly(
+        appId: String,
+        note: String,
+    ): Int {
+        var current: PersonalAppNote? = null
+        for (entry in ratingNotes) {
+            if (entry.appId == appId) {
+                current = entry
+                break
+            }
+        }
+        val stored = current ?: return 0
+        return try {
+            PersonalNotesStore.save(
+                context,
+                appId,
+                stored.rating,
+                note,
+            )
+            refreshRatingNotes()
+            hapticsDoubleClickEntry()
+            var stillThere = false
+            for (entry in ratingNotes) {
+                if (entry.appId == appId) {
+                    stillThere = true
+                    break
+                }
+            }
+            if (stillThere) 1 else 2
+        } catch (e: Exception) {
+            -1
+        }
+    }
+
     /** Download plan (v1.4.0, UI-local store): big packages
      *  only on Wi-Fi, optionally only in a daily window.
      *  Enforced at the top of download(); the data layer's

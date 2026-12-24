@@ -365,6 +365,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.459.0 · 7426" to "我的评分每行能直接改笔记了：有笔记的点「改笔记」、只有评分的点「写笔记」，不用进详情；目录里已经没有的那种也能改，星数不动。",
     "v10.458.0 · 7426" to "下载队列待安装的能逐个装了：汇总卡多了「逐个安装待安装的」，系统逐个弹确认，装好一个自动弹下一个，取消就停、剩下的留在队列里。",
     "v10.457.0 · 7426" to "「我星标的」货架每行能直接取消星标：不用先点进详情页，目录里没有的星标仓库也不用跳去 GitHub 网页，确认后行当场消失并回音还剩几个。",
     "v10.456.0 · 7426" to "新收录日志每条能单独移掉：看过不感兴趣的点「看过了，移掉这条」就走，不用等它被挤出日志，老 App 也不会重新算新收录。",
