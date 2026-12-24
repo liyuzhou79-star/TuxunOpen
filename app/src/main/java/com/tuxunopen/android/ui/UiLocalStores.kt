@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import com.tuxunopen.android.MainActivity
 import com.tuxunopen.android.R
 
 import com.tuxunopen.android.data.cachedPrefsEntry
@@ -1041,6 +1042,14 @@ internal object UpdateNotifier {
             }
             val launch = context.packageManager
                 .getLaunchIntentForPackage(context.packageName)
+            // notification-landing (v10.522.0):
+            // the body already says to open the
+            // updates page; carry that target so
+            // the tap lands there, same road as
+            // the long-press shortcut and widget.
+            launch?.putExtra(
+                MainActivity.EXTRA_SHORTCUT, "updates",
+            )
             val pending = if (launch == null) {
                 null
             } else {
@@ -1143,6 +1152,15 @@ internal object SubscriptionNotifier {
             }
             val launch = context.packageManager
                 .getLaunchIntentForPackage(context.packageName)
+            // notification-landing (v10.522.0):
+            // the body already says to open the
+            // notification center; carry that
+            // target so the tap lands there
+            // instead of the start page.
+            launch?.putExtra(
+                MainActivity.EXTRA_SHORTCUT,
+                "notifications",
+            )
             val pending = if (launch == null) {
                 null
             } else {

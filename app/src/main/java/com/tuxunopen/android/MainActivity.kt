@@ -60,6 +60,7 @@ import com.tuxunopen.android.ui.SharedMyPageChangelog
 import com.tuxunopen.android.ui.SharedMyPageFavShare
 import com.tuxunopen.android.ui.SharedMyPageFavorites
 import com.tuxunopen.android.ui.SharedMyPageHomeLayout
+import com.tuxunopen.android.ui.SharedMyPageInbox
 import com.tuxunopen.android.ui.SharedMyPageLicenses
 import com.tuxunopen.android.ui.SharedMyPageOffline
 import com.tuxunopen.android.ui.SharedMyPageQueue
@@ -199,7 +200,8 @@ internal fun isKnownShortcutTarget(
     if (target == "updates" ||
         target == "favorites" ||
         target == "recommend" ||
-        target == "fav-share"
+        target == "fav-share" ||
+        target == "notifications"
     ) {
         return true
     }
@@ -226,6 +228,9 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** Dynamic-shortcut target extra (v1.7.0). Values:
          *  updates / favorites / recommend / fav-share.
+         *  notification-landing (v10.522.0) adds
+         *  notifications for the subscription
+         *  reminder, landing on the inbox.
          *  detail-pin-shortcut (v10.444.0) adds
          *  app:<catalog id> for a pinned home-screen
          *  icon that lands on one app's detail page. */
@@ -507,7 +512,8 @@ private fun StoreRoot(
             } else {
                 when (shortcut) {
                     "updates" -> Tab.UPDATES
-                    "favorites", "fav-share" -> Tab.MY
+                    "favorites", "fav-share",
+                    "notifications" -> Tab.MY
                     else -> Tab.HOME
                 }
             }
@@ -520,6 +526,7 @@ private fun StoreRoot(
             when (shortcut) {
                 "favorites" -> SharedMyPageFavorites
                 "fav-share" -> SharedMyPageFavShare
+                "notifications" -> SharedMyPageInbox
                 else -> SharedMyPageRoot
             }
         )
