@@ -11176,7 +11176,7 @@ internal fun saveAllShotsFeedbackText(
     firstFailure: String?,
 ): String {
     if (saved == count) {
-        return count +
+        return "" + count +
             " 张截图都存到相册 " +
             "Pictures/TuxunOpen 了。"
     }
