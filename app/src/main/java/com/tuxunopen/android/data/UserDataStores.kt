@@ -297,6 +297,53 @@ internal object FavoriteGroups {
     }
 
     /**
+     * Move a group one step in display order
+     * (favorite-group-move, v10.450.0): swap
+     * with the neighbour and renumber
+     * sortOrder 0..n-1, which also repairs
+     * duplicate orders in old data. Members,
+     * names and times are untouched. False
+     * when already at that end, the group is
+     * gone, or delta is not one step.
+     */
+    internal fun moveGroup(
+        context: Context,
+        groupId: String,
+        delta: Int,
+    ): Boolean {
+        if (delta != -1 && delta != 1) return false
+        val groups = sorted(loadRaw(context))
+        var index = -1
+        for (i in groups.indicesEntry()) {
+            if (groups[i].id == groupId) {
+                index = i
+                break
+            }
+        }
+        if (index < 0) return false
+        val target = index + delta
+        if (target < 0 ||
+            target >= groups.sizeEntry()
+        ) {
+            return false
+        }
+        val moved = groups[index]
+        groups[index] = groups[target]
+        groups[target] = moved
+        val next =
+            arrayListEntry<FavoriteGroup>(
+                groups.sizeEntry()
+            )
+        for (i in groups.indicesEntry()) {
+            next.addEntry(
+                groups[i].copy(sortOrder = i)
+            )
+        }
+        persist(context, next)
+        return true
+    }
+
+    /**
      * Delete a group. Its apps stay favorites, just ungrouped.
      * False when the group was already gone.
      */

@@ -805,6 +805,24 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // favorite-group-move (v10.450.0):
+    // one step in display order; false at
+    // either end or when the group is gone,
+    // and then nothing is refreshed.
+    internal fun moveFavoriteGroup(
+        groupId: String,
+        delta: Int,
+    ): Boolean {
+        val moved = FavoriteGroups.moveGroup(
+            context, groupId, delta
+        )
+        if (moved) {
+            refreshFavoriteGroups()
+            hapticsTickEntry()
+        }
+        return moved
+    }
+
     /** Move a favorite into a group (null = ungrouped). */
     internal fun moveFavoriteToGroup(app: CatalogApp, groupId: String?) {
         FavoriteGroups.moveAppFavoriteGroupsEntry(context, app.id, groupId)

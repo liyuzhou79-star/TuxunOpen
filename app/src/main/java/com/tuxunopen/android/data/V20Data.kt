@@ -9841,3 +9841,41 @@ internal fun historyNoteExpandButtonText(
         "展开看完这条说明"
     }
 }
+
+// favorite-group-move (v10.450.0):
+// favorite groups always carried a
+// sortOrder the list sorts by, but the
+// UI never offered a way to change it;
+// groups stayed in creation order.
+// Plain functions for the move buttons
+// and the feedback line, no wrappers.
+internal fun favoriteGroupMoveButtonText(
+    forward: Boolean,
+): String {
+    return if (forward) {
+        "往前挪"
+    } else {
+        "往后挪"
+    }
+}
+
+internal fun favoriteGroupMoveFeedbackText(
+    groupName: String,
+    forward: Boolean,
+    position: Int,
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(groupName)
+    sb.appendEntry("」已")
+    sb.appendEntry(
+        if (forward) "往前" else "往后"
+    )
+    sb.appendEntry("挪，现在排第 ")
+    sb.appendEntry(position)
+    sb.appendEntry(" 个分组（一共 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个）。")
+    return sb.toStringEntry()
+}
