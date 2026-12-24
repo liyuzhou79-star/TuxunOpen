@@ -31,6 +31,9 @@ import com.tuxunopen.android.data.detailIgnoreUpdateFeedbackText
 import com.tuxunopen.android.data.detailPinShortcutFeedbackText
 import com.tuxunopen.android.data.categorySubscribeChipText
 import com.tuxunopen.android.data.categorySubscribeFeedbackText
+import com.tuxunopen.android.data.saveAllShotsButtonText
+import com.tuxunopen.android.data.saveAllShotsBusyText
+import com.tuxunopen.android.data.saveAllShotsFeedbackText
 import com.tuxunopen.android.data.splitTagEntry
 import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.detailGroupDialogText
@@ -853,6 +856,119 @@ internal fun DetailScreen(
                                     " 截图 ${index + 1}，点按全屏看"
                             )
                         }
+                    }
+                }
+                // save-all-shots (v10.474.0):
+                // one tap saves every
+                // screenshot to the
+                // gallery, reusing the
+                // fullscreen save path
+                // and its guards. Only
+                // when there are at
+                // least two; a single
+                // shot saves from the
+                // fullscreen view.
+                if (app.screenshots.sizeEntry() > 1) {
+                    var savingAllShots by
+                        rememberFalseStateEntry(app.id)
+                    var saveAllShotsDone by
+                        rememberEntry(app.id) {
+                            mutableStateEntry(0)
+                        }
+                    var saveAllShotsFeedback by
+                        rememberNullState<String>(app.id)
+                    val saveAllShotsScope =
+                        appCoroutineScopeEntry()
+                    val saveAllShotsContext =
+                        appContextEntry()
+                    SpacerH10Entry()
+                    AppOutlinedButtonEntry(
+                        onClick = {
+                            if (!savingAllShots) {
+                                hapticsTickEntry()
+                                savingAllShots = true
+                                saveAllShotsDone = 0
+                                saveAllShotsFeedback = null
+                                val shots = app.screenshots
+                                val shotAppName = app.name
+                                saveAllShotsScope
+                                    .launchEntry {
+                                        var saved = 0
+                                        var firstFailure:
+                                            String? = null
+                                        var index = 0
+                                        for (shot in shots) {
+                                            index++
+                                            val msg =
+                                                if (shot
+                                                    .isBlankEntry()
+                                                ) {
+                                                    "有一张截图" +
+                                                        "没有链接，" +
+                                                        "没法保存。"
+                                                } else {
+                                                    saveScreenshotToGallery(
+                                                        saveAllShotsContext,
+                                                        shot,
+                                                        shotAppName,
+                                                        index,
+                                                    )
+                                                }
+                                            if (msg
+                                                .startsWithEntry(
+                                                    "已存到相册"
+                                                )
+                                            ) {
+                                                saved++
+                                            } else if (
+                                                firstFailure ==
+                                                null
+                                            ) {
+                                                firstFailure =
+                                                    msg
+                                            }
+                                            saveAllShotsDone =
+                                                index
+                                        }
+                                        savingAllShots = false
+                                        saveAllShotsFeedback =
+                                            saveAllShotsFeedbackText(
+                                                saved,
+                                                shots
+                                                    .sizeEntry(),
+                                                firstFailure,
+                                            )
+                                    }
+                            }
+                        },
+                        modifier = SharedFillMaxWidth,
+                        enabled = !savingAllShots,
+                    ) {
+                        AppIconEntry(IconSave)
+                        SpacerW6Entry()
+                        AppPlainTextEntry(
+                            if (savingAllShots) {
+                                saveAllShotsBusyText(
+                                    saveAllShotsDone,
+                                    app.screenshots
+                                        .sizeEntry(),
+                                )
+                            } else {
+                                saveAllShotsButtonText(
+                                    app.screenshots
+                                        .sizeEntry()
+                                )
+                            }
+                        )
+                    }
+                    val saveAllShotsNote =
+                        saveAllShotsFeedback
+                    if (saveAllShotsNote != null) {
+                        SpacerH6Entry()
+                        AppSmallTextEntry(
+                            saveAllShotsNote,
+                            color = appOnSurfaceVariantColorEntry()
+                        )
                     }
                 }
                 viewerIndex?.letEntry { startIndex ->

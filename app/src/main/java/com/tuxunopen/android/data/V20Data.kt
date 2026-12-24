@@ -11147,6 +11147,50 @@ internal fun keepAwakeSubtitleText(
         "下载时不用反复点亮屏幕。"
 }
 
+// save-all-shots (v10.474.0):
+// the detail screenshot
+// section button that saves
+// every screenshot to the
+// gallery in one tap. Plain
+// functions for the button
+// label, the in-progress
+// label and the result line.
+internal fun saveAllShotsButtonText(
+    count: Int,
+): String {
+    return "保存全部截图到相册（" +
+        count + " 张）"
+}
+
+internal fun saveAllShotsBusyText(
+    done: Int,
+    count: Int,
+): String {
+    return "正在保存截图…（已处理 " +
+        done + "/" + count + " 张）"
+}
+
+internal fun saveAllShotsFeedbackText(
+    saved: Int,
+    count: Int,
+    firstFailure: String?,
+): String {
+    if (saved == count) {
+        return count +
+            " 张截图都存到相册 " +
+            "Pictures/TuxunOpen 了。"
+    }
+    if (saved == 0) {
+        return "一张截图也没存上。" +
+            (firstFailure ?: "")
+    }
+    return "存上了 " + saved +
+        " 张，还有 " +
+        (count - saved) +
+        " 张没存上。" +
+        (firstFailure ?: "")
+}
+
 // row-stars (v10.473.0): the
 // settings switch that hides
 // the star count at the end
