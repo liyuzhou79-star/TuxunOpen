@@ -21,6 +21,7 @@ import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.storageUsageCopyText
 import com.tuxunopen.android.data.storageHeaderBreakdownText
+import com.tuxunopen.android.data.storageRowJumpButtonText
 import com.tuxunopen.android.data.storageUsageCopyFeedbackText
 import com.tuxunopen.android.data.storageUsageCopyFailedText
 import com.tuxunopen.android.data.SharedDownloadIdle
@@ -239,7 +240,16 @@ private data class StorageRowSpec(
  * consequence said out loud first.
  */
 @Composable
-internal fun StorageScreen(state: StoreState, onBack: () -> Unit) {
+internal fun StorageScreen(
+    state: StoreState,
+    onBack: () -> Unit,
+    // storage-row-jump (v10.445.0):
+    // rows with their own management
+    // page jump straight there, same
+    // road as the My-page entries.
+    onOpenOffline: () -> Unit = {},
+    onOpenRecords: () -> Unit = {},
+) {
     val context = appContextEntry()
     // storage-copy-usage (v10.326.0)
     val clipboard = appClipboardManagerEntry()
@@ -450,7 +460,39 @@ internal fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             modifier = SharedFillMaxWidthHeight6
                         )
                         if (row.cleanLabel != null) {
-                            AppRowEnd(modifier = SharedFillMaxWidth) {
+                            AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
+                                // storage-row-jump
+                                // (v10.445.0): left
+                                // button only on rows
+                                // with a page; other
+                                // rows keep the clean
+                                // button at the end.
+                                val jumpLabel =
+                                    storageRowJumpButtonText(
+                                        row.key
+                                    )
+                                if (jumpLabel != null) {
+                                    AppTextButtonEntry(
+                                        onClick = {
+                                            if (row.key ==
+                                                "records"
+                                            ) {
+                                                onOpenRecords()
+                                            } else {
+                                                onOpenOffline()
+                                            }
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppPlainTextEntry(
+                                            jumpLabel
+                                        )
+                                    }
+                                } else {
+                                    AppSpacer(
+                                        sharedWeightEntry(1f)
+                                    )
+                                }
                                 AppTextButtonEntry(
                                     onClick = {
                                         when (row.key) {

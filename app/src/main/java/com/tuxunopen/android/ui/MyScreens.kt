@@ -354,6 +354,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.445.0 · 7426" to "存储占用分项行能跳去细看：离线安装包、半成品、本地记录三行多一个按钮，直达对应管理页，不用退回我的页再找。",
     "v10.444.0 · 7426" to "详情页能把 App 固定到桌面：介绍下面点一下请启动器放好，点桌面图标直达这个 App 的详情，没装的也能钉。",
     "v10.443.0 · 7426" to "目录里没有的 App 也能直接卸载：已装清单那组每行多一个垃圾桶，先确认、再走系统卸载，卸掉下不回来会先说清。",
     "v10.442.0 · 7426" to "我的评分名单里点星直接改分：每行一排五颗星，点一下改好存上，笔记不动，只写笔记的也能补打分。",
@@ -1623,7 +1624,12 @@ internal fun MyScreen(
         MyPage.ABOUT -> AboutScreen(state, onPage) {
             onPage(SharedMyPageRoot)
         }
-        MyPage.STORAGE -> StorageScreen(state) { onPage(SharedMyPageRoot) }
+        MyPage.STORAGE -> StorageScreen(
+            state,
+            onBack = { onPage(SharedMyPageRoot) },
+            onOpenOffline = { onPage(SharedMyPageOffline) },
+            onOpenRecords = { onPage(SharedMyPageRecords) },
+        )
         MyPage.CHANGELOG -> ChangelogScreen(state, onApp) {
             onPage(SharedMyPageRoot)
         }

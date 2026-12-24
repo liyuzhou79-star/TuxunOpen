@@ -9752,3 +9752,28 @@ internal fun detailPinShortcutFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+// storage-row-jump (v10.445.0): three
+// storage rows have a management page
+// of their own; the jump button says
+// exactly where it lands. Partials are
+// managed on the offline page, and the
+// records row only promises the
+// download-records page, never all
+// local records. Rows without a page
+// return null and show no button.
+// Plain branches, no wrappers.
+internal fun storageRowJumpButtonText(
+    key: String,
+): String? {
+    if (key == "offline") {
+        return "去离线安装包页细看"
+    }
+    if (key == "partials") {
+        return "去离线安装包页看半成品"
+    }
+    if (key == "records") {
+        return "去下载记录页细看"
+    }
+    return null
+}
