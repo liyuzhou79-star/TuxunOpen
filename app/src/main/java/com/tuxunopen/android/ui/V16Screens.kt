@@ -74,6 +74,7 @@ import com.tuxunopen.android.data.AppHealthCheck
 import com.tuxunopen.android.data.AppHealthEntry
 import com.tuxunopen.android.data.AppHealthIssueKind
 import com.tuxunopen.android.data.healthIssueBreakdownText
+import com.tuxunopen.android.data.categoryTrendCountsText
 import com.tuxunopen.android.data.AppRecommendation
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CategoryBoard
@@ -1894,17 +1895,15 @@ internal fun CategoryDepthScreen(
                             }
                             AppSmallTextEntry(
                                 board.trend.summary + "\n" +
-                                    "近 30 天发版 ${board.trend.releasedLast30Days} 个" +
-                                    " · 近 90 天 ${board.trend.releasedLast90Days} 个" +
-                                    " · 近一年 ${board.trend.releasedLast365Days} 个" +
-                                    " · 超过一年 ${board.trend.olderThanYear} 个" +
-                                    if (board.trend.unknownDate > 0) {
-                                        " · 发布时间未知 " +
-                                            board.trend.unknownDate + " 个"
-                                    } else {
-                                        ""
-                                    } +
-                                    "。每根柱是那个月发布的版本数" +
+                                    categoryTrendCountsText(
+                                        board.trend.releasedLast30Days,
+                                        board.trend.releasedLast90Days,
+                                        board.trend.releasedLast180Days,
+                                        board.trend.releasedLast365Days,
+                                        board.trend.olderThanYear,
+                                        board.trend.unknownDate,
+                                    ) +
+                                    "每根柱是那个月发布的版本数" +
                                     "（含历史版本），看作者还在不在维护，" +
                                     "不是商店收录时间，也不是下载量。",
                                 color = appOnSurfaceVariantColorEntry()

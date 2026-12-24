@@ -343,6 +343,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.421.0 · 7426" to "分类深度趋势句补上近 180 天那一档，前四档是累计数、短的含在长的里写清，不再看着像能加起来。",
     "v10.420.0 · 7426" to "应用健康体检页头问题拆分补全七类：权限偏多、体积对不上、质量分偏低不再漏，项数和个数口径写清。",
     "v10.419.0 · 7426" to "首页最近看过清空先弹确认：名单一共记了几个、没摆出来的也一起清先说清，确认了才清，清完有回音。",
     "v10.418.0 · 7426" to "GitHub 星标页批量下载先弹确认：几个、共多大、已装和外链几个不动先说清，确认了才排队，不再一点全排上。",

@@ -8696,3 +8696,45 @@ internal fun healthIssueBreakdownText(
     text += "。"
     return text
 }
+
+// category-trend-180 (v10.421.0):
+// CategoryTrend always counted six
+// release-age buckets, but the depth
+// page showed only five (the 180-day
+// bucket was computed and never
+// displayed), and the first buckets
+// are cumulative (30 inside 90 inside
+// 180 inside a year) while the old
+// wording listed them side by side
+// as if they added up. This words
+// all six and says plainly which
+// three add up to the category total.
+// Plain branches, no wrappers.
+internal fun categoryTrendCountsText(
+    last30: Int,
+    last90: Int,
+    last180: Int,
+    last365: Int,
+    older: Int,
+    unknown: Int,
+): String {
+    var text = "近 30 天发版 " + last30.toString() +
+        " 个 · 近 90 天 " + last90.toString() +
+        " 个 · 近 180 天 " + last180.toString() +
+        " 个 · 近一年 " + last365.toString() +
+        " 个 · 超过一年 " + older.toString() + " 个"
+    if (unknown > 0) {
+        text += " · 发布时间未知 " +
+            unknown.toString() + " 个"
+    }
+    text += "。前四档是累计数，短的含在长的里，" +
+        "不能加起来；"
+    if (unknown > 0) {
+        text += "近一年、超过一年、发布时间未知" +
+            "三档加起来正好是这个分类的总数。"
+    } else {
+        text += "近一年和超过一年两档加起来" +
+            "正好是这个分类的总数。"
+    }
+    return text
+}
