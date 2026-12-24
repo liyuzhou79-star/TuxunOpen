@@ -4780,10 +4780,10 @@ internal fun batchTagDialogText(
     } else {
         sb.appendEntry("，都已收藏")
     }
-    sb.appendEntry("。一个 App 最多 6 个标签、")
-    sb.appendEntry("每个最多 12 个字；")
+    sb.appendEntry("。一个 App 最多 12 个标签、")
+    sb.appendEntry("每个最多 20 个字；")
     sb.appendEntry("已经有这个标签的不重复打，")
-    sb.appendEntry("标签已满 6 个的跳过、")
+    sb.appendEntry("标签已满 12 个的跳过、")
     sb.appendEntry("不挤掉旧标签。")
     if (tagCount <= 0) {
         sb.appendEntry("还没有用过的标签，")
@@ -4844,7 +4844,7 @@ internal fun batchTagFeedbackText(
     if (fullCount > 0) {
         sb.appendEntry("；")
         sb.appendEntry(fullCount)
-        sb.appendEntry(" 个标签已满 6 个，")
+        sb.appendEntry(" 个标签已满 12 个，")
         sb.appendEntry("跳过没挤掉旧标签")
     }
     sb.appendEntry("。勾选还留着。")
@@ -5022,7 +5022,7 @@ internal fun tagRenameDialogText(
     sb.appendEntry("另一个标签，两批会合并，")
     sb.appendEntry("同一个 App 不会出现")
     sb.appendEntry("两个一样的标签。")
-    sb.appendEntry("标签名最多 12 个字。")
+    sb.appendEntry("标签名最多 20 个字。")
     return sb.toStringEntry()
 }
 
@@ -10503,8 +10503,8 @@ internal fun detailTagButtonText(
 internal fun detailTagDialogText(
     wasFavorited: Boolean,
 ): String {
-    var text = "用逗号或空格分开，最多 6 个，" +
-        "每个最多 12 个字。" +
+    var text = "用逗号或空格分开，最多 12 个，" +
+        "每个最多 20 个字。" +
         "比如：常用、待试、影音。" +
         "清空保存就是去掉全部标签，"
     if (wasFavorited) {

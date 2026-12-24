@@ -408,6 +408,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.511.0 · 7510" to "一个 App 能打的标签变多了：以前最多打 6 个、每个最多 12 个字，第 7 个保存时悄悄丢掉、太长的悄悄截断，收藏页的编辑框还只写最多 6 个、连字数都没写。现在最多打 12 个、每个最多 20 个字，旧标签原样保留；收藏页、详情页、批量打标签、标签改名四处说明和上限一起改，批量打标签满 12 个才跳过、不会挤掉旧标签。",
     "v10.510.0 · 7510" to "评分和笔记能存更多了：以前一共最多存 2000 条（一个 App 一条），目录里有 7510 个 App，给超过 2000 个打过分或写过笔记以后，再给新 App 存就存不上，报错还不写上限是多少，备份导入超过的那截也被悄悄跳过。现在最多存 10000 条，旧评分和笔记原样保留；「我的评分」汇总卡下面写明上限，存满时的报错也写清满了会怎样、改已有的一条不受影响。每条笔记最多 2000 字不变。",
     "v10.509.0 · 7510" to "收藏分组每组能装更多了：以前一个组最多装 1000 个，收藏能存 20000 个、导入能导 10000 个，想把一大批收藏整批放进一个组，1000 以后全装不下；更坑的是单个往满组里移，回音还假报「已移到」，其实它落在了未分组、原来的组也丢了。现在一个组最多装 10000 个，旧分组原样保留；真装满了再移会明说这次没有放进去、还留在原来的组或未分组，批量整批放也写清真放进几个、还剩几个。分组个数上限 50 个不变。",
     "v10.508.0 · 7510" to "收藏分享能导入更多了：以前一次最多导入 1000 个，自己收藏超过 1000 个时，分享出去的整份清单朋友导不回来、自己也导不回来，短码还会悄悄只剩前 1000 个不报错。现在一次最多导入 10000 个，和设置备份一个口径，装得下整个目录的收藏；粘贴上限也从 100 万字提到 400 万字，大清单粘进来不再被截断。超了 10000 个会明说整份不导入。",
@@ -10731,19 +10732,19 @@ private fun FavoritesScreen(
                         modifier = Modifier.verticalScrollWithScrollbarEntry(),
                     ) {
                         AppBodyTextEntry(
-                            "用逗号或空格分开，最多 6 个。" +
+                            "用逗号或空格分开，最多 12 个、每个最多 20 个字。" +
                                 "比如：常用、待试、影音。清空就是去掉全部标签。"
                         )
                         SpacerH10Entry()
                         AppOutlinedTextFieldEntry(
                             value = tagEditText,
                             // Cap (v10.6.0): at most
-                            // 6 tags of 12 chars are
-                            // kept; 200 covers typing
+                            // 12 tags of 20 chars are
+                            // kept; 400 covers typing
                             // room without a mega-paste
                             // re-splitting per frame.
                             onValueChange = {
-                                tagEditText = it.takeEntry(200)
+                                tagEditText = it.takeEntry(400)
                             },
                             placeholder = { AppPlainTextEntry("常用，待试") },
                             singleLine = true,
@@ -10921,7 +10922,7 @@ private fun FavoritesScreen(
                             },
                             placeholder = {
                                 AppPlainTextEntry(
-                                    "新标签名，最多 12 个字"
+                                    "新标签名，最多 20 个字"
                                 )
                             },
                             singleLine = true,
@@ -10943,7 +10944,7 @@ private fun FavoritesScreen(
                     AppButtonEntry(
                         onClick = {
                             val target = renameTagText
-                                .trimEntry().takeEntry(12)
+                                .trimEntry().takeEntry(20)
                             if (target.isEmptyEntry()) {
                                 renameTagError =
                                     "标签名不能为空，" +

@@ -2653,7 +2653,7 @@ internal fun DetailScreen(
                         value = detailTagEditText,
                         onValueChange = {
                             detailTagEditText =
-                                it.takeEntry(200)
+                                it.takeEntry(400)
                         },
                         placeholder = {
                             AppPlainTextEntry("常用，待试")

@@ -1214,8 +1214,8 @@ internal object SubscriptionNotifier {
 internal object FavoriteTagsStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY = "favoriteTags"
-    private const val MAX_TAGS_PER_APP = 6
-    private const val MAX_TAG_LENGTH = 12
+    private const val MAX_TAGS_PER_APP = 12
+    private const val MAX_TAG_LENGTH = 20
 
     fun clean(tags: Collection<String>): List<String> {
         // Perf (v6.54.0): map + filter + map + distinct
@@ -1257,7 +1257,7 @@ internal object FavoriteTagsStore {
             // Fail-safe (v10.0.0): cap keys scanned,
             // skip over-long ids, and never presize or
             // collect a corrupt giant tag array whole
-            // (clean keeps at most 6). Normal tags
+            // (clean keeps at most 12). Normal tags
             // unchanged.
             var scanned = 0
             while (keys.hasNextEntry() && scanned < 10_000) {

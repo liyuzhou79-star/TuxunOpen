@@ -1326,7 +1326,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     // carrying it in one pass. Renaming
     // onto an existing tag merges the two
     // batches; clean() dedupes per app and
-    // keeps the 6-tag / 12-char caps, tag
+    // keeps the 12-tag / 20-char caps, tag
     // order otherwise untouched. Returns
     // how many apps really changed; blank
     // or unchanged names change nothing.

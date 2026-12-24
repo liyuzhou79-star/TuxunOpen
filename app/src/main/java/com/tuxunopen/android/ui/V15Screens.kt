@@ -389,7 +389,7 @@ internal fun BatchManageScreen(
     // batch-tag (v10.335.0): tag every picked
     // app with one tag. Buckets from the same
     // selected list: newly tagged + already
-    // had it + already at the 6-tag cap =
+    // had it + already at the 12-tag cap =
     // picked total. Full picks are excluded
     // before the merge so the cap never
     // silently swallows the new tag or
@@ -419,7 +419,7 @@ internal fun BatchManageScreen(
                     newFavoriteCount++
                     toFavorite.addEntry(app.id)
                 }
-            } else if (tags.sizeEntry() >= 6) {
+            } else if (tags.sizeEntry() >= 12) {
                 fullCount++
             } else {
                 addedCount++
@@ -1794,7 +1794,7 @@ internal fun BatchManageScreen(
                     AppOutlinedTextFieldEntry(
                         value = batchTagText,
                         onValueChange = {
-                            batchTagText = it.takeEntry(12)
+                            batchTagText = it.takeEntry(20)
                             batchTagError = null
                         },
                         placeholder = {
