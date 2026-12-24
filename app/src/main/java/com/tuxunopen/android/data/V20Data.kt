@@ -7760,6 +7760,23 @@ internal fun detailCategoryChipText(
     return sb.toStringEntry()
 }
 
+// list-sort-smallest (v10.519.0):
+// sort key for the 包最小 list
+// order. A recorded size sorts by
+// itself; no size recorded
+// (official-external apps and the
+// unrecorded in-store few) sorts
+// last, never as a fake zero.
+internal fun appSizeSortKey(
+    apkSize: Long,
+): Long {
+    return if (apkSize > 0L) {
+        apkSize
+    } else {
+        Long.MAX_VALUE
+    }
+}
+
 // detail-license-chip (v10.518.0)
 internal fun detailLicenseChipText(
     license: String,

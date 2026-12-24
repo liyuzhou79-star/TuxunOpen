@@ -41,6 +41,7 @@ import com.tuxunopen.android.data.logClearConfirmText
 import com.tuxunopen.android.data.logClearDoneText
 import com.tuxunopen.android.data.logClearEmptyText
 import com.tuxunopen.android.data.feedbackInfoText
+import com.tuxunopen.android.data.appSizeSortKey
 import com.tuxunopen.android.data.feedbackInfoFeedbackText
 import com.tuxunopen.android.data.aboutUpdateOfflineText
 import com.tuxunopen.android.data.clearDownloadRecordsEntry
@@ -411,6 +412,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.519.0 · 7510" to "分类、搜索和收藏的名单能按包最小排了：以前排序只有默认、星标最高、最近更新和名称，流量紧、空间紧想先下小包，只能逐行看大小自己比。现在排序菜单多一档「包最小」，记了大小的从小到大排；没记大小的（官方外链和少数没记的）整批排在最后，不会假装成 0 字节排最前面。名单个数和筛选都不受影响。",
     "v10.518.0 · 7510" to "详情页的许可证标签能点了：以前分类标签能点直达分类页，紧挨着的许可证标签却点了没反应，想看这个许可证允许什么、还有哪些 App 同许可证，只能退出详情去「我的」翻许可证说明再逐个找。现在点「许可证：GPL-3.0 ›」直达许可证说明页，那一种排最前面并已展开它那批 App，讲解、个数和店内/官方外链拆分与正常进来同一份；返回回「我的」首页。许可证为空的 App 照旧不摆这个标签。",
     "v10.517.0 · 7510" to "剩下的名单行也能直接收藏了：详情页同一作者和同类推荐、更新日志、分类深度榜单、更新策略等着更新的行，以前能下载能对比、已收藏也只露小红心，想收藏必须点进详情再返回。现在这五处行右上角也有同一颗心，点一下当场收藏、再点取消，分组和标签记录不删；官方外链照样能收藏、下载仍去官方页。我的收藏名单行下照旧用「取消收藏」按钮。",
     "v10.516.0 · 7510" to "「我星标的」能搜了：以前星标几十上百个只能逐行翻，收藏、更新、通知这些长名单早都能搜，就这页漏了。现在汇总下面有搜索框，按名称、作者、包名或仓库名搜，店里有的和店里没有的一起过滤，找到几个、两边各几个写清；搜不到有空状态一键清空。汇总和「下载这几个」「一次全收藏」仍管整份名单，不受搜索影响。",
@@ -9264,6 +9266,22 @@ private fun FavoritesScreen(
                 }
                 out
             }
+            // list-sort-smallest
+            // (v10.519.0): known sizes
+            // smallest first; no size
+            // recorded (external /
+            // unrecorded) sorts last,
+            // never as fake zero.
+            4 -> {
+                val out = arrayListEntry<CatalogApp>(
+                    favoritesFiltered.sizeEntry()
+                )
+                out.addAllEntry(favoritesFiltered)
+                out.sortByEntry {
+                    appSizeSortKey(it.apkSize)
+                }
+                out
+            }
             else -> {
                 // favorites-pin-row
                 // (v10.464.0): default order
@@ -11155,6 +11173,7 @@ private fun FavoritesScreen(
                                         1 -> "星标最高"
                                         2 -> "最近更新"
                                         3 -> "名称"
+                                        4 -> "包最小"
                                         else -> "默认顺序"
                                     }
                                 )
@@ -11231,6 +11250,24 @@ private fun FavoritesScreen(
                                     },
                                     onClick = {
                                         favSortMode = 3
+                                        favSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("包最小") },
+                                    leadingIcon = if (favSortMode == 4) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        favSortMode = 4
                                         favSortMenuOpen = false
                                         hapticsTickEntry()
                                     },

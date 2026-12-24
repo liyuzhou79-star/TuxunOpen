@@ -17,6 +17,7 @@ import com.tuxunopen.android.data.createChooserEntry
 import com.tuxunopen.android.data.intentEntry
 import com.tuxunopen.android.data.updatesShareText
 import com.tuxunopen.android.data.homeShelfTitleText
+import com.tuxunopen.android.data.appSizeSortKey
 import com.tuxunopen.android.data.isNullOrBlankEntry
 import com.tuxunopen.android.data.categoryDownloadButtonText
 import com.tuxunopen.android.data.categoryDownloadConfirmText
@@ -2992,6 +2993,22 @@ internal fun CategoryScreen(
                         }
                         out
                     }
+                    // list-sort-smallest
+                    // (v10.519.0): known sizes
+                    // smallest first; no size
+                    // recorded (external /
+                    // unrecorded) sorts last,
+                    // never as fake zero.
+                    4 -> {
+                        val out = arrayListEntry<CatalogApp>(
+                            group.sizeEntry()
+                        )
+                        out.addAllEntry(group)
+                        out.sortByEntry {
+                            appSizeSortKey(it.apkSize)
+                        }
+                        out
+                    }
                     else -> group
                 }
             }
@@ -3169,6 +3186,7 @@ internal fun CategoryScreen(
                                             1 -> "星标最高"
                                             2 -> "最近更新"
                                             3 -> "名称"
+                                            4 -> "包最小"
                                             else -> "默认顺序"
                                         }
                                     )
@@ -3245,6 +3263,24 @@ internal fun CategoryScreen(
                                         },
                                         onClick = {
                                             catSortMode = 3
+                                            catSortMenuOpen = false
+                                            hapticsTickEntry()
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { AppPlainTextEntry("包最小") },
+                                        leadingIcon = if (catSortMode == 4) {
+                                            {
+                                                AppIconEntry(
+                                                    IconCheckCircle,
+                                                    modifier = SharedSize16
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                        onClick = {
+                                            catSortMode = 4
                                             catSortMenuOpen = false
                                             hapticsTickEntry()
                                         },
@@ -4455,6 +4491,22 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     }
                     out
                 }
+                // list-sort-smallest
+                // (v10.519.0): known sizes
+                // smallest first; no size
+                // recorded (external /
+                // unrecorded) sorts last,
+                // never as fake zero.
+                4 -> {
+                    val out = arrayListEntry<CatalogApp>(
+                        results.sizeEntry()
+                    )
+                    out.addAllEntry(results)
+                    out.sortByEntry {
+                        appSizeSortKey(it.apkSize)
+                    }
+                    out
+                }
                 else -> results
             }
         }
@@ -4589,6 +4641,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             1 -> "星标最高"
                             2 -> "最近更新"
                             3 -> "名称"
+                            4 -> "包最小"
                             else -> "相关程度"
                         }
                     )
@@ -4665,6 +4718,24 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         },
                         onClick = {
                             sortMode = 3
+                            sortMenuOpen = false
+                            hapticsTickEntry()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { AppPlainTextEntry("包最小") },
+                        leadingIcon = if (sortMode == 4) {
+                            {
+                                AppIconEntry(
+                                    IconCheckCircle,
+                                    modifier = SharedSize16
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            sortMode = 4
                             sortMenuOpen = false
                             hapticsTickEntry()
                         },
