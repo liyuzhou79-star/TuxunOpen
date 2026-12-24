@@ -1498,7 +1498,9 @@ internal fun RatingsScreen(
                 )
             },
             text = {
-                AppColumnEntry {
+                AppColumnEntry(
+                    modifier = SharedFillMaxWidth
+                ) {
                     AppPlainTextEntry(
                         ratingsNoteEditDialogText(
                             editName,
