@@ -8282,3 +8282,50 @@ internal fun inboxMarkKindReadFeedbackText(
         flipped.toString() +
         " 条，其它类的未读没动。"
 }
+
+// changelog-notes-split (v10.412.0): the
+// changelog page never said how many of
+// the new versions actually carry release
+// notes, so expand-all opened a pile of
+// placeholder cards. Split line + the
+// expand-only-noted button/feedback text
+// here, plain branches, no wrappers.
+internal fun changelogNotesSplitText(
+    total: Int,
+    withNotes: Int,
+): String {
+    val withoutNotes = total - withNotes
+    if (withoutNotes <= 0) {
+        return "这 " + total.toString() +
+            " 个新版作者都写了更新说明，" +
+            "全部展开就能一页看完。"
+    }
+    if (withNotes <= 0) {
+        return "这 " + total.toString() +
+            " 个新版作者都没写更新说明，" +
+            "展开也只有一句提示，" +
+            "进详情能看版本历史和官方发布页。"
+    }
+    return "这 " + total.toString() +
+        " 个新版里，" + withNotes.toString() +
+        " 个写了更新说明，" +
+        withoutNotes.toString() +
+        " 个作者没写，展开也只有一句提示。"
+}
+
+internal fun changelogExpandNotedButtonText(
+    withNotes: Int,
+): String {
+    return "只展开有说明的（" +
+        withNotes.toString() + "）"
+}
+
+internal fun changelogExpandNotedFeedbackText(
+    withNotes: Int,
+    withoutNotes: Int,
+): String {
+    return "已展开 " + withNotes.toString() +
+        " 个有说明的，" +
+        withoutNotes.toString() +
+        " 个没写的没展开。"
+}

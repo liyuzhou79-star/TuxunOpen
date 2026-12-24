@@ -28,6 +28,9 @@ import com.tuxunopen.android.data.updatesAllButtonText
 import com.tuxunopen.android.data.updatesAllConfirmText
 import com.tuxunopen.android.data.updatesAllConfirmButtonText
 import com.tuxunopen.android.data.updatesAllQueuedText
+import com.tuxunopen.android.data.changelogNotesSplitText
+import com.tuxunopen.android.data.changelogExpandNotedButtonText
+import com.tuxunopen.android.data.changelogExpandNotedFeedbackText
 
 import com.tuxunopen.android.data.linkedHashSetEntry
 
@@ -710,6 +713,29 @@ internal fun ChangelogScreen(
     var changelogQueuedFeedback by
         rememberNullState<String>()
     var expanded by rememberEmptyStringSetStateEntry()
+    // changelog-notes-split (v10.412.0):
+    // ids whose new version carries
+    // release notes, counted from the
+    // same updates list (ignored ones
+    // included, they are on the page);
+    // blank notes count as not written,
+    // same test as the row placeholder.
+    val notedIds = rememberEntry(updates) {
+        val out =
+            linkedHashSetEntry<String>(
+                updates.sizeEntry() * 2
+            )
+        for (app in updates) {
+            if (!app.releaseNotes
+                    .isBlankEntry()
+            ) {
+                out.addEntry(app.id)
+            }
+        }
+        out
+    }
+    var expandNotedFeedback by
+        rememberNullState<String>()
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
     var showAllChangelog by rememberSaveableFalseStateEntry()
@@ -785,6 +811,14 @@ internal fun ChangelogScreen(
                                 }
                             }
                         }
+                        AppBodyTextEntry(
+                            changelogNotesSplitText(
+                                updates.sizeEntry(),
+                                notedIds.sizeEntry(),
+                            ),
+                            color =
+                                appOnSurfaceVariantColorEntry()
+                        )
                         AppRowSpaced8 {
                             AppTextButtonEntry( onClick = {
                                 // Perf (v6.66.0): map +
@@ -798,12 +832,54 @@ internal fun ChangelogScreen(
                                     }
                                     out
                                 }
+                                expandNotedFeedback = null
                                 hapticsTickEntry()
                             }) { AppPlainTextEntry("全部展开") }
+                            // changelog-notes-split
+                            // (v10.412.0): only
+                            // when some wrote notes
+                            // and some did not;
+                            // all-or-none is already
+                            // covered by expand-all.
+                            if (notedIds.isNotEmptyEntry() &&
+                                notedIds.sizeEntry() <
+                                updates.sizeEntry()
+                            ) {
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        expanded = notedIds
+                                        expandNotedFeedback =
+                                            changelogExpandNotedFeedbackText(
+                                                notedIds
+                                                    .sizeEntry(),
+                                                updates
+                                                    .sizeEntry() -
+                                                    notedIds
+                                                        .sizeEntry(),
+                                            )
+                                        hapticsTickEntry()
+                                    }
+                                ) {
+                                    AppPlainTextEntry(
+                                        changelogExpandNotedButtonText(
+                                            notedIds.sizeEntry()
+                                        )
+                                    )
+                                }
+                            }
                             AppTextButtonEntry( onClick = {
                                 expanded = emptySetEntry()
+                                expandNotedFeedback = null
                                 hapticsTickEntry()
                             }) { AppPlainTextEntry("全部收起") }
+                        }
+                        val notedFeedback =
+                            expandNotedFeedback
+                        if (notedFeedback != null) {
+                            AppBodySemiBoldTextEntry(
+                                notedFeedback,
+                                color = appPrimaryColorEntry()
+                            )
                         }
                         val queuedFeedback =
                             changelogQueuedFeedback
