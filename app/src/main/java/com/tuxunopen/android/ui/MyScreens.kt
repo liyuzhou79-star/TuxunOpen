@@ -342,6 +342,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.411.0 · 7426" to "通知中心未读按类拆开写清，还能只标一类已读，其它类的未读不动。",
     "v10.410.0 · 7426" to "性能页耗时趋势给准数：最近平均比之前快慢百分之多少直接摆出来。",
     "v10.409.0 · 7426" to "桌面小部件页写清更新数没算哪两类：你忽略的更新和外链 App 的新版。",
     "v10.408.0 · 7426" to "存储与流量月报页头拆开写这个月下成了几次花多少、没下成白花多少。",

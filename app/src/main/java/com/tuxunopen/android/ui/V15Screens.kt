@@ -21,6 +21,9 @@ import com.tuxunopen.android.data.hasUpdateEntry
 
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.inboxToggleButtonText
+import com.tuxunopen.android.data.inboxUnreadKindsText
+import com.tuxunopen.android.data.inboxMarkKindReadButtonText
+import com.tuxunopen.android.data.inboxMarkKindReadFeedbackText
 import com.tuxunopen.android.data.inboxToggleFeedbackText
 import com.tuxunopen.android.data.inboxToggleFailedText
 import com.tuxunopen.android.data.inboxUpdateButtonText
@@ -1984,6 +1987,28 @@ internal fun NotificationCenterScreen(
     // the summary line shows; button, confirm
     // dialog and clearReadInbox all agree.
     val readCount = all.sizeEntry() - unread
+    // inbox-mark-kind-read (v10.411.0):
+    // per-kind unread from the same all
+    // list the header total came from;
+    // kinds are exclusive, sum = unread.
+    var unreadUpdate = 0
+    var unreadDownload = 0
+    var unreadCatalog = 0
+    for (entry in all) {
+        if (!entry.read) {
+            when (entry.kind) {
+                InboxKind.UPDATE -> unreadUpdate++
+                InboxKind.DOWNLOAD_DONE ->
+                    unreadDownload++
+                InboxKind.CATALOG_CHANGE ->
+                    unreadCatalog++
+            }
+        }
+    }
+    var unreadKinds = 0
+    if (unreadUpdate > 0) unreadKinds++
+    if (unreadDownload > 0) unreadKinds++
+    if (unreadCatalog > 0) unreadKinds++
     // inbox-search (v10.278.0): filter the same
     // newest-first inbox (already unread-filtered)
     // by title / body / linked app name.
@@ -2029,6 +2054,20 @@ internal fun NotificationCenterScreen(
                                 "全部读完了，共 ${all.sizeEntry()} 条"
                             }
                         )
+                        val unreadKindsText =
+                            inboxUnreadKindsText(
+                                unreadUpdate,
+                                unreadDownload,
+                                unreadCatalog,
+                            )
+                        if (unreadKindsText != null) {
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                unreadKindsText,
+                                color =
+                                    appOnSurfaceVariantColorEntry()
+                            )
+                        }
                         SpacerH10Entry()
                         AppFlowRowFillSpaced8 {
                             AppFilterChipEntry(
@@ -2059,6 +2098,92 @@ internal fun NotificationCenterScreen(
                                         AppPlainTextEntry(
                                             "全部标已读"
                                         )
+                                    }
+                                }
+                                // inbox-mark-kind-read
+                                // (v10.411.0): only
+                                // when at least two
+                                // kinds have unread;
+                                // one kind is already
+                                // covered by mark-all.
+                                if (unreadKinds >= 2) {
+                                    if (unreadUpdate > 0) {
+                                        AppOutlinedButtonFullEntry(
+                                            onClick = {
+                                                val flipped = state
+                                                    .markAllInboxRead(
+                                                        InboxKind.UPDATE
+                                                    )
+                                                feedback =
+                                                    inboxMarkKindReadFeedbackText(
+                                                        InboxKind.UPDATE.label,
+                                                        flipped,
+                                                    )
+                                            },
+                                        ) {
+                                            AppIconEntry(
+                                                IconCheckCircle
+                                            )
+                                            SpacerW6Entry()
+                                            AppPlainTextEntry(
+                                                inboxMarkKindReadButtonText(
+                                                    InboxKind.UPDATE.label,
+                                                    unreadUpdate,
+                                                )
+                                            )
+                                        }
+                                    }
+                                    if (unreadDownload > 0) {
+                                        AppOutlinedButtonFullEntry(
+                                            onClick = {
+                                                val flipped = state
+                                                    .markAllInboxRead(
+                                                        InboxKind.DOWNLOAD_DONE
+                                                    )
+                                                feedback =
+                                                    inboxMarkKindReadFeedbackText(
+                                                        InboxKind.DOWNLOAD_DONE.label,
+                                                        flipped,
+                                                    )
+                                            },
+                                        ) {
+                                            AppIconEntry(
+                                                IconCheckCircle
+                                            )
+                                            SpacerW6Entry()
+                                            AppPlainTextEntry(
+                                                inboxMarkKindReadButtonText(
+                                                    InboxKind.DOWNLOAD_DONE.label,
+                                                    unreadDownload,
+                                                )
+                                            )
+                                        }
+                                    }
+                                    if (unreadCatalog > 0) {
+                                        AppOutlinedButtonFullEntry(
+                                            onClick = {
+                                                val flipped = state
+                                                    .markAllInboxRead(
+                                                        InboxKind.CATALOG_CHANGE
+                                                    )
+                                                feedback =
+                                                    inboxMarkKindReadFeedbackText(
+                                                        InboxKind.CATALOG_CHANGE.label,
+                                                        flipped,
+                                                    )
+                                            },
+                                        ) {
+                                            AppIconEntry(
+                                                IconCheckCircle
+                                            )
+                                            SpacerW6Entry()
+                                            AppPlainTextEntry(
+                                                inboxMarkKindReadButtonText(
+                                                    InboxKind.CATALOG_CHANGE.label,
+                                                    unreadCatalog,
+                                                )
+                                            )
+                                        }
                                     }
                                 }
                                 // Perf (v6.66.0): any{}

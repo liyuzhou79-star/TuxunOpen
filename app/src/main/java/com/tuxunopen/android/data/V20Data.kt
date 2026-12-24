@@ -8222,3 +8222,63 @@ internal fun perfTrendText(
     return "最近平均和之前基本一样，差不到 1%" +
         "（最近最多 10 条对再往前最多 10 条）。"
 }
+
+// inbox-mark-kind-read (v10.411.0): the
+// inbox already counts unread per kind and
+// can mark one kind read, but the center
+// only showed the total and marked all.
+// Split line + per-kind button/feedback
+// text here, plain branches, no wrapper
+// helpers; zero unread returns null.
+internal fun inboxUnreadKindsText(
+    updateCount: Int,
+    downloadCount: Int,
+    catalogCount: Int,
+): String? {
+    if (updateCount <= 0 && downloadCount <= 0 &&
+        catalogCount <= 0
+    ) {
+        return null
+    }
+    var text = "未读里："
+    var first = true
+    if (updateCount > 0) {
+        text += "应用更新 " + updateCount.toString() + " 条"
+        first = false
+    }
+    if (downloadCount > 0) {
+        if (!first) {
+            text += " · "
+        }
+        text += "下载完成 " + downloadCount.toString() + " 条"
+        first = false
+    }
+    if (catalogCount > 0) {
+        if (!first) {
+            text += " · "
+        }
+        text += "目录变更 " + catalogCount.toString() + " 条"
+    }
+    return text + "。"
+}
+
+internal fun inboxMarkKindReadButtonText(
+    kindLabel: String,
+    count: Int,
+): String {
+    return "只标" + kindLabel + "已读（" +
+        count.toString() + "）"
+}
+
+internal fun inboxMarkKindReadFeedbackText(
+    kindLabel: String,
+    flipped: Int,
+): String {
+    if (flipped <= 0) {
+        return "没有标成，" + kindLabel +
+            "已经没有未读了。"
+    }
+    return "已把" + kindLabel + "标已读 " +
+        flipped.toString() +
+        " 条，其它类的未读没动。"
+}
