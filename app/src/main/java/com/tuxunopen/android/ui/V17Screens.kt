@@ -299,7 +299,7 @@ internal fun FavoritesShareScreen(
     val ungroupedFavCount = rememberEntry(
         state.favorites, state.favoriteGroups
     ) {
-        val grouped = hashSetEntry<String>()
+        val grouped = linkedHashSetEntry<String>()
         for (group in state.favoriteGroups) {
             for (id in group.appIds) {
                 grouped.addEntry(id)
