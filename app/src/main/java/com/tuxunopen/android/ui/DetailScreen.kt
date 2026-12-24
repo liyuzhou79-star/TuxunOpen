@@ -39,6 +39,8 @@ import com.tuxunopen.android.data.sameAuthorDownloadFeedbackText
 import com.tuxunopen.android.data.detailLinkHealthText
 import com.tuxunopen.android.data.detailPermissionDiffText
 import com.tuxunopen.android.data.historyCadenceText
+import com.tuxunopen.android.data.historyInstalledMatchIndex
+import com.tuxunopen.android.data.historyInstalledText
 import com.tuxunopen.android.data.historySizeTrendText
 import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.listDownloadRecordsEntry
@@ -1594,6 +1596,40 @@ internal fun DetailScreen(
                     appContextEntry()
                 GroupCard {
                     AppColumnPadding18 {
+                        // detail-history-installed
+                        // (v10.432.0): mark where the
+                        // installed version sits in
+                        // this same list; -2 (not
+                        // installed, blank, or
+                        // already catalog version)
+                        // shows nothing, card
+                        // unchanged.
+                        val installedMatchIndex =
+                            rememberEntry(
+                                installed?.versionName,
+                                app.versionName,
+                                olderHistory,
+                            ) {
+                                historyInstalledMatchIndex(
+                                    installed?.versionName,
+                                    app.versionName,
+                                    olderHistory,
+                                )
+                            }
+                        val installedVersionName =
+                            installed?.versionName
+                        if (installedMatchIndex != -2 &&
+                            installedVersionName != null
+                        ) {
+                            AppBodySemiBoldTextEntry(
+                                historyInstalledText(
+                                    installedVersionName,
+                                    installedMatchIndex,
+                                    historyExpanded,
+                                )
+                            )
+                            SpacerH10Entry()
+                        }
                         // detail-history-cadence
                         // (v10.400.0): rhythm summary
                         // from the same dates the rows
@@ -1700,6 +1736,13 @@ internal fun DetailScreen(
                                     formatDateEntry(entry.publishedAt) +
                                     if (entry.apkSize > 0) {
                                         " · ${formatSizeEntry(entry.apkSize)}"
+                                    } else {
+                                        ""
+                                    } +
+                                    if (index ==
+                                        installedMatchIndex
+                                    ) {
+                                        " · 你装的是这一版"
                                     } else {
                                         ""
                                     },

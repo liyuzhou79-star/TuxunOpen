@@ -7734,6 +7734,78 @@ internal fun healthSizeGapNoteText(): String {
     return sb.toStringEntry()
 }
 
+// detail-history-installed (v10.432.0): where the
+// installed version sits in the detail version
+// history. Same normalization as the older-history
+// list itself (trim, drop one leading v/V), so the
+// marker and the list cannot disagree. Returns -2
+// when there is nothing to mark (not installed,
+// blank version name, or already the catalog
+// version), -1 when the installed version is not
+// in the recorded history, else its index in the
+// older-history list (newest first).
+internal fun historyInstalledMatchIndex(
+    installedVersion: String?,
+    currentVersion: String,
+    history: List<HistoryEntry>,
+): Int {
+    if (installedVersion == null) {
+        return -2
+    }
+    val wanted = installedVersion.trimEntry()
+        .removePrefixEntry('v').removePrefixEntry('V')
+    if (wanted.isBlankEntry()) {
+        return -2
+    }
+    val current = currentVersion.trimEntry()
+        .removePrefixEntry('v').removePrefixEntry('V')
+    if (wanted == current) {
+        return -2
+    }
+    for (index in history.indicesEntry()) {
+        val entryVersion = history[index].version
+            .trimEntry()
+            .removePrefixEntry('v')
+            .removePrefixEntry('V')
+        if (entryVersion == wanted) {
+            return index
+        }
+    }
+    return -1
+}
+
+// Summary line for the same card. Newer-record count
+// is the matched row's position plus the catalog
+// version itself, counted from the same list the
+// rows below show; not found says so plainly and
+// never invents a position. Collapsed lists only
+// show three rows, so a match below them says to
+// expand. Plain branches, no wrapper helpers.
+internal fun historyInstalledText(
+    installedVersion: String,
+    matchIndex: Int,
+    expanded: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("你装的是 ")
+    sb.appendEntry(installedVersion)
+    if (matchIndex < 0) {
+        sb.appendEntry(
+            " 版，这几条版本历史里没记到它，" +
+                "标不出来（可能装得太久、离线目录" +
+                "只留最近几条，或目录没收录那一版）。"
+        )
+        return sb.toStringEntry()
+    }
+    sb.appendEntry(" 版，下面标出来了；比它更新的记录有 ")
+    sb.appendEntry(matchIndex + 1)
+    sb.appendEntry(" 条（连目录最新版一起算）。")
+    if (!expanded && matchIndex >= 3) {
+        sb.appendEntry("展开全部就能看到标的那行。")
+    }
+    return sb.toStringEntry()
+}
+
 // detail-history-cadence (v10.400.0): one honest
 // summary line for the detail version-history card.
 // Dates are the current release plus every history
