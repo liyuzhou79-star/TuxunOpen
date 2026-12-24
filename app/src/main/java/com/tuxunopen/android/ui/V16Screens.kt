@@ -39,6 +39,7 @@ import com.tuxunopen.android.data.recommendHiddenRestoreButtonText
 import com.tuxunopen.android.data.recommendHiddenRestoredText
 import com.tuxunopen.android.data.recommendHiddenGoneRestoredText
 import com.tuxunopen.android.data.recommendHiddenGoneRowText
+import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.trafficDayDetailText
 import com.tuxunopen.android.data.trafficDayHintText
 import com.tuxunopen.android.data.trafficBudgetTitleText
