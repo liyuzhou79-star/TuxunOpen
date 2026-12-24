@@ -2634,7 +2634,10 @@ data class InboxSummary(
 internal object NotificationInboxStore {
     private const val PREFS = "tuxunopen-inbox"
     private const val KEY = "entries"
-    private const val MAX_ENTRIES = 100
+    // inbox-cap-500 (v10.505.0): was 100,
+    // evicting oldest unread silently
+    // with no cap stated anywhere.
+    private const val MAX_ENTRIES = 500
     private const val MAX_TITLE = 120
     private const val MAX_BODY = 500
 
@@ -2747,7 +2750,10 @@ internal object NotificationInboxStore {
         context: Context,
         kind: InboxKind? = null,
         unreadOnly: Boolean = false,
-        limit: Int = 100,
+        // inbox-cap-500 (v10.505.0): default
+        // limit follows the stored cap,
+        // else the page truncates at 100.
+        limit: Int = 500,
     ): List<InboxEntry> {
         if (limit <= 0) return emptyListEntry()
         // Perf (v6.61.0): two filters + take built
@@ -3077,7 +3083,10 @@ internal object NotificationInboxStore {
     ): Int {
         if (imported.isEmptyEntry()) return 0
         val entries = arrayListEntry(loadRawNotificationInboxStoreEntry(context))
-        var added = 0
+        // inbox-cap-500 (v10.505.0): track new
+        // ids so the result counts entries
+        // actually kept after the cap trim.
+        val newIds = arrayListEntry<String>()
         for (incoming in imported) {
             val index = entries.indexOfFirstEntry { local ->
                 local.id == incoming.id ||
@@ -3086,7 +3095,7 @@ internal object NotificationInboxStore {
             }
             if (index < 0) {
                 entries.addEntry(incoming)
-                added++
+                newIds.addEntry(incoming.id)
             } else {
                 val local = entries[index]
                 val newer = if (incoming.timeMillis > local.timeMillis) {
@@ -3104,7 +3113,12 @@ internal object NotificationInboxStore {
             }
         }
         persistNotificationInboxStoreEntry(context, entries)
-        return added
+        if (newIds.isEmptyEntry()) return 0
+        var kept = 0
+        for (entry in loadRawNotificationInboxStoreEntry(context)) {
+            if (entry.id in newIds) kept++
+        }
+        return kept
     }
 
 private fun prefsNotificationInboxStoreEntry(context: Context) =
@@ -4041,7 +4055,7 @@ internal inline fun NotificationInboxStore.listNotificationInboxStoreEntry(
         context: Context,
         kind: InboxKind? = null,
         unreadOnly: Boolean = false,
-        limit: Int = 100,
+        limit: Int = 500,
     ): List<InboxEntry> =
     list(context = context, kind = kind, unreadOnly = unreadOnly, limit = limit)
 

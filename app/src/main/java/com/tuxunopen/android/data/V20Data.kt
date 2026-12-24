@@ -9357,6 +9357,18 @@ internal fun perfTrendText(
 }
 
 // inbox-mark-kind-read (v10.411.0): the
+// inbox-cap-500 (v10.505.0): the inbox
+// kept only the newest 100 entries,
+// evicting oldest unread silently,
+// with no cap stated on the page.
+// Cap is 500 now (matches
+// NotificationInboxStore) and the
+// summary card states it. Plain fun.
+internal fun inboxCapText(): String {
+    return "最多记最近 500 条，满了最旧的会被挤掉，" +
+        "未读的也一样，先看先清更稳妥。"
+}
+
 // inbox already counts unread per kind and
 // can mark one kind read, but the center
 // only showed the total and marked all.

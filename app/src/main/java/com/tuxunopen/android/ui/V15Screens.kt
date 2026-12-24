@@ -21,6 +21,7 @@ import com.tuxunopen.android.data.hasUpdateEntry
 
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.inboxToggleButtonText
+import com.tuxunopen.android.data.inboxCapText
 import com.tuxunopen.android.data.inboxUnreadKindsText
 import com.tuxunopen.android.data.inboxMarkKindReadButtonText
 import com.tuxunopen.android.data.inboxMarkKindReadFeedbackText
@@ -2059,7 +2060,7 @@ internal fun NotificationCenterScreen(
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appsById = state.appsByIdEntry()
-    // Slim (v5.5.0): inbox keeps up to 100 entries and all
+    // Slim (v5.5.0, cap 500 since v10.505.0): inbox keeps up to 500 entries and all
     // were listed; default to first 15, mark-all-read and
     // clear still cover everything.
     var showAllInbox by rememberSaveableFalseStateEntry(unreadOnly)
@@ -2147,6 +2148,18 @@ internal fun NotificationCenterScreen(
                                 "全部读完了，共 ${all.sizeEntry()} 条"
                             }
                         )
+                        // inbox-cap-500 (v10.505.0):
+                        // state the cap under the
+                        // summary title; empty inbox
+                        // keeps its empty state only.
+                        if (all.isNotEmptyEntry()) {
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                inboxCapText(),
+                                color =
+                                    appOnSurfaceVariantColorEntry()
+                            )
+                        }
                         val unreadKindsText =
                             inboxUnreadKindsText(
                                 unreadUpdate,
