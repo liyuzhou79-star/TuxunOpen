@@ -4617,8 +4617,17 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         installed = state.installedEntry(app),
                         download = state.downloads[app.id] ?: SharedDownloadIdle,
                         onClick = {
-                            history = com.tuxunopen.android.data
-                                .SearchHistoryStore.add(context, query)
+                            // record-history
+                            // (v10.467.0): paused
+                            // recording leaves
+                            // the search word
+                            // out of history.
+                            if (state.recordHistory) {
+                                history =
+                                    com.tuxunopen.android.data
+                                        .SearchHistoryStore
+                                        .add(context, query)
+                            }
                             onApp(app)
                         },
                         onDownload = { state.downloadEntry(app) },

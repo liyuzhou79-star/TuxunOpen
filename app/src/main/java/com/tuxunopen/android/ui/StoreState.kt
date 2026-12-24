@@ -272,7 +272,25 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // record-history (v10.467.0):
+    // off pauses new search-word
+    // and recently-viewed writes;
+    // old records are untouched.
+    var recordHistory by mutableStateEntry(
+        V12Prefs.recordHistory(context)
+    )
+        private set
+
+    internal fun updateRecordHistory(value: Boolean) {
+        recordHistory = value
+        V12Prefs.saveRecordHistory(context, value)
+        hapticsTickEntry()
+    }
+
     internal fun markViewed(app: CatalogApp) {
+        if (!recordHistory) {
+            return
+        }
         recentlyViewed =
             RecentlyViewedStore.add(context, app.id)
     }

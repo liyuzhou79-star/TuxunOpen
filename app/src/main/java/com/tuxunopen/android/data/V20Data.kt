@@ -11059,3 +11059,29 @@ internal fun trafficBudgetFeedbackText(
         "。超了只在这页提醒，" +
         "不发通知、不拦下载。"
 }
+
+// record-history (v10.467.0): the
+// settings switch that pauses
+// recording search words and
+// recently viewed apps. Plain
+// functions for the row title and
+// the subtitle that follows the
+// switch state.
+internal fun recordHistoryTitleText(): String {
+    return "记录搜索词和最近看过"
+}
+
+internal fun recordHistorySubtitleText(
+    enabled: Boolean,
+): String {
+    if (enabled) {
+        return "搜过的词和看过的 App " +
+            "会记在本机，方便下次找；" +
+            "关掉就不再记新的。"
+    }
+    return "已暂停：新搜的词和新看的 " +
+        "App 不再记；旧记录还在，" +
+        "可在更多设置里清掉。" +
+        "重新打开后从那时起恢复记，" +
+        "关着期间的不补记。"
+}

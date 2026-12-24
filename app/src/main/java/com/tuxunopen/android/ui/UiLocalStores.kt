@@ -1315,6 +1315,8 @@ internal object V12Prefs {
         "compareHistoryPairs"
     private const val KEY_TRAFFIC_BUDGET_MB =
         "trafficBudgetMb"
+    private const val KEY_RECORD_HISTORY =
+        "recordHistory"
 
     // Perf (v10.20.0): raw parse cache, same shape
     // as above. Same ids, same order.
@@ -1673,6 +1675,30 @@ internal object V12Prefs {
         }
         context.cachedPrefsEntry(PREFS).editEntry()
             .putIntEntry(KEY_TRAFFIC_BUDGET_MB, value)
+            .applyEntry()
+    }
+
+    // record-history (v10.467.0):
+    // whether search words and
+    // recently viewed apps get
+    // recorded on this device.
+    // Default on, exactly as
+    // before; off only stops new
+    // writes, old records stay.
+    internal fun recordHistory(
+        context: Context,
+    ): Boolean {
+        return context
+            .cachedPrefsEntry(PREFS)
+            .getBooleanEntry(KEY_RECORD_HISTORY, true)
+    }
+
+    internal fun saveRecordHistory(
+        context: Context,
+        value: Boolean,
+    ) {
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putBooleanEntry(KEY_RECORD_HISTORY, value)
             .applyEntry()
     }
 }

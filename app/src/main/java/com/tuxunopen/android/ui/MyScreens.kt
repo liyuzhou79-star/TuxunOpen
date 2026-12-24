@@ -186,6 +186,8 @@ import com.tuxunopen.android.data.backupFileNameText
 import com.tuxunopen.android.data.backupFileSaveButtonText
 import com.tuxunopen.android.data.licenseAppsHintText
 import com.tuxunopen.android.data.licenseSplitText
+import com.tuxunopen.android.data.recordHistoryTitleText
+import com.tuxunopen.android.data.recordHistorySubtitleText
 import com.tuxunopen.android.data.licenseAppsMoreButtonText
 import com.tuxunopen.android.data.statsSummaryFeedbackText
 import com.tuxunopen.android.data.statsSummaryText
@@ -379,6 +381,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.467.0 · 7426" to "设置里多了「记录搜索词和最近看过」开关：关掉后新搜的词和新看的 App 不再记，旧记录还在、照常能清。",
     "v10.466.0 · 7426" to "流量统计能定近 30 天下载流量上限了：500 MB 到 5 GB 五档，还剩多少、超了多少一眼看清；只是这页提醒，不发通知、不拦下载。",
     "v10.465.0 · 7426" to "应用对比能记下这组了：结果表底部点「记下这组对比」，以后在选 App 的页面点一组直接再看，最多记 20 组、每组能移掉，清空重选不清记下的。",
     "v10.464.0 · 7426" to "我的收藏常用的能置顶了：每行点「置顶」就排到默认顺序最前面，多个置顶按置顶先后排，取消置顶回到原来的位置；按星标等排序时照所选规则排。",
@@ -7621,6 +7624,21 @@ private fun SettingsScreen(
                         ) { AppPlainTextEntry("去开启") }
                     }
                 }
+            }
+            // record-history (v10.467.0):
+            // pause recording search
+            // words and recently viewed
+            // apps; old records stay.
+            SectionTitleEntry("隐私")
+            GroupCard {
+                SwitchRowEntry(
+                    IconHistory,
+                    recordHistoryTitleText(),
+                    recordHistorySubtitleText(
+                        state.recordHistory
+                    ),
+                    state.recordHistory,
+                ) { state.updateRecordHistory(it) }
             }
             SectionTitleEntry("外观与反馈")
             GroupCard {
