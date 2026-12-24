@@ -12323,3 +12323,31 @@ internal fun favShareExpandText(
     }
     return "展开全部 " + foundCount.toString() + " 个"
 }
+
+// reset-settings-complete (v10.494.0):
+// the reset row promised every switch
+// back to factory, but the newer
+// settings and the download plan /
+// traffic budget were never reset.
+internal fun resetSettingsRowSubtitleText(): String {
+    return "所有开关回到出厂样子，下载计划和" +
+        "流量上限也恢复，收藏和记录不动"
+}
+
+internal fun resetSettingsConfirmText(): String {
+    return "设置页的开关和选项都会回到出厂" +
+        "样子：自动更新策略、下载计划、" +
+        "近 30 天流量上限、记录搜索词和" +
+        "最近看过、打开商店先到哪一页、" +
+        "下载时保持屏幕常亮、底部栏更新" +
+        "数字、列表行星标数也一起恢复。" +
+        "离线模式会关掉。收藏、标签和" +
+        "分组、下载记录、搜索与浏览记录、" +
+        "订阅、忽略的更新、首页区块的" +
+        "顺序和显隐、已装的 App 都不动。"
+}
+
+internal fun resetSettingsDoneText(): String {
+    return "设置已恢复默认，下载计划、流量" +
+        "上限和新开关也都恢复了。"
+}

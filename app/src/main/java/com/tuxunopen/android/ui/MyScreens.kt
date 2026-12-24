@@ -116,6 +116,9 @@ import com.tuxunopen.android.data.queueInstallReadyNoPermissionText
 import com.tuxunopen.android.data.clearFinishedConfirmText
 import com.tuxunopen.android.data.clearFinishedConfirmButtonText
 import com.tuxunopen.android.data.downloadCacheCleanConfirmText
+import com.tuxunopen.android.data.resetSettingsConfirmText
+import com.tuxunopen.android.data.resetSettingsDoneText
+import com.tuxunopen.android.data.resetSettingsRowSubtitleText
 import com.tuxunopen.android.data.offlineOrphanButtonText
 import com.tuxunopen.android.data.offlineOrphanDialogText
 import com.tuxunopen.android.data.offlineOrphanFeedbackText
@@ -397,6 +400,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.494.0 · 7510" to "恢复默认设置补齐了：以前设置页点「恢复默认设置」，写着所有开关回到出厂样子，其实近 30 天流量上限、记录搜索词和最近看过、打开先到哪页、下载常亮、底部更新数字、列表星标数和下载计划都没恢复，点完还留着原样。现在这几样也一起回到默认，确认框写清恢复哪几类、收藏记录订阅和首页区块不动，离线模式会关掉也先说清。",
     "v10.493.0 · 7510" to "GitHub 账号页「不在本店目录里的星标」能往后看了：以前这份名单只列前 20 个，第 21 个以后点不进去、也点不到取消星标，只能去 GitHub 网站处理。现在名单下面点「再看 40 个」一段段往后展开，按钮写清已看几个、共几个，展开过后能收起只看前 20 个；每一行照旧点开 GitHub 仓库页、点「取消星标」先确认再取消。共 20 个以内时样子不变。",
     "v10.492.0 · 7510" to "首页货架的标题说清了：以前精选推荐、大家都在用、截图齐全精选这些货架每张只摆前 5 个，标题却写「· 5 个」，看着像符合条件的总共只有 5 个，其实池子有几百上千个。现在十四张货架的标题都写清「前 5 个（共几个符合）」，官方外链、自动发现新货、最近更新还写清各自的口径；符合的不超过 5 个时直接写共几个，不假装截断。摆哪几个、排什么顺序都没变。",
     "v10.491.0 · 7510" to "流量统计和月报的最费流量榜说清了：以前流量页只列前 10 名、月报只列前 5 名，标题都不写只列了前几名，共下过几个 App、其余的合计花了多少流量全看不到，流量页那个「展开全部」按钮还永远不会出现。现在三张榜的标题都写清前几名、共几个，榜下面多一行其余合计多大、多少次、占约百分之几；下得最多的日子也写清共几天有下载、其余天合计多少。导出文本里的名单同样写清前 10 名和其余合计。",
@@ -8092,7 +8096,7 @@ private fun DataManagementCard(state: StoreState) {
         MenuRowEntry(
             IconRefresh,
             "恢复默认设置",
-            "所有开关回到出厂样子，收藏和记录不动",
+            resetSettingsRowSubtitleText(),
         ) { confirm = "reset" }
         AppFadeVisibilityEntry(feedback.isNotEmptyEntry()) {
             AppBodySemiBoldTextEntry(
@@ -8144,8 +8148,7 @@ private fun DataManagementCard(state: StoreState) {
             )
             else -> tripleEntry(
                 "恢复默认设置？",
-                "所有开关回到出厂样子。收藏、记录和" +
-                    "已装的 App 都不动。",
+                resetSettingsConfirmText(),
                 "恢复默认"
             )
         }
@@ -8191,7 +8194,24 @@ private fun DataManagementCard(state: StoreState) {
                                 state.updateAutoInstallEntry(false)
                                 state.updateAmoledDarkEntry(false)
                                 state.updateUpdateNotifyEntry(true)
-                                feedback = "设置已恢复默认。"
+                                // reset-settings-complete
+                                // (v10.494.0): the newer
+                                // settings, download plan
+                                // and traffic budget reset
+                                // through the same setters
+                                // the settings rows use, to
+                                // the defaults those stores
+                                // read back.
+                                state.updateRecordHistory(true)
+                                state.updateStartTab("home")
+                                state.updateKeepAwakeWhileDownloading(false)
+                                state.updateShowUpdateBadge(true)
+                                state.updateShowRowStars(true)
+                                state.updateDownloadPlan(DownloadPlan())
+                                V12Prefs.saveTrafficBudgetMb(
+                                    context, 0
+                                )
+                                feedback = resetSettingsDoneText()
                             }
                         }
                         confirm = null
