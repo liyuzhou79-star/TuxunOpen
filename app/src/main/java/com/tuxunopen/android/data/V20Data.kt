@@ -14350,3 +14350,35 @@ internal fun widgetModeRootTargetText(
     }
     return "updates"
 }
+
+// voice-search (v10.537.0): search box
+// microphone wording. Plain funs,
+// ordinary concatenation only.
+internal fun voiceSearchPromptText(): String {
+    return "说出应用名、作者或包名"
+}
+
+internal fun voiceSearchFilledText(
+    word: String,
+): String {
+    return "已按你说的填好「" + word +
+        "」，识别不对可以直接改，" +
+        "或清空重新说。"
+}
+
+internal fun voiceSearchFeedbackText(
+    kind: Int,
+): String {
+    return when (kind) {
+        1 -> "离线模式开着，没法语音搜索：" +
+            "识别多半要联网，商店不会" +
+            "偷偷打开。关掉离线模式再点" +
+            "麦克风，或直接打字。"
+        2 -> "这台手机没有可用的语音" +
+            "识别服务，语音搜索用不了，" +
+            "直接打字吧。"
+        else -> "这次没听清，搜索框里" +
+            "原来的字没动。再点麦克风" +
+            "说一次，或直接打字。"
+    }
+}

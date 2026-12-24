@@ -44,6 +44,9 @@ import com.tuxunopen.android.data.CatalogSubscriptionKind
 import com.tuxunopen.android.data.categorySubscribeChipText
 import com.tuxunopen.android.data.categorySubscribeFeedbackText
 import com.tuxunopen.android.data.searchResultSplitText
+import com.tuxunopen.android.data.voiceSearchPromptText
+import com.tuxunopen.android.data.voiceSearchFilledText
+import com.tuxunopen.android.data.voiceSearchFeedbackText
 import com.tuxunopen.android.data.showEntry
 
 import com.tuxunopen.android.data.searchSearchMatchEntry
@@ -133,6 +136,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -3749,6 +3757,42 @@ internal fun SearchScreen(
     // search page drops the note.
     var historyFeedback by rememberNullState<String>()
     var confirmClearHistory by rememberFalseStateEntry()
+    // voice-search (v10.537.0): system
+    // speech recognition fills the box;
+    // the store holds no recording
+    // permission and sends nothing.
+    var voiceFeedback by rememberNullState<String>()
+    val voiceLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts
+                .StartActivityForResult(),
+        ) { result ->
+            val spoken =
+                if (result.resultCode ==
+                    Activity.RESULT_OK
+                ) {
+                    result.data
+                        ?.getStringArrayListExtra(
+                            RecognizerIntent
+                                .EXTRA_RESULTS
+                        )
+                        ?.firstOrNull()
+                        ?.trim()
+                } else {
+                    null
+                }
+            if (spoken == null ||
+                spoken.isEmpty()
+            ) {
+                voiceFeedback =
+                    voiceSearchFeedbackText(3)
+            } else {
+                query = spoken.takeEntry(100)
+                voiceFeedback =
+                    voiceSearchFilledText(query)
+                hapticsTickEntry()
+            }
+        }
     AppColumnFillMaxSize {
         AppTopAppBarEntry(
             title = { AppBoldTextEntry("搜索") },
@@ -3770,18 +3814,73 @@ internal fun SearchScreen(
             modifier = SharedFillMaxWidthPaddingH16V8,
             placeholder = { AppPlainTextEntry("名称、作者或包名") },
             leadingIcon = { AppIconEntry(IconSearch) },
-            trailingIcon = if (query.isNotEmptyEntry()) {
-                {
-                    AppIconButtonEntry( onClick = { query = "" }) {
-                        AppDescribedIconEntry(IconClose, contentDescription = "清空搜索")
+            trailingIcon = {
+                AppRowEntry {
+                    AppIconButtonEntry(
+                        onClick = {
+                            voiceFeedback = null
+                            if (state.offlineMode) {
+                                voiceFeedback =
+                                    voiceSearchFeedbackText(1)
+                            } else {
+                                try {
+                                    val voiceIntent =
+                                        intentEntry(
+                                            RecognizerIntent
+                                                .ACTION_RECOGNIZE_SPEECH
+                                        )
+                                    voiceIntent.putExtra(
+                                        RecognizerIntent
+                                            .EXTRA_LANGUAGE_MODEL,
+                                        RecognizerIntent
+                                            .LANGUAGE_MODEL_FREE_FORM,
+                                    )
+                                    voiceIntent.putExtra(
+                                        RecognizerIntent
+                                            .EXTRA_PROMPT,
+                                        voiceSearchPromptText(),
+                                    )
+                                    voiceLauncher.launch(
+                                        voiceIntent
+                                    )
+                                } catch (
+                                    _: ActivityNotFoundException
+                                ) {
+                                    voiceFeedback =
+                                        voiceSearchFeedbackText(2)
+                                }
+                            }
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppDescribedIconEntry(
+                            IconMic,
+                            contentDescription = "语音搜索",
+                        )
+                    }
+                    if (query.isNotEmptyEntry()) {
+                        AppIconButtonEntry(
+                            onClick = { query = "" },
+                        ) {
+                            AppDescribedIconEntry(
+                                IconClose,
+                                contentDescription = "清空搜索",
+                            )
+                        }
                     }
                 }
-            } else {
-                null
             },
             singleLine = true,
             shape = appExtraLargeShapeEntry()
         )
+        val voiceNote = voiceFeedback
+        if (voiceNote != null) {
+            AppBodySemiBoldTextEntry(
+                voiceNote,
+                color = appPrimaryColorEntry(),
+                modifier = SharedPaddingH16V2
+            )
+        }
         if (initialQuery.isNotEmptyEntry() &&
             query == initialQuery
         ) {

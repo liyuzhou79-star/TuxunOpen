@@ -3476,6 +3476,7 @@ internal val IconVerifiedUser = Icons.Filled.VerifiedUser
 internal val IconVibration = Icons.Filled.Vibration
 internal val IconWidgets = Icons.Filled.Widgets
 internal val IconWifi = Icons.Filled.Wifi
+internal val IconMic = Icons.Filled.Mic
 internal val IconMirroredArrowBack = Icons.AutoMirrored.Filled.ArrowBack
 internal val IconMirroredCompareArrows = Icons.AutoMirrored.Filled.CompareArrows
 internal val IconMirroredHelpOutline = Icons.AutoMirrored.Filled.HelpOutline
