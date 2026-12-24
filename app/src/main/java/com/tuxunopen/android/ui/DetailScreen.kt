@@ -29,6 +29,10 @@ import com.tuxunopen.android.data.detailTagFeedbackText
 import com.tuxunopen.android.data.detailIgnoreUpdateButtonText
 import com.tuxunopen.android.data.detailIgnoreUpdateFeedbackText
 import com.tuxunopen.android.data.detailPinShortcutFeedbackText
+import com.tuxunopen.android.data.detailPrintChipText
+import com.tuxunopen.android.data.detailPrintFeedbackText
+import com.tuxunopen.android.data.detailPrintHtml
+import com.tuxunopen.android.data.detailPrintJobName
 import com.tuxunopen.android.data.readAloudButtonText
 import com.tuxunopen.android.data.readAloudChunks
 import com.tuxunopen.android.data.readAloudFeedbackText
@@ -312,6 +316,13 @@ internal fun DetailScreen(
     // feedback keyed by app so it never
     // leaks onto the next detail page.
     var detailPinFeedback by
+        rememberNullState<String>(app.id)
+    // detail-print (v10.528.0): busy and
+    // feedback keyed by app so neither
+    // leaks onto the next detail page.
+    var detailPrintBusy by
+        rememberFalseStateEntry(app.id)
+    var detailPrintFeedback by
         rememberNullState<String>(app.id)
     // read-aloud (v10.527.0): one system
     // text-to-speech engine shared by the
@@ -1540,11 +1551,54 @@ internal fun DetailScreen(
                     },
                     label = { AppPlainTextEntry("固定到桌面") }, border = appFilterChipBorderEntry(true, false)
                 )
+                // detail-print (v10.528.0):
+                // one-shot action chip like
+                // share-card and pin above,
+                // never a selected toggle;
+                // busy disables it so a
+                // double tap cannot queue
+                // two print previews, and
+                // the feedback below says
+                // what really happened.
+                AppFilterChipEntry(
+                    selected = false,
+                    enabled = !detailPrintBusy,
+                    onClick = {
+                        detailPrintFeedback =
+                            detailPrintFeedbackText(0)
+                        detailPrintBusy = true
+                        startDetailPrint(
+                            detailContext,
+                            app,
+                        ) { event ->
+                            detailPrintBusy = false
+                            detailPrintFeedback =
+                                detailPrintFeedbackText(
+                                    event
+                                )
+                        }
+                        hapticsTickEntry()
+                    },
+                    label = {
+                        AppPlainTextEntry(
+                            detailPrintChipText(
+                                detailPrintBusy
+                            )
+                        )
+                    }, border = appFilterChipBorderEntry(true, false)
+                )
             }
             if (detailPinFeedback != null) {
                 SpacerH8Entry()
                 AppBodyTextEntry(
                     detailPinFeedback ?: "",
+                    color = appPrimaryColorEntry()
+                )
+            }
+            if (detailPrintFeedback != null) {
+                SpacerH8Entry()
+                AppBodyTextEntry(
+                    detailPrintFeedback ?: "",
                     color = appPrimaryColorEntry()
                 )
             }
@@ -4811,5 +4865,75 @@ private class DetailReadAloud {
             engine?.shutdown()
         } catch (_: Exception) {
         }
+    }
+}
+
+// detail-print (v10.528.0): hand the sheet
+// to the system print preview, where the
+// user picks a printer or saves as PDF.
+// The WebView only lays the sheet out
+// locally (scripting off, nothing fetched);
+// it is kept in a holder so it cannot be
+// collected while the preview is open.
+// Events go to onDone with the
+// detailPrintFeedbackText codes: 1 preview
+// opened, 2 could not open. Printing is
+// never claimed done here; the preview is
+// where the user confirms.
+private var detailPrintWebView:
+    android.webkit.WebView? = null
+
+private fun startDetailPrint(
+    context: android.content.Context,
+    app: CatalogApp,
+    onDone: (Int) -> Unit,
+) {
+    try {
+        val manager = context.getSystemService(
+            android.print.PrintManager::class.java,
+        )
+        if (manager == null) {
+            onDone(2)
+            return
+        }
+        val webView = android.webkit.WebView(context)
+        detailPrintWebView = webView
+        webView.settings.javaScriptEnabled = false
+        var settled = false
+        webView.webViewClient =
+            object : android.webkit.WebViewClient() {
+                override fun onPageFinished(
+                    view: android.webkit.WebView,
+                    url: String,
+                ) {
+                    if (settled) return
+                    settled = true
+                    try {
+                        val jobName =
+                            detailPrintJobName(app.name)
+                        val adapter = view
+                            .createPrintDocumentAdapter(
+                                jobName
+                            )
+                        manager.print(
+                            jobName,
+                            adapter,
+                            null,
+                        )
+                        onDone(1)
+                    } catch (_: Exception) {
+                        onDone(2)
+                    }
+                }
+            }
+        webView.loadDataWithBaseURL(
+            null,
+            detailPrintHtml(app),
+            "text/html",
+            "UTF-8",
+            null,
+        )
+    } catch (_: Exception) {
+        onDone(2)
     }
 }

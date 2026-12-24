@@ -13635,3 +13635,296 @@ internal fun readAloudChunks(
     if (rest.isNotBlank()) chunks.add(rest)
     return chunks
 }
+
+// detail-print (v10.528.0): the detail page
+// prints its catalog sheet through the
+// system print preview (printer or save as
+// PDF there). Chip text and feedback events
+// 0 preparing, 1 preview opened, 2 could
+// not open. The sheet carries catalog facts
+// only: no screenshots, no personal rating
+// or note, no download direct link; an
+// external app sheet gives the official
+// link and says the download lives there.
+internal fun detailPrintChipText(
+    busy: Boolean,
+): String {
+    return if (busy) {
+        "正在准备打印…"
+    } else {
+        "打印这一页"
+    }
+}
+
+internal fun detailPrintFeedbackText(
+    event: Int,
+): String {
+    if (event == 0) {
+        return "正在准备打印，马上打开" +
+            "系统打印预览…"
+    }
+    if (event == 1) {
+        return "已打开系统打印预览：" +
+            "在里面选打印机真打，或选" +
+            "「另存为 PDF」存成文件。" +
+            "还没打出来之前，关掉预览" +
+            "就什么都不会发生。"
+    }
+    return "这次没打开打印预览，手机" +
+        "可能没有可用的打印服务。" +
+        "可以先用「分享卡片」，或长按" +
+        "介绍选字复制留底。"
+}
+
+internal fun detailPrintJobName(
+    appName: String,
+): String {
+    val name = appName.trim()
+    if (name.isEmpty()) {
+        return "TuxunOpen App 资料"
+    }
+    return name + " · TuxunOpen 资料"
+}
+
+// detail-print (v10.528.0): escape catalog
+// text before it goes into the sheet, so
+// angle brackets in a description stay
+// words on paper, never layout commands.
+internal fun detailPrintEscape(
+    text: String,
+): String {
+    var out = ""
+    for (ch in text) {
+        out += when (ch) {
+            '&' -> "&amp;"
+            '<' -> "&lt;"
+            '>' -> "&gt;"
+            '"' -> "&quot;"
+            '\'' -> "&#39;"
+            else -> ch.toString()
+        }
+    }
+    return out
+}
+
+// detail-print (v10.528.0): markdown marks
+// are not printed; heading hashes and
+// bullet heads become plain lines, link
+// syntax keeps its words. Paragraph breaks
+// stay, so the sheet reads like the page.
+internal fun detailPrintPlainText(
+    text: String,
+): String {
+    var out = ""
+    var first = true
+    for (rawLine in text.lines()) {
+        var line = rawLine.trim()
+        while (line.startsWith("#")) {
+            line = line.substring(1).trim()
+        }
+        if (line.startsWith("- ") ||
+            line.startsWith("* ")
+        ) {
+            line = "• " + line.substring(2).trim()
+        }
+        line = line.replace("**", "")
+            .replace("`", "")
+        var plain = ""
+        var i = 0
+        while (i < line.length) {
+            val ch = line[i]
+            if (ch == '[') {
+                val close = line.indexOf("](", i)
+                val end = if (close >= 0) {
+                    line.indexOf(')', close + 2)
+                } else {
+                    -1
+                }
+                if (close > i && end > close) {
+                    plain += line.substring(i + 1, close)
+                    i = end + 1
+                    continue
+                }
+            }
+            plain += ch
+            i++
+        }
+        if (!first) out += "\n"
+        first = false
+        out += plain
+    }
+    return out.trim()
+}
+
+internal fun detailPrintRow(
+    label: String,
+    value: String,
+): String {
+    return "<tr><th>" + detailPrintEscape(label) +
+        "</th><td>" + detailPrintEscape(value) +
+        "</td></tr>"
+}
+
+internal fun detailPrintSection(
+    title: String,
+    body: String,
+): String {
+    if (body.isBlank()) return ""
+    return "<h2>" + detailPrintEscape(title) +
+        "</h2><div class=\"body\">" +
+        detailPrintEscape(body) + "</div>"
+}
+
+// detail-print (v10.528.0): the whole sheet.
+// Unknown stays unknown: no recorded size
+// says so, an uncollected permission list
+// says that is not "asks for nothing", a
+// missing intro or notes section is simply
+// absent. Same facts the detail page and
+// the share card already show.
+internal fun detailPrintHtml(
+    app: CatalogApp,
+): String {
+    val version = if (app.versionName.isNotBlank()) {
+        app.versionName
+    } else if (app.version.isNotBlank()) {
+        app.version
+    } else {
+        "未记录"
+    }
+    val author = if (app.author.isNotBlank()) {
+        app.author
+    } else {
+        "未记录"
+    }
+    val category = if (app.category.isNotBlank()) {
+        app.category
+    } else {
+        "未记录"
+    }
+    val license = if (app.license.isNotBlank() &&
+        app.license != app.licenseName
+    ) {
+        app.licenseName + "（" + app.license + "）"
+    } else {
+        app.licenseName
+    }
+    var link = ""
+    val sourceUrl = app.sourceUrl
+    val sourceRepo = app.sourceRepo
+    if (sourceUrl != null && sourceUrl.isNotBlank()) {
+        link = sourceUrl
+    } else if (sourceRepo != null &&
+        sourceRepo.isNotBlank()
+    ) {
+        link = "https://github.com/" + sourceRepo
+    }
+    var html = "<!DOCTYPE html><html><head>" +
+        "<meta charset=\"utf-8\">" +
+        "<meta name=\"viewport\" " +
+        "content=\"width=device-width\">" +
+        "<style>" +
+        "body{font-family:sans-serif;color:#111;" +
+        "margin:36px;line-height:1.65;" +
+        "font-size:15px}" +
+        "h1{font-size:26px;margin:0 0 6px;" +
+        "line-height:1.3;word-break:break-word}" +
+        "h2{font-size:18px;margin:26px 0 8px}" +
+        ".intro{color:#444;font-size:16px;" +
+        "margin:0 0 18px;white-space:pre-wrap;" +
+        "word-break:break-word}" +
+        "table{border-collapse:collapse;width:100%}" +
+        "th{text-align:left;color:#555;" +
+        "font-weight:normal;width:96px;" +
+        "padding:5px 12px 5px 0;" +
+        "vertical-align:top;white-space:nowrap}" +
+        "td{padding:5px 0;word-break:break-all}" +
+        ".body{white-space:pre-wrap;" +
+        "word-break:break-word}" +
+        ".foot{margin-top:32px;color:#666;" +
+        "font-size:13px;border-top:1px solid #ccc;" +
+        "padding-top:10px}" +
+        "</style></head><body>"
+    html += "<h1>" + detailPrintEscape(app.name) +
+        "</h1>"
+    if (app.intro.isNotBlank()) {
+        html += "<p class=\"intro\">" +
+            detailPrintEscape(
+                detailPrintPlainText(app.intro)
+            ) + "</p>"
+    }
+    html += "<table>"
+    html += detailPrintRow("作者", author)
+    html += detailPrintRow("分类", category)
+    html += detailPrintRow("版本", version)
+    html += detailPrintRow(
+        "发布日期",
+        formatDate(app.publishedAt),
+    )
+    if (app.isExternal) {
+        html += detailPrintRow(
+            "下载方式",
+            "官方外链：许可证不允许商店内" +
+                "下载，去作者官方页面获取",
+        )
+    } else {
+        html += detailPrintRow(
+            "安装包大小",
+            formatSize(app.apkSize),
+        )
+        html += detailPrintRow(
+            "下载方式",
+            "在 TuxunOpen 里下载，安装包" +
+                "直连作者官方渠道",
+        )
+    }
+    html += detailPrintRow("许可证", license)
+    html += detailPrintRow("官方来源", app.sourceLabel)
+    if (link.isNotBlank()) {
+        html += detailPrintRow("官方链接", link)
+    }
+    if (app.packageName.isNotBlank()) {
+        html += detailPrintRow("包名", app.packageName)
+    }
+    html += "</table>"
+    val description = detailPrintPlainText(
+        app.description
+    )
+    val introPlain = detailPrintPlainText(app.intro)
+    if (description.isNotBlank() &&
+        description != introPlain
+    ) {
+        html += detailPrintSection("介绍", description)
+    }
+    html += detailPrintSection(
+        "更新说明",
+        detailPrintPlainText(app.releaseNotes),
+    )
+    if (app.permissions.isEmpty()) {
+        html += detailPrintSection(
+            "权限清单",
+            "目录还没收集到这个 App 的权限" +
+                "清单，这不代表它不申请权限；" +
+                "安装时系统弹的权限说明为准。",
+        )
+    } else {
+        var perms = ""
+        var firstPerm = true
+        for (perm in app.permissions) {
+            if (!firstPerm) perms += "、"
+            firstPerm = false
+            perms += perm
+        }
+        html += detailPrintSection(
+            "权限清单（" + app.permissions.size +
+                " 项）",
+            perms,
+        )
+    }
+    html += "<div class=\"foot\">" +
+        "来自 TuxunOpen · GitHub 与 F-Droid " +
+        "开源 App 精选。打印的是目录资料，" +
+        "版本和链接以官方页面为准。" +
+        "</div></body></html>"
+    return html
+}
