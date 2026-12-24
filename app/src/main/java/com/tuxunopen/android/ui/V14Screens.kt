@@ -63,6 +63,13 @@ import com.tuxunopen.android.data.ratingsUpdateFeedbackText
 import com.tuxunopen.android.data.ratingsRestarHintText
 import com.tuxunopen.android.data.ratingsRestarFeedbackText
 import com.tuxunopen.android.data.ratingsRestarFailedText
+import com.tuxunopen.android.data.unratedInstalledTitleText
+import com.tuxunopen.android.data.unratedInstalledHintText
+import com.tuxunopen.android.data.unratedInstalledRowSubText
+import com.tuxunopen.android.data.unratedInstalledMoreButtonText
+import com.tuxunopen.android.data.unratedInstalledFeedbackText
+import com.tuxunopen.android.data.unratedInstalledFailedText
+import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.retryWaitRowValueText
 import com.tuxunopen.android.data.retryWaitTotalText
 import com.tuxunopen.android.data.retryWaitOffText
@@ -362,6 +369,11 @@ internal fun RatingsScreen(
     // Default to the first fifteen entries with an expand
     // toggle; per-row app lookup uses an id index.
     var ratingsExpanded by rememberSaveableFalseStateEntry()
+    // ratings-unrated-installed
+    // (v10.454.0): expand state for the
+    // installed-but-unrated section.
+    var unratedExpanded by
+        rememberSaveableFalseStateEntry()
     // ratings-search (v10.276.0): filter the same
     // best-first list by app name / app id / note
     // text; summary numbers stay whole-list.
@@ -527,6 +539,68 @@ internal fun RatingsScreen(
         ratingsUpdateIds.addEntry(entry.appId)
     }
 
+    // ratings-unrated-installed
+    // (v10.454.0): catalog apps really
+    // installed on this phone with no
+    // stars yet (no record at all, or a
+    // note without stars). One list
+    // serves the title count, the
+    // no-record / note-only split and
+    // the rows; the two split counts
+    // sum to the list size. An empty
+    // catalog (not loaded yet) yields
+    // an empty list, never a fake zero
+    // section. Name order, stable to
+    // find. Search and star filters
+    // never shrink this list.
+    val unratedPair = rememberEntry(
+        state.apps, sorted, state.installedTick,
+    ) {
+        val out = arrayListEntry<CatalogApp>()
+        var noteOnly = 0
+        if (state.apps.isNotEmptyEntry()) {
+            val ratedIds =
+                linkedHashSetEntry<String>(
+                    sorted.sizeEntry() * 2 + 2
+                )
+            val noteOnlyIds =
+                linkedHashSetEntry<String>(
+                    sorted.sizeEntry() * 2 + 2
+                )
+            for (entry in sorted) {
+                if (entry.hasRating) {
+                    ratedIds.addEntry(entry.appId)
+                } else {
+                    noteOnlyIds.addEntry(entry.appId)
+                }
+            }
+            for (app in state.apps) {
+                if (app.id in ratedIds) continue
+                if (state.installedEntry(app) ==
+                    null
+                ) {
+                    continue
+                }
+                out.addEntry(app)
+                if (app.id in noteOnlyIds) {
+                    noteOnly++
+                }
+            }
+            out.sortByEntry { it.name }
+        }
+        out to noteOnly
+    }
+    val unratedInstalled = unratedPair.firstEntry()
+    val unratedNoteOnly = unratedPair.secondEntry()
+    val shownUnrated = if (
+        unratedExpanded ||
+        unratedInstalled.sizeEntry() <= 10
+    ) {
+        unratedInstalled
+    } else {
+        unratedInstalled.subListEntry(0, 10)
+    }
+
     AppColumnFillMaxSize {
         SubTopBarEntry("我的评分", onBack)
         AppPageList {
@@ -679,6 +753,144 @@ internal fun RatingsScreen(
                         currentClearFeedback,
                         color = appPrimaryColorEntry()
                     )
+                }
+            }
+            // ratings-unrated-installed
+            // (v10.454.0): installed but
+            // never rated, star row right
+            // on the card (same five stars
+            // as the detail card and the
+            // v10.442 restar row). Tapping
+            // a star saves at once with any
+            // existing note untouched; the
+            // row then leaves this list and
+            // joins the ratings below. The
+            // feedback rides the clear-
+            // feedback slot above, so it
+            // survives rating the last one.
+            if (unratedInstalled.isNotEmptyEntry()) {
+                itemEntry(key = "ratings-unrated-head", contentType = "ratings-unrated-head") {
+                    Column {
+                        SectionTitleEntry(
+                            unratedInstalledTitleText(
+                                unratedInstalled
+                                    .sizeEntry()
+                            )
+                        )
+                        AppBodyTextEntry(
+                            unratedInstalledHintText(
+                                unratedInstalled
+                                    .sizeEntry() -
+                                    unratedNoteOnly,
+                                unratedNoteOnly,
+                            ),
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                    }
+                }
+                itemsIndexedEntry(shownUnrated, key = { index, app -> "unrated-${app.listKey}" + "-$index" }, contentType = { _, _ -> "app" }) { _, app ->
+                    val unratedInfo =
+                        state.installedEntry(app)
+                    var existingNote = ""
+                    var noteOnlyRow = false
+                    for (entry in sorted) {
+                        if (entry.appId == app.id) {
+                            existingNote = entry.note
+                            noteOnlyRow =
+                                !entry.hasRating
+                            break
+                        }
+                    }
+                    AppCardEntry(
+                        onClick = { onApp(app) },
+                        modifier = sharedFillAnimateItem(),
+                        shape = appLargeShapeEntry(),
+                        containerColor = appSurfaceContainerLowColorEntry(),
+                    ) {
+                        AppCenterRowEntry(
+                            modifier = SharedFillMaxWidthPaddingH14V12,
+                        ) {
+                            AppIconEntry(app, size = 48)
+                            SpacerW14Entry()
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
+                                AppTitleSemiBoldTextEntry(
+                                    app.name,
+                                    maxLines = 1,
+                                    overflow = SharedOverflowEllipsis
+                                )
+                                AppBodyTextEntry(
+                                    unratedInstalledRowSubText(
+                                        app.category,
+                                        unratedInfo
+                                            ?.versionName,
+                                        noteOnlyRow,
+                                    ),
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                                AppFlowRowEntry(
+                                    modifier = SharedFillMaxWidth,
+                                    horizontalArrangement = SpacedBy4,
+                                    verticalArrangement = SpacedBy8,
+                                ) {
+                                    for (value in 1..5) {
+                                        AppIconButtonEntry(
+                                            onClick = {
+                                                val rateError =
+                                                    state.saveRatingNoteEntry(
+                                                        app,
+                                                        value,
+                                                        existingNote,
+                                                    )
+                                                clearFeedback =
+                                                    if (rateError == null) {
+                                                        unratedInstalledFeedbackText(
+                                                            app.name,
+                                                            value,
+                                                            unratedInstalled
+                                                                .sizeEntry() - 1,
+                                                        )
+                                                    } else {
+                                                        unratedInstalledFailedText(
+                                                            app.name
+                                                        )
+                                                    }
+                                            },
+                                            modifier = SharedSize48.semanticsEntry {
+                                                contentDescription =
+                                                    "给 ${app.name} 打 $value 星"
+                                                selected = false
+                                            },
+                                        ) {
+                                            AppIconEntry(
+                                                IconStarBorder,
+                                                tint = appOnSurfaceVariantColorEntry(),
+                                                modifier = SharedSize32
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (unratedInstalled.sizeEntry() > 10) {
+                    itemEntry(key = "ratings-unrated-more", contentType = "ratings-unrated-more") {
+                        AppOutlinedButtonFullEntry(
+                            onClick = {
+                                unratedExpanded =
+                                    !unratedExpanded
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry(
+                                unratedInstalledMoreButtonText(
+                                    unratedInstalled
+                                        .sizeEntry(),
+                                    unratedExpanded,
+                                )
+                            )
+                        }
+                    }
                 }
             }
             // ratings-stale-cleanup (v10.377.0)

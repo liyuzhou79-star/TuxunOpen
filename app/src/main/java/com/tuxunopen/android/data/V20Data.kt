@@ -10073,3 +10073,110 @@ internal fun recordsDayHeaderText(
     sb.appendEntry(" 条")
     return sb.toStringEntry()
 }
+
+// ratings-unrated-installed
+// (v10.454.0): the ratings page only
+// listed apps already rated; apps
+// installed on the phone but never
+// rated had no list, so topping up
+// ratings meant opening every detail
+// page. Plain functions for the
+// section wording. The total splits
+// into no-record plus note-only,
+// mutually exclusive, same list.
+internal fun unratedInstalledTitleText(
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已装还没评分 · ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个")
+    return sb.toStringEntry()
+}
+
+internal fun unratedInstalledHintText(
+    noRecord: Int,
+    noteOnly: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("手机上装着、还没打星的都在这里：")
+    sb.appendEntry(noRecord)
+    sb.appendEntry(" 个完全没记录")
+    if (noteOnly > 0) {
+        sb.appendEntry("，")
+        sb.appendEntry(noteOnly)
+        sb.appendEntry(" 个只写了笔记还没打分")
+    }
+    sb.appendEntry(
+        "。点星直接打分，点卡片进详情；" +
+            "上面的搜索和星级筛选不管这一区。"
+    )
+    return sb.toStringEntry()
+}
+
+internal fun unratedInstalledRowSubText(
+    category: String,
+    installedVersion: String?,
+    noteOnly: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(category)
+    if (installedVersion != null &&
+        installedVersion.isNotBlankEntry()
+    ) {
+        sb.appendEntry(" · 已装 ")
+        sb.appendEntry(installedVersion)
+    }
+    if (noteOnly) {
+        sb.appendEntry(" · 只写了笔记，还没打分")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun unratedInstalledMoreButtonText(
+    total: Int,
+    expanded: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (expanded) {
+        sb.appendEntry("收起只看前 10 个")
+    } else {
+        sb.appendEntry("看全部 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun unratedInstalledFeedbackText(
+    name: String,
+    stars: Int,
+    remaining: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已给「")
+    sb.appendEntry(name)
+    sb.appendEntry("」打 ")
+    sb.appendEntry(stars)
+    sb.appendEntry(" 星")
+    if (remaining > 0) {
+        sb.appendEntry("，还剩 ")
+        sb.appendEntry(remaining)
+        sb.appendEntry(" 个已装还没评分。")
+    } else {
+        sb.appendEntry(
+            "，已装的都打过分了。"
+        )
+    }
+    return sb.toStringEntry()
+}
+
+internal fun unratedInstalledFailedText(
+    name: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(name)
+    sb.appendEntry("」的评分没存上，再试一次。")
+    return sb.toStringEntry()
+}
