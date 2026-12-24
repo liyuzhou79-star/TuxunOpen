@@ -282,6 +282,12 @@ internal fun DetailScreen(
     // leaks onto the next detail page.
     var detailPinFeedback by
         rememberNullState<String>(app.id)
+    // detail-category-subscribe
+    // (v10.471.0): feedback keyed
+    // by app so it never leaks
+    // onto the next detail page.
+    var detailCatSubFeedback by
+        rememberNullState<String>(app.id)
     val detailContext = appContextEntry()
 
     AppColumnFillMaxSize {
@@ -957,6 +963,44 @@ internal fun DetailScreen(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     ))
                 )
+                // detail-category-subscribe
+                // (v10.471.0): same category
+                // subscription as the
+                // category page chip, same
+                // store and wording; the
+                // app always has a real
+                // category, never the
+                // pseudo-category.
+                val detailCatSubscribed =
+                    state.isCatalogSubscribedEntry(
+                        CatalogSubscriptionKind.CATEGORY,
+                        app.category,
+                    )
+                AppFilterChipEntry(
+                    selected = detailCatSubscribed,
+                    onClick = {
+                        val nowOn = state
+                            .toggleCatalogSubscriptionEntry(
+                                CatalogSubscriptionKind
+                                    .CATEGORY,
+                                app.category,
+                            )
+                        detailCatSubFeedback =
+                            categorySubscribeFeedbackText(
+                                app.category, nowOn,
+                            )
+                        hapticsTickEntry()
+                    },
+                    label = {
+                        AppPlainTextEntry(
+                            categorySubscribeChipText(
+                                detailCatSubscribed,
+                            )
+                        )
+                    }, border = appFilterChipBorderEntry(
+                        true, detailCatSubscribed,
+                    )
+                )
                 AppFilterChipEntry(
                     selected = false,
                     onClick = {
@@ -993,6 +1037,13 @@ internal fun DetailScreen(
                 SpacerH8Entry()
                 AppBodyTextEntry(
                     detailPinFeedback ?: "",
+                    color = appPrimaryColorEntry()
+                )
+            }
+            if (detailCatSubFeedback != null) {
+                SpacerH8Entry()
+                AppBodyTextEntry(
+                    detailCatSubFeedback ?: "",
                     color = appPrimaryColorEntry()
                 )
             }
