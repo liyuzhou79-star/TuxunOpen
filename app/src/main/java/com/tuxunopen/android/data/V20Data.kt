@@ -3678,6 +3678,23 @@ internal fun favRandomSummaryText(
     return sb.toStringEntry()
 }
 
+// compare-head-favorite (v10.434.0):
+// label for the favorite toggle on a
+// compare head card; words follow the
+// real favorites set, so the button
+// never claims a state it is not in.
+internal fun compareFavoriteButtonText(
+    favorited: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (favorited) {
+        sb.appendEntry("已收藏，点按取消")
+    } else {
+        sb.appendEntry("收藏这个")
+    }
+    return sb.toStringEntry()
+}
+
 internal fun favUpdateSummaryText(
     scopeLabel: String,
     total: Int,

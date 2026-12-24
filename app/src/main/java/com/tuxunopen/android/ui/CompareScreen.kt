@@ -63,6 +63,7 @@ import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.compareQuickPickHeadText
 import com.tuxunopen.android.data.compareWinNamesText
+import com.tuxunopen.android.data.compareFavoriteButtonText
 import com.tuxunopen.android.data.compareQuickPickMetaText
 import com.tuxunopen.android.data.hashSetEntry
 
@@ -1016,6 +1017,36 @@ private fun CompareHeadCard(
                 onCancel = { state.cancelDownloadEntry(app) },
                 modifier = SharedFillMaxWidth
             )
+            // compare-head-favorite
+            // (v10.434.0): favorite the
+            // winner right on the head
+            // card instead of detouring
+            // into the detail page; same
+            // toggleFavorite switch as
+            // detail and lists, label and
+            // heart follow the real
+            // favorites set.
+            SpacerH8Entry()
+            AppOutlinedButtonEntry(
+                modifier = SharedFillMaxWidth,
+                onClick = {
+                    state.toggleFavoriteEntry(app)
+                },
+            ) {
+                AppIconEntry(
+                    if (app.id in state.favorites) {
+                        IconFavorite
+                    } else {
+                        IconFavoriteBorder
+                    }
+                )
+                SpacerW6Entry()
+                AppPlainTextEntry(
+                    compareFavoriteButtonText(
+                        app.id in state.favorites
+                    )
+                )
+            }
             AppTextButtonEntry( onClick = { state.toggleCompareEntry(app) }) {
                 AppPlainTextEntry("换掉这个")
             }
