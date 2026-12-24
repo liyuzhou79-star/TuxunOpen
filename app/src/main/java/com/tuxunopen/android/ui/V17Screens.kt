@@ -24,6 +24,12 @@ import com.tuxunopen.android.data.favGroupCopyFeedbackText
 import com.tuxunopen.android.data.vizExtremeTitleText
 import com.tuxunopen.android.data.vizExtremeTrailingText
 import com.tuxunopen.android.data.pendingSizeBreakdownText
+import com.tuxunopen.android.data.policyPendingExcludedText
+import com.tuxunopen.android.data.policyManualConfirmText
+import com.tuxunopen.android.data.policyManualQueuedText
+import com.tuxunopen.android.data.policyPendingEmptyText
+import com.tuxunopen.android.data.updatesAllConfirmButtonText
+import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.favGroupCopyFailedText
 import com.tuxunopen.android.data.favUngroupedCopyFeedbackText
 import com.tuxunopen.android.data.favShareBreakdownText
@@ -1207,6 +1213,61 @@ internal fun UpdatePolicyScreen(
     // Slim (v5.4.0): pending list defaults to first 15;
     // count and total size still cover every pending app.
     var showAllPending by rememberSaveableFalseStateEntry()
+    // policy-manual-update-honest
+    // (v10.487.0): manual update-all
+    // confirms first and queues only
+    // the not-yet-active batch (same
+    // idle/none/failed test as the
+    // updates tab); already queued /
+    // downloading / verifying / ready
+    // apps are never re-queued, so a
+    // ready package is not downloaded
+    // again. External and ignored
+    // counts come from the same cached
+    // partition the updates tab reads.
+    // Feedback is page state, so a
+    // stale note never greets a return
+    // visit.
+    var confirmManualAll by
+        rememberFalseStateEntry()
+    var manualFeedback by
+        rememberNullState<String>()
+    val catalogLoaded =
+        state.apps.isNotEmptyEntry()
+    val policyPartition =
+        state.updatesPartitionEntry()
+    var externalUpdateCount = 0
+    for (app in policyPartition[1]) {
+        if (app.isExternal) {
+            externalUpdateCount++
+        }
+    }
+    val ignoredUpdateCount =
+        policyPartition[2].sizeEntry()
+    val manualTarget = rememberEntry(
+        pending, state.downloads,
+    ) {
+        val out = arrayListEntry<CatalogApp>(
+            pending.sizeEntry()
+        )
+        for (app in pending) {
+            val dl = state.downloads[app.id]
+            if (dl == null ||
+                dl == SharedDownloadIdle ||
+                dl is DownloadState.Failed
+            ) {
+                out.addEntry(app)
+            }
+        }
+        out
+    }
+    val manualActive = pending.sizeEntry() -
+        manualTarget.sizeEntry()
+    var manualBytes = 0L
+    for (app in manualTarget) {
+        manualBytes +=
+            app.apkSize.coerceAtLeastEntry(0L)
+    }
     val matchingPreset = rememberEntry(settings) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the settings identity; same preset.
@@ -1236,12 +1297,17 @@ internal fun UpdatePolicyScreen(
                     )
                     SpacerH12Entry()
                     AppBodySemiBoldTextEntry(
-                        "现在有 ${pending.sizeEntry()} 个更新等着" +
-                            if (pending.isEmptyEntry()) {
-                                "。"
-                            } else {
-                                "，安装包合计约 ${formatSizeEntry(pendingBytes)}。"
-                            }
+                        if (!catalogLoaded) {
+                            "目录还没加载出来，" +
+                                "待更新先算不出来。"
+                        } else {
+                            "现在有 ${pending.sizeEntry()} 个更新等着" +
+                                if (pending.isEmptyEntry()) {
+                                    "。"
+                                } else {
+                                    "，安装包合计约 ${formatSizeEntry(pendingBytes)}。"
+                                }
+                        }
                     )
                     // policy-pending-size-breakdown
                     // (v10.401.0): the total above
@@ -1260,14 +1326,61 @@ internal fun UpdatePolicyScreen(
                                 appOnSurfaceVariantColorEntry()
                         )
                     }
+                    // policy-manual-update-honest
+                    // (v10.487.0): name who the
+                    // head count leaves out;
+                    // catalog-unloaded never
+                    // fakes the split.
+                    val excludedText =
+                        if (catalogLoaded) {
+                            policyPendingExcludedText(
+                                externalUpdateCount,
+                                ignoredUpdateCount,
+                            )
+                        } else {
+                            null
+                        }
+                    if (excludedText != null) {
+                        SpacerH6Entry()
+                        AppBodyTextEntry(
+                            excludedText,
+                            color =
+                                appOnSurfaceVariantColorEntry()
+                        )
+                    }
+                    if (pending.isNotEmptyEntry() &&
+                        manualTarget.isEmptyEntry()
+                    ) {
+                        SpacerH6Entry()
+                        AppBodyTextEntry(
+                            "这 " +
+                                pending.sizeEntry() +
+                                " 个都已经在排队、下载、" +
+                                "校验或待安装了，" +
+                                "不用再排。",
+                            color =
+                                appOnSurfaceVariantColorEntry()
+                        )
+                    }
                     SpacerH10Entry()
                     AppRowSpaced10 {
                         AppButtonEntry(
                             onClick = {
-                                state.queuePendingUpdatesEntry()
-                                checkTick++
+                                manualFeedback = null
+                                if (state.offlineMode) {
+                                    manualFeedback =
+                                        "离线模式开着，" +
+                                            "没有开始下载，" +
+                                            "也没把它们标成没下成。" +
+                                            "去「我的 → 设置」" +
+                                            "关掉离线模式再回来点。"
+                                } else {
+                                    confirmManualAll = true
+                                }
+                                hapticsTickEntry()
                             },
-                            enabled = pending.isNotEmptyEntry(),
+                            enabled =
+                                manualTarget.isNotEmptyEntry(),
                         ) {
                             AppIconEntry(
                                 IconSystemUpdate
@@ -1277,6 +1390,7 @@ internal fun UpdatePolicyScreen(
                         }
                         AppOutlinedButtonEntry(
                             onClick = {
+                                manualFeedback = null
                                 checkTick++
                                 hapticsTickEntry()
                             },
@@ -1288,14 +1402,81 @@ internal fun UpdatePolicyScreen(
                             AppPlainTextEntry("重新检测条件")
                         }
                     }
-                    val policyNote = state.lastPolicyNote
-                    if (policyNote != null) {
+                    if (manualFeedback != null) {
                         SpacerH10Entry()
                         AppBodyTextEntry(
-                            policyNote,
+                            manualFeedback ?: "",
                             color = appPrimaryColorEntry()
                         )
                     }
+                }
+                // policy-manual-update-honest
+                // (v10.487.0): confirm covers
+                // the whole target batch, not
+                // just the fifteen shown.
+                if (confirmManualAll) {
+                    AppAlertDialogEntry(
+                        onDismissRequest = {
+                            confirmManualAll = false
+                        },
+                        title = {
+                            AppPlainTextEntry(
+                                "手动更新全部？"
+                            )
+                        },
+                        text = {
+                            AppPlainTextEntry(
+                                policyManualConfirmText(
+                                    manualTarget
+                                        .sizeEntry(),
+                                    formatSizeEntry(
+                                        manualBytes
+                                    ),
+                                    manualActive,
+                                    externalUpdateCount,
+                                    ignoredUpdateCount,
+                                )
+                            )
+                        },
+                        confirmButton = {
+                            AppButtonEntry(
+                                onClick = {
+                                    for (app in
+                                        manualTarget) {
+                                        state
+                                            .downloadEntry(app)
+                                    }
+                                    manualFeedback =
+                                        policyManualQueuedText(
+                                            manualTarget
+                                                .sizeEntry(),
+                                            manualActive,
+                                        )
+                                    confirmManualAll =
+                                        false
+                                    checkTick++
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    updatesAllConfirmButtonText(
+                                        manualTarget
+                                            .sizeEntry()
+                                    )
+                                )
+                            }
+                        },
+                        dismissButton = {
+                            AppTextButtonEntry(
+                                onClick = {
+                                    confirmManualAll =
+                                        false
+                                },
+                            ) {
+                                AppPlainTextEntry("先不")
+                            }
+                        }
+                    )
                 }
             }
             itemEntry(key = "policy-decision", contentType = "policy-decision") {
@@ -1468,10 +1649,28 @@ internal fun UpdatePolicyScreen(
                 itemEntry(key = "policy-pending-empty", contentType = "policy-pending-empty") {
                     EmptyStateEntry(
                         icon = IconCheckCircle,
-                        title = "没有等着更新的 App",
-                        subtitle = "已装的 App 都是目录里的最新版，" +
-                            "或者还没装目录里的 App。" +
-                            "忽略掉的更新不算在这里。"
+                        title = if (!catalogLoaded) {
+                            "目录还没加载出来"
+                        } else {
+                            "没有等着更新的 App"
+                        },
+                        subtitle = if (!catalogLoaded) {
+                            "待更新要拿目录和已装版本比，" +
+                                "目录没加载好先算不出来。" +
+                                "先回首页等目录加载好，" +
+                                "再回来这里看。"
+                        } else if (
+                            externalUpdateCount > 0 ||
+                            ignoredUpdateCount > 0
+                        ) {
+                            policyPendingEmptyText(
+                                externalUpdateCount,
+                                ignoredUpdateCount,
+                            )
+                        } else {
+                            "已装的 App 都是目录里的最新版，" +
+                                "或者还没装目录里的 App。"
+                        }
                     )
                 }
             } else {

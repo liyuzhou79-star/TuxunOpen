@@ -1707,26 +1707,15 @@ internal class StoreState(private val context: Context, private val scope: Corou
         return out
     }
 
-    var lastPolicyNote by mutableStateEntry<String?>(null)
-        private set
-
-    /**
-     * Manually queue every pending update now. This is a user
-     * tap, so the auto-update policy does not gate it.
-     * Returns how many were queued.
-     */
-    internal fun queuePendingUpdates(): Int {
-        val pending = pendingUpdateApps()
-        pending.forEachEntry { download(it) }
-        lastPolicyNote = if (pending.isEmptyEntry()) {
-            "现在没有等着更新的 App。"
-        } else {
-            "已把 ${pending.sizeEntry()} 个更新排进下载队列，" +
-                "下完在「更新」页或下载队列里点安装。"
-        }
-        hapticsDoubleClickEntry()
-        return pending.sizeEntry()
-    }
+    // policy-manual-update-honest
+    // (v10.487.0): queuePendingUpdates
+    // and its stale lastPolicyNote are
+    // gone; the policy page confirms
+    // first and queues only the
+    // not-yet-active batch itself, so
+    // no helper can claim already
+    // active or blocked updates were
+    // newly queued.
 
     /**
      * Auto-update pass after a successful catalog refresh
@@ -4440,9 +4429,6 @@ internal inline fun StoreState.pendingUpdateAppsEntry(): List<CatalogApp> =
 
 internal inline fun StoreState.popularAppsEntry(): List<CatalogApp> =
     popularApps()
-
-internal inline fun StoreState.queuePendingUpdatesEntry(): Int =
-    queuePendingUpdates()
 
 internal inline fun StoreState.ratingNoteOfEntry(
         app: CatalogApp,

@@ -8329,6 +8329,127 @@ internal fun pendingSizeBreakdownText(
     return sb.toStringEntry()
 }
 
+// policy-manual-update-honest
+// (v10.487.0): the update-policy head
+// count is in-store, not-ignored
+// pending only; this line names the
+// two excluded buckets from the same
+// installed-with-update partition the
+// updates tab uses (external there
+// excludes ignored, ignored includes
+// external-ignored, so the buckets
+// never overlap). Both zero shows
+// nothing.
+internal fun policyPendingExcludedText(
+    external: Int,
+    ignored: Int,
+): String? {
+    if (external <= 0 && ignored <= 0) {
+        return null
+    }
+    var text = "没算进上面待更新数的是："
+    var first = true
+    if (external > 0) {
+        text += "官方外链 " + external.toString() +
+            " 个，要去官方页更新，店里下不了"
+        first = false
+    }
+    if (ignored > 0) {
+        if (!first) {
+            text += "；"
+        }
+        text += "被你忽略的 " + ignored.toString() +
+            " 个，不取消忽略就不会提醒"
+    }
+    text += "。"
+    return text
+}
+
+// policy-manual-update-honest
+// (v10.487.0): confirm words for the
+// policy page manual update-all. The
+// count and size cover only the batch
+// that will really be queued (not
+// already queued / downloading /
+// verifying / ready); active,
+// external and ignored are named as
+// untouched, same buckets as the
+// updates tab confirm.
+internal fun policyManualConfirmText(
+    count: Int,
+    sizeText: String,
+    active: Int,
+    external: Int,
+    ignored: Int,
+): String {
+    var text = "这次排队更新店内的 " +
+        count.toString() +
+        " 个 App，安装包合计约 " + sizeText +
+        "（只算这批，没标大小的按 0 算）。" +
+        "确认后把它们排进下载队列，" +
+        "下完自己点安装，不会自动装。"
+    if (active > 0) {
+        text += "另有 " + active.toString() +
+            " 个已经在排队、下载、校验或待安装，" +
+            "不会重复排，待安装的也不会重下；"
+    }
+    if (external > 0) {
+        text += external.toString() +
+            " 个是官方外链，要去官方页更新，不动；"
+    }
+    if (ignored > 0) {
+        text += ignored.toString() +
+            " 个被你忽略了更新，不动；"
+    }
+    text += "下载计划拦下的会在下载队列里写明原因。"
+    return text
+}
+
+// policy-manual-update-honest
+// (v10.487.0): after-confirm words.
+// Says handed to the queue, never
+// claims every one is downloading:
+// the download plan may still hold
+// some back with its reason shown in
+// the queue.
+internal fun policyManualQueuedText(
+    count: Int,
+    active: Int,
+): String {
+    var text = "已把 " + count.toString() +
+        " 个交给下载队列，去下载队列看进度，" +
+        "下完点安装；被下载计划拦下的" +
+        "会在队列里写明原因。"
+    if (active > 0) {
+        text += "另有 " + active.toString() +
+            " 个已在路上，没重复排。"
+    }
+    return text
+}
+
+// policy-manual-update-honest
+// (v10.487.0): pending-empty words
+// when only excluded updates exist,
+// naming just the buckets that are
+// really there.
+internal fun policyPendingEmptyText(
+    external: Int,
+    ignored: Int,
+): String {
+    var text = "店内直下的已装 App 没有等着更新的。"
+    if (external > 0) {
+        text += "官方外链有 " + external.toString() +
+            " 个新版，要去官方页更新；"
+    }
+    if (ignored > 0) {
+        text += "被你忽略的更新有 " +
+            ignored.toString() +
+            " 个，不取消忽略不会提醒；"
+    }
+    text += "上面头卡也写了这两个数。"
+    return text
+}
+
 // detail-update-verdict (v10.402.0): why the store
 // does or does not call this installed app updatable.
 // hasUpdate compares versionCode first when the
