@@ -45,6 +45,7 @@ import com.tuxunopen.android.data.trafficTopTitleText
 import com.tuxunopen.android.data.trafficRestText
 import com.tuxunopen.android.data.trafficDayHintText
 import com.tuxunopen.android.data.trafficBudgetTitleText
+import com.tuxunopen.android.data.trafficRecordsCountText
 import com.tuxunopen.android.data.trafficBudgetOptionText
 import com.tuxunopen.android.data.trafficBudgetStatusText
 import com.tuxunopen.android.data.trafficBudgetBarLabelText
@@ -1900,7 +1901,9 @@ internal fun TrafficStatsScreen(
                         SpacerH6Entry()
                         AppBodyTextEntry(
                             "下载记录 ${records.sizeEntry()} 条、" +
-                                "流量记录 ${stats.totalCount} 条。" +
+                                trafficRecordsCountText(
+                                    stats.totalCount
+                                ) +
                                 "分享文本给人看，复制 JSON 给程序读，" +
                                 "复制 CSV 能进表格软件。" +
                                 "导出只在你点的时候发生，不自动上传。",

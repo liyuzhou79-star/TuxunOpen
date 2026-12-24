@@ -11163,6 +11163,35 @@ internal fun newlyLogHeaderText(
     return sb.toStringEntry()
 }
 
+// traffic-cap-2000 (v10.504.0): the
+// traffic log kept only the newest
+// 500 entries and the stats header
+// claimed a lifetime download
+// count and total. Cap is 2000 now
+// (matches DownloadTrafficStore)
+// and the header says "keeping the
+// newest N" plus the cap, from the
+// same stored list. Plain functions.
+internal fun trafficSummaryText(
+    totalCount: Int,
+    totalSize: String,
+    wifiSize: String,
+    mobileSize: String,
+): String {
+    return "记着最近 " + totalCount.toString() +
+        " 次下载流量，一共 " + totalSize +
+        "（最多记 2000 条，满了最旧的会被挤掉；" +
+        "Wi-Fi " + wifiSize + "，移动数据 " +
+        mobileSize + "）。"
+}
+
+internal fun trafficRecordsCountText(
+    count: Int,
+): String {
+    return "记着最近 " + count.toString() +
+        " 条流量记录。"
+}
+
 // newly-remove-one (v10.456.0): the
 // newly-added log kept up to 80 rows
 // with no way to drop one already

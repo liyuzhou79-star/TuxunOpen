@@ -1286,10 +1286,12 @@ data class DownloadTrafficStats(
         get() = if (isEmpty) {
             "还没有下载流量记录，下载一次应用后这里就会有统计。"
         } else {
-            "一共下载了 $totalCount 次、${formatTrafficSizeEntry(totalBytes)}" +
-                "（Wi-Fi ${formatTrafficSizeEntry(wifiBytes)}，" +
-                "移动数据 ${formatTrafficSizeEntry(mobileBytes)}）。" +
-                DownloadTrafficStore.ESTIMATE_NOTICE
+            trafficSummaryText(
+                totalCount,
+                formatTrafficSizeEntry(totalBytes),
+                formatTrafficSizeEntry(wifiBytes),
+                formatTrafficSizeEntry(mobileBytes),
+            ) + DownloadTrafficStore.ESTIMATE_NOTICE
         }
 }
 
@@ -1447,8 +1449,13 @@ private fun downloadTrafficStats(
 internal object DownloadTrafficStore {
     private const val PREFS = "tuxunopen-download-traffic"
     private const val KEY = "entries"
-    private const val MAX_ENTRIES = 500
-    private const val MAX_IMPORT = 1000
+    // traffic-cap-2000 (v10.504.0):
+    // was 500 stored / 1000 scanned
+    // on import, evicting silently
+    // while the header claimed a
+    // lifetime total. 2000 both.
+    private const val MAX_ENTRIES = 2000
+    private const val MAX_IMPORT = 2000
 
     /** Honest caveat the UI must show next to per-network totals. */
     internal const val ESTIMATE_NOTICE =
@@ -1664,7 +1671,15 @@ internal object DownloadTrafficStore {
             merged.clearRangeEntry(MAX_ENTRIES, merged.sizeEntry())
         }
         persistDownloadTrafficStoreEntry(context, merged)
-        return fresh.sizeEntry()
+        // traffic-cap-2000 (v10.504.0):
+        // report entries actually kept
+        // after the cap trim, not every
+        // fresh row handed in.
+        var kept = 0
+        for (entry in fresh) {
+            if (entry in merged) kept++
+        }
+        return kept
     }
 
 private fun prefsDownloadTrafficStoreEntry(context: Context) =
