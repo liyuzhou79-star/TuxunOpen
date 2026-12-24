@@ -29,6 +29,10 @@ import com.tuxunopen.android.data.detailTagFeedbackText
 import com.tuxunopen.android.data.detailIgnoreUpdateButtonText
 import com.tuxunopen.android.data.detailIgnoreUpdateFeedbackText
 import com.tuxunopen.android.data.detailPinShortcutFeedbackText
+import com.tuxunopen.android.data.readAloudButtonText
+import com.tuxunopen.android.data.readAloudChunks
+import com.tuxunopen.android.data.readAloudFeedbackText
+import androidx.compose.runtime.DisposableEffect
 import com.tuxunopen.android.data.categorySubscribeChipText
 import com.tuxunopen.android.data.categorySubscribeFeedbackText
 import com.tuxunopen.android.data.detailUpdateSubFeedbackText
@@ -309,6 +313,77 @@ internal fun DetailScreen(
     // leaks onto the next detail page.
     var detailPinFeedback by
         rememberNullState<String>(app.id)
+    // read-aloud (v10.527.0): one system
+    // text-to-speech engine shared by the
+    // intro and release-notes buttons, so
+    // the two never speak over each other.
+    // Kind 0 intro, 1 notes, -1 none; phase
+    // 0 idle, 1 preparing, 2 speaking. The
+    // feedback keeps its own kind so the
+    // done/stopped line stays under the
+    // button it belongs to. Leaving this
+    // detail page stops and releases it.
+    var readAloudKind by rememberEntry(app.id) {
+        mutableStateEntry(-1)
+    }
+    var readAloudPhase by rememberEntry(app.id) {
+        mutableStateEntry(0)
+    }
+    var readAloudFeedbackKind by
+        rememberEntry(app.id) {
+            mutableStateEntry(-1)
+        }
+    var readAloudFeedback by
+        rememberNullState<String>(app.id)
+    val readAloudContext = appContextEntry()
+    val readAloud = rememberEntry(app.id) {
+        DetailReadAloud()
+    }
+    DisposableEffect(app.id) {
+        onDispose { readAloud.shutdown() }
+    }
+    readAloud.onEvent = { kind, event ->
+        if (event == 1) {
+            readAloudKind = kind
+            readAloudPhase = 2
+        } else {
+            readAloudKind = -1
+            readAloudPhase = 0
+        }
+        readAloudFeedbackKind = kind
+        readAloudFeedback =
+            readAloudFeedbackText(kind, event)
+    }
+    fun toggleReadAloud(kind: Int, text: String) {
+        hapticsTickEntry()
+        if (readAloudKind == kind &&
+            readAloudPhase != 0
+        ) {
+            readAloud.stop()
+            readAloudKind = -1
+            readAloudPhase = 0
+            readAloudFeedbackKind = kind
+            readAloudFeedback =
+                readAloudFeedbackText(kind, 3)
+            return
+        }
+        readAloudFeedback = null
+        val chunks = readAloudChunks(text)
+        if (chunks.isEmptyEntry()) {
+            readAloudKind = -1
+            readAloudPhase = 0
+            readAloudFeedbackKind = kind
+            readAloudFeedback =
+                readAloudFeedbackText(kind, 7)
+            return
+        }
+        readAloudKind = kind
+        readAloudPhase = 1
+        readAloudFeedbackKind = kind
+        readAloudFeedback =
+            readAloudFeedbackText(kind, 0)
+        readAloud.start(readAloudContext, kind, chunks)
+    }
     // detail-category-subscribe
     // (v10.471.0): feedback keyed
     // by app so it never leaks
@@ -1241,6 +1316,25 @@ internal fun DetailScreen(
             if (restDescription.isNotBlankEntry()) {
                 SectionTitleEntry("介绍")
                 var introExpanded by rememberFalseStateEntry(app.id)
+                ReadAloudRow(
+                    kind = 0,
+                    phase = if (readAloudKind == 0) {
+                        readAloudPhase
+                    } else {
+                        0
+                    },
+                    enabled = readAloudPhase != 1 ||
+                        readAloudKind == 0,
+                    feedback = if (
+                        readAloudFeedbackKind == 0
+                    ) {
+                        readAloudFeedback
+                    } else {
+                        null
+                    },
+                ) {
+                    toggleReadAloud(0, restDescription)
+                }
                 AppSelectableTextEntry {
                     AppLargeTextEntry(
                         if (introExpanded ||
@@ -1992,6 +2086,25 @@ internal fun DetailScreen(
                     }
                     var notesExpanded by rememberFalseStateEntry(app.id)
                     AppColumnPadding18 {
+                        ReadAloudRow(
+                            kind = 1,
+                            phase = if (readAloudKind == 1) {
+                                readAloudPhase
+                            } else {
+                                0
+                            },
+                            enabled = readAloudPhase != 1 ||
+                                readAloudKind == 1,
+                            feedback = if (
+                                readAloudFeedbackKind == 1
+                            ) {
+                                readAloudFeedback
+                            } else {
+                                null
+                            },
+                        ) {
+                            toggleReadAloud(1, notes)
+                        }
                         if (notes.lengthEntry() > 600) {
                             AppTextButtonEntry(
                                 onClick = {
@@ -4412,5 +4525,291 @@ private fun requestPinAppShortcut(
         }
     } catch (_: Exception) {
         2
+    }
+}
+
+// read-aloud (v10.527.0): one button plus
+// its in-place feedback line, shared by
+// the intro and release-notes sections.
+// The button says what a tap does now:
+// start reading, preparing (tap stops),
+// or stop. Feedback wraps, never clips.
+@Composable
+private fun ReadAloudRow(
+    kind: Int,
+    phase: Int,
+    enabled: Boolean,
+    feedback: String?,
+    onTap: () -> Unit,
+) {
+    AppTextButtonEntry(
+        onClick = onTap,
+        enabled = enabled,
+    ) {
+        AppIconEntry(
+            if (phase == 2) IconClose else IconPlayArrow
+        )
+        SpacerW6Entry()
+        AppPlainTextEntry(
+            readAloudButtonText(kind, phase)
+        )
+    }
+    if (feedback != null) {
+        AppSmallTextEntry(
+            feedback,
+            color = appOnSurfaceVariantColorEntry()
+        )
+    }
+}
+
+// read-aloud (v10.527.0): the system
+// text-to-speech engine behind the two
+// buttons. Created on first tap, kept for
+// this detail page, stopped and released
+// when the page leaves. A generation
+// counter makes late callbacks from a
+// stopped or replaced reading harmless.
+// Events go to onEvent as (kind, event)
+// with the readAloudFeedbackText codes.
+private class DetailReadAloud {
+    var onEvent: ((Int, Int) -> Unit)? = null
+    private var tts:
+        android.speech.tts.TextToSpeech? = null
+    private var ready = false
+    private var generation = 0
+    private var pendingKind = -1
+    private var pendingChunks: List<String> =
+        emptyList()
+    private var failedGeneration = -1
+
+    fun start(
+        context: android.content.Context,
+        kind: Int,
+        chunks: List<String>,
+    ) {
+        generation++
+        val gen = generation
+        pendingKind = kind
+        pendingChunks = chunks
+        val existing = tts
+        if (existing != null && ready) {
+            speakNow(existing, gen, kind, chunks)
+            return
+        }
+        if (existing != null) {
+            // Still preparing from an earlier
+            // tap; the newest pending reading
+            // is the one that will speak.
+            return
+        }
+        try {
+            tts = android.speech.tts.TextToSpeech(
+                context.applicationContext,
+                object :
+                    android.speech.tts.TextToSpeech
+                        .OnInitListener {
+                    override fun onInit(status: Int) {
+                if (status !=
+                    android.speech.tts.TextToSpeech.SUCCESS
+                ) {
+                    val failedKind = pendingKind
+                    shutdownEngine()
+                    if (gen == generation &&
+                        failedKind >= 0
+                    ) {
+                        onEvent?.invoke(failedKind, 4)
+                    }
+                    return
+                }
+                val engine = tts
+                if (engine == null) {
+                    return
+                }
+                val lang = try {
+                    engine.setLanguage(
+                        java.util.Locale.CHINA
+                    )
+                } catch (_: Exception) {
+                    android.speech.tts.TextToSpeech
+                        .LANG_NOT_SUPPORTED
+                }
+                if (lang ==
+                    android.speech.tts.TextToSpeech
+                        .LANG_MISSING_DATA ||
+                    lang ==
+                    android.speech.tts.TextToSpeech
+                        .LANG_NOT_SUPPORTED
+                ) {
+                    val failedKind = pendingKind
+                    shutdownEngine()
+                    if (gen == generation &&
+                        failedKind >= 0
+                    ) {
+                        onEvent?.invoke(failedKind, 5)
+                    }
+                    return
+                }
+                ready = true
+                engine.setOnUtteranceProgressListener(
+                    object :
+                        android.speech.tts
+                            .UtteranceProgressListener() {
+                        override fun onStart(
+                            utteranceId: String?,
+                        ) {
+                            val id = utteranceId ?: return
+                            if (id.endsWith("-0")) {
+                                val idGen = id
+                                    .removePrefix("read-")
+                                    .removeSuffix("-0")
+                                    .toIntOrNull()
+                                if (idGen == generation &&
+                                    pendingKind >= 0
+                                ) {
+                                    onEvent?.invoke(
+                                        pendingKind, 1
+                                    )
+                                }
+                            }
+                        }
+
+                        override fun onDone(
+                            utteranceId: String?,
+                        ) {
+                            val id = utteranceId ?: return
+                            if (id == lastUtteranceId &&
+                                pendingKind >= 0
+                            ) {
+                                val doneKind = pendingKind
+                                pendingKind = -1
+                                onEvent?.invoke(doneKind, 2)
+                            }
+                        }
+
+                        @Deprecated("Deprecated in Java")
+                        override fun onError(
+                            utteranceId: String?,
+                        ) {
+                            reportError(utteranceId)
+                        }
+
+                        override fun onError(
+                            utteranceId: String?,
+                            errorCode: Int,
+                        ) {
+                            reportError(utteranceId)
+                        }
+                    }
+                )
+                if (gen == generation &&
+                    pendingKind >= 0
+                ) {
+                    speakNow(
+                        engine, gen,
+                        pendingKind, pendingChunks,
+                    )
+                }
+                    }
+                },
+            )
+        } catch (_: Exception) {
+            shutdownEngine()
+            if (gen == generation) {
+                onEvent?.invoke(kind, 4)
+            }
+        }
+    }
+
+    private var lastUtteranceId: String? = null
+
+    private fun reportError(utteranceId: String?) {
+        val id = utteranceId ?: return
+        val idGen = id.removePrefix("read-")
+            .substringBefore("-")
+            .toIntOrNull() ?: return
+        if (idGen != generation) return
+        if (failedGeneration == idGen) return
+        failedGeneration = idGen
+        val failedKind = pendingKind
+        pendingKind = -1
+        try {
+            tts?.stop()
+        } catch (_: Exception) {
+        }
+        if (failedKind >= 0) {
+            onEvent?.invoke(failedKind, 6)
+        }
+    }
+
+    private fun speakNow(
+        engine: android.speech.tts.TextToSpeech,
+        gen: Int,
+        kind: Int,
+        chunks: List<String>,
+    ) {
+        try {
+            engine.stop()
+            var index = 0
+            for (chunk in chunks) {
+                val id = "read-" + gen + "-" + index
+                lastUtteranceId = id
+                val mode = if (index == 0) {
+                    android.speech.tts.TextToSpeech
+                        .QUEUE_FLUSH
+                } else {
+                    android.speech.tts.TextToSpeech
+                        .QUEUE_ADD
+                }
+                val result = engine.speak(
+                    chunk, mode, null, id
+                )
+                if (result ==
+                    android.speech.tts.TextToSpeech.ERROR
+                ) {
+                    if (gen == generation) {
+                        pendingKind = -1
+                        onEvent?.invoke(kind, 6)
+                    }
+                    return
+                }
+                index++
+            }
+        } catch (_: Exception) {
+            if (gen == generation) {
+                pendingKind = -1
+                onEvent?.invoke(kind, 6)
+            }
+        }
+    }
+
+    fun stop() {
+        generation++
+        pendingKind = -1
+        pendingChunks = emptyList()
+        try {
+            tts?.stop()
+        } catch (_: Exception) {
+        }
+    }
+
+    fun shutdown() {
+        generation++
+        pendingKind = -1
+        pendingChunks = emptyList()
+        shutdownEngine()
+    }
+
+    private fun shutdownEngine() {
+        val engine = tts
+        tts = null
+        ready = false
+        try {
+            engine?.stop()
+        } catch (_: Exception) {
+        }
+        try {
+            engine?.shutdown()
+        } catch (_: Exception) {
+        }
     }
 }

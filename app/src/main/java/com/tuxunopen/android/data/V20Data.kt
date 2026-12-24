@@ -13502,3 +13502,136 @@ internal fun tileAddManualText(): String {
         "打开快捷设置，点「编辑」，" +
         "找到「TuxunOpen 更新」拖到上面就行。"
 }
+
+// read-aloud (v10.527.0): the detail page
+// reads its intro and release notes with
+// the system text-to-speech engine. Kind
+// 0 is the intro, kind 1 the release
+// notes. Button phase 0 idle, 1 preparing,
+// 2 speaking; feedback events 0 preparing,
+// 1 speaking, 2 done, 3 stopped by hand,
+// 4 no engine on this phone, 5 no Chinese
+// voice, 6 the system refused, 7 nothing
+// readable in the text. Failures always
+// name the way to the system setting,
+// never a fake success.
+internal fun readAloudButtonText(
+    kind: Int,
+    phase: Int,
+): String {
+    if (phase == 2) return "停止朗读"
+    if (phase == 1) return "正在准备…"
+    if (kind == 1) return "朗读更新说明"
+    return "朗读介绍"
+}
+
+internal fun readAloudFeedbackText(
+    kind: Int,
+    event: Int,
+): String {
+    val what = if (kind == 1) "更新说明" else "介绍"
+    if (event == 0) {
+        return "正在准备朗读，稍等一下。"
+    }
+    if (event == 1) {
+        return "正在朗读" + what +
+            "全文，点「停止朗读」可停下。"
+    }
+    if (event == 2) {
+        return what + "读完了。"
+    }
+    if (event == 3) {
+        return "已停止朗读。"
+    }
+    if (event == 4) {
+        return "这台手机上没有可用的文字转语音" +
+            "引擎，没读成。可以去系统设置里" +
+            "检查「文字转语音」有没有装引擎。"
+    }
+    if (event == 5) {
+        return "系统语音里没有中文语音，没读成。" +
+            "可以去系统设置里的「文字转语音」" +
+            "装中文语音包再回来试。"
+    }
+    if (event == 7) {
+        return "这段没有能读出来的文字。"
+    }
+    return "这次没读成，系统把朗读拒了。" +
+        "可以再点一次试试，还不行就去" +
+        "系统设置里检查「文字转语音」。"
+}
+
+// read-aloud (v10.527.0): clean the text
+// for the ear (markdown marks, link
+// syntax and bullet heads are not read
+// out) and cut it into chunks of at most
+// about 350 chars at sentence ends, well
+// inside the system per-utterance limit.
+// The whole text is queued, folded or not.
+internal fun readAloudChunks(
+    text: String,
+): List<String> {
+    var cleaned = ""
+    for (rawLine in text.lines()) {
+        var line = rawLine.trim()
+        while (line.startsWith("#")) {
+            line = line.substring(1).trim()
+        }
+        if (line.startsWith("- ") ||
+            line.startsWith("* ") ||
+            line.startsWith("• ")
+        ) {
+            line = line.substring(2).trim()
+        }
+        line = line.replace("**", "")
+            .replace("`", "")
+        var plain = ""
+        var i = 0
+        while (i < line.length) {
+            val ch = line[i]
+            if (ch == '[') {
+                val close = line.indexOf("](", i)
+                val end = if (close >= 0) {
+                    line.indexOf(')', close + 2)
+                } else {
+                    -1
+                }
+                if (close > i && end > close) {
+                    plain += line.substring(i + 1, close)
+                    i = end + 1
+                    continue
+                }
+            }
+            plain += ch
+            i++
+        }
+        if (plain.isBlank()) continue
+        if (cleaned.isNotEmpty()) cleaned += "\n"
+        cleaned += plain
+    }
+    val chunks = ArrayList<String>()
+    var rest = cleaned
+    while (rest.length > 350) {
+        var cut = -1
+        var j = 349
+        while (j >= 120) {
+            val ch = rest[j]
+            if (ch == '。' || ch == '！' ||
+                ch == '？' || ch == '；' ||
+                ch == '.' || ch == '!' ||
+                ch == '?' || ch == ';' ||
+                ch == '\n'
+            ) {
+                cut = j + 1
+                break
+            }
+            j--
+        }
+        if (cut < 0) cut = 350
+        val piece = rest.substring(0, cut).trim()
+        if (piece.isNotEmpty()) chunks.add(piece)
+        rest = rest.substring(cut).trim()
+    }
+    if (rest.isNotBlank()) chunks.add(rest)
+    return chunks
+}
