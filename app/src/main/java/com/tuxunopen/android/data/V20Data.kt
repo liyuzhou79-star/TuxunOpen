@@ -9084,3 +9084,43 @@ internal fun detailTagFeedbackText(
     }
     return text
 }
+
+// detail-ignore-update (v10.428.0):
+// skipping an update lived only on
+// the updates page rows, so deciding
+// in the detail page meant going
+// back to find the row, and an
+// ignored app opened from search
+// showed the fact but no way back.
+// The detail hero now carries the
+// same action on the same
+// ignoredUpdates set, only while
+// installed with a real update:
+// button words follow the one fact
+// of membership, feedback says
+// plainly what ignoring does and
+// does not touch, and restoring
+// only returns it to the pending
+// list, never auto-downloads.
+// Plain branches, no wrappers.
+internal fun detailIgnoreUpdateButtonText(
+    ignored: Boolean,
+): String {
+    if (ignored) {
+        return "已先不更新，恢复提醒"
+    }
+    return "这个新版先不更新"
+}
+
+internal fun detailIgnoreUpdateFeedbackText(
+    ignoredAfter: Boolean,
+): String {
+    if (ignoredAfter) {
+        return "已先不更新：更新页不再催" +
+            "这个新版，收藏、评分和" +
+            "已装状态不动。想更新时点" +
+            "上面的按钮恢复提醒就行。"
+    }
+    return "已恢复提醒：它会回到更新页" +
+        "的待更新名单里，不会自动下载。"
+}

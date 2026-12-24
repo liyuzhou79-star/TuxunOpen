@@ -26,6 +26,8 @@ import com.tuxunopen.android.data.detailRecommendHideFeedbackText
 import com.tuxunopen.android.data.detailTagButtonText
 import com.tuxunopen.android.data.detailTagDialogText
 import com.tuxunopen.android.data.detailTagFeedbackText
+import com.tuxunopen.android.data.detailIgnoreUpdateButtonText
+import com.tuxunopen.android.data.detailIgnoreUpdateFeedbackText
 import com.tuxunopen.android.data.splitTagEntry
 import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.detailGroupDialogText
@@ -249,6 +251,11 @@ internal fun DetailScreen(
     // leaks onto the next detail page.
     var detailRecommendHideFeedback by
         rememberNullState<String>(app.id)
+    // detail-ignore-update (v10.428.0):
+    // feedback keyed by app so it never
+    // leaks onto the next detail page.
+    var detailIgnoreUpdateFeedback by
+        rememberNullState<String>(app.id)
     // detail-favorite-tag (v10.427.0):
     // dialog + feedback keyed by app
     // so neither leaks onto the next
@@ -465,6 +472,29 @@ internal fun DetailScreen(
                                             )
                                     },
                                 )
+                                // detail-ignore-update
+                                // (v10.428.0)
+                                if (installed != null &&
+                                    hasUpdateEntry(
+                                        app, installed
+                                    )
+                                ) {
+                                    SpacerH10Entry()
+                                    DetailIgnoreUpdateEntry(
+                                        state = state,
+                                        app = app,
+                                        feedback =
+                                            detailIgnoreUpdateFeedback,
+                                        onToggle = {
+                                            detailIgnoreUpdateFeedback =
+                                                detailIgnoreUpdateFeedbackText(
+                                                    toggleDetailIgnoreUpdate(
+                                                        state, app,
+                                                    )
+                                                )
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
@@ -608,6 +638,27 @@ internal fun DetailScreen(
                                 )
                         },
                     )
+                    // detail-ignore-update
+                    // (v10.428.0)
+                    if (installed != null &&
+                        hasUpdateEntry(app, installed)
+                    ) {
+                        SpacerH10Entry()
+                        DetailIgnoreUpdateEntry(
+                            state = state,
+                            app = app,
+                            feedback =
+                                detailIgnoreUpdateFeedback,
+                            onToggle = {
+                                detailIgnoreUpdateFeedback =
+                                    detailIgnoreUpdateFeedbackText(
+                                        toggleDetailIgnoreUpdate(
+                                            state, app,
+                                        )
+                                    )
+                            },
+                        )
+                    }
                     if (download is DownloadState.Failed) {
                         SpacerH10Entry()
                         AppCenterRowEntry() {
@@ -2622,6 +2673,64 @@ private fun toggleDetailTagPreset(
         text += preset
     }
     return text
+}
+
+/**
+ * detail-ignore-update (v10.428.0):
+ * full-width outlined button under the
+ * recommend-hide button, in both the
+ * portrait hero and the wide left pane,
+ * shown only while installed with a
+ * real update (same hasUpdate road as
+ * the updates page). The label follows
+ * the one fact of whether this app is
+ * in the ignoredUpdates set the
+ * updates page uses; tapping flips it
+ * on that same set and the feedback
+ * line under it says what happened.
+ * Reversible, so no confirm.
+ */
+@Composable
+private fun DetailIgnoreUpdateEntry(
+    state: StoreState,
+    app: CatalogApp,
+    feedback: String?,
+    onToggle: () -> Unit,
+) {
+    AppOutlinedButtonEntry(
+        modifier = SharedFillMaxWidth,
+        onClick = {
+            hapticsTickEntry()
+            onToggle()
+        },
+    ) {
+        AppPlainTextEntry(
+            detailIgnoreUpdateButtonText(
+                app.id in state.ignoredUpdates,
+            )
+        )
+    }
+    if (feedback != null) {
+        SpacerH6Entry()
+        AppBodyTextEntry(
+            feedback,
+            color = appOnSurfaceVariantColorEntry()
+        )
+    }
+}
+
+// detail-ignore-update (v10.428.0):
+// flip this app on the same ignored
+// set the updates page uses and
+// report the membership after the
+// flip, so the feedback words match
+// reality.
+private fun toggleDetailIgnoreUpdate(
+    state: StoreState,
+    app: CatalogApp,
+): Boolean {
+    state.toggleIgnoredEntry(app)
+    return app.id in state.ignoredUpdates
 }
 
 /**
