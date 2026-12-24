@@ -11465,3 +11465,79 @@ internal fun recordsDeleteGoneText(
         "下载记录里了，" +
         "这次没有删掉什么。"
 }
+
+// queue-remove-feedback
+// (v10.480.0): the queue page
+// row removals (cancel, put
+// aside, clear) and the two
+// batch removals were the
+// silent actions on the page,
+// and each leaves something
+// different behind: cancel
+// drops the progress, put
+// aside keeps the package,
+// clear keeps the progress
+// file. Plain functions for
+// the feedback line. Kind:
+// 1 cancel downloading,
+// 2 cancel queued,
+// 3 put ready aside,
+// 4 clear failed.
+internal fun queueSingleRemoveFeedbackText(
+    appName: String,
+    kind: Int,
+    remaining: Int,
+): String {
+    var text = when (kind) {
+        1 -> "已取消「" + appName +
+            "」的下载，已下进度" +
+            "不保留，想下要重新开始；" +
+            "已装的应用不受影响。"
+        2 -> "已取消「" + appName +
+            "」的排队，它还没开始下。"
+        3 -> "已把「" + appName +
+            "」先放着，校验好的" +
+            "安装包还留着，" +
+            "去离线包页还能装。"
+        else -> "已清掉「" + appName +
+            "」这一行，已下到的" +
+            "进度没删，下次点下载" +
+            "会试着接着下。"
+    }
+    text += if (remaining <= 0) {
+        "队列现在空了。"
+    } else {
+        "队列还剩 " + remaining + " 条。"
+    }
+    return text
+}
+
+// Kind: 1 cancel all,
+// 2 clear finished.
+internal fun queueBatchRemoveFeedbackText(
+    kind: Int,
+    count: Int,
+    readyCount: Int,
+    failedCount: Int,
+    remaining: Int,
+): String {
+    var text = if (kind == 1) {
+        "已全部取消 " + count +
+            " 个下载，进度不保留；" +
+            "校验中、待安装和" +
+            "没下成的没动。"
+    } else {
+        "已清除 " + count +
+            " 条已结束的：待安装 " +
+            readyCount +
+            " 个的安装包还留着，" +
+            "没下成 " + failedCount +
+            " 个的进度没删。"
+    }
+    text += if (remaining <= 0) {
+        "队列现在空了。"
+    } else {
+        "队列还剩 " + remaining + " 条。"
+    }
+    return text
+}
