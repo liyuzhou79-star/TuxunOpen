@@ -1295,12 +1295,21 @@ object Downloader {
         onState: (DownloadState) -> Unit,
     ): DownloadState {
         val settings = SettingsStore.loadSettingsStoreEntry(context)
+        // download-progress-notification
+        // (v10.531.0): every state this
+        // download emits also drives its
+        // progress notification; the UI
+        // callback itself is unchanged.
+        fun emit(state: DownloadState) {
+            onState(state)
+            notifyProgressState(context, app, state)
+        }
         if (settings.offlineMode) {
             return failDownloaderEntry(
                 context, app,
                 "离线模式已开启，不能下载。关掉离线模式后再下，" +
                     "已下载的安装包在离线包里还能装。",
-                onState
+                ::emit
             )
         }
         // Perf (v10.10.0): one network snapshot for
@@ -1308,13 +1317,13 @@ object Downloader {
         val (onlineNow, wifiNow) =
             NetworkCheck.snapshotNetworkCheckEntry(context)
         if (!onlineNow) {
-            return failDownloaderEntry(context, app, "现在没网，连上网再下载。", onState)
+            return failDownloaderEntry(context, app, "现在没网，连上网再下载。", ::emit)
         }
         if (settings.wifiOnly && !wifiNow) {
             return failDownloaderEntry(
                 context, app,
                 "你开了「仅 Wi-Fi 下载」，现在不是 Wi-Fi。连上 Wi-Fi，或去设置里关掉这个开关。",
-                onState
+                ::emit
             )
         }
         val target = targetFile(context, app)
@@ -1343,7 +1352,7 @@ object Downloader {
                         formatSizeEntry(usable) +
                         "。清一点空间再下载，已下载的部分" +
                         "会保留续传。",
-                    onState
+                    ::emit
                 )
             }
         }
@@ -1369,7 +1378,7 @@ object Downloader {
                 // a connection just to block inside it.
                 if (isPausedFor(app.id)) {
                     val keptPaused = part.lengthEntry()
-                    onState(
+                    emit(
                         downloadDownloadingEntry(
                             percentOfDownloaderEntry(keptPaused, app.apkSize), keptPaused,
                             app.apkSize,
@@ -1412,7 +1421,7 @@ object Downloader {
                     )
                 }
                 val kept = part.lengthEntry()
-                onState(
+                emit(
                     downloadDownloadingEntry(
                         percentOfDownloaderEntry(kept, app.apkSize), kept, app.apkSize,
                         bytesPerSecond = 0L,
@@ -1473,7 +1482,7 @@ object Downloader {
                         // (or cancel). Paused time is excluded below
                         // so the speed never craters after a resume.
                         pausedMillis += awaitResumeBlocking(app.id) {
-                            onState(
+                            emit(
                                 downloadDownloadingEntry(
                                     percentOfDownloaderEntry(done, total), done, total,
                                     bytesPerSecond = 0L,
@@ -1512,7 +1521,7 @@ object Downloader {
                             // huge instant speed.
                             val speed =
                                 sessionBytes * 1000L / elapsed
-                            onState(
+                            emit(
                                 downloadDownloadingEntry(
                                     percent, done, total,
                                     speed,
@@ -1536,7 +1545,7 @@ object Downloader {
                         "下载第 $attempt 次失败，准备重试 ${app.name}：${e.messageEntry()}"
                     )
                     val keptNow = part.lengthEntry()
-                    onState(
+                    emit(
                         downloadDownloadingEntry(
                             percentOfDownloaderEntry(keptNow, app.apkSize), keptNow,
                             app.apkSize,
@@ -1564,12 +1573,12 @@ object Downloader {
             if (isCancelled(app.id)) {
                 throw CancellationException("cancelled")
             }
-            onState(SharedDownloadVerifying)
+            emit(SharedDownloadVerifying)
             val problem = verify(context, app, target)
             if (problem != null) {
                 target.deleteEntry()
                 return failDownloaderEntry(
-                    context, app, problem, onState,
+                    context, app, problem, ::emit,
                     transferredBytes = transferredBytes
                 )
             }
@@ -1592,7 +1601,7 @@ object Downloader {
             )
             if (settings.notifyDone) notifyDone(context, app, target)
             val ready = downloadReadyEntry(target)
-            onState(ready)
+            emit(ready)
             return ready
         } catch (e: CancellationException) {
             // Explicit cancel: the partial file goes away with it.
@@ -1609,7 +1618,7 @@ object Downloader {
             DownloadTrafficStore.recordDownloadTrafficStoreEntry(
                 context, app, transferredBytes, ok = false
             )
-            onState(SharedDownloadIdle)
+            emit(SharedDownloadIdle)
             return SharedDownloadIdle
         } catch (e: Exception) {
             // Network failure keeps the .part file on purpose: the next
@@ -1623,7 +1632,7 @@ object Downloader {
                 "下载失败：${e.messageEntry() ?: "网络出错"}。检查网络后点重试。"
             }
             return failDownloaderEntry(
-                context, app, reason, onState,
+                context, app, reason, ::emit,
                 transferredBytes = transferredBytes
             )
         } finally {
@@ -2109,6 +2118,339 @@ object Downloader {
             as NotificationManager
         cachedNotificationManager = manager
         return manager
+    }
+
+    // download-progress-notification
+    // (v10.531.0): an ongoing low-importance
+    // notification per in-flight in-store
+    // download, with pause/resume and cancel
+    // actions, so leaving the store does not
+    // hide progress. Gated by the same
+    // notifyDone switch as the completion
+    // notice, read live on every state: turning
+    // it off mid-download clears the notice,
+    // turning it on brings it back next emit.
+    // Queued and pre-transfer failures never
+    // post one; external entries never reach
+    // this code because they never download
+    // in-store.
+    internal const val ACTION_DOWNLOAD_PAUSE =
+        "com.tuxunopen.android.DOWNLOAD_PAUSE"
+    internal const val ACTION_DOWNLOAD_RESUME =
+        "com.tuxunopen.android.DOWNLOAD_RESUME"
+    internal const val ACTION_DOWNLOAD_CANCEL =
+        "com.tuxunopen.android.DOWNLOAD_CANCEL"
+    internal const val EXTRA_DOWNLOAD_APP_ID =
+        "tuxunopen.downloadAppId"
+
+    private class ProgressNote(
+        val appName: String,
+        var percent: Int = 0,
+        var doneBytes: Long = 0L,
+        var totalBytes: Long = 0L,
+        var bytesPerSecond: Long = 0L,
+        var verifying: Boolean = false,
+        var lastPostedPercent: Int = -1,
+        var lastPostedPaused: Boolean = false,
+        var lastPostedVerifying: Boolean = false,
+    )
+
+    private val progressNotes =
+        Collections.synchronizedMap(
+            java.util.HashMap<String, ProgressNote>()
+        )
+
+    private fun progressChannel(
+        manager: NotificationManager,
+    ): String {
+        val channelId = "download-progress"
+        if (SharedSdkInt >= SharedVersionCodeO) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    channelId, "下载进度",
+                    NotificationManager.IMPORTANCE_LOW,
+                )
+            )
+        }
+        return channelId
+    }
+
+    private fun queuePendingIntent(
+        context: Context,
+        appId: String,
+    ): PendingIntent? {
+        val launch = context.packageManager
+            .getLaunchIntentForPackage(context.packageName)
+            ?: return null
+        // Same extra MainActivity.EXTRA_SHORTCUT
+        // reads; the queue target lands on
+        // 我的 -> 下载队列.
+        launch.putExtra("tuxunopen.shortcut", "queue")
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        return PendingIntent.getActivity(
+            context, ("queue:" + appId).hashCode(), launch,
+            SharedPendingFlagUpdateCurrent or
+                SharedPendingFlagImmutable
+        )
+    }
+
+    private fun progressActionPendingIntent(
+        context: Context,
+        action: String,
+        appId: String,
+    ): PendingIntent {
+        val intent = Intent(action)
+        intent.setClassName(
+            context,
+            "com.tuxunopen.android.DownloadActionReceiver",
+        )
+        intent.putExtra(EXTRA_DOWNLOAD_APP_ID, appId)
+        return PendingIntent.getBroadcast(
+            context, (action + ":" + appId).hashCode(), intent,
+            SharedPendingFlagUpdateCurrent or
+                SharedPendingFlagImmutable
+        )
+    }
+
+    private fun progressBodyText(note: ProgressNote): String {
+        if (note.verifying) {
+            return "下载完了，正在校验安装包…"
+        }
+        val pausedAllNow = isPausedAll
+        val sizeText = if (note.totalBytes > 0) {
+            formatSizeEntry(note.doneBytes) + " / " +
+                formatSizeEntry(note.totalBytes)
+        } else {
+            "已下载 " + formatSizeEntry(note.doneBytes)
+        }
+        if (pausedAllNow || note.lastPostedPaused) {
+            val head = if (pausedAllNow) {
+                "已全部暂停"
+            } else {
+                "已暂停"
+            }
+            return if (note.totalBytes > 0) {
+                head + "，停在 " + note.percent + "% · " +
+                    sizeText
+            } else {
+                head + " · " + sizeText
+            }
+        }
+        val speedText = if (note.bytesPerSecond > 0) {
+            " · " + formatSizeEntry(note.bytesPerSecond) + "/s"
+        } else {
+            ""
+        }
+        return if (note.totalBytes > 0) {
+            note.percent.toString() + "% · " + sizeText +
+                speedText
+        } else {
+            sizeText + speedText
+        }
+    }
+
+    private fun postProgress(
+        context: Context,
+        appId: String,
+        note: ProgressNote,
+    ) {
+        try {
+            val manager = notificationManager(context)
+            val channelId = progressChannel(manager)
+            val pausedNow = isPausedFor(appId)
+            note.lastPostedPercent = note.percent
+            note.lastPostedPaused = pausedNow
+            note.lastPostedVerifying = note.verifying
+            val title = if (note.verifying) {
+                note.appName.takeEntry(100) + " 正在校验"
+            } else if (pausedNow) {
+                note.appName.takeEntry(100) + " 已暂停下载"
+            } else {
+                "正在下载 " + note.appName.takeEntry(100)
+            }
+            val builder = NotificationCompat
+                .Builder(context, channelId)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(progressBodyText(note))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+            if (note.verifying || note.totalBytes <= 0) {
+                builder.setProgress(0, 0, true)
+            } else {
+                builder.setProgress(100, note.percent, false)
+            }
+            val pending = queuePendingIntent(context, appId)
+            if (pending != null) {
+                builder.setContentIntent(pending)
+            }
+            if (!note.verifying) {
+                if (pausedNow && !isPausedAll) {
+                    builder.addAction(
+                        0, "继续",
+                        progressActionPendingIntent(
+                            context,
+                            ACTION_DOWNLOAD_RESUME, appId,
+                        ),
+                    )
+                } else if (!pausedNow) {
+                    builder.addAction(
+                        0, "暂停",
+                        progressActionPendingIntent(
+                            context,
+                            ACTION_DOWNLOAD_PAUSE, appId,
+                        ),
+                    )
+                }
+                builder.addAction(
+                    0, "取消下载",
+                    progressActionPendingIntent(
+                        context,
+                        ACTION_DOWNLOAD_CANCEL, appId,
+                    ),
+                )
+            }
+            manager.notify(appId, 9104, builder.build())
+        } catch (e: Exception) {
+            AppLog.logAppLogEntry(
+                context,
+                "下载进度通知发送失败：${e.messageEntry()}",
+            )
+        }
+    }
+
+    private fun clearProgress(
+        context: Context,
+        appId: String,
+    ) {
+        progressNotes.remove(appId)
+        try {
+            notificationManager(context).cancel(appId, 9104)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun notifyProgressState(
+        context: Context,
+        app: CatalogApp,
+        state: DownloadState,
+    ) {
+        if (!SettingsStore.loadSettingsStoreEntry(context)
+                .notifyDone
+        ) {
+            if (progressNotes.containsKey(app.id)) {
+                clearProgress(context, app.id)
+            }
+            return
+        }
+        when (state) {
+            is DownloadState.Downloading -> {
+                var note = progressNotes[app.id]
+                if (note == null) {
+                    note = ProgressNote(app.name)
+                    progressNotes[app.id] = note
+                }
+                note.percent = state.percent
+                note.doneBytes = state.doneBytes
+                note.totalBytes = state.totalBytes
+                note.bytesPerSecond = state.bytesPerSecond
+                note.verifying = false
+                val pausedNow = isPausedFor(app.id)
+                if (note.lastPostedPercent != state.percent ||
+                    note.lastPostedPaused != pausedNow ||
+                    note.lastPostedVerifying
+                ) {
+                    postProgress(context, app.id, note)
+                }
+            }
+            DownloadState.Verifying -> {
+                var note = progressNotes[app.id]
+                if (note == null) {
+                    note = ProgressNote(app.name)
+                    progressNotes[app.id] = note
+                }
+                note.verifying = true
+                postProgress(context, app.id, note)
+            }
+            is DownloadState.Failed -> {
+                // Only a download that really
+                // started (has a progress note)
+                // swaps to a failure notice;
+                // pre-transfer blocks stay in
+                // the queue only.
+                if (progressNotes.containsKey(app.id)) {
+                    progressNotes.remove(app.id)
+                    try {
+                        val manager =
+                            notificationManager(context)
+                        val channelId =
+                            progressChannel(manager)
+                        val builder = NotificationCompat
+                            .Builder(context, channelId)
+                            .setSmallIcon(R.mipmap.ic_launcher)
+                            .setContentTitle(
+                                app.name.takeEntry(100) +
+                                    " 没下载成"
+                            )
+                            .setContentText(
+                                state.reason.takeEntry(200)
+                            )
+                            .setStyle(
+                                NotificationCompat
+                                    .BigTextStyle()
+                                    .bigText(
+                                        state.reason
+                                            .takeEntry(1000) +
+                                            "\n点开进下载队列重试。"
+                                    )
+                            )
+                            .setAutoCancel(true)
+                        val pending =
+                            queuePendingIntent(context, app.id)
+                        if (pending != null) {
+                            builder.setContentIntent(pending)
+                        }
+                        manager.notify(
+                            app.id, 9104, builder.build(),
+                        )
+                    } catch (e: Exception) {
+                        AppLog.logAppLogEntry(
+                            context,
+                            "下载失败通知发送失败：" +
+                                "${e.messageEntry()}",
+                        )
+                    }
+                }
+            }
+            is DownloadState.ReadyToInstall,
+            DownloadState.Idle -> {
+                clearProgress(context, app.id)
+            }
+            DownloadState.Queued -> Unit
+        }
+    }
+
+    /**
+     * Repost one progress notice at once after a
+     * notification action flipped its pause gate,
+     * so the button label and body never lag the
+     * real state. No note (already finished or
+     * the switch is off) means nothing to show.
+     */
+    internal fun refreshProgressNotification(
+        context: Context,
+        appId: String,
+    ) {
+        if (!SettingsStore.loadSettingsStoreEntry(context)
+                .notifyDone
+        ) {
+            clearProgress(context, appId)
+            return
+        }
+        val note = progressNotes[appId] ?: return
+        postProgress(context, appId, note)
     }
 
     private fun notifyDone(context: Context, app: CatalogApp, file: File) {

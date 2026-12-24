@@ -235,7 +235,8 @@ internal fun isKnownShortcutTarget(
         target == "favorites" ||
         target == "recommend" ||
         target == "fav-share" ||
-        target == "notifications"
+        target == "notifications" ||
+        target == "queue"
     ) {
         return true
     }
@@ -564,7 +565,7 @@ private fun StoreRoot(
                 when (shortcut) {
                     "updates" -> Tab.UPDATES
                     "favorites", "fav-share",
-                    "notifications" -> Tab.MY
+                    "notifications", "queue" -> Tab.MY
                     else -> Tab.HOME
                 }
             }
@@ -578,6 +579,11 @@ private fun StoreRoot(
                 "favorites" -> SharedMyPageFavorites
                 "fav-share" -> SharedMyPageFavShare
                 "notifications" -> SharedMyPageInbox
+                // download-progress-notification
+                // (v10.531.0): tapping the
+                // progress/failure notification
+                // lands on the download queue.
+                "queue" -> SharedMyPageQueue
                 else -> SharedMyPageRoot
             }
         )

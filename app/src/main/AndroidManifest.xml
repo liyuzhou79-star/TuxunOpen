@@ -92,6 +92,21 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <!-- download-progress-notification
+             (v10.531.0): pause/resume/cancel
+             actions on the progress
+             notification. Not exported: only
+             this app's own pending intents
+             can trigger it. -->
+        <receiver
+            android:name=".DownloadActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.tuxunopen.android.DOWNLOAD_PAUSE" />
+                <action android:name="com.tuxunopen.android.DOWNLOAD_RESUME" />
+                <action android:name="com.tuxunopen.android.DOWNLOAD_CANCEL" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name=".StoreWidgetProvider"
             android:exported="false"
