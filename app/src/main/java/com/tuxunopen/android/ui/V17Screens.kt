@@ -26,6 +26,12 @@ import com.tuxunopen.android.data.vizExtremeTrailingText
 import com.tuxunopen.android.data.pendingSizeBreakdownText
 import com.tuxunopen.android.data.favGroupCopyFailedText
 import com.tuxunopen.android.data.favUngroupedCopyFeedbackText
+import com.tuxunopen.android.data.favShareBreakdownText
+import com.tuxunopen.android.data.favShareMissingListText
+import com.tuxunopen.android.data.favShareFieldOverText
+import com.tuxunopen.android.data.favGroupStaleText
+import com.tuxunopen.android.data.favShareExpandText
+import com.tuxunopen.android.data.sortedEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
@@ -311,6 +317,15 @@ internal fun FavoritesShareScreen(
         }
         count
     }
+    // fav-share-counts (v10.485.0):
+    // header, buttons and short code
+    // count every favorite, the same
+    // list share/copy send; the rows
+    // below list only the found ones.
+    val totalFavCount = state.favorites.sizeEntry()
+    val foundFavCount = favoriteApps.sizeEntry()
+    val missingFavCount = totalFavCount - foundFavCount
+    val catalogLoaded = state.apps.isNotEmptyEntry()
 
     fun buildPreview() {
         error = null
@@ -363,10 +378,23 @@ internal fun FavoritesShareScreen(
                         )
                         SpacerW10Entry()
                         AppHeadlineBoldTextEntry(
-                            "我的收藏夹 · ${favoriteApps.sizeEntry()} 个"
+                            "我的收藏夹 · 共 " +
+                                totalFavCount.toString() + " 个"
                         )
                     }
                     SpacerH8Entry()
+                    val breakdownText = favShareBreakdownText(
+                        totalFavCount,
+                        foundFavCount,
+                        catalogLoaded,
+                    )
+                    if (breakdownText != null) {
+                        AppBodyTextEntry(
+                            breakdownText,
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                        SpacerH8Entry()
+                    }
                     AppBodyTextEntry(
                         "分享出去的是收藏清单（App 名字、id" +
                             if (state.favoriteGroups.isEmptyEntry()) {
@@ -390,6 +418,18 @@ internal fun FavoritesShareScreen(
                         singleLine = true,
                         modifier = SharedFillMaxWidth
                     )
+                    val titleOverText = favShareFieldOverText(
+                        "标题",
+                        shareTitle.trimEntry().lengthEntry(),
+                        60,
+                    )
+                    if (titleOverText != null) {
+                        SpacerH6Entry()
+                        AppSmallTextEntry(
+                            titleOverText,
+                            color = appErrorColorEntry()
+                        )
+                    }
                     SpacerH10Entry()
                     AppOutlinedTextFieldEntry(
                         value = shareNote,
@@ -399,6 +439,18 @@ internal fun FavoritesShareScreen(
                         label = { AppPlainTextEntry("给朋友的一句话（可不填）") },
                         modifier = SharedFillMaxWidth
                     )
+                    val noteOverText = favShareFieldOverText(
+                        "留言",
+                        shareNote.trimEntry().lengthEntry(),
+                        300,
+                    )
+                    if (noteOverText != null) {
+                        SpacerH6Entry()
+                        AppSmallTextEntry(
+                            noteOverText,
+                            color = appErrorColorEntry()
+                        )
+                    }
                     SpacerH12Entry()
                     AppRowSpaced10 {
                         AppButtonEntry(
@@ -416,7 +468,7 @@ internal fun FavoritesShareScreen(
                                 )
                                 hapticsTickEntry()
                             },
-                            enabled = favoriteApps.isNotEmptyEntry(),
+                            enabled = state.favorites.isNotEmptyEntry(),
                         ) {
                             AppIconEntry(IconShare)
                             SpacerW8Entry()
@@ -441,7 +493,7 @@ internal fun FavoritesShareScreen(
                                 }
                                 hapticsTickEntry()
                             },
-                            enabled = favoriteApps.isNotEmptyEntry(), borderEnabled = favoriteApps.isNotEmptyEntry(),
+                            enabled = state.favorites.isNotEmptyEntry(), borderEnabled = state.favorites.isNotEmptyEntry(),
                         ) {
                             AppIconEntry(
                                 IconContentCopy
@@ -456,19 +508,13 @@ internal fun FavoritesShareScreen(
                             val copiedCode = tryCopyTextEntry(
                                 clipboard,
                                 FavoritesShare.compactCodeFavoritesShareEntry(
-                                        // Perf (v6.66.0):
-                                        // map copied; collect
-                                        // ids directly.
-                                        runEntry {
-                                            val out =
-                                                arrayListEntry<String>(
-                                                    favoriteApps.sizeEntry()
-                                                )
-                                            for (app in favoriteApps) {
-                                                out.addEntry(app.id)
-                                            }
-                                            out
-                                        },
+                                        // fav-share-counts
+                                        // (v10.485.0): same
+                                        // sorted favorite
+                                        // ids share/copy
+                                        // send, catalog or
+                                        // not.
+                                        state.favorites.sortedEntry(),
                                 )
                             )
                             note = if (copiedCode) {
@@ -480,8 +526,8 @@ internal fun FavoritesShareScreen(
                             }
                             hapticsTickEntry()
                         },
-                        enabled = favoriteApps.isNotEmptyEntry(),
-                        modifier = SharedFillMaxWidth, borderEnabled = favoriteApps.isNotEmptyEntry(),
+                        enabled = state.favorites.isNotEmptyEntry(),
+                        modifier = SharedFillMaxWidth, borderEnabled = state.favorites.isNotEmptyEntry(),
                     ) {
                         AppIconEntry(
                             IconContentCopy
@@ -506,13 +552,40 @@ internal fun FavoritesShareScreen(
                         }
                         SpacerH8Entry()
                         state.favoriteGroups.forEachEntry { group ->
+                            // fav-share-counts
+                            // (v10.485.0): row and
+                            // feedback count the
+                            // members still in
+                            // favorites, the same
+                            // list the share sends.
+                            var effectiveCount = 0
+                            for (memberId in group.appIds) {
+                                if (memberId in state.favorites) {
+                                    effectiveCount++
+                                }
+                            }
+                            val staleText = favGroupStaleText(
+                                group.appIds.sizeEntry() -
+                                    effectiveCount
+                            )
                             AppCenterRowEntry(
                                 modifier = SharedFillMaxWidthPaddingV4,
                             ) {
-                                AppBodyTextEntry(
-                                    "${group.name}（${group.appIds.sizeEntry()} 个）",
+                                AppColumnEntry(
                                     modifier = sharedWeightEntry(1f)
-                                )
+                                ) {
+                                    AppBodyTextEntry(
+                                        group.name + "（" +
+                                            effectiveCount.toString() +
+                                            " 个）"
+                                    )
+                                    if (staleText != null) {
+                                        AppSmallTextEntry(
+                                            staleText,
+                                            color = appOnSurfaceVariantColorEntry()
+                                        )
+                                    }
+                                }
                                 // fav-group-copy
                                 // (v10.320.0): copy
                                 // this group's list
@@ -535,8 +608,7 @@ internal fun FavoritesShareScreen(
                                             ) {
                                                 favGroupCopyFeedbackText(
                                                     group.name,
-                                                    group.appIds
-                                                        .sizeEntry(),
+                                                    effectiveCount,
                                                 )
                                             } else {
                                                 favGroupCopyFailedText()
@@ -684,7 +756,7 @@ internal fun FavoritesShareScreen(
                     }
                 }
             }
-            if (favoriteApps.isEmptyEntry()) {
+            if (totalFavCount <= 0) {
                 itemEntry(key = "fav-share-empty", contentType = "fav-share-empty") {
                     EmptyStateEntry(
                         icon = IconFavorite,
@@ -693,6 +765,19 @@ internal fun FavoritesShareScreen(
                             "收藏夹分享给朋友；也可以直接在下面粘贴" +
                             "朋友分享的清单导入。"
                     )
+                }
+            } else if (favoriteApps.isEmptyEntry()) {
+                itemEntry(key = "fav-share-missing", contentType = "fav-share-missing") {
+                    SectionTitleEntry("收藏夹里有什么")
+                    V17Card {
+                        AppBodyTextEntry(
+                            favShareMissingListText(
+                                totalFavCount,
+                                catalogLoaded,
+                            ),
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                    }
                 }
             } else {
                 itemEntry(key = "fav-share-list-title", contentType = "fav-share-list-title") {
@@ -718,12 +803,11 @@ internal fun FavoritesShareScreen(
                         },
                     ) {
                         AppPlainTextEntry(
-                            if (showAllFavShare) {
-                                "收起，只看前二十个"
-                            } else {
-                                "展开全部 " +
-                                    favoriteApps.sizeEntry() + " 个"
-                            }
+                            favShareExpandText(
+                                foundFavCount,
+                                missingFavCount,
+                                showAllFavShare,
+                            )
                         )
                     }
                 }

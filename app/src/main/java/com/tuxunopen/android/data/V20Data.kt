@@ -11734,3 +11734,102 @@ internal fun queueBatchRemoveFeedbackText(
     }
     return text
 }
+
+// fav-share-counts (v10.485.0): the
+// favorites-share page header counted
+// only favorites found in the catalog,
+// while share/copy send every favorite
+// id, the short code silently dropped
+// the not-in-catalog ones, and an
+// all-delisted favorites list showed a
+// fake empty state with dead buttons.
+// Counts here are the same variables
+// the page and the share text use:
+// total favorites, found in catalog,
+// the rest. Plain branches only.
+internal fun favShareBreakdownText(
+    totalCount: Int,
+    foundCount: Int,
+    catalogLoaded: Boolean,
+): String? {
+    if (totalCount <= 0) return null
+    if (!catalogLoaded) {
+        return "目录还没加载出来，先按收藏名单" +
+            "分享：共 " + totalCount.toString() +
+            " 个，只写 id，名字等目录加载好" +
+            "才补得上。下面名单也先空着。"
+    }
+    val missingCount = totalCount - foundCount
+    if (missingCount <= 0) {
+        return "目录里能找到这 " +
+            foundCount.toString() +
+            " 个，下面名单列的就是它们。"
+    }
+    if (foundCount <= 0) {
+        return "这 " + totalCount.toString() +
+            " 个收藏在目录里都找不到了" +
+            "（可能已下架），分享和复制清单" +
+            "照样会带上它们，只写 id 没名字，" +
+            "短码也带上。"
+    }
+    return "目录里能找到 " + foundCount.toString() +
+        " 个（下面名单列的），目录里没有 " +
+        missingCount.toString() +
+        " 个（可能已下架）；分享和复制清单" +
+        "会把没有的也带上，只写 id 没名字，" +
+        "短码也带上。两档加起来正好是" +
+        "收藏总数。"
+}
+
+internal fun favShareMissingListText(
+    totalCount: Int,
+    catalogLoaded: Boolean,
+): String {
+    if (!catalogLoaded) {
+        return "你有 " + totalCount.toString() +
+            " 个收藏，目录还没加载出来，" +
+            "这里先列不出名字。上面的分享、" +
+            "复制清单和短码照样能用，" +
+            "带的是收藏名单本身；回首页等" +
+            "目录加载好再回来，名字就有了。"
+    }
+    return "你有 " + totalCount.toString() +
+        " 个收藏，但目录里一个都找不到了" +
+        "（可能都已下架），所以这里没有" +
+        "可列的。收藏本身没丢：上面的分享、" +
+        "复制清单和短码照样会带上它们，" +
+        "只写 id 没名字。"
+}
+
+internal fun favShareFieldOverText(
+    label: String,
+    trimmedLength: Int,
+    cap: Int,
+): String? {
+    if (trimmedLength <= cap) return null
+    return label + "已超出 " +
+        (trimmedLength - cap).toString() +
+        " 字，分享时只带前 " + cap.toString() +
+        " 字，超出的不会带上。"
+}
+
+internal fun favGroupStaleText(
+    staleCount: Int,
+): String? {
+    if (staleCount <= 0) return null
+    return "另有 " + staleCount.toString() +
+        " 个已不在收藏里，不会带上"
+}
+
+internal fun favShareExpandText(
+    foundCount: Int,
+    missingCount: Int,
+    showAll: Boolean,
+): String {
+    if (showAll) return "收起，只看前二十个"
+    if (missingCount > 0) {
+        return "展开目录里找到的全部 " +
+            foundCount.toString() + " 个"
+    }
+    return "展开全部 " + foundCount.toString() + " 个"
+}
