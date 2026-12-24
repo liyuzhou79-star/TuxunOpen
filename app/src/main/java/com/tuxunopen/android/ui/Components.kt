@@ -77,6 +77,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.selection.SelectionContainer
 
 import androidx.compose.foundation.layout.aspectRatio
 
@@ -9026,5 +9027,24 @@ internal fun AppColumnBareEntry(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(content = content)
+}
+
+// selectable-text (v10.526.0): long-form reading
+// surfaces (detail intro and release notes,
+// version-history notes, changelog notes, help
+// answers, license explanations, about history)
+// wrap their text in the official
+// SelectionContainer so a long press selects and
+// copies, the standard Android reading gesture.
+// Short labels, list rows and button text stay
+// unwrapped: a long press there must not fight
+// the row tap, and lists carry no selection
+// registrar overhead. Look, order and sizes are
+// unchanged; selection eats only the long press.
+@Composable
+internal fun AppSelectableTextEntry(
+    content: @Composable () -> Unit,
+) {
+    SelectionContainer(content = content)
 }
 

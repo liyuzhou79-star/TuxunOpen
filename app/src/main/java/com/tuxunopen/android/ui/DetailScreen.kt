@@ -1241,16 +1241,18 @@ internal fun DetailScreen(
             if (restDescription.isNotBlankEntry()) {
                 SectionTitleEntry("介绍")
                 var introExpanded by rememberFalseStateEntry(app.id)
-                AppLargeTextEntry(
-                    if (introExpanded ||
-                        restDescription.lengthEntry() <= 600
-                    ) {
-                        restDescription
-                    } else {
-                        restDescription.takeEntry(600)
-                            .trimEndEntry() + "…"
-                    }
-                )
+                AppSelectableTextEntry {
+                    AppLargeTextEntry(
+                        if (introExpanded ||
+                            restDescription.lengthEntry() <= 600
+                        ) {
+                            restDescription
+                        } else {
+                            restDescription.takeEntry(600)
+                                .trimEndEntry() + "…"
+                        }
+                    )
+                }
                 if (restDescription.lengthEntry() > 600) {
                     AppTextButtonEntry(
                         onClick = {
@@ -2013,15 +2015,17 @@ internal fun DetailScreen(
                                 )
                             }
                         }
-                        AppBodyTextEntry(
-                            text = if (notesExpanded ||
-                                notes.lengthEntry() <= 600
-                            ) {
-                                notes
-                            } else {
-                                notes.takeEntry(600).trimEndEntry() + "…"
-                            }
-                        )
+                        AppSelectableTextEntry {
+                            AppBodyTextEntry(
+                                text = if (notesExpanded ||
+                                    notes.lengthEntry() <= 600
+                                ) {
+                                    notes
+                                } else {
+                                    notes.takeEntry(600).trimEndEntry() + "…"
+                                }
+                            )
+                        }
                         if (notes.lengthEntry() > 600) {
                             AppTextButtonEntry(
                                 onClick = {
@@ -2289,17 +2293,19 @@ internal fun DetailScreen(
                                     historyNoteLong &&
                                         historyNoteExpandedKey ==
                                             historyNoteKey
-                                AppSmallTextEntry(
-                                    if (historyNoteLong &&
-                                        !historyNoteOpen
-                                    ) {
-                                        historyNote.takeEntry(300)
-                                            .trimEndEntry() + "…"
-                                    } else {
-                                        historyNote
-                                    },
-                                    color = appOnSurfaceVariantColorEntry()
-                                )
+                                AppSelectableTextEntry {
+                                    AppSmallTextEntry(
+                                        if (historyNoteLong &&
+                                            !historyNoteOpen
+                                        ) {
+                                            historyNote.takeEntry(300)
+                                                .trimEndEntry() + "…"
+                                        } else {
+                                            historyNote
+                                        },
+                                        color = appOnSurfaceVariantColorEntry()
+                                    )
+                                }
                                 if (historyNoteLong) {
                                     AppTextButtonEntry(
                                         onClick = {

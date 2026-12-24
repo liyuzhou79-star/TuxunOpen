@@ -412,6 +412,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.526.0 · 7510" to "长文能长按选字复制了：详情页的介绍、更新说明、版本历史每版说明、更新日志聚合展开的说明、帮助中心的答案、许可证说明和关于页版本历程，长按就能选中一段复制，不用截图抄。名单行和按钮字照旧不能选，长按名单不会和点行打架。",
     "v10.525.0 · 7510" to "下拉栏更新磁贴来了：从屏幕顶部下拉打开快捷设置，就能看见几个应用有新版，点磁贴直达更新页，不用先开商店。去「我的 → 桌面小部件」点「加到下拉栏」就能添加，数字和桌面小部件同一个数、只读本机快照不联网。",
     "v10.524.0 · 7510" to "桌面小部件每行能直接点开了：以前小部件下面三行待更新或推荐的 App 名是一整块，点哪一行都跳到「为你推荐」页，写的是待更新也一样，想看写着的那个 App 还得自己再找。现在点哪一行就进那个 App 的详情，和小部件页预览卡逐行点开同一个去向；点标题照旧进更新页，右上刷新照旧只刷新。",
     "v10.523.0 · 7510" to "详情页能分享已装的安装包了：以前只有商店自己下过、还留在离线安装包里的包能分享，App 从别处装的或离线包早清掉了，装好的这一版没法发给朋友。现在打开已装 App 的详情页，「应用设置」下面有「分享已装的安装包」，确认框写清装好的版本和包大小，复制一份到商店缓存就打开系统分享；拆分安装的会明说只能分享主包。官方外链不摆这个按钮，照旧去官方页。",
@@ -8613,10 +8614,12 @@ private fun AboutScreen(
                                 .thenEntry(SharedPaddingVertical6),
                         ) {
                             AppTitleSmallBoldTextEntry(version, color = appPrimaryColorEntry())
-                            AppBodyTextEntry(
-                                notes,
-                                color = appOnSurfaceVariantColorEntry()
-                            )
+                            AppSelectableTextEntry {
+                                AppBodyTextEntry(
+                                    notes,
+                                    color = appOnSurfaceVariantColorEntry()
+                                )
+                            }
                         }
                     }
                     if (!historySearching && history.sizeEntry() > 5) {
@@ -13094,9 +13097,11 @@ private fun LicensesScreen(
                             )
                         }
                         SpacerH6Entry()
-                        AppBodyTextEntry(
-                            licenseExplanationEntry(spdx)
-                        )
+                        AppSelectableTextEntry {
+                            AppBodyTextEntry(
+                                licenseExplanationEntry(spdx)
+                            )
+                        }
                         if (count > 0 && spdx.isNotBlankEntry()) {
                             SpacerH10Entry()
                             AppOutlinedButtonEntry(

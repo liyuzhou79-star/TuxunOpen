@@ -1154,17 +1154,19 @@ internal fun ChangelogScreen(
                                 containerColor = appSurfaceContainerLowColorEntry(),
                             ) {
                                 AppColumnPadding16 {
-                                    AppBodyTextEntry(
-                                        if (app.releaseNotes.isBlankEntry()) {
-                                            "作者这次没有写更新说明。" +
-                                                "点上面的卡片进详情，" +
-                                                "能看版本历史和官方发布页。"
-                                        } else {
-                                            cleanReleaseNotesEntry(
-                                                app.releaseNotes
-                                            )
-                                        }
-                                    )
+                                    AppSelectableTextEntry {
+                                        AppBodyTextEntry(
+                                            if (app.releaseNotes.isBlankEntry()) {
+                                                "作者这次没有写更新说明。" +
+                                                    "点上面的卡片进详情，" +
+                                                    "能看版本历史和官方发布页。"
+                                            } else {
+                                                cleanReleaseNotesEntry(
+                                                    app.releaseNotes
+                                                )
+                                            }
+                                        )
+                                    }
                                     SpacerH8Entry()
                                     // changelog-row-
                                     // ignore (v10.455.0):

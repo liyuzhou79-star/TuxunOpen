@@ -4700,6 +4700,12 @@ null, null, ),
     "能。从屏幕顶部下拉打开快捷设置，里面可以放一个「TuxunOpen 更新」磁贴：有新版时它亮着、下面写着几个应用有新版，都最新时写「都最新」，点它收起下拉栏直达商店的「更新」页。添加的方法：打开「我的 → 桌面小部件」，点「加到下拉栏」，安卓 13 及以上会弹系统确认，确认后就加好了，本来就在下拉栏里也会明说；安卓 12 及以下没有一键添加，页面上会写手动添加的步骤（下拉两次点「编辑」，找到「TuxunOpen 更新」拖上去）。磁贴上的数字和桌面小部件、预览卡是同一个数，只数能在店内直接下的新版，你忽略的更新和外链 App 的新版不算进去，外链 App 照旧去官方页更新。磁贴只读本机快照，不联网，离线模式开着照样显示、照样能点开；数字有点旧时，进商店刷新一次目录或在小部件页点「立即刷新」，磁贴下次下拉时就是新数。还没生成过快照时磁贴写「点开查看更新」，不会假装都最新。",
     null, null,
     ),
+    FaqItem(
+    "开始使用",
+    "介绍和更新说明能长按选字复制吗？",
+    "能。详情页的「介绍」和「更新说明」、版本历史里每一版的说明、「我的 → 更新日志聚合」展开的说明、帮助中心展开的答案、许可证页展开的说明、关于页版本历程的每条说明，都可以长按选中：长按文字会出选字手柄，拖手柄改范围，点「复制」就进剪贴板，贴去翻译、笔记或发给朋友都行。介绍和说明折叠时选中的是当前显示的那段，先点「展开全文」再选就能选全。名单行、按钮和标题这类短文字照旧不能选，长按名单行不会和点行进详情打架；短按、滚动、展开收起也都和以前一样，选字只吃长按。选字复制不联网，离线模式开着照样能用，外链 App 的介绍和说明同样能选（只是读文字，下载照旧去官方页）。",
+    null, null,
+    ),
 )
 
 @Composable
@@ -4981,10 +4987,12 @@ internal fun HelpCenterScreen(
                             AppFadeVisibilityEntry(open) {
                                 AppColumnBareEntry {
                                     SpacerH10Entry()
-                                    AppLargeTextEntry(
-                                        faq.answer,
-                                        color = appOnSurfaceVariantColorEntry()
-                                    )
+                                    AppSelectableTextEntry {
+                                        AppLargeTextEntry(
+                                            faq.answer,
+                                            color = appOnSurfaceVariantColorEntry()
+                                        )
+                                    }
                                     val action = faq.action
                                     val actionLabel = faq.actionLabel
                                     if (action != null &&
