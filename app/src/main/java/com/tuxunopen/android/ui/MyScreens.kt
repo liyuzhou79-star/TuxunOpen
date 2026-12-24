@@ -40,6 +40,8 @@ import com.tuxunopen.android.data.logClearSubtitleText
 import com.tuxunopen.android.data.logClearConfirmText
 import com.tuxunopen.android.data.logClearDoneText
 import com.tuxunopen.android.data.logClearEmptyText
+import com.tuxunopen.android.data.feedbackInfoText
+import com.tuxunopen.android.data.feedbackInfoFeedbackText
 import com.tuxunopen.android.data.clearDownloadRecordsEntry
 import com.tuxunopen.android.data.clearLastCrashAppLogEntry
 import com.tuxunopen.android.data.countDownloadRecordsEntry
@@ -348,6 +350,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.435.0 · 7426" to "关于页侦错组能复制反馈信息：商店版本、目录个数、安卓版本和机型一段话复制好，反馈问题不用逐个报，不含账号和名单。",
     "v10.434.0 · 7426" to "应用对比头卡能直接收藏：比完不用进详情，安装按钮下面点一下就收藏，已收藏的也能当场取消，两边各自独立。",
     "v10.433.0 · 7426" to "我的收藏能随机挑一个看：从现在筛出的这批收藏里抽，个数写清、不连着重复，抽中直接打开详情，返回筛选不变。",
     "v10.432.0 · 7426" to "详情版本历史标出你装的是哪一版：卡顶写清落后几条记录，名单里那行也标出来，藏在收起部分会提醒展开，记不到就明说标不出来。",
@@ -7228,6 +7231,11 @@ private fun AboutScreen(
     var confirmClearLog by rememberFalseStateEntry()
     var logTick by rememberZeroIntStateEntry()
     var logFeedback by rememberSaveableEmptyStringStateEntry()
+    // feedback-info-copy (v10.435.0)
+    var feedbackInfoFeedback by
+        rememberSaveableEmptyStringStateEntry()
+    val feedbackClipboard =
+        LocalClipboardManager.current
     AppColumnFillMaxSize {
         SubTopBarEntry("关于", onBack)
         AppColumnSpaced10Entry(modifier = SharedFillMaxSize
@@ -7591,6 +7599,42 @@ private fun AboutScreen(
                         } catch (_: Exception) {
                         }
                     }
+                }
+                // feedback-info-copy
+                // (v10.435.0): version,
+                // catalog size, Android and
+                // model in one copied
+                // paragraph for bug reports;
+                // nothing leaves the phone
+                // until the user pastes it.
+                MenuRowEntry(
+                    IconContentCopy, "复制反馈信息",
+                    "商店版本、目录个数、安卓版本和机型" +
+                        "一段话复制好，不含账号和名单",
+                ) {
+                    feedbackInfoFeedback =
+                        feedbackInfoFeedbackText(
+                            tryCopyTextEntry(
+                                feedbackClipboard,
+                                feedbackInfoText(
+                                    SharedAppVersionName,
+                                    state.apps.sizeEntry(),
+                                    state.catalogState
+                                        ?.catalog
+                                        ?.generatedAt,
+                                )
+                            )
+                        )
+                    hapticsTickEntry()
+                }
+                if (feedbackInfoFeedback
+                        .isNotEmptyEntry()
+                ) {
+                    AppBodySemiBoldTextEntry(
+                        feedbackInfoFeedback,
+                        color = appPrimaryColorEntry(),
+                        modifier = SharedPaddingH18V10
+                    )
                 }
                 // log-clear-confirm (v10.388.0):
                 // size first, confirm, feedback;

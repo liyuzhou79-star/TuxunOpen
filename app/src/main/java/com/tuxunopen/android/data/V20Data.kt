@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+import android.os.Build
 import androidx.compose.runtime.Immutable
 import org.json.JSONObject
 
@@ -3691,6 +3692,92 @@ internal fun compareFavoriteButtonText(
         sb.appendEntry("已收藏，点按取消")
     } else {
         sb.appendEntry("收藏这个")
+    }
+    return sb.toStringEntry()
+}
+
+// feedback-info-copy (v10.435.0):
+// one plain-text paragraph for bug
+// reports: store version, catalog
+// size and date, Android release and
+// device model, all read from the
+// same values the about page shows
+// or the system Build fields. No
+// account, favorites or installed
+// list ever goes in; a catalog that
+// has not loaded yet says so instead
+// of reporting a fake zero.
+internal fun feedbackInfoText(
+    versionName: String,
+    catalogCount: Int,
+    catalogGeneratedAt: String?,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("TuxunOpen 反馈信息：商店版本 v")
+    sb.appendEntry(versionName)
+    if (catalogCount > 0) {
+        sb.appendEntry("，目录共 ")
+        sb.appendEntry(catalogCount)
+        sb.appendEntry(" 个 App")
+        if (catalogGeneratedAt != null &&
+            catalogGeneratedAt.isNotBlankEntry()
+        ) {
+            sb.appendEntry("（生成于 ")
+            sb.appendEntry(
+                formatDate(catalogGeneratedAt)
+            )
+            sb.appendEntry("）")
+        } else {
+            sb.appendEntry("（生成时间没记到）")
+        }
+    } else {
+        sb.appendEntry("，目录还没加载出来")
+    }
+    sb.appendEntry("。")
+    val release = Build.VERSION.RELEASE
+    if (release != null && release.isNotBlankEntry()) {
+        sb.appendEntry("安卓 ")
+        sb.appendEntry(release)
+        sb.appendEntry("（SDK ")
+        sb.appendEntry(Build.VERSION.SDK_INT)
+        sb.appendEntry("）")
+    } else {
+        sb.appendEntry("安卓版本没记到（SDK ")
+        sb.appendEntry(Build.VERSION.SDK_INT)
+        sb.appendEntry("）")
+    }
+    val maker = Build.MANUFACTURER
+    val model = Build.MODEL
+    val hasMaker = maker != null &&
+        maker.isNotBlankEntry()
+    val hasModel = model != null &&
+        model.isNotBlankEntry()
+    if (hasMaker || hasModel) {
+        sb.appendEntry("，机型 ")
+        if (hasMaker && hasModel &&
+            maker != model
+        ) {
+            sb.appendEntry(maker)
+            sb.appendEntry(" ")
+            sb.appendEntry(model)
+        } else if (hasModel) {
+            sb.appendEntry(model)
+        } else {
+            sb.appendEntry(maker)
+        }
+    }
+    sb.appendEntry("。")
+    return sb.toStringEntry()
+}
+
+internal fun feedbackInfoFeedbackText(
+    copied: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (copied) {
+        sb.appendEntry("反馈信息已复制，粘贴到反馈里就行。")
+    } else {
+        sb.appendEntry("复制失败，剪贴板忙，再点一次试试。")
     }
     return sb.toStringEntry()
 }
