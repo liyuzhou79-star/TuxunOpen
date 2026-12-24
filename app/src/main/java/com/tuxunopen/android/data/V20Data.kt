@@ -11085,3 +11085,37 @@ internal fun recordHistorySubtitleText(
         "重新打开后从那时起恢复记，" +
         "关着期间的不补记。"
 }
+
+// start-tab (v10.468.0): which of
+// the four bottom pages a plain
+// launch lands on. Plain
+// functions for the row title,
+// the page label and the subtitle
+// that follows the pick.
+internal fun startTabTitleText(): String {
+    return "打开商店先到哪一页"
+}
+
+internal fun startTabLabelText(key: String): String {
+    if (key == "category") {
+        return "分类"
+    }
+    if (key == "updates") {
+        return "更新"
+    }
+    if (key == "my") {
+        return "我的"
+    }
+    return "首页"
+}
+
+internal fun startTabSubtitleText(
+    current: String,
+): String {
+    return "现在先到「" +
+        startTabLabelText(current) +
+        "」。改完下次打开生效，" +
+        "这次不跳页；长按快捷方式" +
+        "和固定到桌面的图标照旧" +
+        "直达它们指的页。"
+}

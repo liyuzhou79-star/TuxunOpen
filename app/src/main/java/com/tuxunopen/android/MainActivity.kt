@@ -416,10 +416,24 @@ private fun StoreRoot(shortcut: String? = null) {
     // long-press entry named, everything else starts at home.
     var tab by rememberEntry {
         mutableStateEntry(
-            when (shortcut) {
-                "updates" -> Tab.UPDATES
-                "favorites", "fav-share" -> Tab.MY
-                else -> Tab.HOME
+            // start-tab (v10.468.0): a
+            // plain launch lands on the
+            // page picked in settings; a
+            // named shortcut still goes
+            // where it names.
+            if (shortcut == null) {
+                when (state.startTab) {
+                    "category" -> Tab.CATEGORY
+                    "updates" -> Tab.UPDATES
+                    "my" -> Tab.MY
+                    else -> Tab.HOME
+                }
+            } else {
+                when (shortcut) {
+                    "updates" -> Tab.UPDATES
+                    "favorites", "fav-share" -> Tab.MY
+                    else -> Tab.HOME
+                }
             }
         )
     }

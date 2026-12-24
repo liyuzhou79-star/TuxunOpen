@@ -287,6 +287,21 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // start-tab (v10.468.0): the
+    // page a plain launch lands
+    // on; changing it never jumps
+    // the page being looked at.
+    var startTab by mutableStateEntry(
+        V12Prefs.startTab(context)
+    )
+        private set
+
+    internal fun updateStartTab(value: String) {
+        startTab = value
+        V12Prefs.saveStartTab(context, value)
+        hapticsTickEntry()
+    }
+
     internal fun markViewed(app: CatalogApp) {
         if (!recordHistory) {
             return

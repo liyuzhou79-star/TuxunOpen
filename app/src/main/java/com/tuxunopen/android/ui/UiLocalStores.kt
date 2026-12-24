@@ -1317,6 +1317,8 @@ internal object V12Prefs {
         "trafficBudgetMb"
     private const val KEY_RECORD_HISTORY =
         "recordHistory"
+    private const val KEY_START_TAB =
+        "startTab"
 
     // Perf (v10.20.0): raw parse cache, same shape
     // as above. Same ids, same order.
@@ -1699,6 +1701,43 @@ internal object V12Prefs {
     ) {
         context.cachedPrefsEntry(PREFS).editEntry()
             .putBooleanEntry(KEY_RECORD_HISTORY, value)
+            .applyEntry()
+    }
+
+    // start-tab (v10.468.0): the
+    // bottom page a plain launch
+    // lands on. Default home,
+    // exactly as before; only the
+    // four known keys stick, any
+    // other stored value reads
+    // back as home.
+    internal fun startTab(
+        context: Context,
+    ): String {
+        val raw = context
+            .cachedPrefsEntry(PREFS)
+            .getStringEntry(KEY_START_TAB, "home")
+        if (raw == "category" || raw == "updates" ||
+            raw == "my"
+        ) {
+            return raw
+        }
+        return "home"
+    }
+
+    internal fun saveStartTab(
+        context: Context,
+        value: String,
+    ) {
+        val safe = if (value == "category" ||
+            value == "updates" || value == "my"
+        ) {
+            value
+        } else {
+            "home"
+        }
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putStringEntry(KEY_START_TAB, safe)
             .applyEntry()
     }
 }

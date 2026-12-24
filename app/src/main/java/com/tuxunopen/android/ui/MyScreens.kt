@@ -188,6 +188,8 @@ import com.tuxunopen.android.data.licenseAppsHintText
 import com.tuxunopen.android.data.licenseSplitText
 import com.tuxunopen.android.data.recordHistoryTitleText
 import com.tuxunopen.android.data.recordHistorySubtitleText
+import com.tuxunopen.android.data.startTabTitleText
+import com.tuxunopen.android.data.startTabSubtitleText
 import com.tuxunopen.android.data.licenseAppsMoreButtonText
 import com.tuxunopen.android.data.statsSummaryFeedbackText
 import com.tuxunopen.android.data.statsSummaryText
@@ -381,6 +383,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.468.0 · 7426" to "设置里能选「打开商店先到哪一页」：首页、分类、更新、我的任选，改完下次打开生效，长按快捷方式照旧直达。",
     "v10.467.0 · 7426" to "设置里多了「记录搜索词和最近看过」开关：关掉后新搜的词和新看的 App 不再记，旧记录还在、照常能清。",
     "v10.466.0 · 7426" to "流量统计能定近 30 天下载流量上限了：500 MB 到 5 GB 五档，还剩多少、超了多少一眼看清；只是这页提醒，不发通知、不拦下载。",
     "v10.465.0 · 7426" to "应用对比能记下这组了：结果表底部点「记下这组对比」，以后在选 App 的页面点一组直接再看，最多记 20 组、每组能移掉，清空重选不清记下的。",
@@ -1578,6 +1581,13 @@ private val ABOUT_HISTORY = listOfEntry(
 // of composition; contents and order unchanged.
 private val THEME_MODES = listOfEntry(
     0 to "跟随系统", 1 to "浅色", 2 to "深色"
+)
+// start-tab (v10.468.0): the four
+// bottom pages a plain launch can
+// land on, in bottom-bar order.
+private val START_TABS = listOfEntry(
+    "home" to "首页", "category" to "分类",
+    "updates" to "更新", "my" to "我的"
 )
 private val TAG_PRESETS = listOfEntry(
     "常用", "待试", "工具", "影音", "游戏"
@@ -7681,6 +7691,40 @@ private fun SettingsScreen(
                                     )
                                 },
                                 label = { AppPlainTextEntry(label) }, border = appFilterChipBorderEntry(true, state.settings.themeMode == mode)
+                            )
+                        }
+                    }
+                }
+            }
+            // start-tab (v10.468.0): pick
+            // the page a plain launch
+            // lands on; no jump now.
+            GroupCard {
+                AppColumnPaddingH18V10 {
+                    AppCenterRowEntry() {
+                        AppIconEntry(IconHome)
+                        SpacerW12Entry()
+                        Column {
+                            AppLargeTextEntry(
+                                startTabTitleText()
+                            )
+                            AppBodyTextEntry(
+                                startTabSubtitleText(
+                                    state.startTab
+                                ),
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                        }
+                    }
+                    SpacerH8Entry()
+                    AppRowSpaced8 {
+                        for ((key, label) in START_TABS) {
+                            AppFilterChipEntry(
+                                selected = state.startTab == key,
+                                onClick = {
+                                    state.updateStartTab(key)
+                                },
+                                label = { AppPlainTextEntry(label) }, border = appFilterChipBorderEntry(true, state.startTab == key)
                             )
                         }
                     }
