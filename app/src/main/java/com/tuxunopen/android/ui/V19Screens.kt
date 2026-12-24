@@ -28,6 +28,10 @@ import com.tuxunopen.android.data.subSingleSummaryText
 import com.tuxunopen.android.data.orphanSubButtonText
 import com.tuxunopen.android.data.orphanSubDialogText
 import com.tuxunopen.android.data.orphanSubFeedbackText
+import com.tuxunopen.android.data.singleSubClearButtonText
+import com.tuxunopen.android.data.singleSubClearTitleText
+import com.tuxunopen.android.data.singleSubClearDialogText
+import com.tuxunopen.android.data.singleSubClearFeedbackText
 import com.tuxunopen.android.data.subSingleRowStatusText
 import com.tuxunopen.android.data.subSingleQueuedText
 import com.tuxunopen.android.data.subSingleOfflineText
@@ -423,6 +427,9 @@ internal fun SubscriptionManageScreen(
         rememberSaveableFalseStateEntry()
     var confirmClear by rememberFalseStateEntry()
     var confirmOrphan by rememberFalseStateEntry()
+    // single-sub-clear (v10.452.0)
+    var confirmClearSingle by rememberFalseStateEntry()
+    var singleSubFeedback by rememberNullState<String>()
     // hits-favorite-all (v10.375.0)
     var confirmHitsFavorite by
         rememberFalseStateEntry()
@@ -1410,6 +1417,47 @@ internal fun SubscriptionManageScreen(
                     }
                 }
             }
+            // single-sub-clear (v10.452.0):
+            // category/author subs had a clear
+            // button, single-app subs only had
+            // per-row switches (and no row at
+            // all once out of the catalog).
+            // Count is the whole subscription
+            // set, same as the summary above.
+            if (state.subscriptions.isNotEmptyEntry()) {
+                itemEntry(key = "sub-single-clear", contentType = "sub-single-clear") {
+                    AppOutlinedButtonEntry(
+                        onClick = {
+                            confirmClearSingle = true
+                            hapticsTickEntry()
+                        },
+                        modifier = SharedFillMaxWidth,
+                    ) {
+                        AppIconEntry(
+                            IconDelete
+                        )
+                        SpacerW8Entry()
+                        AppPlainTextEntry(
+                            singleSubClearButtonText(
+                                state.subscriptions
+                                    .sizeEntry()
+                            )
+                        )
+                    }
+                }
+            }
+            val singleClearFb = singleSubFeedback
+            if (singleClearFb != null &&
+                state.subscriptions.isEmptyEntry()
+            ) {
+                itemEntry(key = "sub-single-clear-feedback", contentType = "sub-single-clear-feedback") {
+                    AppBodySemiBoldTextEntry(
+                        singleClearFb,
+                        color = appPrimaryColorEntry(),
+                        modifier = SharedPaddingHorizontal4
+                    )
+                }
+            }
             itemEntry(key = "sub-how", contentType = "sub-how") {
                 V19Card {
                     AppCenterRowEntry() {
@@ -1506,6 +1554,57 @@ internal fun SubscriptionManageScreen(
             dismissButton = {
                 AppTextButtonEntry( onClick = { confirmClear = false }) {
                     AppPlainTextEntry("取消")
+                }
+            }
+        )
+    }
+
+    // single-sub-clear (v10.452.0): confirm
+    // names the real total and, once the
+    // catalog has loaded, the in-catalog /
+    // not-in-catalog split summing to it.
+    if (confirmClearSingle) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmClearSingle = false
+            },
+            title = {
+                AppPlainTextEntry(
+                    singleSubClearTitleText()
+                )
+            },
+            text = {
+                AppPlainTextEntry(
+                    singleSubClearDialogText(
+                        state.subscriptions
+                            .sizeEntry(),
+                        singleApps.sizeEntry(),
+                        orphanSingleCount,
+                        state.apps.isNotEmptyEntry(),
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val removed = state
+                            .clearSingleSubscriptions()
+                        confirmClearSingle = false
+                        singleSubFeedback =
+                            singleSubClearFeedbackText(
+                                removed
+                            )
+                        hapticsTickEntry()
+                    },
+                ) { AppPlainTextEntry("清空") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmClearSingle = false
+                    }
+                ) {
+                    AppPlainTextEntry("先留着")
                 }
             }
         )

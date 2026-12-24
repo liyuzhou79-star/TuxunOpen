@@ -545,6 +545,25 @@ internal class StoreState(private val context: Context, private val scope: Corou
     }
 
     /**
+     * single-sub-clear (v10.452.0): cancel
+     * every single-app update subscription
+     * in one persist, including ids no
+     * longer in the catalog; category and
+     * author subscriptions stay untouched.
+     * Returns the real removed count.
+     */
+    internal fun clearSingleSubscriptions(): Int {
+        if (subscriptions.isEmptyEntry()) return 0
+        val removed = UpdateSubscriptionStore
+            .removeMany(context, subscriptions)
+        if (removed > 0) {
+            subscriptions = UpdateSubscriptionStore
+                .listUpdateSubscriptionStoreEntry(context)
+        }
+        return removed
+    }
+
+    /**
      * orphan-subscriptions (v10.342.0):
      * drop single-app subscriptions whose id
      * is not in [validSingleIds] and author

@@ -9932,3 +9932,74 @@ internal fun batchUnignoreFeedbackText(
     sb.appendEntry("一个不碰，勾选还留着。")
     return sb.toStringEntry()
 }
+
+// single-sub-clear (v10.452.0):
+// category/author subscriptions could
+// be cleared in one tap, but single-app
+// update subscriptions only had a
+// per-row switch, and ones no longer in
+// the catalog had no row at all. Plain
+// functions for the clear button,
+// confirm dialog and feedback line.
+// Counts come from the same subscription
+// set the button acts on: in-catalog +
+// not-in-catalog = total, and the split
+// is only claimed once the catalog has
+// loaded.
+internal fun singleSubClearButtonText(
+    total: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("清空单应用更新订阅（")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个）")
+    return sb.toStringEntry()
+}
+
+internal fun singleSubClearTitleText(): String {
+    return "清空单应用更新订阅？"
+}
+
+internal fun singleSubClearDialogText(
+    total: Int,
+    inCatalog: Int,
+    notInCatalog: Int,
+    catalogLoaded: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("共 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 个单应用更新订阅会被取消")
+    if (catalogLoaded && notInCatalog > 0) {
+        sb.appendEntry("，其中目录里 ")
+        sb.appendEntry(inCatalog)
+        sb.appendEntry(" 个、目录里已经找不到的 ")
+        sb.appendEntry(notInCatalog)
+        sb.appendEntry(" 个")
+    }
+    sb.appendEntry("，之后这些 App 有新版不再")
+    sb.appendEntry("单独提醒。分类与作者订阅、")
+    sb.appendEntry("收藏、已装的 App 和忽略")
+    sb.appendEntry("名单都不动。想恢复只能去")
+    sb.appendEntry("每个 App 的详情页重新打开")
+    sb.appendEntry("「更新提醒」。")
+    return sb.toStringEntry()
+}
+
+internal fun singleSubClearFeedbackText(
+    removed: Int,
+): String {
+    val sb = StringBuilder()
+    if (removed <= 0) {
+        sb.appendEntry("没有可取消的单应用")
+        sb.appendEntry("更新订阅，没有改动。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已取消 ")
+    sb.appendEntry(removed)
+    sb.appendEntry(" 个单应用更新订阅，")
+    sb.appendEntry("分类与作者订阅没动。")
+    sb.appendEntry("想恢复去详情页逐个重新")
+    sb.appendEntry("打开「更新提醒」。")
+    return sb.toStringEntry()
+}
