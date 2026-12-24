@@ -101,6 +101,8 @@ import com.tuxunopen.android.data.recordsClearSucceededFeedbackText
 import com.tuxunopen.android.data.recordsClearFailedFeedbackText
 import com.tuxunopen.android.data.recordsDayBucket
 import com.tuxunopen.android.data.recordsDayHeaderText
+import com.tuxunopen.android.data.recordsDeleteFeedbackText
+import com.tuxunopen.android.data.recordsDeleteGoneText
 import com.tuxunopen.android.data.favDownloadSummaryText
 import com.tuxunopen.android.data.favScopeLabelText
 import com.tuxunopen.android.data.favRandomSummaryText
@@ -390,6 +392,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.479.0 · 7510" to "下载记录单条删除点了有回音了：删掉哪条、还剩几条都写清，有一模一样的另一条留着也明说；这条已经不在了也不会假装删成功。",
     "v10.478.0 · 7510" to "GitHub 账号页和关于页查新版离线时真拦住了：离线开着进账号页不再自动联网拉星标名单，刷新和登录按钮变灰写明原因，关于页点取得更新也不再偷偷查。",
     "v10.477.0 · 7510" to "详情页「加入对比」点了有回音：加入第一个还差几个、凑满两个点哪看都写清；已满两个再加第三个时，最早选的谁被换下去也明说，不再默默换人。",
     "v10.476.0 · 7510" to "详情页「更新提醒」和「关注作者」点了有回音：写清订阅或取消了谁，眼前这版不会再提醒也说清，没写作者的 App 不假装关注成功。",
@@ -5710,10 +5713,44 @@ private fun RecordsScreen(
                                     modifier = sharedWeightEntry(1f)
                                 )
                                 AppIconButtonEntry( onClick = {
-                                    if (DownloadRecords.deleteDownloadRecordsEntry(context, record)) {
-                                        recordsTick++
-                                        hapticsTickEntry()
+                                    // records-delete-feedback
+                                    // (v10.479.0): this was
+                                    // the one records-page
+                                    // action with no
+                                    // feedback, and an
+                                    // already-gone row
+                                    // failed silently.
+                                    // Counts read the
+                                    // same records /
+                                    // recordsFiltered
+                                    // lists the page
+                                    // shows, minus the
+                                    // one row removed.
+                                    var twins = 0
+                                    for (other in records) {
+                                        if (other == record) {
+                                            twins++
+                                        }
                                     }
+                                    if (DownloadRecords.deleteDownloadRecordsEntry(context, record)) {
+                                        recordsFeedback =
+                                            recordsDeleteFeedbackText(
+                                                record.appName,
+                                                record.version,
+                                                records.sizeEntry() - 1,
+                                                recordsFiltered.sizeEntry() - 1,
+                                                recordsFilterActive,
+                                                twins - 1,
+                                            )
+                                    } else {
+                                        recordsFeedback =
+                                            recordsDeleteGoneText(
+                                                record.appName,
+                                                record.version,
+                                            )
+                                    }
+                                    recordsTick++
+                                    hapticsTickEntry()
                                 }) {
                                     AppDescribedIconEntry(
                                         IconDelete,

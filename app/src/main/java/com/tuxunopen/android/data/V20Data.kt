@@ -11414,3 +11414,54 @@ internal fun externalOpenButtonText(
     }
     return "打开"
 }
+
+// records-delete-feedback
+// (v10.479.0): the records
+// page single-row delete was
+// the one action on the page
+// with no feedback line, and
+// a delete that found the row
+// already gone was swallowed
+// silently. Plain functions
+// for the feedback line.
+internal fun recordsDeleteFeedbackText(
+    appName: String,
+    version: String,
+    remaining: Int,
+    filteredRemaining: Int,
+    filterActive: Boolean,
+    twinsLeft: Int,
+): String {
+    var text = "已删掉「" + appName +
+        " " + version +
+        "」这条下载记录；" +
+        "已装的应用和缓存的安装包" +
+        "都不受影响。"
+    if (twinsLeft > 0) {
+        text += "还有 " + twinsLeft +
+            " 条一模一样的记录留着。"
+    }
+    if (remaining <= 0) {
+        text += "下载记录现在空了。"
+    } else if (filterActive) {
+        text += "当前筛选下还剩 " +
+            filteredRemaining +
+            " 条，一共还剩 " +
+            remaining + " 条。"
+    } else {
+        text += "下载记录还剩 " +
+            remaining + " 条。"
+    }
+    return text
+}
+
+internal fun recordsDeleteGoneText(
+    appName: String,
+    version: String,
+): String {
+    return "「" + appName + " " +
+        version +
+        "」这条记录已经不在" +
+        "下载记录里了，" +
+        "这次没有删掉什么。"
+}
