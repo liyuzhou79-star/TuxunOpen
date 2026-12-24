@@ -1794,6 +1794,7 @@ internal fun HomeScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -1906,6 +1907,7 @@ internal fun HomeScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                 onRemove = { state.removeRecentlyViewed(app) },
                                 installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
@@ -2101,6 +2103,7 @@ internal fun HomeScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                 installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
@@ -2126,6 +2129,7 @@ internal fun HomeScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                 installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
@@ -2166,6 +2170,7 @@ internal fun HomeScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                 installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
@@ -2199,6 +2204,7 @@ internal fun HomeScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -2232,6 +2238,7 @@ internal fun HomeScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -2265,6 +2272,7 @@ internal fun HomeScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -2297,6 +2305,7 @@ internal fun HomeScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -2330,6 +2339,7 @@ internal fun HomeScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -2362,6 +2372,7 @@ internal fun HomeScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -2394,6 +2405,7 @@ internal fun HomeScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -2426,6 +2438,7 @@ internal fun HomeScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -2458,6 +2471,7 @@ internal fun HomeScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -2481,6 +2495,7 @@ internal fun HomeScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                 installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
@@ -2507,6 +2522,7 @@ internal fun HomeScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                 installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
@@ -2570,6 +2586,7 @@ internal fun HomeScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                 installed = state.installedEntry(app),
                                 download = state.downloads[app.id] ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
@@ -3165,6 +3182,7 @@ internal fun CategoryScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                             installed = state.installedEntry(app),
                             download = state.downloads[app.id] ?: SharedDownloadIdle,
                             onClick = { onApp(app) },
@@ -4536,6 +4554,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         favorite = app.id in state.favorites,
                         compareSelected = app.id in state.compareIds,
                         onToggleCompare = { state.toggleCompareEntry(app) },
+                        onToggleFavorite = { state.toggleFavoriteEntry(app) },
                         installed = state.installedEntry(app),
                         download = state.downloads[app.id]
                             ?: SharedDownloadIdle,
@@ -4594,6 +4613,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                         installed = state.installedEntry(app),
                         download = state.downloads[app.id] ?: SharedDownloadIdle,
                         onClick = {
@@ -5745,6 +5765,7 @@ internal fun UpdatesScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                 installed = info,
                                 download = state.downloads[app.id] ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
@@ -5844,6 +5865,7 @@ internal fun UpdatesScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -5930,6 +5952,7 @@ internal fun UpdatesScreen(
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompareEntry(app) },
+                                    onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                     installed = info,
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,

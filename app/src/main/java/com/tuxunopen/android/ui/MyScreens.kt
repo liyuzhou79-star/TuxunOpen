@@ -350,6 +350,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.441.0 · 7426" to "名单行里直接收藏：首页、分类、搜索、更新等名单右上角多一颗心，点一下收藏好，不用点进详情再返回。",
     "v10.440.0 · 7426" to "订阅命中的新应用卡里就能直接下载：介绍下面就是下载按钮，装好的能打开、有新版能更新，外链去官方页，不用逐个点进详情。",
     "v10.439.0 · 7426" to "我的评分里有新版的当场就能更新：页头先报几个能直接更新，名单行写清已装和新版版本，点按钮就排队。",
     "v10.438.0 · 7426" to "目录变更中心的下架名单标出和你有关的：收藏过、订过更新提醒、打过分的行尾都有标记，说明行先报个数。",
@@ -3916,6 +3917,7 @@ private fun NewlyScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(app) },
                                 installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
@@ -11525,6 +11527,7 @@ private fun LicensesScreen(
                             favorite = app.id in state.favorites,
                             compareSelected = app.id in state.compareIds,
                             onToggleCompare = { state.toggleCompareEntry(app) },
+                            onToggleFavorite = { state.toggleFavoriteEntry(app) },
                             installed = state.installedEntry(app),
                             download = state.downloads[app.id]
                                 ?: SharedDownloadIdle,

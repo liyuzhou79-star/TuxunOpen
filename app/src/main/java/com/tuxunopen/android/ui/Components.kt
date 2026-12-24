@@ -5519,6 +5519,9 @@ internal fun AppRow(
     // recent-remove-one (v10.274.0): only the home
     // recently-viewed rows pass this; null elsewhere.
     onRemove: (() -> Unit)? = null,
+    // row-favorite-toggle (v10.441.0):
+    // null keeps the row as before.
+    onToggleFavorite: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
@@ -5646,8 +5649,38 @@ internal fun AppRow(
                     }
                 }
             }
-            if (onToggleCompare != null || onRemove != null) {
+            if (onToggleFavorite != null ||
+                onToggleCompare != null || onRemove != null) {
               AppColumnEntry(modifier = Modifier) {
+              if (onToggleFavorite != null) {
+                // row-favorite-toggle
+                // (v10.441.0): same switch
+                // as detail; filled red
+                // when favorited, outline
+                // when not. The button
+                // eats its own tap, the
+                // row still opens detail.
+                AppIconButtonEntry( onClick = onToggleFavorite) {
+                    AppDescribedIconEntry(
+                        if (favorite) {
+                            IconFavorite
+                        } else {
+                            IconFavoriteBorder
+                        },
+                        contentDescription = if (favorite) {
+                            "取消收藏 ${app.name}"
+                        } else {
+                            "收藏 ${app.name}"
+                        },
+                        tint = if (favorite) {
+                            appErrorColorEntry()
+                        } else {
+                            appOnSurfaceVariantColorEntry()
+                        },
+                        modifier = SharedSize22
+                    )
+                }
+              }
               if (onToggleCompare != null) {
                 AppIconButtonEntry( onClick = onToggleCompare) {
                     AppDescribedIconEntry(
@@ -6437,6 +6470,9 @@ private fun AppRowDirect(
     compareSelected: Boolean = false,
     onToggleCompare: (() -> Unit)? = null,
     onRemove: (() -> Unit)? = null,
+    // row-favorite-toggle (v10.441.0):
+    // null keeps the row as before.
+    onToggleFavorite: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
@@ -6453,6 +6489,7 @@ private fun AppRowDirect(
         compareSelected,
         onToggleCompare,
         onRemove,
+        onToggleFavorite,
         modifier = modifier,
         onClick = onClick,
         onDownload = onDownload,
@@ -8177,6 +8214,9 @@ internal fun AppRowEntry(
     compareSelected: Boolean = false,
     onToggleCompare: (() -> Unit)? = null,
     onRemove: (() -> Unit)? = null,
+    // row-favorite-toggle (v10.441.0):
+    // null keeps the row as before.
+    onToggleFavorite: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
@@ -8184,7 +8224,7 @@ internal fun AppRowEntry(
     onOpen: () -> Unit,
     onCancel: () -> Unit = {},
 ) =
-    AppRowDirect(app = app, installed = installed, download = download, favorite = favorite, pinned = pinned, compareSelected = compareSelected, onToggleCompare = onToggleCompare, onRemove = onRemove, modifier = modifier, onClick = onClick, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel)
+    AppRowDirect(app = app, installed = installed, download = download, favorite = favorite, pinned = pinned, compareSelected = compareSelected, onToggleCompare = onToggleCompare, onRemove = onRemove, onToggleFavorite = onToggleFavorite, modifier = modifier, onClick = onClick, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel)
 
 @Composable
 private fun AppSpacerEntry(modifier: Modifier = Modifier) =
