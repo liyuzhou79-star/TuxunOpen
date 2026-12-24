@@ -297,6 +297,7 @@ import com.tuxunopen.android.data.lengthEntry
 import com.tuxunopen.android.data.toStringEntry
 import com.tuxunopen.android.data.jsonObjectEntry
 import com.tuxunopen.android.data.jsonArrayEntry
+import com.tuxunopen.android.data.jsonArrayOfEntry
 import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.launchIoEntry
 import com.tuxunopen.android.data.withMainEntry
@@ -304,6 +305,7 @@ import com.tuxunopen.android.data.withMainEntry
 import com.tuxunopen.android.data.nowMillisEntry
 import com.tuxunopen.android.data.optStringEntry
 import com.tuxunopen.android.data.optIntEntry
+import com.tuxunopen.android.data.optLongEntry
 import com.tuxunopen.android.data.optBooleanEntry
 import com.tuxunopen.android.data.optJSONArrayEntry
 import com.tuxunopen.android.data.optJSONObjectEntry
@@ -409,6 +411,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.514.0 · 7510" to "下载记录进设置备份了：以前备份卡明写下载记录不在里面，换手机或重装导入后下载记录全没，详情页「你下过这个」和月报分析都从零开始。现在导出备份带上记着的下载记录（最多 200 条），导入弹窗预览会先报这份备份里有几条，导入后整份恢复、回音报真存下的条数；老备份没有这一节就不动现有记录。置顶收藏、藏起的推荐、记下的对比和 GitHub 登录仍不在备份里。",
     "v10.513.0 · 7510" to "保存的搜索能存更多了：以前最多存 50 个，订阅能订 1000 个、分组能建 200 个，按题材或用途存常用筛选存到第 51 个就被拒，保存弹窗和管理弹窗还事先不写上限，备份里超过 50 个导入时超出的还悄悄丢掉。现在最多存 200 个，旧保存的搜索原样保留；保存弹窗和管理弹窗都写清现在存了几个、最多存 200 个。",
     "v10.512.0 · 7510" to "收藏分组能建更多了：以前最多建 50 个组，收藏能存 20000 个、每组能装 10000 个，按作者或题材细分收藏建到第 51 个就被拒，三个建组入口还事先不写上限，备份里超过 50 个组导入时超出的还悄悄丢掉。现在最多建 200 个，旧分组原样保留；收藏页、详情页、批量管理三处建组入口都写清现在有几个、最多建 200 个。",
     "v10.511.0 · 7510" to "一个 App 能打的标签变多了：以前最多打 6 个、每个最多 12 个字，第 7 个保存时悄悄丢掉、太长的悄悄截断，收藏页的编辑框还只写最多 6 个、连字数都没写。现在最多打 12 个、每个最多 20 个字，旧标签原样保留；收藏页、详情页、批量打标签、标签改名四处说明和上限一起改，批量打标签满 12 个才跳过、不会挤掉旧标签。",
@@ -434,7 +437,7 @@ private val ABOUT_HISTORY = listOfEntry(
     "v10.491.0 · 7510" to "流量统计和月报的最费流量榜说清了：以前流量页只列前 10 名、月报只列前 5 名，标题都不写只列了前几名，共下过几个 App、其余的合计花了多少流量全看不到，流量页那个「展开全部」按钮还永远不会出现。现在三张榜的标题都写清前几名、共几个，榜下面多一行其余合计多大、多少次、占约百分之几；下得最多的日子也写清共几天有下载、其余天合计多少。导出文本里的名单同样写清前 10 名和其余合计。",
     "v10.490.0 · 7510" to "分类深度的四张榜能往后看了：以前活跃榜、质量榜、人气榜、轻量榜每张只列前 8 名，标题也不写只列了前几名、第 9 名以后根本看不到。现在标题写清前几名、这个分类共几个可上榜，榜下点「再看 16 名」一段段往后展开，最多列到前 64 名；可上榜的比 64 个还多时会明说只列前 64 名、其余去分类名单逛。四张榜各自展开，切换分类回到前 8 名。",
     "v10.489.0 · 7510" to "为你推荐里藏起来的能逐个恢复了：以前只写隐藏了几个、只能全部恢复，想只放回一个得全部恢复再重藏，或自己搜到它进详情。现在点「逐个看」列出藏起来的全部，每行点「恢复这个」只放回它一个，目录里已经没有的单独列 id 写清；全藏完时这页也直接列名单，不再只有一个全部恢复按钮。",
-    "v10.488.0 · 7510" to "设置备份补齐了：以前卡上写把全部设置打包，自动更新策略、下载计划、流量上限、记录搜索词、打开先到哪页、下载常亮、底部更新数字、列表星标数其实都没带，换手机导入后全回默认。现在导出真带上这些，导入后当场恢复；旧备份没有这些项时导入不动你现在的设置。置顶收藏、藏起的推荐、记下的对比、下载记录和 GitHub 登录仍不在这份备份里，卡上也写清了。",
+    "v10.488.0 · 7510" to "设置备份补齐了：以前卡上写把全部设置打包，自动更新策略、下载计划、流量上限、记录搜索词、打开先到哪页、下载常亮、底部更新数字、列表星标数其实都没带，换手机导入后全回默认。现在导出真带上这些，导入后当场恢复；旧备份没有这些项时导入不动你现在的设置。置顶收藏、藏起的推荐、记下的对比和 GitHub 登录仍不在这份备份里，卡上也写清了；下载记录后来也带进来了。",
     "v10.487.0 · 7510" to "更新策略页的「手动更新全部」先确认了：以前一点就把等着更新的全塞进队列，已经在下、甚至已经下好待安装的也算进去报已排队，待安装的还会被重新下载。现在确认框写清这次真排几个、合计多大、已在路上的几个不重复排，官方外链和被忽略的更新也写清没算进待更新数；离线时点它不会开始、也不会把它们标成没下成，目录没加载时不再假报都是最新版。",
     "v10.486.0 · 7510" to "商店统计的计数分清两个维度了：以前头卡把人工精选、自动发现、官方外链摆成一排，精选里的外链被数两遍、自动发现又少报了外链那批，三个数加起来比共收录还多。现在收录方式（人工精选/自动发现）和下载方式（店内直下/官方外链）分开两行写，每行相加正好等于总数；收录构成条和复制/分享的统计摘要也是同一口径。",
     "v10.485.0 · 7510" to "收藏夹分享页计数对齐了：以前页头只数目录里找得到的收藏，分享出去的清单却带全部收藏，两边对不上；收藏全是目录里没有的（或目录还没加载）时按钮还全变灰、摆假空状态。现在页头数全部收藏并拆清目录里找到几个、没有几个，目录外的照样能分享、复制和复制短码（只写 id），分组行也改数还在收藏里的成员，标题留言超了分享上限会当场提示。",
@@ -13485,22 +13488,21 @@ private fun SettingsBackupCard(state: StoreState) {
             )
             SpacerH4Entry()
             AppBodyTextEntry(
-                // backup-settings-complete
-                // (v10.488.0): the card says
-                // all settings, so it now
-                // names the policy / plan /
-                // newer switches the backup
-                // really carries; pinned
-                // favorites, hidden picks,
-                // saved compares, download
-                // records and GitHub login
-                // are not in this backup.
+                // backup-download-records
+                // (v10.514.0): download
+                // records join the backup
+                // (at most 200, the same list
+                // the records page shows);
+                // pinned favorites, hidden
+                // picks, saved compares and
+                // GitHub login stay out.
                 "把全部设置（自动更新策略、下载计划、流量上限、" +
                     "打开先到哪页这些也算）、收藏、标签、分组、" +
-                    "保存的搜索和忽略的更新打包成一段文本。" +
+                    "保存的搜索、忽略的更新和下载记录" +
+                    "打包成一段文本。" +
                     "换手机或重装后粘贴回来就能恢复；" +
-                    "置顶收藏、藏起的推荐、记下的对比、" +
-                    "下载记录和 GitHub 登录不在这份备份里。",
+                    "置顶收藏、藏起的推荐、记下的对比" +
+                    "和 GitHub 登录不在这份备份里。",
                 color = appOnSurfaceVariantColorEntry()
             )
             SpacerH12Entry()
@@ -13582,7 +13584,9 @@ private fun SettingsBackupCard(state: StoreState) {
                 ) {
                     AppBodyTextEntry(
                         "把之前导出的备份文本粘贴进来。设置按备份" +
-                            "恢复；收藏和标签是合并，不会删掉现有的。"
+                            "恢复；收藏和标签是合并，不会删掉现有的；" +
+                            "下载记录整份换成备份里的，最多留 200 条，" +
+                            "老备份没有这一节就不动现有的。"
                     )
                     SpacerH10Entry()
                     AppOutlinedTextFieldEntry(
@@ -13619,6 +13623,7 @@ private fun SettingsBackupCard(state: StoreState) {
                                     counts[6],
                                     counts[7],
                                     counts[8],
+                                    counts[9],
                                 )
                             } else {
                                 backupImportPreviewInvalidText()
@@ -13892,6 +13897,31 @@ private fun settingsBackupText(
             BatchOperationStore
                 .exportJsonObject(context) ?: SharedJsonNull
         )
+        // backup-download-records
+        // (v10.514.0): the remembered
+        // download records (at most 200,
+        // newest first, same list the
+        // records page shows) ride along
+        // so a new phone keeps them.
+        // Same field shape the data-layer
+        // backup already used.
+        .putEntry(
+            "downloadRecords",
+            jsonArrayOfEntry(
+                DownloadRecords
+                    .listDownloadRecordsEntry(context)
+            ) { r ->
+                        jsonObjectEntry()
+                            .putEntry("appId", r.appId)
+                            .putEntry("appName", r.appName)
+                            .putEntry("version", r.version)
+                            .putEntry(
+                                "timeMillis", r.timeMillis
+                            )
+                            .putEntry("ok", r.ok)
+                            .putEntry("note", r.note)
+            }
+        )
         .toStringEntry()
 }
 
@@ -13943,6 +13973,8 @@ private fun settingsBackupPreviewCounts(
         root.optJSONArrayEntry("subscriptions")
             ?.lengthEntry() ?: 0,
         root.optJSONArrayEntry("ignoredUpdates")
+            ?.lengthEntry() ?: 0,
+        root.optJSONArrayEntry("downloadRecords")
             ?.lengthEntry() ?: 0,
     )
 }
@@ -14444,6 +14476,48 @@ private fun applySettingsBackup(
             applied++
         }
     }
+    // backup-download-records (v10.514.0):
+    // a backup carrying download records
+    // replaces the current list whole
+    // (newest first, at most 200 kept,
+    // field caps match the record writer;
+    // rows without an app id are skipped
+    // and not counted). An old backup
+    // without the section, or an empty
+    // one, leaves current records alone.
+    var restoredRecords = 0
+    val recordRows = root.optJSONArrayEntry("downloadRecords")
+    if (recordRows != null) {
+        val records = arrayListEntry<DownloadRecord>()
+        val recordScan = recordRows.lengthEntry()
+            .coerceInEntry(0, 10_000)
+        for (i in 0 until recordScan) {
+            if (records.sizeEntry() >= 200) break
+            val o = recordRows.optJSONObjectEntry(i) ?: continue
+            val appId = o.optStringEntry("appId").trimEntry()
+                .takeEntry(128)
+            if (appId.isBlankEntry()) continue
+            records.addEntry(
+                DownloadRecord(
+                    appId = appId,
+                    appName = o.optStringEntry("appName")
+                        .takeEntry(200),
+                    version = o.optStringEntry("version")
+                        .takeEntry(100),
+                    timeMillis = o.optLongEntry("timeMillis")
+                        .coerceAtLeastEntry(0L),
+                    ok = o.optBooleanEntry("ok"),
+                    note = o.optStringEntry("note")
+                        .takeEntry(500),
+                )
+            )
+        }
+        if (records.isNotEmptyEntry()) {
+            restoredRecords = DownloadRecords
+                .replaceAll(context, records).sizeEntry()
+            applied++
+        }
+    }
     if (applied == 0) return null
     return "备份导入完成：设置已恢复" +
         (if (addedGroups > 0) "，合并了 $addedGroups 个收藏分组" else "") +
@@ -14474,6 +14548,11 @@ private fun applySettingsBackup(
         }) +
         (if (batchOperationApplied) {
             "，批量操作记录已恢复"
+        } else {
+            ""
+        }) +
+        (if (restoredRecords > 0) {
+            "，恢复了 $restoredRecords 条下载记录"
         } else {
             ""
         }) +

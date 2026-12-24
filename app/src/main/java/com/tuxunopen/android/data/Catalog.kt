@@ -19430,9 +19430,14 @@ internal object SettingsBackup {
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
             for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
-                // Cap (v9.6.0): download records keep 50;
-                // field caps match the record writer.
-                if (out.sizeEntry() >= 50) break
+                // backup-download-records
+                // (v10.514.0): records keep
+                // 200 since v10.501.0; this
+                // parse still capped at the
+                // old 50 and silently dropped
+                // the rest on import. Field
+                // caps match the writer.
+                if (out.sizeEntry() >= 200) break
                 val o = arr.optJSONObjectEntry(i) ?: continue
                 val appId = o.optStringEntry("appId").trimEntry()
                     .takeEntry(128)

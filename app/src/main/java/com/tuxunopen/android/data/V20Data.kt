@@ -6015,6 +6015,13 @@ internal fun storageUsageCopyFailedText(): String {
  * missing from the catalog do not come
  * in, and the text says so.
  */
+// backup-download-records (v10.514.0):
+// the preview also counts the download
+// records the backup carries, and says
+// importing replaces the current records
+// with them (at most 200 kept); an old
+// backup without that section leaves the
+// current records alone.
 internal fun backupImportPreviewText(
     settingsCount: Int,
     favorites: Int,
@@ -6025,6 +6032,7 @@ internal fun backupImportPreviewText(
     catalogSubs: Int,
     singleSubs: Int,
     ignored: Int,
+    downloadRecords: Int,
 ): String {
     val sb = StringBuilder()
     sb.appendEntry("这份备份里记了：设置 ")
@@ -6045,11 +6053,20 @@ internal fun backupImportPreviewText(
     sb.appendEntry(singleSubs)
     sb.appendEntry(" 个、忽略更新 ")
     sb.appendEntry(ignored)
-    sb.appendEntry(" 个。点「导入」后设置按备份恢复，")
+    sb.appendEntry(" 个、下载记录 ")
+    sb.appendEntry(downloadRecords)
+    sb.appendEntry(" 条。点「导入」后设置按备份恢复，")
     sb.appendEntry("收藏这些是合并进来、")
     sb.appendEntry("已有的不会重复加、")
     sb.appendEntry("现有的收藏不会被删；")
     sb.appendEntry("目录里找不到的收藏不会进来。")
+    if (downloadRecords > 0) {
+        sb.appendEntry("下载记录会整份换成备份里的，")
+        sb.appendEntry("最多留 200 条。")
+    } else {
+        sb.appendEntry("这份备份没有下载记录，")
+        sb.appendEntry("现有的下载记录不动。")
+    }
     return sb.toStringEntry()
 }
 
