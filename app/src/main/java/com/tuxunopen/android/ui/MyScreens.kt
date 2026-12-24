@@ -346,6 +346,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.426.0 · 7426" to "首页区块能一次全部隐藏了：想从空白首页重排不用逐个关开关，先确认个数，顺序保留、全部显示能全回来。",
     "v10.425.0 · 7426" to "详情页里就能隐藏推荐：看完不想要不用退回去找推荐卡，已隐藏的也能在详情里恢复，收藏评分不动。",
     "v10.424.0 · 7426" to "下载记录补齐「只清下成的」：想只留没下成的慢慢重试不用逐条删成功的；只清哪一类都报实际清掉几条。",
     "v10.423.0 · 7426" to "离线安装包页头把五类包拆开写清：还没装的、已经装好的、没下完的、目录里找不到的、正在下载的，个数和占用都对得上总数。",

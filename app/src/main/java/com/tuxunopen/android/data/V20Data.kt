@@ -8941,3 +8941,66 @@ internal fun detailRecommendHideFeedbackText(
     return "已恢复推荐：它可能重新出现" +
         "在首页推荐条和为你推荐页里。"
 }
+
+// home-hide-all (v10.426.0):
+// Showing every hidden home section
+// again has been one tap since
+// v10.296.0, but hiding them all
+// meant flipping twenty switches
+// one by one. The header card now
+// carries the mirror action with a
+// confirm first: counts come from
+// the same visible/total the header
+// shows (visible + hidden = total),
+// the arranged order is kept, fixed
+// home items stay, and coming back
+// is the existing show-all button.
+// Plain branches, no wrappers.
+internal fun homeHideAllButtonText(
+    visibleCount: Int,
+): String {
+    return "全部隐藏（现在显示 " +
+        visibleCount.toString() + " 个）"
+}
+
+internal fun homeHideAllConfirmText(
+    visibleCount: Int,
+    totalCount: Int,
+): String {
+    val hiddenCount = totalCount - visibleCount
+    var text = "现在首页显示 " +
+        visibleCount.toString() + " 个区块"
+    if (hiddenCount > 0) {
+        text += "，藏着 " +
+            hiddenCount.toString() + " 个"
+    } else {
+        text += "，没有藏着的区块"
+    }
+    text += "。确认后显示的 " +
+        visibleCount.toString() +
+        " 个全部藏起来，首页只剩" +
+        "目录状态等固定项；" +
+        "自己排的顺序保留不动。" +
+        "想回来点「全部显示」，" +
+        "或者逐个打开开关就行。"
+    return text
+}
+
+internal fun homeHideAllFeedbackText(
+    hiddenNow: Int,
+    stillVisible: Int,
+): String {
+    if (stillVisible > 0) {
+        return "已隐藏 " +
+            hiddenNow.toString() +
+            " 个区块，还显示 " +
+            stillVisible.toString() +
+            " 个；顺序没动，" +
+            "点「全部显示」能全回来。"
+    }
+    return "已全部隐藏 " +
+        hiddenNow.toString() +
+        " 个区块，首页只剩固定项；" +
+        "顺序没动，点「全部显示」" +
+        "能全回来。"
+}

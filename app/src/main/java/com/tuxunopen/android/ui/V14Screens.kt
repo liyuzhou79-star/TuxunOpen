@@ -80,6 +80,9 @@ import com.tuxunopen.android.data.staleRatingListText
 import com.tuxunopen.android.data.staleRatingTitleText
 import com.tuxunopen.android.data.homeLayoutResetConfirmText
 import com.tuxunopen.android.data.homeLayoutResetFeedbackText
+import com.tuxunopen.android.data.homeHideAllButtonText
+import com.tuxunopen.android.data.homeHideAllConfirmText
+import com.tuxunopen.android.data.homeHideAllFeedbackText
 import com.tuxunopen.android.data.homeSectionEdgeTopText
 import com.tuxunopen.android.data.homeSectionEdgeBottomText
 import com.tuxunopen.android.data.homeSectionEdgeFeedbackText
@@ -2046,6 +2049,9 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val layout = state.homeLayout
     // home-layout-reset-confirm (v10.330.0)
     var confirmResetLayout by rememberFalseStateEntry()
+    // home-hide-all (v10.426.0)
+    var confirmHideAllLayout by
+        rememberFalseStateEntry()
     var layoutFeedback by rememberNullState<String>()
     // Slim (v6.11.0): counted on every recomposition.
     val visibleCount = rememberEntry(layout) {
@@ -2109,6 +2115,26 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                         (layout.sizeEntry() -
                                             visibleCount) +
                                         " 个藏着）"
+                                )
+                            }
+                        }
+                        // home-hide-all
+                        // (v10.426.0): mirror of
+                        // show-all above; only
+                        // while something shows,
+                        // asks first like reset.
+                        if (visibleCount > 0) {
+                            SpacerH10Entry()
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    confirmHideAllLayout =
+                                        true
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    homeHideAllButtonText(
+                                        visibleCount
+                                    )
                                 )
                             }
                         }
@@ -2293,6 +2319,54 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
         }
     }
 
+    // home-hide-all (v10.426.0): counts
+    // before hiding everything shown;
+    // cancel changes nothing, order kept.
+    if (confirmHideAllLayout) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmHideAllLayout = false
+            },
+            title = {
+                AppPlainTextEntry("全部隐藏首页区块？")
+            },
+            text = {
+                AppPlainTextEntry(
+                    homeHideAllConfirmText(
+                        visibleCount,
+                        layout.sizeEntry(),
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val shownBefore = visibleCount
+                        state.hideAllHomeSections()
+                        var shownAfter = 0
+                        for (entry in state.homeLayout) {
+                            if (entry.visible) {
+                                shownAfter++
+                            }
+                        }
+                        layoutFeedback =
+                            homeHideAllFeedbackText(
+                                shownBefore - shownAfter,
+                                shownAfter,
+                            )
+                        confirmHideAllLayout = false
+                    },
+                ) { AppPlainTextEntry("全部隐藏") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmHideAllLayout = false
+                    },
+                ) { AppPlainTextEntry("先留着") }
+            }
+        )
+    }
     // home-layout-reset-confirm (v10.330.0):
     // counts before wiping the arranged
     // order; cancel changes nothing.
