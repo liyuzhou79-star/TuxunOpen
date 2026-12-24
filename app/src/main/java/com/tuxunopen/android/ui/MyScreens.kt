@@ -359,6 +359,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.455.0 · 7426" to "更新日志聚合每行能直接跳过或恢复提醒：不用先展开说明，点完行还在原地，汇总个数当场跟着变。",
     "v10.454.0 · 7426" to "我的评分多了一区「已装还没评分」：装了还没打星的列出来，点星直接打分，不用逐个进详情补。",
     "v10.453.0 · 7426" to "下载记录按天分组了：今天、昨天、近一周、更早各一组，组头写清这一组几条，找昨天下的不用逐行对日期。",
     "v10.452.0 · 7426" to "订阅管理能一次全取消单应用更新订阅了：单应用区下面点「清空单应用更新订阅」，先确认个数，目录里找不到的也一起取消，分类与作者订阅不动。",

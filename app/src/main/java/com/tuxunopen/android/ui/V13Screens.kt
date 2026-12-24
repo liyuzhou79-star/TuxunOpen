@@ -33,6 +33,8 @@ import com.tuxunopen.android.data.updatesAllQueuedText
 import com.tuxunopen.android.data.changelogNotesSplitText
 import com.tuxunopen.android.data.changelogExpandNotedButtonText
 import com.tuxunopen.android.data.changelogExpandNotedFeedbackText
+import com.tuxunopen.android.data.changelogRowIgnoreButtonText
+import com.tuxunopen.android.data.changelogRowIgnoreFeedbackText
 
 import com.tuxunopen.android.data.linkedHashSetEntry
 
@@ -755,6 +757,12 @@ internal fun ChangelogScreen(
         rememberFalseStateEntry()
     var changelogQueuedFeedback by
         rememberNullState<String>()
+    // changelog-row-ignore (v10.455.0):
+    // last row skip / restore result,
+    // shown under the summary so it
+    // survives the row staying put.
+    var changelogIgnoreFeedback by
+        rememberNullState<String>()
     var expanded by rememberEmptyStringSetStateEntry()
     // changelog-notes-split (v10.412.0):
     // ids whose new version carries
@@ -932,6 +940,16 @@ internal fun ChangelogScreen(
                                 color = appPrimaryColorEntry()
                             )
                         }
+                        // changelog-row-ignore
+                        // (v10.455.0)
+                        val ignoreFeedback =
+                            changelogIgnoreFeedback
+                        if (ignoreFeedback != null) {
+                            AppBodySemiBoldTextEntry(
+                                ignoreFeedback,
+                                color = appPrimaryColorEntry()
+                            )
+                        }
                         if (confirmChangelogAll) {
                             AppAlertDialogEntry(
                                 onDismissRequest = {
@@ -1063,6 +1081,47 @@ internal fun ChangelogScreen(
                                 )
                             }
                         }
+                        // changelog-row-ignore
+                        // (v10.455.0): skip or
+                        // restore this one update
+                        // right on the row, no
+                        // need to expand the
+                        // notes first. The row
+                        // stays in place; only
+                        // the reminder mark, the
+                        // summary counts and the
+                        // update-all scope move,
+                        // all from the same
+                        // active list. Download
+                        // state is untouched.
+                        AppCenterRowEntry(
+                            modifier = SharedFillMaxWidthPaddingStart8Top4,
+                        ) {
+                            AppTextButtonEntry( onClick = {
+                                val nowIgnored =
+                                    !ignored
+                                val remaining =
+                                    if (nowIgnored) {
+                                        active.sizeEntry() - 1
+                                    } else {
+                                        active.sizeEntry() + 1
+                                    }
+                                state.toggleIgnoredEntry(app)
+                                changelogIgnoreFeedback =
+                                    changelogRowIgnoreFeedbackText(
+                                        app.name,
+                                        nowIgnored,
+                                        remaining,
+                                    )
+                                hapticsTickEntry()
+                            }) {
+                                AppPlainTextEntry(
+                                    changelogRowIgnoreButtonText(
+                                        ignored
+                                    )
+                                )
+                            }
+                        }
                         AppFadeVisibilityEntry(isExpanded) {
                             AppCardEntry(
                                 modifier = SharedFillMaxWidthPaddingTop4,
@@ -1082,22 +1141,16 @@ internal fun ChangelogScreen(
                                         }
                                     )
                                     SpacerH8Entry()
-                                    AppRowSpaced8 {
-                                        AppOutlinedButtonFullEntry(
-                                            onClick = { onApp(app) },
-                                        ) { AppPlainTextEntry("看详情") }
-                                        AppTextButtonEntry( onClick = {
-                                            state.toggleIgnoredEntry(app)
-                                        }) {
-                                            AppPlainTextEntry(
-                                                if (ignored) {
-                                                    "恢复提醒"
-                                                } else {
-                                                    "这个先不更新"
-                                                }
-                                            )
-                                        }
-                                    }
+                                    // changelog-row-
+                                    // ignore (v10.455.0):
+                                    // skip / restore
+                                    // lives on the row
+                                    // now; the expanded
+                                    // card keeps only
+                                    // the detail jump.
+                                    AppOutlinedButtonFullEntry(
+                                        onClick = { onApp(app) },
+                                    ) { AppPlainTextEntry("看详情") }
                                 }
                             }
                         }

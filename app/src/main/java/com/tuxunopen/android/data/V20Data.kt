@@ -10180,3 +10180,55 @@ internal fun unratedInstalledFailedText(
     sb.appendEntry("」的评分没存上，再试一次。")
     return sb.toStringEntry()
 }
+
+// changelog-row-ignore (v10.455.0):
+// skipping one update on the
+// aggregated changelog page meant
+// expanding its notes first, then
+// finding the button at the bottom
+// of the expanded card. Plain
+// functions for the row-level
+// skip / restore button and its
+// feedback. Ignoring only mutes
+// the reminder; the row, its
+// download button and its place
+// in the list all stay.
+internal fun changelogRowIgnoreButtonText(
+    ignored: Boolean,
+): String {
+    return if (ignored) {
+        "恢复提醒"
+    } else {
+        "这个先不更新"
+    }
+}
+
+internal fun changelogRowIgnoreFeedbackText(
+    name: String,
+    nowIgnored: Boolean,
+    activeRemaining: Int,
+): String {
+    val sb = StringBuilder()
+    if (nowIgnored) {
+        sb.appendEntry("已跳过「")
+        sb.appendEntry(name)
+        sb.appendEntry(
+            "」的更新提醒，想更新时点行内" +
+                "下载照样能手动更新。"
+        )
+    } else {
+        sb.appendEntry("已恢复「")
+        sb.appendEntry(name)
+        sb.appendEntry("」的更新提醒。")
+    }
+    if (activeRemaining > 0) {
+        sb.appendEntry("现在还有 ")
+        sb.appendEntry(activeRemaining)
+        sb.appendEntry(" 个没被忽略的待更新。")
+    } else {
+        sb.appendEntry(
+            "现在没有没被忽略的待更新了。"
+        )
+    }
+    return sb.toStringEntry()
+}
