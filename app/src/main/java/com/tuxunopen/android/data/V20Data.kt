@@ -9356,6 +9356,18 @@ internal fun perfTrendText(
         "（最近最多 10 条对再往前最多 10 条）。"
 }
 
+// change-history-cap-200 (v10.506.0):
+// catalog change history kept only
+// the newest 50 entries, evicting
+// the oldest silently while the
+// header claimed a lifetime count.
+// Cap is 200 now (matches
+// CatalogSnapshotStore) and the
+// section states it. Plain fun.
+internal fun changeHistoryCapText(): String {
+    return "最多记最近 200 次，满了最旧的一次会被挤掉。"
+}
+
 // inbox-mark-kind-read (v10.411.0): the
 // inbox-cap-500 (v10.505.0): the inbox
 // kept only the newest 100 entries,

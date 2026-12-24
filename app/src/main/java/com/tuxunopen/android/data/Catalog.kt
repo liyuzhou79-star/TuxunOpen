@@ -18457,7 +18457,7 @@ private inline fun catalogReleaseSignature(app: CatalogApp): String {
  * the last seen app ids plus their release signatures, the most
  * recent non-empty batch of newly added ids (so the section
  * survives restarts and no-change refreshes), up to 60 daily count
- * points, and up to 50 change-history entries (newest first).
+ * points, and up to 200 change-history entries (newest first).
  * CatalogRepository records every successful fetch here, so the
  * history accumulates without any UI wiring; a refresh that finds
  * no difference adds no entry, and the very first snapshot only
@@ -18466,7 +18466,11 @@ private inline fun catalogReleaseSignature(app: CatalogApp): String {
 internal object CatalogSnapshotStore {
     private const val PREFS = "tuxunopen-catalog-snapshots"
     private const val MAX_SNAPSHOTS = 60
-    private const val MAX_HISTORY = 50
+    // change-history-cap-200 (v10.506.0):
+    // was 50, evicting the oldest
+    // witnessed change silently while
+    // headers claimed a lifetime count.
+    private const val MAX_HISTORY = 200
 
     // Perf (v10.20.0): the five reads below each
     // re-parsed their stored text on every call --
@@ -18752,7 +18756,7 @@ internal object CatalogSnapshotStore {
 
     /**
      * Stored change history, newest first, at most [limit] entries
-     * (the store itself keeps the newest 50).
+     * (the store itself keeps the newest 200).
      */
     fun history(
         context: Context,
@@ -18779,7 +18783,7 @@ internal object CatalogSnapshotStore {
             // (stable), trim. Same history.
             val list = arrayListEntry<CatalogChangeEntry>()
             // Fail-safe (v10.3.0): scan capped before
-            // the sort-trim to the newest 50.
+            // the sort-trim to the newest 200.
             val scan = arr.lengthEntry().coerceAtMostEntry(1000)
             for (i in 0 until scan) {
                 val entry = arr.optJSONObjectEntry(i)

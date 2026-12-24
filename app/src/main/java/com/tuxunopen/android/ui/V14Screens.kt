@@ -75,6 +75,7 @@ import com.tuxunopen.android.data.unratedInstalledFeedbackText
 import com.tuxunopen.android.data.unratedInstalledFailedText
 import com.tuxunopen.android.data.witnessedNewlyTitleText
 import com.tuxunopen.android.data.witnessedNewlyGoneText
+import com.tuxunopen.android.data.changeHistoryCapText
 import com.tuxunopen.android.data.witnessedNewlyExpandText
 import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.retryWaitRowValueText
@@ -2393,13 +2394,25 @@ internal fun CatalogChangesScreen(
                     }
                 }
             }
+            // change-history-cap-200 (v10.506.0):
+            // state the cap under the title;
+            // empty history keeps its empty
+            // state (which states it too).
+            if (state.changeHistory.isNotEmptyEntry()) {
+                itemEntry(key = "history-cap", contentType = "history-cap") {
+                    AppBodyTextEntry(
+                        changeHistoryCapText(),
+                        color = appOnSurfaceVariantColorEntry()
+                    )
+                }
+            }
             if (state.changeHistory.isEmptyEntry()) {
                 itemEntry(key = "history-empty", contentType = "history-empty") {
                     EmptyStateEntry(
                         icon = IconHistory,
                         title = "还没有记下变更",
                         subtitle = "以后每次目录刷新带出增删或更新，" +
-                            "都会按时间记在这里，最多留最近 50 次。"
+                            "都会按时间记在这里，最多留最近 200 次。"
                     )
                 }
             }
