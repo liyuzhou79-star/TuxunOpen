@@ -1134,6 +1134,12 @@ internal fun DetailScreen(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     ),
                     onClick = {
+                        val wasOn = state
+                            .isCatalogSubscribedEntry(
+                                CatalogSubscriptionKind
+                                    .AUTHOR,
+                                app.author,
+                            )
                         val nowOn = state
                             .toggleCatalogSubscriptionEntry(
                                 CatalogSubscriptionKind
@@ -1143,6 +1149,7 @@ internal fun DetailScreen(
                         detailSubFeedback =
                             detailAuthorSubFeedbackText(
                                 app.author, nowOn,
+                                wasOn,
                             )
                         hapticsTickEntry()
                     },
@@ -1175,6 +1182,7 @@ internal fun DetailScreen(
                         detailCatSubFeedback =
                             categorySubscribeFeedbackText(
                                 app.category, nowOn,
+                                detailCatSubscribed,
                             )
                         hapticsTickEntry()
                     },

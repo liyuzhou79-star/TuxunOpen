@@ -31,6 +31,8 @@ import com.tuxunopen.android.data.orphanSubFeedbackText
 import com.tuxunopen.android.data.singleSubClearButtonText
 import com.tuxunopen.android.data.singleSubClearTitleText
 import com.tuxunopen.android.data.singleSubClearDialogText
+import com.tuxunopen.android.data.catalogSubCapText
+import com.tuxunopen.android.data.catalogSubFullText
 import com.tuxunopen.android.data.singleSubClearFeedbackText
 import com.tuxunopen.android.data.subSingleRowStatusText
 import com.tuxunopen.android.data.subSingleQueuedText
@@ -635,6 +637,15 @@ internal fun SubscriptionManageScreen(
                             color = appOnPrimaryContainerColorEntry()
                         )
                     }
+                    // catalog-sub-cap-1000
+                    // (v10.507.0): state the
+                    // shared category+author
+                    // cap on the summary card.
+                    SpacerH6Entry()
+                    AppBodyTextEntry(
+                        catalogSubCapText(),
+                        color = appOnPrimaryContainerColorEntry()
+                    )
                 }
             }
             if (orphanTotal > 0) {
@@ -1035,6 +1046,13 @@ internal fun SubscriptionManageScreen(
                                 )
                             note = if (nowOn) {
                                 "已订阅分类「$category」，有新收录就提醒你。"
+                            } else if (!checked) {
+                                // catalog-sub-cap-1000
+                                // (v10.507.0): off->off
+                                // is a full store.
+                                catalogSubFullText(
+                                    "分类", category,
+                                )
                             } else {
                                 "已取消订阅分类「$category」。"
                             }
@@ -1194,6 +1212,13 @@ internal fun SubscriptionManageScreen(
                         )
                         note = if (nowOn) {
                             "已订阅作者「$author」，有新收录就提醒你。"
+                        } else if (!checked) {
+                            // catalog-sub-cap-1000
+                            // (v10.507.0): off->off
+                            // is a full store.
+                            catalogSubFullText(
+                                "作者", author,
+                            )
                         } else {
                             "已取消订阅作者「$author」。"
                         }

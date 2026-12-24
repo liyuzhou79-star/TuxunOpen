@@ -5390,7 +5390,16 @@ internal fun categorySubscribeChipText(
 internal fun categorySubscribeFeedbackText(
     category: String,
     subscribed: Boolean,
+    wasSubscribed: Boolean,
 ): String {
+    // catalog-sub-cap-1000 (v10.507.0):
+    // off->off means the store was
+    // full, not an unsubscribe.
+    if (!subscribed && !wasSubscribed) {
+        return catalogSubFullText(
+            "分类", category,
+        )
+    }
     val sb = StringBuilder()
     if (subscribed) {
         sb.appendEntry("已订阅分类「")
@@ -9356,6 +9365,30 @@ internal fun perfTrendText(
         "（最近最多 10 条对再往前最多 10 条）。"
 }
 
+// catalog-sub-cap-1000 (v10.507.0):
+// category+author subscriptions
+// share one store capped at 1000
+// (was 200, stated nowhere). The
+// manage-page summary states the
+// cap; a full store gets its own
+// honest feedback instead of a
+// fake unsubscribe. Plain funs.
+internal fun catalogSubCapText(): String {
+    return "分类和作者订阅一共最多 1000 个，" +
+        "满了再订新的会订不上、也不会挤掉旧的；" +
+        "单应用更新订阅不在这个数里。"
+}
+
+internal fun catalogSubFullText(
+    kindLabel: String,
+    value: String,
+): String {
+    return "订阅已经满了（分类和作者一共" +
+        "最多 1000 个），这次没有订上" +
+        kindLabel + "「" + value + "」；" +
+        "先去订阅管理取消几个不用的再订。"
+}
+
 // change-history-cap-200 (v10.506.0):
 // catalog change history kept only
 // the newest 50 entries, evicting
@@ -12246,7 +12279,18 @@ internal fun detailUpdateSubFeedbackText(
 internal fun detailAuthorSubFeedbackText(
     author: String,
     subscribed: Boolean,
+    wasSubscribed: Boolean,
 ): String {
+    // catalog-sub-cap-1000 (v10.507.0):
+    // off->off with a real author
+    // means the store was full.
+    if (!subscribed && !wasSubscribed &&
+        author.isNotBlank()
+    ) {
+        return catalogSubFullText(
+            "作者", author,
+        )
+    }
     return if (author.isBlank()) {
         if (subscribed) {
             "这个 App 没写作者，这次" +

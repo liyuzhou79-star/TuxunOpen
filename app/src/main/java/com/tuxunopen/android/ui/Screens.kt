@@ -3570,6 +3570,7 @@ private fun CategoryHeaderStats(
                             catSubFeedback =
                                 categorySubscribeFeedbackText(
                                     category, nowOn,
+                                    catSubscribed,
                                 )
                             hapticsTickEntry()
                         },

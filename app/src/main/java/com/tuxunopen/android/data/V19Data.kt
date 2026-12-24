@@ -353,9 +353,19 @@ entryDiff(entry)
 internal object CatalogSubscriptionStore {
     private const val PREFS = "tuxunopen-catalog-subscriptions"
     private const val KEY = "subscriptions"
-    private const val MAX_SUBSCRIPTIONS = 200
+    // catalog-sub-cap-1000 (v10.507.0):
+    // category+author subs capped at
+    // 200 with the cap stated nowhere;
+    // a full store made toggle return
+    // false and every entry point
+    // reported a fake unsubscribe.
+    // Cap is 1000 now; MAX_IMPORT is
+    // also the read-back parse cap, so
+    // it rises to 2000 to never
+    // truncate what was stored.
+    private const val MAX_SUBSCRIPTIONS = 1000
     private const val MAX_VALUE = 120
-    private const val MAX_IMPORT = 400
+    private const val MAX_IMPORT = 2000
 
     private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
