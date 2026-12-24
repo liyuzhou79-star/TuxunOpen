@@ -9804,3 +9804,14 @@ internal fun inboxRowOpenHintText(
     }
     return ""
 }
+
+// depth-open-category (v10.447.0):
+// the category-depth head card button
+// names the exact category it opens,
+// following the picked chip. Plain
+// concatenation, no wrappers.
+internal fun depthOpenCategoryButtonText(
+    category: String,
+): String {
+    return "去逛" + category + "分类"
+}

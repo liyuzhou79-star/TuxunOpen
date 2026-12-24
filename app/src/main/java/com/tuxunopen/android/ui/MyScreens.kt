@@ -354,6 +354,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.447.0 · 7426" to "分类深度头卡加去逛这个分类按钮：看完概览和榜单点一下直达分类名单并选好分类，不用退回再自己选一遍。",
     "v10.446.0 · 7426" to "通知中心目录变更通知点开直达目录变更中心：行尾提前写清点开看目录变更，App 已不在目录的也提前写明，不再只提示自己去找。",
     "v10.445.0 · 7426" to "存储占用分项行能跳去细看：离线安装包、半成品、本地记录三行多一个按钮，直达对应管理页，不用退回我的页再找。",
     "v10.444.0 · 7426" to "详情页能把 App 固定到桌面：介绍下面点一下请启动器放好，点桌面图标直达这个 App 的详情，没装的也能钉。",

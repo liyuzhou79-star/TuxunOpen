@@ -762,6 +762,20 @@ private fun StoreRoot(shortcut: String? = null) {
                                 onCategorySelected = {
                                     depthLastCategory = it
                                 },
+                                onOpenCategory = { category ->
+                                    // depth-open-category
+                                    // (v10.447.0): same
+                                    // categoryJump road
+                                    // as the detail
+                                    // category chip;
+                                    // close the depth
+                                    // overlay so the
+                                    // landing is the
+                                    // category page.
+                                    categoryJump = category
+                                    depthOpen = false
+                                    tab = Tab.CATEGORY
+                                },
                             ) { depthOpen = false }
                         isRecommend && app == null ->
                             SmartRecommendScreen(

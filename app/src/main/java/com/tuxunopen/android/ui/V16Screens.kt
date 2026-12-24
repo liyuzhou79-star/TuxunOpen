@@ -75,6 +75,7 @@ import com.tuxunopen.android.data.AppHealthEntry
 import com.tuxunopen.android.data.AppHealthIssueKind
 import com.tuxunopen.android.data.healthIssueBreakdownText
 import com.tuxunopen.android.data.categoryTrendCountsText
+import com.tuxunopen.android.data.depthOpenCategoryButtonText
 import com.tuxunopen.android.data.AppRecommendation
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CategoryBoard
@@ -1717,6 +1718,14 @@ internal fun CategoryDepthScreen(
     // detail round-trip returns to the
     // same category.
     onCategorySelected: (String) -> Unit = {},
+    // depth-open-category (v10.447.0):
+    // head-card button opens the
+    // category tab with this category
+    // picked, same road as the detail
+    // category chip. Declared before
+    // onBack so the trailing-lambda
+    // call site still binds onBack.
+    onOpenCategory: (String) -> Unit = {},
     onBack: () -> Unit,
 ) {
     @Suppress("UNUSED_EXPRESSION")
@@ -1873,6 +1882,25 @@ internal fun CategoryDepthScreen(
                                     },
                                 color = appOnPrimaryContainerColorEntry()
                             )
+                            SpacerH12Entry()
+                            // depth-open-category
+                            // (v10.447.0): straight
+                            // to this category's
+                            // list instead of
+                            // backing out and
+                            // picking it again.
+                            AppButtonEntry(
+                                onClick = {
+                                    hapticsTickEntry()
+                                    onOpenCategory(cat)
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    depthOpenCategoryButtonText(
+                                        cat
+                                    )
+                                )
+                            }
                         }
                     }
                 }
