@@ -394,6 +394,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.481.0 · 7510" to "在目录变更中心、目录覆盖报告和设置里点刷新目录，结果当场显示在这一页了：离线模式开着会写清没刷新、关掉再点，在线刷完新增几个、更新几个或失败原因也当场能看到，不用回首页找。",
     "v10.480.0 · 7510" to "下载队列里取消、先放着、清除点了有回音了：取消的进度不保留、先放着的安装包还留着、清除的进度没删，都写清，还剩几条也写清；清到最后一行回音还在。",
     "v10.479.0 · 7510" to "下载记录单条删除点了有回音了：删掉哪条、还剩几条都写清，有一模一样的另一条留着也明说；这条已经不在了也不会假装删成功。",
     "v10.478.0 · 7510" to "GitHub 账号页和关于页查新版离线时真拦住了：离线开着进账号页不再自动联网拉星标名单，刷新和登录按钮变灰写明原因，关于页点取得更新也不再偷偷查。",
@@ -7931,6 +7932,11 @@ private fun DataManagementCard(state: StoreState) {
     var tick by rememberZeroIntStateEntry()
     var feedback by rememberEmptyStringStateEntry()
     var confirm by rememberNullState<String>()
+    // refresh-note-subpages
+    // (v10.481.0): only show the
+    // refresh result after the
+    // catalog row's own tap.
+    var tappedRefresh by rememberFalseStateEntry()
     @Suppress("UNUSED_EXPRESSION")
     tick
     val cacheBytes = rememberEntry(tick) {
@@ -8034,7 +8040,14 @@ private fun DataManagementCard(state: StoreState) {
                 com.tuxunopen.android.data.formatDate(
                     state.catalogState?.catalog?.generatedAt,
                 ) + "，点一下刷新",
-        ) { state.refreshEntry() }
+        ) {
+            // refresh-note-subpages
+            // (v10.481.0)
+            tappedRefresh = true
+            state.dismissRefreshNoteEntry()
+            state.refreshEntry()
+            hapticsTickEntry()
+        }
         MenuRowEntry(
             IconRefresh,
             "恢复默认设置",
@@ -8043,6 +8056,20 @@ private fun DataManagementCard(state: StoreState) {
         AppFadeVisibilityEntry(feedback.isNotEmptyEntry()) {
             AppBodySemiBoldTextEntry(
                 feedback,
+                color = appPrimaryColorEntry(),
+                modifier = SharedPaddingH18V10
+            )
+        }
+        // refresh-note-subpages
+        // (v10.481.0): the catalog row
+        // refresh result shows here,
+        // offline included.
+        val refreshNote = state.refreshNote
+        if (tappedRefresh &&
+            !refreshNote.isNullOrBlankEntry()
+        ) {
+            AppBodySemiBoldTextEntry(
+                refreshNote ?: "",
                 color = appPrimaryColorEntry(),
                 modifier = SharedPaddingH18V10
             )

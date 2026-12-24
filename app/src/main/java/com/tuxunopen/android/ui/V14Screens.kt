@@ -1861,6 +1861,11 @@ internal fun CatalogChangesScreen(
     val changelog = catalog?.changelog
     var expandedHistory by rememberSaveableNullState<String>()
     var confirmClearHistory by rememberFalseStateEntry()
+    // refresh-note-subpages
+    // (v10.481.0): only show the
+    // refresh result after this
+    // page's own refresh tap.
+    var tappedRefresh by rememberFalseStateEntry()
     // Slim (v5.6.0): added/updated/removed and the up-to-50
     // history all listed in full; defaults 15/15/10/15.
     // Clear-history still clears everything.
@@ -2052,7 +2057,17 @@ internal fun CatalogChangesScreen(
                         )
                         SpacerH10Entry()
                         AppButtonEntry(
-                            onClick = { state.refreshEntry() },
+                            onClick = {
+                                // refresh-note-subpages
+                                // (v10.481.0): clear the
+                                // old result first so a
+                                // stale note from another
+                                // page never poses as
+                                // this tap's result.
+                                tappedRefresh = true
+                                state.dismissRefreshNoteEntry()
+                                state.refreshEntry()
+                            },
                             enabled = !state.refreshing,
                         ) {
                             AppIconEntry(
@@ -2066,6 +2081,17 @@ internal fun CatalogChangesScreen(
                                 } else {
                                     "刷新目录"
                                 }
+                            )
+                        }
+                        val refreshNote = state.refreshNote
+                        if (tappedRefresh &&
+                            refreshNote != null &&
+                            refreshNote.isNotBlankEntry()
+                        ) {
+                            SpacerH8Entry()
+                            AppBodySemiBoldTextEntry(
+                                refreshNote,
+                                color = appOnPrimaryContainerColorEntry()
                             )
                         }
                     }

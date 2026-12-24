@@ -4430,6 +4430,12 @@ null, null, ),
     "以前在「我的 → 下载队列」点这几个，行消失了页面一个字都不说，其实去向各不相同，现在点完都会在页面上方写清。点「取消下载」是真取消：正在下的会停下，已下进度和半成品包都删掉，想下要重新开始，已装的应用不受影响；排队中的取消是还没开始下就撤掉。待安装行点「先放着」只是把这一行从队列里拿掉，校验好的安装包还留着，去离线包页还能装。没下成的行点「清除」也只是清掉这一行，已下到的进度没删，下次点下载会试着接着下，不用从头来。页顶的「全部取消」和「清除已结束」确认后同样有回音：取消了几个、清除了几个、待安装的安装包和没下成的进度都还留着、校验中和待安装的没被全部取消动到，全都写清。每次回音还会写队列还剩几条；移的是最后一行时会写清队列现在空了，回音显示在空状态上方，不会跟着消失。离线模式开着也能点，全是本机状态，不发网络请求。",
     null, null,
     ),
+    FaqItem(
+    "目录",
+    "在目录变更、覆盖报告或设置里点刷新，为什么现在当场有结果？",
+    "以前刷新目录的结果只显示在首页目录卡和帮助中心。在「我的 → 目录变更中心」点「刷新目录」、在「我的 → 目录覆盖报告」点「刷新目录」、或者在「我的 → 设置」数据管理里点「目录信息」那一行，点了之后这一页一个字都不说：离线模式开着时其实拦住了、没发请求，看着却像没点中；在线刷完也要回首页才知道新增几个、更新几个。现在这三处点完都会当场在按钮或那一行附近显示结果，和回首页看到的是同一句话：离线模式开着会写清目录没有刷新、去设置里关掉就能拉最新目录；在线刷完会写清新增、更新、下架各几个，没变化或刷新失败也照实写。点之前会先清掉上次的旧结果，不会把别页刷新的旧说明当成本次结果；没在本页点过刷新就不会显示。目录覆盖报告在目录还没加载出来的空状态点刷新也一样，离线会当场说明，不用干等。首页和帮助中心原来的显示不变；功能清单里那行「离线目录兜底」在列表深处、各标签页下拉刷新有自己的转圈，这两处这次没动。",
+    null, null,
+    ),
 )
 
 @Composable
@@ -4903,6 +4909,11 @@ internal fun CatalogCoverageScreen(
     var gapMetricId by rememberSaveableNullState<String>()
     var showAllGaps by rememberSaveableFalseStateEntry()
     var feedback by rememberNullState<String>()
+    // refresh-note-subpages
+    // (v10.481.0): only show the
+    // refresh result after this
+    // page's own refresh tap.
+    var tappedRefresh by rememberFalseStateEntry()
     val apps = state.apps
     val cs = state.catalogState
     // One report build per catalog snapshot, not per recomposition:
@@ -4947,8 +4958,25 @@ internal fun CatalogCoverageScreen(
                         } else {
                             "刷新目录"
                         },
-                        onAction = { state.refreshEntry() }
+                        onAction = {
+                            // refresh-note-subpages
+                            // (v10.481.0)
+                            tappedRefresh = true
+                            state.dismissRefreshNoteEntry()
+                            state.refreshEntry()
+                        }
                     )
+                }
+                val emptyRefreshNote = state.refreshNote
+                if (tappedRefresh &&
+                    !emptyRefreshNote.isNullOrBlankEntry()
+                ) {
+                    itemEntry(key = "coverage-empty-note", contentType = "coverage-empty-note") {
+                        AppBodySemiBoldTextEntry(
+                            emptyRefreshNote ?: "",
+                            color = appPrimaryColorEntry()
+                        )
+                    }
                 }
             }
         } else {
@@ -5006,7 +5034,13 @@ internal fun CatalogCoverageScreen(
                             SpacerH10Entry()
                             AppRowSpaced10 {
                                 AppOutlinedButtonEntry(
-                                    onClick = { state.refreshEntry() },
+                                    onClick = {
+                                        // refresh-note-subpages
+                                        // (v10.481.0)
+                                        tappedRefresh = true
+                                        state.dismissRefreshNoteEntry()
+                                        state.refreshEntry()
+                                    },
                                     enabled = !state.refreshing,
                                     modifier = sharedWeightEntry(1f), borderEnabled = !state.refreshing,
                                 ) {
@@ -5088,6 +5122,20 @@ internal fun CatalogCoverageScreen(
                             if (!fb.isNullOrBlankEntry()) {
                                 AppBodySemiBoldTextEntry(
                                     fb,
+                                    color = appPrimaryColorEntry()
+                                )
+                            }
+                            // refresh-note-subpages
+                            // (v10.481.0): the refresh
+                            // result shows on this
+                            // page, offline included.
+                            val refreshNote = state.refreshNote
+                            if (tappedRefresh &&
+                                !refreshNote.isNullOrBlankEntry()
+                            ) {
+                                SpacerH6Entry()
+                                AppBodySemiBoldTextEntry(
+                                    refreshNote ?: "",
                                     color = appPrimaryColorEntry()
                                 )
                             }
