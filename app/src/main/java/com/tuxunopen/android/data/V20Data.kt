@@ -11147,6 +11147,29 @@ internal fun keepAwakeSubtitleText(
         "下载时不用反复点亮屏幕。"
 }
 
+// detail-star-offline
+// (v10.475.0): the detail
+// star button was the one
+// GitHub action with no
+// offline guard; it checked
+// star state on entry and
+// sent star/unstar requests
+// while offline mode was
+// on. Plain functions for
+// the disabled label and
+// the note under it.
+internal fun detailStarOfflineButtonText(
+): String {
+    return "离线模式开着，星标先不能点"
+}
+
+internal fun detailStarOfflineNoteText(
+): String {
+    return "关掉离线模式后，这里就能" +
+        "点星标或取消星标，离线时" +
+        "不会发网络请求。"
+}
+
 // save-all-shots (v10.474.0):
 // the detail screenshot
 // section button that saves

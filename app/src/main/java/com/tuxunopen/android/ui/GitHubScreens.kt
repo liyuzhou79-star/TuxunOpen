@@ -39,6 +39,8 @@ import com.tuxunopen.android.data.starredUnstarConfirmText
 import com.tuxunopen.android.data.starredUnstarConfirmButtonText
 import com.tuxunopen.android.data.starredUnstarFeedbackText
 import com.tuxunopen.android.data.starredUnstarOfflineText
+import com.tuxunopen.android.data.detailStarOfflineButtonText
+import com.tuxunopen.android.data.detailStarOfflineNoteText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.emptyListEntry
@@ -1250,7 +1252,10 @@ private fun GitHubAvatar(url: String?) {
  * pretending. State is checked against GitHub on entry.
  */
 @Composable
-internal fun GitHubStarButton(app: CatalogApp) {
+internal fun GitHubStarButton(
+    app: CatalogApp,
+    offlineMode: Boolean,
+) {
     // Perf (v10.32.0): repo validation + owner/name
     // split cached by app identity instead of
     // re-trimming/re-validating on every
@@ -1266,7 +1271,15 @@ internal fun GitHubStarButton(app: CatalogApp) {
     var note by rememberNullState<String>(app.id)
     var showLoginPrompt by rememberFalseStateEntry(app.id)
 
-    launchedEffectEntry(app.id) {
+    // detail-star-offline
+    // (v10.475.0): offline mode
+    // sends no request, not even
+    // the star-state check;
+    // turning it off re-runs
+    // this effect and the check
+    // happens then.
+    launchedEffectEntry(app.id, offlineMode) {
+        if (offlineMode) return@launchedEffectEntry
         val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return@launchedEffectEntry
         val owner = repoParts.secondEntry()
         val name = repoParts.third
@@ -1283,6 +1296,9 @@ internal fun GitHubStarButton(app: CatalogApp) {
         AppOutlinedButtonEntry(
             onClick = {
                 hapticsTickEntry()
+                if (offlineMode) {
+                    return@AppOutlinedButtonEntry
+                }
                 val token = GitHubAuth.tokenGitHubAuthEntry(context)
                 if (token == null) {
                     showLoginPrompt = true
@@ -1324,8 +1340,9 @@ internal fun GitHubStarButton(app: CatalogApp) {
                     }
                 }
             },
-            enabled = !busy,
-            modifier = SharedFillMaxWidthHeightInMin52, borderEnabled = !busy,
+            enabled = !busy && !offlineMode,
+            modifier = SharedFillMaxWidthHeightInMin52,
+            borderEnabled = !busy && !offlineMode,
         ) {
             AppIconEntry(
                 if (starred == true) {
@@ -1339,12 +1356,25 @@ internal fun GitHubStarButton(app: CatalogApp) {
             AppPlainTextEntry(
                 when {
                     busy -> "正在处理…"
+                    offlineMode ->
+                        detailStarOfflineButtonText()
                     starred == true -> "已星标，点按取消"
                     else -> "给它点星标（GitHub）"
                 }
             )
         }
-        val shownNote = note
+        // detail-star-offline
+        // (v10.475.0): a result
+        // note from a request
+        // already sent still
+        // shows; otherwise the
+        // offline note explains
+        // the disabled button.
+        val shownNote = note ?: if (offlineMode) {
+            detailStarOfflineNoteText()
+        } else {
+            null
+        }
         if (shownNote != null) {
             SpacerH6Entry()
             AppBodyTextEntry(

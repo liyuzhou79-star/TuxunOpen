@@ -808,7 +808,7 @@ internal fun DetailScreen(
             }
             // GitHub star (v6.85.0): GitHub-sourced apps only,
             // the button hides itself for other sources.
-            GitHubStarButton(app)
+            GitHubStarButton(app, state.offlineMode)
             // Screenshots before 介绍 (v10.253.0, Play/Aurora
             // order): see what the app looks like first, read
             // the long description after. No screenshots = no
