@@ -1292,7 +1292,10 @@ internal fun WidgetScreen(
                     AppBodyTextEntry(
                         "把更新数和推荐放到桌面上，" +
                             "不用打开商店就知道有没有新版。" +
-                            "下面是小部件现在显示的样子。",
+                            "新放一个时系统会先问这个显示什么" +
+                            "（更新优先、只看更新还是只看推荐），" +
+                            "每个单独选；下面预览的是" +
+                            "「更新优先」的样子。",
                         color = appOnSurfaceVariantColorEntry()
                     )
                     SpacerH12Entry()

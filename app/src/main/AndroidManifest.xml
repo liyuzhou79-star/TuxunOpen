@@ -109,6 +109,25 @@
                 <action android:name="com.tuxunopen.android.DOWNLOAD_CANCEL" />
             </intent-filter>
         </receiver>
+        <!-- widget-configure (v10.536.0):
+             placing the home-screen widget
+             asks what this one shows
+             (updates first / updates only /
+             recommendations only); on
+             Android 12+ launchers that
+             support it, long-pressing the
+             widget reopens this page. The
+             pick is stored per widget id on
+             this phone only. -->
+        <activity
+            android:name=".WidgetConfigureActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver
             android:name=".StoreWidgetProvider"
             android:exported="false"

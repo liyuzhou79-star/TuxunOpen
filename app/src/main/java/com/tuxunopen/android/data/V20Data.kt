@@ -14268,3 +14268,85 @@ internal fun apkOpenInstallFeedbackText(
             "打开这个文件。"
     }
 }
+
+// widget-configure (v10.536.0): each
+// placed home-screen widget picks what
+// it shows when it is placed (and, on
+// launchers that support it, by
+// long-pressing it later): updates
+// first (the old look), updates only,
+// or recommendations only. The mode is
+// stored per widget id on this phone
+// only; every mode reads the same
+// local snapshot, so the update count
+// never changes with the mode.
+internal fun widgetModeTitleText(
+    mode: String,
+): String {
+    return when (mode) {
+        "updates_only" -> "只看更新"
+        "recommend_only" -> "只看推荐"
+        else -> "更新优先"
+    }
+}
+
+internal fun widgetModeDescText(
+    mode: String,
+): String {
+    return when (mode) {
+        "updates_only" ->
+            "只列等着更新的应用，" +
+                "都最新时就明说都最新。"
+        "recommend_only" ->
+            "只列给你推荐的应用，" +
+                "不被待更新数占住。"
+        else ->
+            "有待更新先列待更新，" +
+                "没有再列推荐，就是" +
+                "小部件一直以来的样子。"
+    }
+}
+
+internal fun widgetModeHeadlineText(
+    mode: String,
+    snapshotHeadline: String,
+): String {
+    if (mode == "recommend_only") {
+        return "为你推荐"
+    }
+    return snapshotHeadline
+}
+
+internal fun widgetModeSubText(
+    mode: String,
+    snapshotSubHeadline: String,
+    recommendationCount: Int,
+): String {
+    if (mode != "recommend_only") {
+        return snapshotSubHeadline
+    }
+    if (recommendationCount > 0) {
+        return "给你推荐了 " +
+            recommendationCount.toString() +
+            " 个应用，点一行看详情"
+    }
+    return "打开商店看看开源应用"
+}
+
+internal fun widgetModeEmptyLineText(
+    mode: String,
+): String {
+    if (mode == "updates_only") {
+        return "都最新，没有等着更新的应用"
+    }
+    return "打开 TuxunOpen 看看开源应用"
+}
+
+internal fun widgetModeRootTargetText(
+    mode: String,
+): String {
+    if (mode == "recommend_only") {
+        return "recommend"
+    }
+    return "updates"
+}

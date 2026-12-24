@@ -27,6 +27,10 @@ import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.addEntry
 import com.tuxunopen.android.data.widgetPreviewLineText
 import com.tuxunopen.android.data.widgetLineTargetText
+import com.tuxunopen.android.data.widgetModeHeadlineText
+import com.tuxunopen.android.data.widgetModeSubText
+import com.tuxunopen.android.data.widgetModeEmptyLineText
+import com.tuxunopen.android.data.widgetModeRootTargetText
 import com.tuxunopen.android.data.forEachEntry
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.mutableListOfEntry
@@ -43,6 +47,14 @@ import com.tuxunopen.android.data.mutableListOfEntry
  * the refresh button rebuilds the snapshot on the spot.
  * Numbers carry their generation time so staleness stays
  * visible.
+ *
+ * widget-configure (v10.536.0): each placed widget picks
+ * its own mode at placement time (updates first / updates
+ * only / recommendations only), stored per widget id in
+ * the same prefs as the snapshot. A widget placed before
+ * this version has no stored mode and keeps the old
+ * updates-first look word for word. Every mode renders
+ * the same snapshot, so counts never drift by mode.
  */
 class StoreWidgetProvider : AppWidgetProvider() {
 
@@ -66,14 +78,20 @@ class StoreWidgetProvider : AppWidgetProvider() {
             null
         }
         val snapshot = stored ?: WidgetSnapshot.emptyWidgetSnapshotEntry()
-        // Fail-safe (v10.6.0): the same views were
-        // rebuilt per widget id, and one bad id
-        // aborted the rest; build once and guard
-        // each id on its own.
-        val views = buildViews(context, snapshot)
+        // widget-configure (v10.536.0): views
+        // are built per widget id now, since
+        // two placed widgets can show
+        // different modes; one bad id still
+        // must not starve the others.
         ids.forEachEntry { id ->
             try {
-                manager.updateAppWidget(id, views)
+                manager.updateAppWidget(
+                    id,
+                    buildViews(
+                        context, snapshot,
+                        loadMode(context, id), id,
+                    ),
+                )
             } catch (_: Exception) {
                 // One stale widget id must not
                 // starve the others.
@@ -121,6 +139,31 @@ class StoreWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onDeleted(
+        context: Context,
+        ids: IntArray,
+    ) {
+        // widget-configure (v10.536.0): a
+        // removed widget takes its mode
+        // record with it, so the prefs do
+        // not collect dead widget ids.
+        try {
+            val editor = context
+                .getSharedPreferences(
+                    MODE_PREFS, Context.MODE_PRIVATE,
+                )
+                .edit()
+            for (id in ids) {
+                editor.remove(modeKey(id))
+            }
+            editor.apply()
+        } catch (_: Exception) {
+            // A leftover mode key is inert:
+            // widget ids are not reused for a
+            // different placed widget.
+        }
+    }
+
     private fun openIntent(
         context: Context,
         target: String,
@@ -142,13 +185,24 @@ class StoreWidgetProvider : AppWidgetProvider() {
     private fun buildViews(
         context: Context,
         snapshot: WidgetSnapshot,
+        mode: String,
+        widgetId: Int,
     ): RemoteViews {
         val views = RemoteViews(
             context.packageName, R.layout.widget_store
         )
-        views.setTextViewText(R.id.widget_headline, snapshot.headline)
         views.setTextViewText(
-            R.id.widget_subheadline, snapshot.subHeadline
+            R.id.widget_headline,
+            widgetModeHeadlineText(
+                mode, snapshot.headline,
+            ),
+        )
+        views.setTextViewText(
+            R.id.widget_subheadline,
+            widgetModeSubText(
+                mode, snapshot.subHeadline,
+                snapshot.recommendations.sizeEntry(),
+            ),
         )
         // widget-line-tap (v10.524.0): the
         // three lines are separate views so
@@ -164,7 +218,9 @@ class StoreWidgetProvider : AppWidgetProvider() {
         // line landing on recommendations.
         val lines =
             mutableListOfEntry<Pair<String, String>>()
-        if (snapshot.updates.sizeEntry() > 0) {
+        if (mode != MODE_RECOMMEND_ONLY &&
+            snapshot.updates.sizeEntry() > 0
+        ) {
             for (item in snapshot.updates) {
                 if (lines.sizeEntry() >= 3) break
                 lines.addEntry(
@@ -175,7 +231,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
                     )
                 )
             }
-        } else {
+        } else if (mode != MODE_UPDATES_ONLY) {
             for (item in snapshot.recommendations) {
                 if (lines.sizeEntry() >= 3) break
                 lines.addEntry(
@@ -189,8 +245,8 @@ class StoreWidgetProvider : AppWidgetProvider() {
         }
         if (lines.sizeEntry() == 0) {
             lines.addEntry(
-                "打开 TuxunOpen 看看开源应用" to
-                    "recommend"
+                widgetModeEmptyLineText(mode) to
+                    widgetModeRootTargetText(mode)
             )
         }
         val lineIds = intArrayOf(
@@ -206,17 +262,20 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(
                     lineIds[index], View.VISIBLE,
                 )
-                // One request code per line:
+                // One request code per line
+                // and per widget (widget-
+                // configure, v10.536.0):
                 // PendingIntent equality ignores
                 // extras, so a shared code would
-                // point every line at the same
-                // app; UPDATE_CURRENT then swaps
-                // in the fresh snapshot's target.
+                // point every line of every
+                // placed widget at the same app;
+                // UPDATE_CURRENT then swaps in
+                // the fresh snapshot's target.
                 views.setOnClickPendingIntent(
                     lineIds[index],
                     openIntent(
                         context, lines[index].second,
-                        11 + index,
+                        widgetId * 16 + 11 + index,
                     ),
                 )
             } else {
@@ -233,14 +292,19 @@ class StoreWidgetProvider : AppWidgetProvider() {
         }
         views.setTextViewText(R.id.widget_stamp, stamp)
         views.setOnClickPendingIntent(
-            R.id.widget_root, openIntent(context, "updates", 1)
+            R.id.widget_root,
+            openIntent(
+                context,
+                widgetModeRootTargetText(mode),
+                widgetId * 16 + 1,
+            ),
         )
         val refresh = intentEntry(context, StoreWidgetProvider::class.java)
             .applyEntry { action = ACTION_REFRESH }
         views.setOnClickPendingIntent(
             R.id.widget_refresh,
             PendingIntent.getBroadcast(
-                context, 3, refresh,
+                context, widgetId * 16 + 3, refresh,
                 SharedPendingFlagUpdateCurrent or
                     SharedPendingFlagImmutable,
             )
@@ -252,6 +316,97 @@ class StoreWidgetProvider : AppWidgetProvider() {
         private const val ACTION_REFRESH =
             "com.tuxunopen.android.WIDGET_REFRESH"
 
+        // widget-configure (v10.536.0):
+        // the three modes a placed widget
+        // can pick. The strings are the
+        // stored values and the keys the
+        // V20Data widgetMode* wording
+        // switches on; anything unknown
+        // reads as updates-first, the old
+        // look.
+        const val MODE_UPDATES_FIRST =
+            "updates_first"
+        const val MODE_UPDATES_ONLY =
+            "updates_only"
+        const val MODE_RECOMMEND_ONLY =
+            "recommend_only"
+        private const val MODE_PREFS =
+            "tuxunopen-widget"
+
+        private fun modeKey(widgetId: Int): String {
+            return "mode_" + widgetId.toString()
+        }
+
+        /** This widget's picked mode, or the old default. */
+        internal fun loadMode(
+            context: Context,
+            widgetId: Int,
+        ): String {
+            val raw = try {
+                context.getSharedPreferences(
+                    MODE_PREFS, Context.MODE_PRIVATE,
+                ).getString(modeKey(widgetId), null)
+            } catch (_: Exception) {
+                null
+            }
+            return when (raw) {
+                MODE_UPDATES_ONLY -> MODE_UPDATES_ONLY
+                MODE_RECOMMEND_ONLY ->
+                    MODE_RECOMMEND_ONLY
+                else -> MODE_UPDATES_FIRST
+            }
+        }
+
+        /** Store this widget's picked mode on this phone only. */
+        internal fun saveMode(
+            context: Context,
+            widgetId: Int,
+            mode: String,
+        ) {
+            try {
+                context.getSharedPreferences(
+                    MODE_PREFS, Context.MODE_PRIVATE,
+                ).edit()
+                    .putString(modeKey(widgetId), mode)
+                    .apply()
+            } catch (_: Exception) {
+                // The widget still renders in
+                // the picked mode this once via
+                // renderOne; a failed store only
+                // loses the pick on refresh.
+            }
+        }
+
+        /**
+         * Re-render one placed widget in its
+         * stored mode right away, so the
+         * configure page's pick is what the
+         * home screen shows when it closes.
+         */
+        internal fun renderOne(
+            context: Context,
+            widgetId: Int,
+        ) {
+            try {
+                val snapshot = WidgetSnapshotStore
+                    .loadWidgetSnapshotStoreEntry(context)
+                    ?: WidgetSnapshot
+                        .emptyWidgetSnapshotEntry()
+                val views = StoreWidgetProvider()
+                    .buildViews(
+                        context, snapshot,
+                        loadMode(context, widgetId),
+                        widgetId,
+                    )
+                AppWidgetManager.getInstance(context)
+                    .updateAppWidget(widgetId, views)
+            } catch (_: Exception) {
+                // The system still places the
+                // widget; the next update pass
+                // renders it in its mode.
+            }
+        }
+
         /** Re-render every placed widget from the stored snapshot. */
         private fun refreshAll(context: Context) {
             try {
@@ -262,10 +417,15 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 if (ids.isEmptyEntry()) return
                 val snapshot = WidgetDataProvider.currentWidgetDataProviderEntry(context)
                 val provider = StoreWidgetProvider()
-                val views = provider.buildViews(context, snapshot)
                 ids.forEachEntry { id ->
                     try {
-                        manager.updateAppWidget(id, views)
+                        manager.updateAppWidget(
+                            id,
+                            provider.buildViews(
+                                context, snapshot,
+                                loadMode(context, id), id,
+                            ),
+                        )
                     } catch (_: Exception) {
                         // One stale widget id must
                         // not starve the others.
