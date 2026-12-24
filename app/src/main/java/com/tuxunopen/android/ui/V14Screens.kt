@@ -60,6 +60,9 @@ import com.tuxunopen.android.data.ratingsUpdateSummaryText
 import com.tuxunopen.android.data.ratingsUpdateRowText
 import com.tuxunopen.android.data.ratingsUpdateButtonText
 import com.tuxunopen.android.data.ratingsUpdateFeedbackText
+import com.tuxunopen.android.data.ratingsRestarHintText
+import com.tuxunopen.android.data.ratingsRestarFeedbackText
+import com.tuxunopen.android.data.ratingsRestarFailedText
 import com.tuxunopen.android.data.retryWaitRowValueText
 import com.tuxunopen.android.data.retryWaitTotalText
 import com.tuxunopen.android.data.retryWaitOffText
@@ -918,6 +921,82 @@ internal fun RatingsScreen(
                                         }
                                 }
                             )
+                            if (app != null) {
+                                // ratings-restar
+                                // (v10.442.0): same
+                                // five-star row as
+                                // the detail rating
+                                // card; tapping a
+                                // different star
+                                // saves at once with
+                                // the note untouched,
+                                // tapping the current
+                                // star saves nothing
+                                // (clearing stays on
+                                // the clear/delete
+                                // actions, so a
+                                // note-less row never
+                                // vanishes under the
+                                // finger). Rows no
+                                // longer in the
+                                // catalog get no row.
+                                AppFlowRowEntry(
+                                    modifier = SharedFillMaxWidth,
+                                    horizontalArrangement = SpacedBy4,
+                                    verticalArrangement = SpacedBy8,
+                                ) {
+                                    for (value in 1..5) {
+                                        AppIconButtonEntry(
+                                            onClick = {
+                                                if (value != entry.rating) {
+                                                    val restarError =
+                                                        state.saveRatingNoteEntry(
+                                                            app,
+                                                            value,
+                                                            entry.note,
+                                                        )
+                                                    clearFeedback =
+                                                        if (restarError == null) {
+                                                            ratingsRestarFeedbackText(
+                                                                app.name,
+                                                                entry.rating,
+                                                                value,
+                                                            )
+                                                        } else {
+                                                            ratingsRestarFailedText(
+                                                                app.name
+                                                            )
+                                                        }
+                                                }
+                                            },
+                                            modifier = SharedSize48.semanticsEntry {
+                                                contentDescription =
+                                                    "给 ${app.name} 打 $value 星"
+                                                selected =
+                                                    entry.rating >= value
+                                            },
+                                        ) {
+                                            AppIconEntry(
+                                                if (entry.rating >= value) {
+                                                    IconStar
+                                                } else {
+                                                    IconStarBorder
+                                                },
+                                                tint = if (entry.rating >= value) {
+                                                    appPrimaryColorEntry()
+                                                } else {
+                                                    appOnSurfaceVariantColorEntry()
+                                                },
+                                                modifier = SharedSize32
+                                            )
+                                        }
+                                    }
+                                    AppSmallTextEntry(
+                                        ratingsRestarHintText(),
+                                        color = appOnSurfaceVariantColorEntry()
+                                    )
+                                }
+                            }
                             if (entry.note.isNotBlankEntry()) {
                                 SpacerH4Entry()
                                 AppBodyTextEntry(

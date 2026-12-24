@@ -9625,3 +9625,49 @@ internal fun detailIgnoreUpdateFeedbackText(
     return "已恢复提醒：它会回到更新页" +
         "的待更新名单里，不会自动下载。"
 }
+
+// ratings-restar (v10.442.0):
+// changing stars lived only in the
+// detail rating card, so re-scoring
+// from the ratings list meant a
+// detail round-trip. The list rows
+// now carry the same five-star row;
+// saving goes through the same
+// saveRatingNote road with the note
+// untouched. Plain branches, no
+// wrappers.
+internal fun ratingsRestarHintText(): String {
+    return "点星直接改分，笔记不动"
+}
+
+internal fun ratingsRestarFeedbackText(
+    name: String,
+    oldStars: Int,
+    newStars: Int,
+): String {
+    val sb = StringBuilder()
+    if (oldStars <= 0) {
+        sb.appendEntry("已给「")
+    } else {
+        sb.appendEntry("已把「")
+    }
+    sb.appendEntry(name)
+    if (oldStars <= 0) {
+        sb.appendEntry("」打 ")
+    } else {
+        sb.appendEntry("」改成 ")
+    }
+    sb.appendEntry(newStars)
+    sb.appendEntry(" 星，笔记没动。")
+    return sb.toStringEntry()
+}
+
+internal fun ratingsRestarFailedText(
+    name: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(name)
+    sb.appendEntry("」的星没存上，再试一次。")
+    return sb.toStringEntry()
+}
