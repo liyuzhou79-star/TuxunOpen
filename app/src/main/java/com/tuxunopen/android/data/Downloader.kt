@@ -72,7 +72,7 @@ object DownloadRecords {
      * Record count (v10.21.0): reads the v10.18.0
      * parse cache through [list] instead of
      * re-scanning the stored text row by row.
-     * Same validity rule and same 50 cap as
+     * Same validity rule and same cap as
      * [list], so the count can never disagree
      * with the list on corrupt/oversized prefs.
      */
@@ -108,11 +108,16 @@ object DownloadRecords {
         }
         // Perf (v6.55.0): split + filter + mapNotNull was
         // three passes; collect once. Same records.
-        // Fail-safe (v9.1.0): reads cap at the same 50
-        // writes enforce; corrupt prefs or a hostile
-        // backup with 100k rows must not build a 100k
-        // list for the UI. Negative times read as 0.
-        val out = arrayListEntry<DownloadRecord>(50)
+        // Fail-safe (v9.1.0): reads cap at the same
+        // cap writes enforce; corrupt prefs or a
+        // hostile backup with 100k rows must not
+        // build a 100k list for the UI. Negative
+        // times read as 0.
+        // records-200 (v10.501.0): cap raised
+        // 50 -> 200 so history, traffic and
+        // monthly analysis keep four times
+        // as much; old records stay.
+        val out = arrayListEntry<DownloadRecord>(200)
         for (row in raw.splitEntry(ROW)) {
             if (row.isBlankEntry()) continue
             val p = row.splitEntry(SEP)
@@ -128,7 +133,7 @@ object DownloadRecords {
                     note = p[5],
                 )
             )
-            if (out.sizeEntry() >= 50) break
+            if (out.sizeEntry() >= 200) break
         }
         recordsCache = RecordsCache(raw, out)
         return out
@@ -144,19 +149,26 @@ object DownloadRecords {
         context: Context,
         records: List<DownloadRecord>,
     ): List<DownloadRecord> {
-        val next = records.takeEntry(50)
+        // records-200 (v10.501.0): backup
+        // import keeps up to 200 now, and
+        // its count reports the real
+        // stored number.
+        val next = records.takeEntry(200)
         persistIdleEntry(context, next)
         return next
     }
 
     fun add(context: Context, record: DownloadRecord) {
         // Perf (v6.51.0): plus + take copied the whole
-        // history twice; collect once, stop at 50.
-        val next = arrayListEntry<DownloadRecord>(50)
+        // history twice; collect once, stop at cap.
+        // records-200 (v10.501.0): the 201st
+        // record evicts the oldest; the
+        // records page header says so.
+        val next = arrayListEntry<DownloadRecord>(200)
         next.addEntry(record)
         for (old in listIdleEntry(context)) {
             next.addEntry(old)
-            if (next.sizeEntry() >= 50) break
+            if (next.sizeEntry() >= 200) break
         }
         persistIdleEntry(context, next)
     }

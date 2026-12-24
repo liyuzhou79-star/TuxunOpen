@@ -93,6 +93,8 @@ import com.tuxunopen.android.data.recordsDistributionFoundText
 import com.tuxunopen.android.data.recordsDistributionEmptyTitleText
 import com.tuxunopen.android.data.recordsDistributionEmptySubtitleText
 import com.tuxunopen.android.data.recordsDistributionEmptyActionText
+import com.tuxunopen.android.data.recordsHeaderText
+import com.tuxunopen.android.data.recordsMenuSubtitleText
 import com.tuxunopen.android.data.recordsClearAllButtonText
 import com.tuxunopen.android.data.recordsClearAllTitleText
 import com.tuxunopen.android.data.recordsClearAllConfirmText
@@ -404,6 +406,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.501.0 · 7510" to "下载记录能记更多了：以前只留最近 50 条，第 51 条把最旧的挤掉，记录页页头和「我的」页还写「一共下载过 N 次」，下超过 50 次就是假数，流量统计和月报里更早的下载也悄悄没了。现在最多记 200 条，旧记录原样保留；页头改成「记着最近 N 条：成功几条、没下成几条（最多记 200 条，满了最旧的会被挤掉）」，「我的」页也改成记着最近几条。商店统计、详情页「你下过这个」的说明同步改成 200 条。",
     "v10.500.0 · 7510" to "首页「最近看过」能看全了：以前只记 10 个、首页只摆最近 5 个，标题还写「最近看过 · 5 个」，记着的后 5 个无处可看，第 11 个看过的把最旧的挤掉也不说。现在最多记 50 个，标题写清前 5 个、共记几个，名单下点「展开全部」逐行看完再收起；标题下写清满 50 个挤掉最旧的、几个已不在目录没摆出来，暂停记录时也当场说明。一次全收藏改数全部记着的，不再只数摆出来的 5 个。",
     "v10.499.0 · 7510" to "商店统计的合计和平均写清按几个算了：以前头卡「平均安装包」只按记了大小的算、星标总数把没记星标的按零加，大小分布卡还写「全部加起来」，其实没记大小的根本没算进去。现在这几行都写清记了几个、另有几个没记没算进来，复制和分享的统计摘要也一样；下载记录的估算大小也写清几次能估、几次的 App 已不在目录或没记大小估不出，一次都估不出时也会明说，不再整行消失。",
     "v10.498.0 · 7510" to "月报里「占地方的离线包」真按体积排了：以前摆的是最新下的 5 个，最大的包可能不在里面，标题也不带总数。现在先露体积最大的 5 个，标题写清共几个，合计多大、可离线安装和还没下完各占多少、其余几个合计多少都写清，点展开能看全。",
@@ -1892,7 +1895,7 @@ private fun MyRoot(
                     if (recordsCount == 0) {
                         "还没下载过，下过的 App 记在这里"
                     } else {
-                        "一共下载过 $recordsCount 次，点开看成没成"
+                        recordsMenuSubtitleText(recordsCount)
                     },
                 ) {
                     onPage(SharedMyPageRecords)
@@ -5541,9 +5544,9 @@ private fun RecordsScreen(
         }
         if (records.isNotEmptyEntry()) {
             AppBodyTextEntry(
-                "一共下载过 ${records.sizeEntry()} 次，成功 " +
-                    "$okCount 次，没下成 " +
-                    "${records.sizeEntry() - okCount} 次",
+                recordsHeaderText(
+                    records.sizeEntry(), okCount,
+                ),
                 color = appOnSurfaceVariantColorEntry(),
                 modifier = SharedPaddingH16V2
             )
@@ -11892,7 +11895,7 @@ private fun StatsScreen(
                         AppBodyTextEntry(
                             "最近 7 天下了 $last7 次，" +
                                 "最近 30 天下了 $last30 次。" +
-                                "记录只保留最近 50 条，更早的" +
+                                "记录只保留最近 200 条，更早的" +
                                 "不在分析里。",
                             color = appOnSurfaceVariantColorEntry()
                         )

@@ -7768,6 +7768,35 @@ internal fun homeSectionEdgeFeedbackText(
     return sb.toStringEntry()
 }
 
+// records-200 (v10.501.0): the store
+// kept only the newest 50 records and
+// the 51st silently evicted the
+// oldest, while the records page
+// header and the My-page row both
+// claimed "downloaded N times in
+// total". Cap is 200 now (matches
+// DownloadRecords) and both lines
+// say "keeping the newest N" plus
+// the cap, from the same counts.
+internal fun recordsHeaderText(
+    total: Int,
+    ok: Int,
+): String {
+    return "记着最近 " + total.toString() +
+        " 条：成功 " + ok.toString() +
+        " 条，没下成 " +
+        (total - ok).toString() +
+        " 条（最多记 200 条，满了最旧的" +
+        "会被挤掉）"
+}
+
+internal fun recordsMenuSubtitleText(
+    count: Int,
+): String {
+    return "记着最近 " + count.toString() +
+        " 条下载记录，点开看成没成"
+}
+
 // records-clear-all-confirm (v10.386.0)
 internal fun recordsClearAllButtonText(total: Int): String {
     val sb = StringBuilder()
