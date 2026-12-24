@@ -26,6 +26,8 @@ import com.tuxunopen.android.data.starredSummaryText
 import com.tuxunopen.android.data.starredRowStatusText
 import com.tuxunopen.android.data.starredUnmatchedHeadText
 import com.tuxunopen.android.data.starredUnmatchedNoteText
+import com.tuxunopen.android.data.starredUnmatchedMoreButtonText
+import com.tuxunopen.android.data.starredUnmatchedCollapseButtonText
 import com.tuxunopen.android.data.starredFavoriteButtonText
 import com.tuxunopen.android.data.starredFavoriteConfirmTitleText
 import com.tuxunopen.android.data.starredFavoriteConfirmText
@@ -174,6 +176,14 @@ internal fun GitHubScreen(
         rememberFalseStateEntry()
     var unstarBusyRepo by
         rememberNullState<String>()
+    // starred-unmatched-more
+    // (v10.493.0): how many extra
+    // forty-row steps of the
+    // unmatched list are shown;
+    // saveable so a detail
+    // round-trip keeps the place.
+    var unmatchedMoreSteps by
+        rememberSaveableZeroIntState()
 
     fun stopPolling() {
         pollJob?.cancelEntry()
@@ -1027,16 +1037,35 @@ internal fun GitHubScreen(
                             // not collected here; rows
                             // only open the GitHub repo
                             // page, never an in-store
-                            // download. First twenty
-                            // shown, header total from
-                            // the same list.
+                            // download. Header total
+                            // from the same list.
+                            // starred-unmatched-more
+                            // (v10.493.0): first twenty,
+                            // then forty at a time, so
+                            // every row can be opened
+                            // and unstarred here; the
+                            // shown count is clamped
+                            // to the current list, so
+                            // unstarring or refreshing
+                            // never goes out of range
+                            // or jumps back.
                             if (unmatchedRepos.isNotEmptyEntry()) {
-                                val unmatchedShown =
-                                    if (unmatchedRepos.sizeEntry() > 20) {
-                                        20
-                                    } else {
+                                var unmatchedShown =
+                                    20 + unmatchedMoreSteps * 40
+                                if (unmatchedShown >
+                                    unmatchedRepos.sizeEntry()
+                                ) {
+                                    unmatchedShown =
                                         unmatchedRepos.sizeEntry()
-                                    }
+                                }
+                                var unmatchedNext =
+                                    unmatchedShown + 40
+                                if (unmatchedNext >
+                                    unmatchedRepos.sizeEntry()
+                                ) {
+                                    unmatchedNext =
+                                        unmatchedRepos.sizeEntry()
+                                }
                                 SectionTitleEntry(
                                     starredUnmatchedHeadText(
                                         unmatchedRepos.sizeEntry(),
@@ -1114,6 +1143,50 @@ internal fun GitHubScreen(
                                             }
                                         }
                                         unmatchedIndex++
+                                    }
+                                }
+                                if (unmatchedShown <
+                                    unmatchedRepos.sizeEntry()
+                                ) {
+                                    AppTextButtonEntry(
+                                        onClick = {
+                                            unmatchedMoreSteps++
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppIconEntry(
+                                            IconExpandMore,
+                                            modifier = SharedSize18
+                                        )
+                                        SpacerW6Entry()
+                                        AppPlainTextEntry(
+                                            starredUnmatchedMoreButtonText(
+                                                unmatchedNext -
+                                                    unmatchedShown,
+                                                unmatchedShown,
+                                                unmatchedRepos
+                                                    .sizeEntry(),
+                                            )
+                                        )
+                                    }
+                                }
+                                if (unmatchedMoreSteps > 0 &&
+                                    unmatchedRepos.sizeEntry() > 20
+                                ) {
+                                    AppTextButtonEntry(
+                                        onClick = {
+                                            unmatchedMoreSteps = 0
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppIconEntry(
+                                            IconExpandLess,
+                                            modifier = SharedSize18
+                                        )
+                                        SpacerW6Entry()
+                                        AppPlainTextEntry(
+                                            starredUnmatchedCollapseButtonText()
+                                        )
                                     }
                                 }
                             }

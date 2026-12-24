@@ -3447,6 +3447,38 @@ internal fun starredUnmatchedNoteText(): String {
 }
 
 /**
+ * starred-unmatched-more (v10.493.0):
+ * step-expand words for the unmatched
+ * starred list, which used to stop at
+ * the first twenty with no way to see
+ * or unstar the rest. Built here, not
+ * in the UI lambda. Shown, next and
+ * total all come from the same
+ * unmatched list.
+ */
+internal fun starredUnmatchedMoreButtonText(
+    nextCount: Int,
+    shownCount: Int,
+    totalCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("再看 ")
+    sb.appendEntry(nextCount)
+    sb.appendEntry(" 个（已看 ")
+    sb.appendEntry(shownCount)
+    sb.appendEntry(" / 共 ")
+    sb.appendEntry(totalCount)
+    sb.appendEntry(" 个）")
+    return sb.toStringEntry()
+}
+
+internal fun starredUnmatchedCollapseButtonText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("收起，只看前 20 个")
+    return sb.toStringEntry()
+}
+
+/**
  * compare-quick-pick (v10.350.0):
  * header and row-meta words for the
  * compare picker's favorites /
