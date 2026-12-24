@@ -34,6 +34,7 @@ import com.tuxunopen.android.data.widgetPreviewLineText
 import com.tuxunopen.android.data.widgetPreviewHintText
 import com.tuxunopen.android.data.monthlyLargestDownloadText
 import com.tuxunopen.android.data.monthlyComparePrevText
+import com.tuxunopen.android.data.monthlyOutcomeText
 import com.tuxunopen.android.data.getOrNullEntry
 import com.tuxunopen.android.data.indexOfEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
@@ -347,6 +348,23 @@ internal fun MonthlyReportScreen(
                             report.summary,
                             color = appOnPrimaryContainerColorEntry()
                         )
+                        // monthly-outcome (v10.408.0):
+                        // success vs wasted traffic,
+                        // same report split the data
+                        // layer already computed.
+                        val outcomeText = monthlyOutcomeText(
+                            report.trafficCount,
+                            report.trafficSuccessCount,
+                            report.trafficSuccessBytes,
+                            report.trafficFailedBytes
+                        )
+                        if (outcomeText != null) {
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                outcomeText,
+                                color = appOnPrimaryContainerColorEntry()
+                            )
+                        }
                         if (report.mobileBytes > 0L) {
                             SpacerH6Entry()
                             AppBodyTextEntry(

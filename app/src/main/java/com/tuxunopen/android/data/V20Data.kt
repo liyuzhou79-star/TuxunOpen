@@ -8097,3 +8097,48 @@ internal fun licenseSplitText(
         " 个 · 官方外链 " +
         external.toString() + " 个"
 }
+
+// monthly-outcome (v10.408.0): the monthly
+// report header only said how much traffic the
+// month used in total; how much of it actually
+// landed and how much was wasted on failed
+// downloads was already split in the data layer
+// (success/failed counts and bytes, one pass
+// over the same traffic log) but never shown on
+// the page. success + failed = total, mutually
+// exclusive. No downloads that month gets null
+// (no row), never a made-up split.
+internal fun monthlyOutcomeText(
+    trafficCount: Int,
+    successCount: Int,
+    successBytes: Long,
+    failedBytes: Long,
+): String? {
+    if (trafficCount <= 0) {
+        return null
+    }
+    val failedCount = trafficCount - successCount
+    if (failedCount <= 0) {
+        return "这个月下的都下成了：" +
+            successCount.toString() + " 次共 " +
+            formatTrafficSize(successBytes) +
+            "，没有白花的流量。"
+    }
+    if (successCount <= 0) {
+        return "这个月还没下成过：" +
+            failedCount.toString() + " 次共花了 " +
+            formatTrafficSize(failedBytes) +
+            "，都没下成。"
+    }
+    if (failedBytes <= 0L) {
+        return "下成了 " + successCount.toString() +
+            " 次共 " + formatTrafficSize(successBytes) +
+            "；没下成 " + failedCount.toString() +
+            " 次，没花什么流量。"
+    }
+    return "下成了 " + successCount.toString() +
+        " 次共 " + formatTrafficSize(successBytes) +
+        "；没下成 " + failedCount.toString() +
+        " 次，白花了 " +
+        formatTrafficSize(failedBytes) + "。"
+}
