@@ -58,7 +58,15 @@ data class FavoriteGroupImportResult(
 internal object FavoriteGroups {
     private const val PREFS = "tuxunopen-favorite-groups"
     private const val KEY = "groups"
-    private const val MAX_GROUPS = 50
+    // fav-group-count-200 (v10.512.0):
+    // only 50 groups could exist while
+    // favorites hold 20000 and one
+    // group holds 10000; importing a
+    // backup with more groups silently
+    // dropped the rest. Cap is 200 now;
+    // read-back, create, import merge
+    // and parse all eat this constant.
+    private const val MAX_GROUPS = 200
     private const val MAX_NAME = 30
     // fav-group-cap-10000 (v10.509.0):
     // one group held 1000 while

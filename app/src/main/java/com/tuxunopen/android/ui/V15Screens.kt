@@ -44,6 +44,7 @@ import com.tuxunopen.android.data.batchUnfavoriteFeedbackText
 import com.tuxunopen.android.data.batchGroupButtonText
 import com.tuxunopen.android.data.batchGroupDialogText
 import com.tuxunopen.android.data.batchGroupRowText
+import com.tuxunopen.android.data.favoriteGroupCapText
 import com.tuxunopen.android.data.batchGroupFeedbackText
 import com.tuxunopen.android.data.batchTagButtonText
 import com.tuxunopen.android.data.batchTagDialogText
@@ -1637,6 +1638,14 @@ internal fun BatchManageScreen(
                             )
                         }
                     }
+                    SpacerH8Entry()
+                    AppBodyTextEntry(
+                        favoriteGroupCapText(
+                            state.favoriteGroups
+                                .sizeEntry()
+                        ),
+                        color = appOnSurfaceVariantColorEntry()
+                    )
                     SpacerH8Entry()
                     AppOutlinedTextFieldEntry(
                         value = groupNameText,

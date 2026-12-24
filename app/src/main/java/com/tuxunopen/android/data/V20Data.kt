@@ -9473,6 +9473,23 @@ internal fun ratingsCapText(): String {
         "改已有的一条不受影响。"
 }
 
+// fav-group-count-200 (v10.512.0):
+// favorite groups capped at 50 while
+// favorites hold 20000 and one group
+// holds 10000, stated at none of the
+// three create entries. Cap is 200
+// now (matches FavoriteGroups) and
+// every create entry states the
+// current count plus the cap.
+// Plain fun.
+internal fun favoriteGroupCapText(
+    count: Int,
+): String {
+    return "现在有 " + count.toString() +
+        " 个分组，最多建 200 个，满了再建" +
+        "会建不上、也不会挤掉旧的。"
+}
+
 // inbox already counts unread per kind and
 // can mark one kind read, but the center
 // only showed the total and marked all.

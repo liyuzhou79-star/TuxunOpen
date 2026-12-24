@@ -145,6 +145,7 @@ import com.tuxunopen.android.data.tagDeleteConfirmTitleText
 import com.tuxunopen.android.data.tagDeleteFeedbackText
 import com.tuxunopen.android.data.tagDeleteManageHintText
 import com.tuxunopen.android.data.ungroupedMoveButtonText
+import com.tuxunopen.android.data.favoriteGroupCapText
 import com.tuxunopen.android.data.favoriteGroupMoveButtonText
 import com.tuxunopen.android.data.favoriteGroupMoveFeedbackText
 import com.tuxunopen.android.data.favoriteGroupMergeButtonText
@@ -408,9 +409,10 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.512.0 · 7510" to "收藏分组能建更多了：以前最多建 50 个组，收藏能存 20000 个、每组能装 10000 个，按作者或题材细分收藏建到第 51 个就被拒，三个建组入口还事先不写上限，备份里超过 50 个组导入时超出的还悄悄丢掉。现在最多建 200 个，旧分组原样保留；收藏页、详情页、批量管理三处建组入口都写清现在有几个、最多建 200 个。",
     "v10.511.0 · 7510" to "一个 App 能打的标签变多了：以前最多打 6 个、每个最多 12 个字，第 7 个保存时悄悄丢掉、太长的悄悄截断，收藏页的编辑框还只写最多 6 个、连字数都没写。现在最多打 12 个、每个最多 20 个字，旧标签原样保留；收藏页、详情页、批量打标签、标签改名四处说明和上限一起改，批量打标签满 12 个才跳过、不会挤掉旧标签。",
     "v10.510.0 · 7510" to "评分和笔记能存更多了：以前一共最多存 2000 条（一个 App 一条），目录里有 7510 个 App，给超过 2000 个打过分或写过笔记以后，再给新 App 存就存不上，报错还不写上限是多少，备份导入超过的那截也被悄悄跳过。现在最多存 10000 条，旧评分和笔记原样保留；「我的评分」汇总卡下面写明上限，存满时的报错也写清满了会怎样、改已有的一条不受影响。每条笔记最多 2000 字不变。",
-    "v10.509.0 · 7510" to "收藏分组每组能装更多了：以前一个组最多装 1000 个，收藏能存 20000 个、导入能导 10000 个，想把一大批收藏整批放进一个组，1000 以后全装不下；更坑的是单个往满组里移，回音还假报「已移到」，其实它落在了未分组、原来的组也丢了。现在一个组最多装 10000 个，旧分组原样保留；真装满了再移会明说这次没有放进去、还留在原来的组或未分组，批量整批放也写清真放进几个、还剩几个。分组个数上限 50 个不变。",
+    "v10.509.0 · 7510" to "收藏分组每组能装更多了：以前一个组最多装 1000 个，收藏能存 20000 个、导入能导 10000 个，想把一大批收藏整批放进一个组，1000 以后全装不下；更坑的是单个往满组里移，回音还假报「已移到」，其实它落在了未分组、原来的组也丢了。现在一个组最多装 10000 个，旧分组原样保留；真装满了再移会明说这次没有放进去、还留在原来的组或未分组，批量整批放也写清真放进几个、还剩几个。分组个数上限当时是 50 个，v10.512.0 起提到 200 个。",
     "v10.508.0 · 7510" to "收藏分享能导入更多了：以前一次最多导入 1000 个，自己收藏超过 1000 个时，分享出去的整份清单朋友导不回来、自己也导不回来，短码还会悄悄只剩前 1000 个不报错。现在一次最多导入 10000 个，和设置备份一个口径，装得下整个目录的收藏；粘贴上限也从 100 万字提到 400 万字，大清单粘进来不再被截断。超了 10000 个会明说整份不导入。",
     "v10.507.0 · 7510" to "分类和作者订阅能订更多了：以前两样一共最多 200 个，界面上还从没写过这个上限，订满了再订新的，开关弹回去、回音还假报「已取消订阅」，明明从没订过。现在一共最多 1000 个，旧订阅原样保留；订阅管理汇总卡下面写明上限和满了会怎样，五处订阅入口满了都明说这次没有订上、先取消几个不用的再订。单应用更新订阅不在这个数里。",
     "v10.506.0 · 7510" to "目录变更历史能记更多了：以前只留最近 50 次，目录每次刷新带出增删或更新就记一条，第 51 次把最旧一次悄悄挤掉，标题还写「记了 N 次」像一共见证过多少次，只有空状态写了上限。现在最多记 200 次，旧记录原样保留；标题下面写明「最多记最近 200 次，满了最旧的一次会被挤掉」，空状态小字同步改成 200 次。订阅管理的最近命中扫的也是这份历史，更早的命中能留更久。",
@@ -10240,6 +10242,16 @@ private fun FavoritesScreen(
                                     "一个 App 只能在一个组里。"
                             }
                         )
+                        if (renaming == null) {
+                            SpacerH8Entry()
+                            AppBodyTextEntry(
+                                favoriteGroupCapText(
+                                    state.favoriteGroups
+                                        .sizeEntry()
+                                ),
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                        }
                         SpacerH10Entry()
                         AppOutlinedTextFieldEntry(
                             value = groupNameText,

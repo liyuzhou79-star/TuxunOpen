@@ -41,6 +41,7 @@ import com.tuxunopen.android.data.splitTagEntry
 import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.detailGroupDialogText
 import com.tuxunopen.android.data.detailGroupRowText
+import com.tuxunopen.android.data.favoriteGroupCapText
 import com.tuxunopen.android.data.detailGroupFeedbackText
 import com.tuxunopen.android.data.groupMoveFullText
 import com.tuxunopen.android.data.sameAuthorDownloadButtonText
@@ -2918,6 +2919,14 @@ internal fun DetailScreen(
                             )
                         }
                     }
+                    SpacerH8Entry()
+                    AppBodyTextEntry(
+                        favoriteGroupCapText(
+                            state.favoriteGroups
+                                .sizeEntry()
+                        ),
+                        color = appOnSurfaceVariantColorEntry()
+                    )
                     SpacerH8Entry()
                     AppOutlinedTextFieldEntry(
                         value = detailGroupNameText,
