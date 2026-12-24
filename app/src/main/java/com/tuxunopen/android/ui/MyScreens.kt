@@ -228,6 +228,7 @@ import com.tuxunopen.android.data.newlyFavoriteConfirmText
 import com.tuxunopen.android.data.newlyFavoriteFeedbackText
 import com.tuxunopen.android.data.newlyRemoveButtonText
 import com.tuxunopen.android.data.newlyRemoveFeedbackText
+import com.tuxunopen.android.data.newlyLogHeaderText
 import com.tuxunopen.android.data.newlyDownloadSummaryText
 import com.tuxunopen.android.data.newlyDownloadButtonText
 import com.tuxunopen.android.data.newlyDownloadConfirmText
@@ -406,6 +407,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.503.0 · 7510" to "新收录日志能记更多了：以前最多记 80 条，可目录一批新增经常超过 80 个，一次刷新靠后的新 App 当场就不记进日志，已知名单还照常更新，以后也不会再算新收录，悄悄丢了无处可查。现在最多记 300 条，旧记录原样保留；日志页名单上方写清记着最近几条、最多记 300 条、其中几条已不在目录里，「我的」页入口也改成记着最近几条，不再把条数冒充 App 个数。",
     "v10.502.0 · 7510" to "应用对比的快捷选能看全了：选 App 时收藏和以前看过的摆在上面，以前只露前 10 个，第 11 个以后只能去搜索框逐个搜，最近看过能记 50 个以后够不着的那截更长；收藏或最近看过里已经不在目录的还被悄悄排除。现在名单下点「展开全部」就能逐行看完再收起，表头写清共几个、先列几个或已全部列出，另有几个已不在目录没列也写明。顺序和选法不变，官方外链照旧只能比事实、不在店内下载。",
     "v10.501.0 · 7510" to "下载记录能记更多了：以前只留最近 50 条，第 51 条把最旧的挤掉，记录页页头和「我的」页还写「一共下载过 N 次」，下超过 50 次就是假数，流量统计和月报里更早的下载也悄悄没了。现在最多记 200 条，旧记录原样保留；页头改成「记着最近 N 条：成功几条、没下成几条（最多记 200 条，满了最旧的会被挤掉）」，「我的」页也改成记着最近几条。商店统计、详情页「你下过这个」的说明同步改成 200 条。",
     "v10.500.0 · 7510" to "首页「最近看过」能看全了：以前只记 10 个、首页只摆最近 5 个，标题还写「最近看过 · 5 个」，记着的后 5 个无处可看，第 11 个看过的把最旧的挤掉也不说。现在最多记 50 个，标题写清前 5 个、共记几个，名单下点「展开全部」逐行看完再收起；标题下写清满 50 个挤掉最旧的、几个已不在目录没摆出来，暂停记录时也当场说明。一次全收藏改数全部记着的，不再只数摆出来的 5 个。",
@@ -2093,7 +2095,7 @@ private fun MyRoot(
                     if (state.newlyAddedLog.isEmptyEntry()) {
                         "目录新增 App 时会记在这里"
                     } else {
-                        "最近新收录了 ${state.newlyAddedLog.sizeEntry()} 个 App"
+                        "记着最近 ${state.newlyAddedLog.sizeEntry()} 条新收录"
                     },
                 ) {
                     onPage(SharedMyPageNewly)
@@ -3958,6 +3960,32 @@ private fun NewlyScreen(
             )
         } else {
             AppPageList {
+                // newly-log-cap-300 (v10.503.0):
+                // header counts every remembered
+                // row (search / downloadable-only
+                // never shrink it) and states the
+                // 300 cap; gone rows are counted
+                // from the same log against the
+                // catalog index, and an unloaded
+                // catalog reports no gone count.
+                itemEntry(key = "newly-header", contentType = "newly-header") {
+                    var newlyGone = 0
+                    if (state.apps.isNotEmptyEntry()) {
+                        for (entry in state.newlyAddedLog) {
+                            if (appById[entry.appId] == null) {
+                                newlyGone++
+                            }
+                        }
+                    }
+                    AppBodyTextEntry(
+                        newlyLogHeaderText(
+                            state.newlyAddedLog.sizeEntry(),
+                            newlyGone,
+                            state.apps.isNotEmptyEntry(),
+                        ),
+                        color = appOnSurfaceVariantColorEntry()
+                    )
+                }
                 itemEntry(key = "newly-downloadable-only", contentType = "newly-search") {
                     AppOutlinedTextFieldEntry(
                         value = newlyQuery,

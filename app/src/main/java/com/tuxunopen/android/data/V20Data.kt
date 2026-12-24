@@ -11132,6 +11132,37 @@ internal fun changelogRowIgnoreFeedbackText(
     return sb.toStringEntry()
 }
 
+// newly-log-cap-300 (v10.503.0): the
+// newly-added log cap went 80 -> 300
+// rows (one catalog batch often adds
+// more than 80, and the tail of that
+// batch used to vanish while the known
+// baseline moved on). Plain function
+// for the log page header: total rows
+// remembered, the cap, and how many
+// rows point at apps no longer in the
+// catalog. An unloaded catalog never
+// reports a gone count.
+internal fun newlyLogHeaderText(
+    total: Int,
+    gone: Int,
+    catalogLoaded: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("记着最近 ")
+    sb.appendEntry(total)
+    sb.appendEntry(
+        " 条新收录（最多记 300 条，满了最旧的会被挤掉）"
+    )
+    if (catalogLoaded && gone > 0) {
+        sb.appendEntry("，其中 ")
+        sb.appendEntry(gone)
+        sb.appendEntry(" 条已不在目录里")
+    }
+    sb.appendEntry("。")
+    return sb.toStringEntry()
+}
+
 // newly-remove-one (v10.456.0): the
 // newly-added log kept up to 80 rows
 // with no way to drop one already

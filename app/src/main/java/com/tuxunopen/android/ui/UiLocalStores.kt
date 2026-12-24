@@ -289,14 +289,22 @@ internal object CatalogSnapshotStore {
         // every id four replaces at a time on each
         // sweep. One pass now flattens each id once
         // and gathers all three; the log rows (same
-        // 80 cap, same order), the id text and the
-        // trend numbers are byte-for-byte the same.
+        // order), the id text and the trend numbers
+        // are byte-for-byte the same.
         val trackNew = knownRaw != null &&
             known.isNotEmptyEntry()
-        // Perf (v10.34.0): rows cap at 80 and the
+        // newly-log-cap-300 (v10.503.0): the log
+        // cap was 80 rows, but one catalog batch
+        // often adds more than that (7426 -> 7510
+        // netted 84), so the tail of a single
+        // batch never entered the log while the
+        // known baseline still moved on. Cap is
+        // now 300 on write and read alike; old
+        // rows stay, the oldest drop past 300.
+        // Perf (v10.34.0): rows cap at 300 and the
         // id text runs ~24 chars per app; both
         // presized, same text and rows.
-        val rows = arrayListEntry<String>(80)
+        val rows = arrayListEntry<String>(300)
         val idsText = StringBuilder(apps.sizeEntry() * 24)
         var curatedCount = 0
         var autoCount = 0
@@ -315,7 +323,7 @@ internal object CatalogSnapshotStore {
             if (app.origin == "curated") curatedCount++
             if (app.origin == "auto") autoCount++
             if (app.isExternal) externalCount++
-            if (trackNew && rows.sizeEntry() < 80 &&
+            if (trackNew && rows.sizeEntry() < 300 &&
                 flatId !in known
             ) {
                 rows.addEntry(
@@ -324,13 +332,13 @@ internal object CatalogSnapshotStore {
             }
         }
         if (rows.isNotEmptyEntry()) {
-            if (rows.sizeEntry() < 80) {
+            if (rows.sizeEntry() < 300) {
                 for (entry in log(context)) {
                     rows.addEntry(
                         "${entry.timeMillis}$SEP" +
                             "${entry.appId}$SEP${entry.appName}"
                     )
-                    if (rows.sizeEntry() >= 80) break
+                    if (rows.sizeEntry() >= 300) break
                 }
             }
             editor.putStringEntry(KEY_LOG, rows.joinEntry(ROW))
@@ -375,15 +383,16 @@ internal object CatalogSnapshotStore {
         // Perf (v6.56.0): split + mapNotNull was two
         // passes; collect once. Same entries, bad rows
         // still skipped.
-        // v9.1.0: same 80 cap writes enforce; negative
-        // times are corrupt rows, skip them.
-        val out = arrayListEntry<NewlyAddedEntry>(80)
+        // v9.1.0: same cap writes enforce (300 since
+        // v10.503.0); negative times are corrupt
+        // rows, skip them.
+        val out = arrayListEntry<NewlyAddedEntry>(300)
         // Fail-safe (v10.0.0): segment scan stops at
-        // 80 entries instead of splitting the whole
+        // 300 entries instead of splitting the whole
         // corrupt string first; id/name clamp to the
         // catalog field cap. Normal rows unchanged.
         var start = 0
-        while (start <= raw.lengthEntry() && out.sizeEntry() < 80) {
+        while (start <= raw.lengthEntry() && out.sizeEntry() < 300) {
             val hit = raw.indexOfEntry(ROW, start)
             val end = if (hit < 0) raw.lengthEntry() else hit
             val row = raw.substringEntry(start, end)
