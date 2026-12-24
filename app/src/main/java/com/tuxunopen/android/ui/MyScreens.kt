@@ -190,6 +190,8 @@ import com.tuxunopen.android.data.recordHistoryTitleText
 import com.tuxunopen.android.data.recordHistorySubtitleText
 import com.tuxunopen.android.data.startTabTitleText
 import com.tuxunopen.android.data.startTabSubtitleText
+import com.tuxunopen.android.data.keepAwakeTitleText
+import com.tuxunopen.android.data.keepAwakeSubtitleText
 import com.tuxunopen.android.data.licenseAppsMoreButtonText
 import com.tuxunopen.android.data.statsSummaryFeedbackText
 import com.tuxunopen.android.data.statsSummaryText
@@ -383,6 +385,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.469.0 · 7426" to "设置里多了「下载时保持屏幕常亮」：默认关，打开后有下载在排队、下载或校验时屏幕不自己熄，全部停下就恢复，盯大包不用反复点亮。",
     "v10.468.0 · 7426" to "设置里能选「打开商店先到哪一页」：首页、分类、更新、我的任选，改完下次打开生效，长按快捷方式照旧直达。",
     "v10.467.0 · 7426" to "设置里多了「记录搜索词和最近看过」开关：关掉后新搜的词和新看的 App 不再记，旧记录还在、照常能清。",
     "v10.466.0 · 7426" to "流量统计能定近 30 天下载流量上限了：500 MB 到 5 GB 五档，还剩多少、超了多少一眼看清；只是这页提醒，不发通知、不拦下载。",
@@ -7418,6 +7421,19 @@ private fun SettingsScreen(
                         "已下载的安装包照样能装",
                     state.offlineMode,
                 ) { state.updateOfflineModeEntry(it) }
+                // keep-awake-while-downloading
+                // (v10.469.0): screen stays
+                // on while a download runs.
+                SwitchRowEntry(
+                    IconScreenRotation,
+                    keepAwakeTitleText(),
+                    keepAwakeSubtitleText(
+                        state.keepAwakeWhileDownloading
+                    ),
+                    state.keepAwakeWhileDownloading,
+                ) {
+                    state.updateKeepAwakeWhileDownloading(it)
+                }
                 AppColumnPaddingH18V10 {
                     AppCenterRowEntry() {
                         AppIconEntry(

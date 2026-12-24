@@ -11119,3 +11119,30 @@ internal fun startTabSubtitleText(
         "和固定到桌面的图标照旧" +
         "直达它们指的页。"
 }
+
+// keep-awake-while-downloading
+// (v10.469.0): keep the screen
+// on while a download runs, for
+// watching a big package land.
+// Plain functions for the row
+// title and the subtitle that
+// follows the switch.
+internal fun keepAwakeTitleText(): String {
+    return "下载时保持屏幕常亮"
+}
+
+internal fun keepAwakeSubtitleText(
+    enabled: Boolean,
+): String {
+    if (enabled) {
+        return "商店开着、且有下载在" +
+            "排队、下载或校验时，屏幕" +
+            "不自己熄；全部停下或暂停" +
+            "就恢复按系统时间熄。" +
+            "切到别的 App 不管，" +
+            "常亮会多耗一点电。"
+    }
+    return "默认关：屏幕照系统时间" +
+        "自己熄。打开后，盯着大包" +
+        "下载时不用反复点亮屏幕。"
+}

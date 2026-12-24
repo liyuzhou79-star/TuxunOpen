@@ -412,6 +412,29 @@ private fun StoreRoot(shortcut: String? = null) {
     val context = appContextEntry()
     val scope = appCoroutineScopeEntry()
     val state = rememberEntry { StoreState(context.applicationContext, scope) }
+    // keep-awake-while-downloading
+    // (v10.469.0): while the switch
+    // is on and a download is really
+    // moving, this window keeps the
+    // screen on; the moment that
+    // stops, or this root leaves,
+    // the flag is cleared and the
+    // screen follows the system
+    // timeout again. Window-level
+    // only: no wake-lock permission,
+    // other apps and the power
+    // button are untouched, and
+    // downloads never depended on
+    // the screen being on.
+    val keepAwakeView =
+        androidx.compose.ui.platform.LocalView.current
+    val keepAwakeNow = state.keepScreenAwakeNow()
+    DisposableEffect(keepAwakeView, keepAwakeNow) {
+        keepAwakeView.keepScreenOn = keepAwakeNow
+        onDispose {
+            keepAwakeView.keepScreenOn = false
+        }
+    }
     // v1.7.0 dynamic-shortcut landing: open the real page the
     // long-press entry named, everything else starts at home.
     var tab by rememberEntry {

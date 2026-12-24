@@ -302,6 +302,65 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // keep-awake-while-downloading
+    // (v10.469.0): keep the screen
+    // on while a download runs.
+    // Default off; the verdict
+    // below reads the same download
+    // table and pause marks the
+    // queue page shows.
+    var keepAwakeWhileDownloading by
+        mutableStateEntry(
+            V12Prefs.keepAwakeWhileDownloading(
+                context
+            )
+        )
+        private set
+
+    internal fun updateKeepAwakeWhileDownloading(
+        value: Boolean,
+    ) {
+        keepAwakeWhileDownloading = value
+        V12Prefs.saveKeepAwakeWhileDownloading(
+            context, value
+        )
+        hapticsTickEntry()
+    }
+
+    // True only while the switch is
+    // on and at least one download
+    // is really moving: queued or
+    // downloading and not held by
+    // pause-all or its own pause,
+    // or verifying (that check
+    // finishes even while paused).
+    // Done, failed, ready to
+    // install and fully paused
+    // downloads never keep the
+    // screen on.
+    internal fun keepScreenAwakeNow(): Boolean {
+        if (!keepAwakeWhileDownloading) {
+            return false
+        }
+        for ((id, d) in downloads) {
+            if (d is DownloadState.Verifying) {
+                return true
+            }
+            if (pausedAll) {
+                continue
+            }
+            if (id in pausedDownloadIds) {
+                continue
+            }
+            if (d is DownloadState.Downloading ||
+                d == SharedDownloadQueued
+            ) {
+                return true
+            }
+        }
+        return false
+    }
+
     internal fun markViewed(app: CatalogApp) {
         if (!recordHistory) {
             return

@@ -1319,6 +1319,8 @@ internal object V12Prefs {
         "recordHistory"
     private const val KEY_START_TAB =
         "startTab"
+    private const val KEY_KEEP_AWAKE =
+        "keepAwakeWhileDownloading"
 
     // Perf (v10.20.0): raw parse cache, same shape
     // as above. Same ids, same order.
@@ -1738,6 +1740,28 @@ internal object V12Prefs {
         }
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(KEY_START_TAB, safe)
+            .applyEntry()
+    }
+
+    // keep-awake-while-downloading
+    // (v10.469.0): keep the screen
+    // on while a download runs.
+    // Default off, exactly as
+    // before.
+    internal fun keepAwakeWhileDownloading(
+        context: Context,
+    ): Boolean {
+        return context
+            .cachedPrefsEntry(PREFS)
+            .getBooleanEntry(KEY_KEEP_AWAKE, false)
+    }
+
+    internal fun saveKeepAwakeWhileDownloading(
+        context: Context,
+        value: Boolean,
+    ) {
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putBooleanEntry(KEY_KEEP_AWAKE, value)
             .applyEntry()
     }
 }
