@@ -125,6 +125,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.FileProvider
 import com.google.zxing.BarcodeFormat
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
@@ -3756,6 +3761,107 @@ private fun qrCodeBitmap(
     } catch (_: Exception) {
         null
     }
+}
+
+// qr-scan-image (v10.535.0): decode a
+// QR code from a picked image, fully
+// on-device with the same ZXing core
+// that encodes. Returns the decoded
+// text, "" when the image loaded but
+// held no readable QR code, and null
+// when the image itself could not be
+// read, so the caller can say which
+// happened instead of one vague
+// failure. Oversized images are
+// sampled down first; an inverted
+// code (light on dark) gets a second
+// try. Nothing is uploaded.
+internal fun decodeQrImageText(
+    context: Context,
+    uri: Uri,
+): String? {
+    val bitmap = try {
+        val resolver = context.contentResolver
+        val bounds =
+            android.graphics.BitmapFactory
+                .Options()
+        bounds.inJustDecodeBounds = true
+        val sized = resolver
+            .openInputStream(uri)?.use { input ->
+                android.graphics.BitmapFactory
+                    .decodeStream(
+                        input, null, bounds
+                    )
+                true
+            } ?: false
+        if (!sized || bounds.outWidth <= 0 ||
+            bounds.outHeight <= 0
+        ) {
+            null
+        } else {
+            var sample = 1
+            while (
+                bounds.outWidth / sample > 2048 ||
+                bounds.outHeight / sample > 2048
+            ) {
+                sample *= 2
+            }
+            val options =
+                android.graphics.BitmapFactory
+                    .Options()
+            options.inSampleSize = sample
+            resolver.openInputStream(uri)
+                ?.use { input ->
+                    android.graphics
+                        .BitmapFactory
+                        .decodeStream(
+                            input, null, options
+                        )
+                }
+        }
+    } catch (_: Exception) {
+        null
+    } ?: return null
+    val width = bitmap.width
+    val height = bitmap.height
+    if (width <= 0 || height <= 0) return ""
+    val pixels = IntArray(width * height)
+    bitmap.getPixels(
+        pixels, 0, width, 0, 0, width, height
+    )
+    val source = RGBLuminanceSource(
+        width, height, pixels
+    )
+    val formats =
+        java.util.ArrayList<BarcodeFormat>()
+    formats.add(BarcodeFormat.QR_CODE)
+    val hints = java.util.EnumMap<
+        DecodeHintType, Any>(
+        DecodeHintType::class.java
+    )
+    hints[DecodeHintType.TRY_HARDER] = true
+    hints[DecodeHintType.POSSIBLE_FORMATS] =
+        formats
+    val reader = MultiFormatReader()
+    try {
+        return reader.decode(
+            BinaryBitmap(
+                HybridBinarizer(source)
+            ),
+            hints,
+        ).text
+    } catch (_: Exception) {
+    }
+    try {
+        return reader.decode(
+            BinaryBitmap(
+                HybridBinarizer(source.invert())
+            ),
+            hints,
+        ).text
+    } catch (_: Exception) {
+    }
+    return ""
 }
 
 private fun saveQrCodeToGallery(

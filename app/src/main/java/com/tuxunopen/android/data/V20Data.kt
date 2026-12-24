@@ -14023,6 +14023,53 @@ internal fun qrCodeCopyFeedbackText(
         "改用保存到相册再发。"
 }
 
+// qr-scan-image (v10.535.0): the other
+// half of the favorites QR code. A
+// friend sends the QR image into a
+// chat; picking that image here
+// decodes it on-device and fills the
+// import box with the short code, so
+// nobody has to scan it with another
+// tool, copy, and paste back. Only a
+// favorites short code fills the box;
+// a link code or other text is named
+// as what it is and changes nothing.
+internal fun qrScanFilledText(): String {
+    return "已从图片识别出收藏短码，" +
+        "填进上面的导入框了。点「预览" +
+        "导入内容」先看清有几个，再决定" +
+        "导不导；你现在的收藏还没动。"
+}
+
+internal fun qrScanLinkText(): String {
+    return "这张二维码里是链接，不是" +
+        "收藏短码，导入框没有动。详情" +
+        "页的二维码是给朋友扫开官方页" +
+        "的；导收藏要用收藏夹分享页" +
+        "生成的收藏二维码。"
+}
+
+internal fun qrScanOtherText(): String {
+    return "这张二维码里是别的文字，" +
+        "不是收藏短码，导入框没有动。" +
+        "导收藏要用收藏夹分享页生成的" +
+        "收藏二维码。"
+}
+
+internal fun qrScanNotFoundText(): String {
+    return "这张图里没认出二维码。" +
+        "换一张二维码占画面大些、清楚" +
+        "些的图试试，或者改用复制短码" +
+        "粘贴进来。"
+}
+
+internal fun qrScanUnreadableText(): String {
+    return "这张图读不出来，可能是" +
+        "文件损坏或来源失效了。换一张" +
+        "图试试，或者改用复制短码粘贴" +
+        "进来。"
+}
+
 // apk-open (v10.530.0): a package handed
 // in from a file manager or a chat
 // download is shown before it is

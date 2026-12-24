@@ -44,6 +44,13 @@ import com.tuxunopen.android.data.favGroupStaleText
 import com.tuxunopen.android.data.favShareExpandText
 import com.tuxunopen.android.data.qrCodeFavCaption
 import com.tuxunopen.android.data.qrCodeFavTooLongText
+import com.tuxunopen.android.data.qrScanFilledText
+import com.tuxunopen.android.data.qrScanLinkText
+import com.tuxunopen.android.data.qrScanNotFoundText
+import com.tuxunopen.android.data.qrScanOtherText
+import com.tuxunopen.android.data.qrScanUnreadableText
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import com.tuxunopen.android.data.sortedEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
@@ -264,6 +271,59 @@ internal fun FavoritesShareScreen(
     // qr-code (v10.529.0): favorites
     // short-code QR dialog.
     var showFavQr by rememberFalseStateEntry()
+    // qr-scan-image (v10.535.0): pick a
+    // QR image a friend sent and decode
+    // it on-device into the import box.
+    // Only a favorites short code fills
+    // the box; recognizing never imports
+    // by itself, preview still decides.
+    val qrImageLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts
+                .OpenDocument(),
+        ) { uri ->
+            if (uri != null) {
+                val decoded = decodeQrImageText(
+                    context, uri
+                )
+                val text =
+                    decoded?.trimEntry() ?: ""
+                when {
+                    decoded == null -> {
+                        error =
+                            qrScanUnreadableText()
+                        note = null
+                    }
+                    text.isEmptyEntry() -> {
+                        error =
+                            qrScanNotFoundText()
+                        note = null
+                    }
+                    text.startsWithEntry(
+                        "TUXUNOPEN-FAV1:"
+                    ) -> {
+                        importText =
+                            text.takeEntry(4_000_000)
+                        preview = null
+                        error = null
+                        note = qrScanFilledText()
+                    }
+                    text.startsWithEntry(
+                        "http://"
+                    ) || text.startsWithEntry(
+                        "https://"
+                    ) -> {
+                        error = qrScanLinkText()
+                        note = null
+                    }
+                    else -> {
+                        error = qrScanOtherText()
+                        note = null
+                    }
+                }
+                hapticsTickEntry()
+            }
+        }
     // fav-group-copy (v10.320.0): feedback
     // shown inside the group card itself,
     // where the copy button was tapped.
@@ -913,7 +973,7 @@ internal fun FavoritesShareScreen(
                         modifier = SharedFillMaxWidthHeightIn110To220
                     )
                     SpacerH10Entry()
-                    AppRowSpaced10 {
+                    AppFlowRowSpaced8 {
                         AppOutlinedButtonEntry(
                             onClick = {
                                 val pasted = clipboard.getText()?.text
@@ -936,6 +996,26 @@ internal fun FavoritesShareScreen(
                             )
                             SpacerW8Entry()
                             AppPlainTextEntry("从剪贴板粘贴")
+                        }
+                        AppOutlinedButtonEntry(
+                            onClick = {
+                                error = null
+                                note = null
+                                qrImageLauncher.launch(
+                                    arrayOf(
+                                        "image/*"
+                                    )
+                                )
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppIconEntry(
+                                IconQrCode
+                            )
+                            SpacerW8Entry()
+                            AppPlainTextEntry(
+                                "从图片识别二维码"
+                            )
                         }
                         AppButtonEntry(
                             onClick = { buildPreview() },
