@@ -6295,6 +6295,39 @@ internal fun monthlyTopAppSubtitleText(
  * functions, StringBuilder assembly
  * as elsewhere in this file.
  */
+/**
+ * home-shelf-total (v10.492.0): home
+ * shelves show the top five but their
+ * titles read as if five were all that
+ * qualified; this states shown vs the
+ * qualifying pool behind the shelf.
+ * Plain function, StringBuilder
+ * assembly as elsewhere in this file.
+ */
+internal fun homeShelfTitleText(
+    name: String,
+    shown: Int,
+    total: Int,
+    totalSuffix: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(name)
+    if (shown < total) {
+        sb.appendEntry(" · 前 ")
+        sb.appendEntry(shown)
+        sb.appendEntry(" 个（共 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个")
+        sb.appendEntry(totalSuffix)
+        sb.appendEntry("）")
+    } else {
+        sb.appendEntry(" · 共 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个")
+    }
+    return sb.toStringEntry()
+}
+
 internal fun trafficTopTitleText(
     shown: Int,
     total: Int,

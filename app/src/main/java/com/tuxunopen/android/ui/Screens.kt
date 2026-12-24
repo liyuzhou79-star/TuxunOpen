@@ -16,6 +16,8 @@ import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.createChooserEntry
 import com.tuxunopen.android.data.intentEntry
 import com.tuxunopen.android.data.updatesShareText
+import com.tuxunopen.android.data.homeShelfTitleText
+import com.tuxunopen.android.data.isNullOrBlankEntry
 import com.tuxunopen.android.data.categoryDownloadButtonText
 import com.tuxunopen.android.data.categoryDownloadConfirmText
 import com.tuxunopen.android.data.categoryDownloadConfirmButtonText
@@ -268,7 +270,26 @@ private data class HomeLists(
     // category grid each used to rescan all
     // 2919 apps for these two numbers.
     val externalCount: Int,
-    val categoryCounts: Map<String, Int>
+    val categoryCounts: Map<String, Int>,
+    // home-shelf-total (v10.492.0):
+    // qualifying-pool size behind each
+    // top-five shelf, counted in the
+    // same bucketing pass that picked
+    // the rows, so titles can state
+    // shown vs total. External reuses
+    // externalCount above.
+    val recentTotal: Int,
+    val popularTotal: Int,
+    val shotRichTotal: Int,
+    val descRichTotal: Int,
+    val profileCompleteTotal: Int,
+    val activeTotal: Int,
+    val freshTotal: Int,
+    val lightTotal: Int,
+    val permissiveTotal: Int,
+    val smallAppsTotal: Int,
+    val curatedTotal: Int,
+    val newAutoTotal: Int
 )
 
 // Perf (v10.12.0): the home shelves were only
@@ -822,6 +843,10 @@ internal fun HomeScreen(
                         HomeSection
                             .SMALL_APPS
                     )
+                    val showRecent = shown(
+                        HomeSection
+                            .RECENTLY_UPDATED
+                    )
                     // Slim (v6.17.0): sections below only ever
                     // show the top few by stars; a bounded
                     // single pass picks them instead of seven
@@ -894,6 +919,14 @@ internal fun HomeScreen(
                     // ties, exactly like topByStars did.
                     val preloadTop = arrayListEntry<CatalogApp>(12)
                     var externalCount = 0
+                    // home-shelf-total
+                    // (v10.492.0): pools that
+                    // were trimmed during the
+                    // pass itself get counted
+                    // here, same conditions as
+                    // the rows they feed.
+                    var newAutoCount = 0
+                    var datedCount = 0
                     // Perf (v9.2.0): hidden sections
                     // never collect, so their buckets
                     // must not presize a 256-slot
@@ -985,11 +1018,19 @@ internal fun HomeScreen(
                                 curated.addEntry(app)
                             }
                             if (app.origin == "auto" &&
-                                newAuto.sizeEntry() < 5 &&
                                 showAutoNew
                             ) {
-                                newAuto.addEntry(app)
+                                newAutoCount++
+                                if (newAuto.sizeEntry() < 5) {
+                                    newAuto.addEntry(app)
+                                }
                             }
+                        }
+                        if (showRecent &&
+                            !app.publishedAt
+                                .isNullOrBlankEntry()
+                        ) {
+                            datedCount++
                         }
                         if (showPopular && isPopularApp(app)
                         ) popular.addEntry(app)
@@ -1218,6 +1259,42 @@ internal fun HomeScreen(
                             }
                             counts
                         },
+                        // home-shelf-total
+                        // (v10.492.0): pool sizes
+                        // from the lists above,
+                        // before their top-five
+                        // trims in this same
+                        // construction.
+                        recentTotal = datedCount,
+                        popularTotal =
+                            popular.sizeEntry(),
+                        shotRichTotal =
+                            shotRich.sizeEntry(),
+                        descRichTotal =
+                            descRich.sizeEntry(),
+                        profileCompleteTotal =
+                            profileComplete
+                                .sizeEntry(),
+                        activeTotal =
+                            active.sizeEntry(),
+                        freshTotal =
+                            fresh.sizeEntry(),
+                        lightTotal =
+                            light.sizeEntry(),
+                        permissiveTotal =
+                            permissive.sizeEntry(),
+                        smallAppsTotal =
+                            smallApps.sizeEntry(),
+                        curatedTotal =
+                            if (picks
+                                    .isNotEmptyEntry()
+                            ) {
+                                featuredApps
+                                    .sizeEntry()
+                            } else {
+                                curated.sizeEntry()
+                            },
+                        newAutoTotal = newAutoCount,
                     ).alsoEntry { built ->
                         HomeListsCache.put(
                             apps, visibleSections, built
@@ -2101,7 +2178,7 @@ internal fun HomeScreen(
                     val curatedTop = homeCuratedTop
                     if (curatedTop.isNotEmptyEntry()) {
                         itemEntry(key = "title-curated", contentType = "title-curated") {
-                            SectionTitleEntry("精选推荐 · " + curatedTop.sizeEntry() + " 个")
+                            SectionTitleEntry(homeShelfTitleText("精选推荐", curatedTop.sizeEntry(), homeLists.curatedTotal, "符合"))
                         }
                         itemsEntry(curatedTop, key = { "cur-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
@@ -2127,7 +2204,7 @@ internal fun HomeScreen(
                     val externalApps = homeExternal
                     if (externalApps.isNotEmptyEntry()) {
                         itemEntry(key = "title-external", contentType = "title-external") {
-                            SectionTitleEntry("官方外链专区 · " + externalApps.sizeEntry() + " 个")
+                            SectionTitleEntry(homeShelfTitleText("官方外链专区", externalApps.sizeEntry(), homeLists.externalCount, "官方外链"))
                         }
                         itemsEntry(externalApps, key = { "ext-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
@@ -2168,7 +2245,7 @@ internal fun HomeScreen(
                     val newAuto = homeNewAuto
                     if (newAuto.isNotEmptyEntry()) {
                         itemEntry(key = "title-auto", contentType = "title-auto") {
-                            SectionTitleEntry("自动发现新货 · " + newAuto.sizeEntry() + " 个")
+                            SectionTitleEntry(homeShelfTitleText("自动发现新货", newAuto.sizeEntry(), homeLists.newAutoTotal, "自动发现"))
                         }
                         itemsEntry(newAuto, key = { "auto-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
@@ -2198,7 +2275,7 @@ internal fun HomeScreen(
                         val shotRich = homeShotRich
                         if (shotRich.isNotEmptyEntry()) {
                             itemEntry(key = "title-shot-rich", contentType = "title-shot-rich") {
-                                SectionTitleEntry("截图齐全精选 · " + shotRich.sizeEntry() + " 个")
+                                SectionTitleEntry(homeShelfTitleText("截图齐全精选", shotRich.sizeEntry(), homeLists.shotRichTotal, "符合"))
                             }
                             itemsEntry(
                                 shotRich,
@@ -2232,7 +2309,7 @@ internal fun HomeScreen(
                         val descRich = homeDescRich
                         if (descRich.isNotEmptyEntry()) {
                             itemEntry(key = "title-desc-rich", contentType = "title-desc-rich") {
-                                SectionTitleEntry("介绍清楚精选 · " + descRich.sizeEntry() + " 个")
+                                SectionTitleEntry(homeShelfTitleText("介绍清楚精选", descRich.sizeEntry(), homeLists.descRichTotal, "符合"))
                             }
                             itemsEntry(
                                 descRich,
@@ -2266,7 +2343,7 @@ internal fun HomeScreen(
                         val profileComplete = homeProfileComplete
                         if (profileComplete.isNotEmptyEntry()) {
                             itemEntry(key = "title-profile-complete", contentType = "title-profile-complete") {
-                                SectionTitleEntry("资料齐全精选 · " + profileComplete.sizeEntry() + " 个")
+                                SectionTitleEntry(homeShelfTitleText("资料齐全精选", profileComplete.sizeEntry(), homeLists.profileCompleteTotal, "符合"))
                             }
                             itemsEntry(
                                 profileComplete,
@@ -2296,10 +2373,19 @@ internal fun HomeScreen(
                         // Healthy picks (v2.5.0): high catalog
                         // health + quality, not installed yet, so
                         // the row is always something new to try.
-                        val healthy = homeHealthy
+                        val healthy =
+                            homeHealthy.firstEntry()
                         if (healthy.isNotEmptyEntry()) {
                             itemEntry(key = "title-healthy", contentType = "title-healthy") {
-                                SectionTitleEntry("状态健康精选 · " + healthy.sizeEntry() + " 个")
+                                SectionTitleEntry(
+                                    homeShelfTitleText(
+                                        "状态健康精选",
+                                        healthy.sizeEntry(),
+                                        homeHealthy
+                                            .secondEntry(),
+                                        "符合",
+                                    )
+                                )
                             }
                             itemsEntry(
                                 healthy,
@@ -2333,7 +2419,7 @@ internal fun HomeScreen(
                         val active = homeActive
                         if (active.isNotEmptyEntry()) {
                             itemEntry(key = "title-active", contentType = "title-active") {
-                                SectionTitleEntry("维护活跃精选 · " + active.sizeEntry() + " 个")
+                                SectionTitleEntry(homeShelfTitleText("维护活跃精选", active.sizeEntry(), homeLists.activeTotal, "符合"))
                             }
                             itemsEntry(
                                 active,
@@ -2366,7 +2452,7 @@ internal fun HomeScreen(
                         val fresh = homeFresh
                         if (fresh.isNotEmptyEntry()) {
                             itemEntry(key = "title-fresh-week", contentType = "title-fresh-week") {
-                                SectionTitleEntry("本周新版 · " + fresh.sizeEntry() + " 个")
+                                SectionTitleEntry(homeShelfTitleText("本周新版", fresh.sizeEntry(), homeLists.freshTotal, "符合"))
                             }
                             itemsEntry(
                                 fresh,
@@ -2399,7 +2485,7 @@ internal fun HomeScreen(
                         val light = homeLight
                         if (light.isNotEmptyEntry()) {
                             itemEntry(key = "title-permission-light", contentType = "title-permission-light") {
-                                SectionTitleEntry("权限克制精选 · " + light.sizeEntry() + " 个")
+                                SectionTitleEntry(homeShelfTitleText("权限克制精选", light.sizeEntry(), homeLists.lightTotal, "符合"))
                             }
                             itemsEntry(
                                 light,
@@ -2432,7 +2518,7 @@ internal fun HomeScreen(
                         val permissive = homePermissive
                         if (permissive.isNotEmptyEntry()) {
                             itemEntry(key = "title-permissive-picks", contentType = "title-permissive-picks") {
-                                SectionTitleEntry("许可证宽松精选 · " + permissive.sizeEntry() + " 个")
+                                SectionTitleEntry(homeShelfTitleText("许可证宽松精选", permissive.sizeEntry(), homeLists.permissiveTotal, "符合"))
                             }
                             itemsEntry(
                                 permissive,
@@ -2465,7 +2551,7 @@ internal fun HomeScreen(
                         val smallApps = homeSmallApps
                         if (smallApps.isNotEmptyEntry()) {
                             itemEntry(key = "title-small", contentType = "title-small") {
-                                SectionTitleEntry("轻量小应用 · " + smallApps.sizeEntry() + " 个")
+                                SectionTitleEntry(homeShelfTitleText("轻量小应用", smallApps.sizeEntry(), homeLists.smallAppsTotal, "符合"))
                             }
                             itemsEntry(
                                 smallApps,
@@ -2494,7 +2580,7 @@ internal fun HomeScreen(
                             SharedHomeSectionRecentlyUpdated to {
                     val recent = homeRecent
                     if (recent.isNotEmptyEntry()) {
-                        itemEntry(key = "title-recent", contentType = "title-recent") { SectionTitleEntry("最近更新 · " + recent.sizeEntry() + " 个") }
+                        itemEntry(key = "title-recent", contentType = "title-recent") { SectionTitleEntry(homeShelfTitleText("最近更新", recent.sizeEntry(), homeLists.recentTotal, "有更新时间")) }
                         itemsEntry(recent, key = { "recent-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
@@ -2521,7 +2607,7 @@ internal fun HomeScreen(
                     // unknown stars never qualifies.
                     val popular = homePopular
                     if (popular.isNotEmptyEntry()) {
-                        itemEntry(key = "title-popular", contentType = "title-popular") { SectionTitleEntry("大家都在用 · " + popular.sizeEntry() + " 个") }
+                        itemEntry(key = "title-popular", contentType = "title-popular") { SectionTitleEntry(homeShelfTitleText("大家都在用", popular.sizeEntry(), homeLists.popularTotal, "符合")) }
                         itemsEntry(popular, key = { "pop-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),

@@ -3070,12 +3070,18 @@ internal class StoreState(private val context: Context, private val scope: Corou
     private var healthyVisible:
         List<HomeSection>? =
         null
-    private var healthyCache: List<CatalogApp>? = null
+    private var healthyCache:
+        Pair<List<CatalogApp>, Int>? = null
 
+    // home-shelf-total (v10.492.0):
+    // rows plus how many qualified
+    // (health/quality/not installed)
+    // in the same scan, so the shelf
+    // title can state shown vs total.
     internal fun healthyPicks(
         visible: List<
             HomeSection>,
-    ): List<CatalogApp> {
+    ): Pair<List<CatalogApp>, Int> {
         val current = apps
         val tick = installedTick
         val cached = healthyCache
@@ -3090,9 +3096,10 @@ internal class StoreState(private val context: Context, private val scope: Corou
             HomeSection
                 .HEALTHY_PICKS !in visible
         ) {
-            emptyListEntry()
+            emptyListEntry<CatalogApp>() to 0
         } else {
             val picks = arrayListEntry<CatalogApp>(5)
+            var qualified = 0
             for (app in current) {
                 if (app.healthScore < 90 ||
                     app.quality < 70 ||
@@ -3100,6 +3107,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 ) {
                     continue
                 }
+                qualified++
                 var pos = picks.sizeEntry()
                 while (pos > 0 &&
                     picks[pos - 1].quality < app.quality
@@ -3115,7 +3123,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                     }
                 }
             }
-            picks
+            picks to qualified
         }
         healthyApps = current
         healthyTick = tick
@@ -4358,7 +4366,7 @@ internal inline fun StoreState.groupOfEntry(app: CatalogApp): FavoriteGroup? =
 internal inline fun StoreState.healthyPicksEntry(
         visible: List<
             HomeSection>,
-    ): List<CatalogApp> =
+    ): Pair<List<CatalogApp>, Int> =
     healthyPicks(visible)
 
 internal inline fun StoreState.iconUrlTotalEntry(): Int =
