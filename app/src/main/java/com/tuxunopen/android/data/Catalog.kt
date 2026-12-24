@@ -17693,15 +17693,19 @@ internal object RecentlyViewedStore {
             return cached.entries
         }
         // Fail-safe (v10.3.0): segment scan with the
-        // same dedupe + 10 cap add()/replace()
+        // same dedupe + cap add()/replace()
         // enforce; oversized ids skipped.
+        // recent-viewed-50 (v10.500.0): cap
+        // raised 10 -> 50 so the home
+        // section can show the whole list;
+        // old records stay, newest first.
         raw.scanSegmentsEntry(',', 1000) { id ->
             if (id.isNotBlankEntry() &&
                 id.lengthEntry() <= 200 && id !in out
             ) {
                 out.addEntry(id)
             }
-            out.sizeEntry() < 10
+            out.sizeEntry() < 50
         }
         listCache = ListCache(raw, out)
         return out
@@ -17712,12 +17716,15 @@ internal object RecentlyViewedStore {
             return list(context)
         }
         // Perf (v6.51.0): one pass, cap-stopped, as above.
-        val next = arrayListEntry<String>(10)
+        // recent-viewed-50 (v10.500.0): the
+        // 51st distinct app evicts the
+        // oldest; the home hint says so.
+        val next = arrayListEntry<String>(50)
         next.addEntry(id)
         for (old in list(context)) {
             if (old != id) {
                 next.addEntry(old)
-                if (next.sizeEntry() >= 10) break
+                if (next.sizeEntry() >= 50) break
             }
         }
         context.cachedPrefsEntry(PREFS)
@@ -17731,7 +17738,7 @@ internal object RecentlyViewedStore {
     // recent-remove-one (v10.274.0): drop a single
     // viewed id, keep the rest in the same order.
     fun remove(context: Context, id: String): List<String> {
-        val next = arrayListEntry<String>(10)
+        val next = arrayListEntry<String>(50)
         for (old in list(context)) {
             if (old != id) next.addEntry(old)
         }
@@ -17742,8 +17749,12 @@ internal object RecentlyViewedStore {
     /** Replace the whole list (backup import); newest first, capped. */
     fun replace(context: Context, ids: List<String>): List<String> {
         // Perf (v6.47.0): one pass, cap-stopped; same
-        // first-10-distinct result as before.
-        val next = arrayListEntry<String>(10)
+        // first-distinct result as before.
+        // recent-viewed-50 (v10.500.0):
+        // backup import keeps up to 50 now,
+        // and its count reports the real
+        // stored number.
+        val next = arrayListEntry<String>(50)
         val seen = hashSetEntry<String>(ids.sizeEntry() * 2)
         for (id in ids) {
             val clean = id.trimEntry()
@@ -17751,7 +17762,7 @@ internal object RecentlyViewedStore {
                 clean.lengthEntry() <= 200 && seen.addEntry(clean)
             ) {
                 next.addEntry(clean)
-                if (next.sizeEntry() >= 10) break
+                if (next.sizeEntry() >= 50) break
             }
         }
         context.cachedPrefsEntry(PREFS)

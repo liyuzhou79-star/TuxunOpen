@@ -3263,6 +3263,7 @@ internal fun recentFavoriteButtonText(
 internal fun recentFavoriteConfirmText(
     count: Int,
     already: Int,
+    missingCatalog: Int,
 ): String {
     val sb = StringBuilder()
     sb.appendEntry("把最近看过里还没收藏的 ")
@@ -3272,6 +3273,12 @@ internal fun recentFavoriteConfirmText(
         sb.appendEntry("已经收藏的 ")
         sb.appendEntry(already)
         sb.appendEntry(" 个不动；")
+    }
+    if (missingCatalog > 0) {
+        sb.appendEntry("另有 ")
+        sb.appendEntry(missingCatalog)
+        sb.appendEntry(" 个已不在目录里，")
+        sb.appendEntry("没算进来；")
     }
     sb.appendEntry("只进收藏，不塞进分组、")
     sb.appendEntry("不打标签，想整理去收藏页。")
@@ -9710,32 +9717,95 @@ internal fun starredDownloadConfirmButtonText(
 // the home recently-viewed clear was
 // one tap with no confirm and no
 // feedback, and it clears the whole
-// stored list (up to 10) while the
-// home section only shows the newest
-// 5. The confirm words name the
-// stored count that will really be
-// cleared and, when it is larger
-// than the shown count, say the
-// unshown remainder goes too. Plain
-// branches, no wrapper helpers.
+// stored list while the home section
+// shows only part of it. The confirm
+// words name the stored count that
+// will really be cleared and say the
+// unshown remainder goes too.
+// recent-viewed-50 (v10.500.0): the
+// unshown part is split into not yet
+// expanded vs no longer in the
+// catalog, from the same three
+// counts. Plain branches, no
+// wrapper helpers.
 internal fun recentClearConfirmText(
     stored: Int,
     shown: Int,
+    resolved: Int,
 ): String {
     var text = "最近看过名单一共记了 " +
         stored.toString() +
         " 个，清掉之后找不回来。"
-    if (stored > shown) {
-        text += "首页只摆了最近 " +
+    if (resolved > shown) {
+        text += "首页眼前摆了最近 " +
             shown.toString() +
-            " 个，没摆出来的 " +
-            (stored - shown).toString() +
+            " 个，还没展开的 " +
+            (resolved - shown).toString() +
             " 个也会一起清掉。"
+    }
+    if (stored > resolved) {
+        text += "另有 " +
+            (stored - resolved).toString() +
+            " 个已不在目录里、没摆出来，" +
+            "也会一起清掉。"
     }
     text += "收藏、已装的 App 和下载记录" +
         "都不动；之后再看 App，" +
         "会从头重新记。"
     return text
+}
+
+// recent-viewed-50 (v10.500.0): the
+// home section used to resolve only
+// the newest five and title itself
+// with that five, while the store
+// kept ten and evicted silently.
+// Title, hint and expand words all
+// read the same stored / resolved /
+// expanded counts; the 50 cap here
+// matches RecentlyViewedStore.
+internal fun recentViewedTitleText(
+    stored: Int,
+    resolved: Int,
+    expanded: Boolean,
+): String {
+    if (resolved > 5 && !expanded) {
+        return "最近看过 · 前 5 个（共记 " +
+            stored.toString() + " 个）"
+    }
+    return "最近看过 · 共记 " +
+        stored.toString() + " 个"
+}
+
+internal fun recentViewedHintText(
+    recordHistory: Boolean,
+    missingCatalog: Int,
+): String {
+    var text = if (recordHistory) {
+        "最多记 50 个，满了最旧的" +
+            "会被挤掉。"
+    } else {
+        "已暂停记录：新看的 App 不再记，" +
+            "下面是以前记的旧记录；" +
+            "去设置里打开「记录搜索词和" +
+            "最近看过」就恢复记。"
+    }
+    if (missingCatalog > 0) {
+        text += "另有 " +
+            missingCatalog.toString() +
+            " 个已不在目录里，没摆出来。"
+    }
+    return text
+}
+
+internal fun recentViewedExpandText(
+    resolved: Int,
+    expanded: Boolean,
+): String {
+    if (expanded) {
+        return "收起，只看最近 5 个"
+    }
+    return "展开全部 " + resolved.toString() + " 个"
 }
 
 internal fun recentClearConfirmButtonText(

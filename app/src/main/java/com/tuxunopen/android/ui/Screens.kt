@@ -58,6 +58,9 @@ import com.tuxunopen.android.data.recentFavoriteFeedbackText
 import com.tuxunopen.android.data.recentClearConfirmText
 import com.tuxunopen.android.data.recentClearConfirmButtonText
 import com.tuxunopen.android.data.recentClearFeedbackText
+import com.tuxunopen.android.data.recentViewedTitleText
+import com.tuxunopen.android.data.recentViewedHintText
+import com.tuxunopen.android.data.recentViewedExpandText
 import com.tuxunopen.android.data.searchHistoryTitleText
 import com.tuxunopen.android.data.searchHistoryHintText
 import com.tuxunopen.android.data.searchHistoryPausedEmptyText
@@ -679,6 +682,11 @@ internal fun HomeScreen(
         rememberFalseStateEntry()
     var recentClearFeedback by
         rememberNullState<String>()
+    // recent-viewed-50 (v10.500.0):
+    // home section expands past the
+    // newest five to the whole list.
+    var recentExpanded by
+        rememberSaveableFalseStateEntry()
     // Slim (v5.6.0): home category lists expanded every
     // category in full; each now defaults to first 5 like
     // the other home sections, expandable per category.
@@ -1321,19 +1329,22 @@ internal fun HomeScreen(
                 ) {
                     // Perf (v10.28.0): re-entry cache
                     // keyed by home lists + viewed
-                    // list identity; same five apps.
+                    // list identity.
+                    // recent-viewed-50 (v10.500.0):
+                    // resolve every stored id the
+                    // catalog still has (up to 50),
+                    // not just the newest five;
+                    // the section folds to five.
                     homeRecentCached(
                         homeLists, state.recentlyViewed,
                     ) ?: runEntry {
                     val byId = homeLists.byId
-                    // Perf (v6.53.0): mapNotNull + take
-                    // built two lists; collect once,
-                    // stop at five. Same five apps.
-                    val out = arrayListEntry<CatalogApp>(5)
+                    val out = arrayListEntry<CatalogApp>(
+                        state.recentlyViewed.sizeEntry()
+                    )
                     for (id in state.recentlyViewed) {
                         val app = byId[id] ?: continue
                         out.addEntry(app)
-                        if (out.sizeEntry() >= 5) break
                     }
                     homeRecentStore(
                         homeLists, state.recentlyViewed, out
@@ -1959,13 +1970,38 @@ internal fun HomeScreen(
                             },
                             SharedHomeSectionRecentlyViewed to {
                     val recentViewed = homeRecentViewed
+                    // recent-viewed-50 (v10.500.0):
+                    // stored = resolved in the
+                    // catalog + no longer in it;
+                    // shown folds to the newest
+                    // five until expanded.
+                    val recentStored =
+                        state.recentlyViewed.sizeEntry()
+                    val recentMissingCatalog =
+                        recentStored -
+                            recentViewed.sizeEntry()
+                    val shownRecent =
+                        if (recentExpanded ||
+                            recentViewed.sizeEntry() <= 5
+                        ) {
+                            recentViewed
+                        } else {
+                            recentViewed.takeCachedEntry(5)
+                        }
                     if (recentViewed.isNotEmptyEntry()) {
                         itemEntry(key = "title-viewed", contentType = "title-viewed") {
                             AppCenterRowEntry(
                                 modifier = SharedFillMaxWidth,
                             ) {
                                 AppBoxEntry(modifier = sharedWeightEntry(1f)) {
-                                    SectionTitleEntry("最近看过 · " + recentViewed.sizeEntry() + " 个")
+                                    SectionTitleEntry(
+                                        recentViewedTitleText(
+                                            recentStored,
+                                            recentViewed
+                                                .sizeEntry(),
+                                            recentExpanded,
+                                        )
+                                    )
                                 }
                                 TextButton(
                                     onClick = {
@@ -1984,7 +2020,16 @@ internal fun HomeScreen(
                                 ) { AppPlainTextEntry("清空") }
                             }
                         }
-                        itemsEntry(recentViewed, key = { "viewed-${it.listKey}" }, contentType = { "app" }) { app ->
+                        itemEntry(key = "viewed-hint", contentType = "viewed-hint") {
+                            AppBodyTextEntry(
+                                recentViewedHintText(
+                                    state.recordHistory,
+                                    recentMissingCatalog,
+                                ),
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                        }
+                        itemsEntry(shownRecent, key = { "viewed-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -2004,10 +2049,35 @@ internal fun HomeScreen(
                             )
                         }
                     }
+                            if (recentViewed.sizeEntry() > 5) {
+                                itemEntry(key = "viewed-expand", contentType = "viewed-expand") {
+                                    AppTextButtonEntry(
+                                        onClick = {
+                                            recentExpanded =
+                                                !recentExpanded
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppPlainTextEntry(
+                                            recentViewedExpandText(
+                                                recentViewed
+                                                    .sizeEntry(),
+                                                recentExpanded,
+                                            )
+                                        )
+                                    }
+                                }
+                            }
                             // recent-favorite-missing
                             // (v10.355.0): one pass,
                             // missing + already =
                             // recent total.
+                            // recent-viewed-50
+                            // (v10.500.0): the pass
+                            // now covers every
+                            // resolved recent app,
+                            // not just the five
+                            // shown.
                             val recentMissingIds =
                                 hashSetEntry<String>(
                                     recentViewed.sizeEntry() * 2 + 2
@@ -2064,6 +2134,7 @@ internal fun HomeScreen(
                                                 recentFavoriteConfirmText(
                                                     recentMissingIds.sizeEntry(),
                                                     recentAlready,
+                                                    recentMissingCatalog,
                                                 )
                                             )
                                         },
@@ -2129,6 +2200,8 @@ internal fun HomeScreen(
                                             AppPlainTextEntry(
                                                 recentClearConfirmText(
                                                     state.recentlyViewed
+                                                        .sizeEntry(),
+                                                    shownRecent
                                                         .sizeEntry(),
                                                     recentViewed
                                                         .sizeEntry(),
