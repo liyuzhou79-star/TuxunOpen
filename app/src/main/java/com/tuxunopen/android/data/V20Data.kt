@@ -10240,6 +10240,70 @@ internal fun depthOpenCategoryButtonText(
     return "去逛" + category + "分类"
 }
 
+/**
+ * Category depth boards (v10.490.0):
+ * title, more-button, cap note and
+ * collapse words for seeing past the
+ * first eight ranks. Shown, next and
+ * eligible counts all come from the
+ * same board the rows come from.
+ */
+internal fun depthBoardTitleText(
+    title: String,
+    shownCount: Int,
+    eligibleCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(title)
+    if (eligibleCount > shownCount) {
+        sb.appendEntry(" · 前 ")
+        sb.appendEntry(shownCount)
+        sb.appendEntry(" 名（共 ")
+        sb.appendEntry(eligibleCount)
+        sb.appendEntry(" 个可上榜）")
+    } else {
+        sb.appendEntry(" · 共 ")
+        sb.appendEntry(eligibleCount)
+        sb.appendEntry(" 个")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun depthBoardMoreButtonText(
+    nextCount: Int,
+    shownCount: Int,
+    eligibleCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("再看 ")
+    sb.appendEntry(nextCount)
+    sb.appendEntry(" 名（已看 ")
+    sb.appendEntry(shownCount)
+    sb.appendEntry(" / 共 ")
+    sb.appendEntry(eligibleCount)
+    sb.appendEntry(" 个可上榜）")
+    return sb.toStringEntry()
+}
+
+internal fun depthBoardCapNoteText(
+    boardLimit: Int,
+    eligibleCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("榜单只列前 ")
+    sb.appendEntry(boardLimit)
+    sb.appendEntry(" 名，这个分类共 ")
+    sb.appendEntry(eligibleCount)
+    sb.appendEntry(" 个可上榜，其余的去分类名单里逛。")
+    return sb.toStringEntry()
+}
+
+internal fun depthBoardCollapseButtonText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("收起，只看前 8 名")
+    return sb.toStringEntry()
+}
+
 // empty-go-home (v10.448.0): the
 // download queue / offline packages /
 // download records empty states all

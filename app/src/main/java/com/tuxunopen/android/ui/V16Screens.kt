@@ -89,6 +89,10 @@ import com.tuxunopen.android.data.AppHealthIssueKind
 import com.tuxunopen.android.data.healthIssueBreakdownText
 import com.tuxunopen.android.data.categoryTrendCountsText
 import com.tuxunopen.android.data.depthOpenCategoryButtonText
+import com.tuxunopen.android.data.depthBoardTitleText
+import com.tuxunopen.android.data.depthBoardMoreButtonText
+import com.tuxunopen.android.data.depthBoardCapNoteText
+import com.tuxunopen.android.data.depthBoardCollapseButtonText
 import com.tuxunopen.android.data.AppRecommendation
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CategoryBoard
@@ -1960,12 +1964,37 @@ private fun RankingRows(
     state: StoreState,
     title: String,
     rows: List<CategoryRankingEntry>,
+    eligibleCount: Int,
+    boardKey: String,
     onApp: (CatalogApp) -> Unit,
 ) {
     if (rows.isEmptyEntry()) return
+    // depth-board-more (v10.490.0):
+    // first eight ranks, then sixteen
+    // at a time up to the board limit;
+    // the step count is keyed by
+    // category + board, so switching
+    // category starts back at eight
+    // and a detail round-trip keeps
+    // what was expanded.
+    var shownSteps by rememberSaveableEntry(
+        boardKey
+    ) { mutableStateEntry(0) }
+    var shownCount = 8 + shownSteps * 16
+    if (shownCount > rows.sizeEntry()) {
+        shownCount = rows.sizeEntry()
+    }
+    var nextCount = shownCount + 16
+    if (nextCount > rows.sizeEntry()) {
+        nextCount = rows.sizeEntry()
+    }
     AppColumnSpaced10 {
-        SectionTitleEntry(title)
-        for (row in rows) {
+        SectionTitleEntry(
+            depthBoardTitleText(
+                title, shownCount, eligibleCount
+            )
+        )
+        for (row in rows.takeCachedEntry(shownCount)) {
             Column {
                 AppRowEntry(
                     app = row.app,
@@ -1987,6 +2016,44 @@ private fun RankingRows(
                     style = sharedTextStyleEntry(8, SharedFontWeightSemiBold),
                     color = appPrimaryColorEntry(),
                     modifier = SharedPaddingStart8Top4
+                )
+            }
+        }
+        if (shownCount < rows.sizeEntry()) {
+            AppOutlinedButtonEntry(
+                onClick = {
+                    shownSteps++
+                    hapticsTickEntry()
+                },
+            ) {
+                AppPlainTextEntry(
+                    depthBoardMoreButtonText(
+                        nextCount - shownCount,
+                        shownCount,
+                        eligibleCount,
+                    )
+                )
+            }
+        }
+        if (shownCount >= rows.sizeEntry() &&
+            eligibleCount > rows.sizeEntry()
+        ) {
+            AppBodyTextEntry(
+                depthBoardCapNoteText(
+                    rows.sizeEntry(), eligibleCount
+                ),
+                color = appOnSurfaceVariantColorEntry()
+            )
+        }
+        if (shownSteps > 0) {
+            AppTextButtonEntry(
+                onClick = {
+                    shownSteps = 0
+                    hapticsTickEntry()
+                },
+            ) {
+                AppPlainTextEntry(
+                    depthBoardCollapseButtonText()
                 )
             }
         }
@@ -2019,9 +2086,14 @@ private inline fun categoryBoardCached(
     if (depthBoards.containsKey(category)) {
         return depthBoards[category]
     }
+    // depth-board-more (v10.490.0):
+    // boards now carry the top 64 so
+    // the page can expand past the
+    // first eight; sorting already
+    // ranked the whole group.
     val board = categoryBoard(
         apps, category,
-        limitPerBoard = 8, trendMonths = 12
+        limitPerBoard = 64, trendMonths = 12
     )
     depthBoards[category] = board
     return board
@@ -2273,10 +2345,14 @@ internal fun CategoryDepthScreen(
                 itemEntry(key = "depth-boards-$cat", contentType = "depth-boards-$cat") {
                     AppColumnSpaced6 {
                         RankingRowsEntry(
-                            state, "活跃榜", board.activityBoard, onApp
+                            state, "活跃榜", board.activityBoard,
+                            board.appCount, cat + "-activity",
+                            onApp
                         )
                         RankingRowsEntry(
-                            state, "质量榜", board.qualityBoard, onApp
+                            state, "质量榜", board.qualityBoard,
+                            board.scoredCount, cat + "-quality",
+                            onApp
                         )
                         if (board.qualityBoard.isEmptyEntry()) {
                             InfoCard(
@@ -2286,11 +2362,15 @@ internal fun CategoryDepthScreen(
                             )
                         }
                         RankingRowsEntry(
-                            state, "人气榜 · 星标", board.starsBoard, onApp
+                            state, "人气榜 · 星标", board.starsBoard,
+                            board.starsCount, cat + "-stars",
+                            onApp
                         )
                         RankingRowsEntry(
                             state, "轻量榜 · 包最小",
-                            board.smallestBoard, onApp
+                            board.smallestBoard,
+                            board.sizedCount, cat + "-smallest",
+                            onApp
                         )
                     }
                 }
@@ -2430,9 +2510,13 @@ private fun RankingRowsDirect(
     state: StoreState,
     title: String,
     rows: List<CategoryRankingEntry>,
+    eligibleCount: Int,
+    boardKey: String,
     onApp: (CatalogApp) -> Unit,
 ) {
-    RankingRows(state, title, rows, onApp)
+    RankingRows(
+        state, title, rows, eligibleCount, boardKey, onApp
+    )
 }
 
 // v10.107.0 shared entries: StoreState,
@@ -2461,9 +2545,13 @@ private fun RankingRowsEntry(
     state: StoreState,
     title: String,
     rows: List<CategoryRankingEntry>,
+    eligibleCount: Int,
+    boardKey: String,
     onApp: (CatalogApp) -> Unit,
 ) =
-    RankingRowsDirect(state, title, rows, onApp)
+    RankingRowsDirect(
+        state, title, rows, eligibleCount, boardKey, onApp
+    )
 
 @Composable
 private fun StatBarEntry(label: String, valueText: String, fraction: Float) =

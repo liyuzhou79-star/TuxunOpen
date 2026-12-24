@@ -1839,6 +1839,14 @@ data class CategoryBoard(
     val medianBytes: Long,
     val averageQuality: Int?,
     val scoredCount: Int,
+    // depth-board-more (v10.490.0):
+    // how many apps can enter the
+    // stars / smallest boards at all,
+    // counted with the exact entry
+    // test each board uses, so the
+    // title can state shown vs total.
+    val starsCount: Int,
+    val sizedCount: Int,
     val staleCount: Int,
     val featuredCount: Int,
     val externalCount: Int,
@@ -2003,6 +2011,8 @@ internal fun categoryBoard(
     // stale/featured/external counts and the newest date
     // each rescanned the group; one pass now, same numbers.
     val scored = arrayListEntry<CatalogApp>(group.sizeEntry())
+    var starsCount = 0
+    var sizedCount = 0
     var totalBytes = 0L
     var staleCount = 0
     var featuredCount = 0
@@ -2010,6 +2020,8 @@ internal fun categoryBoard(
     var newestPublishedAt: String? = null
     for (app in group) {
         if (app.quality >= 0) scored.addEntry(app)
+        if ((app.stars ?: 0L) > 0) starsCount++
+        if (app.apkSize > 0) sizedCount++
         totalBytes += app.apkSize.coerceAtLeastEntry(0L)
         if (app.stale) staleCount++
         if (app.featured) featuredCount++
@@ -2051,6 +2063,8 @@ internal fun categoryBoard(
             total / scored.sizeEntry()
         },
         scoredCount = scored.sizeEntry(),
+        starsCount = starsCount,
+        sizedCount = sizedCount,
         staleCount = staleCount,
         featuredCount = featuredCount,
         externalCount = externalCount,
