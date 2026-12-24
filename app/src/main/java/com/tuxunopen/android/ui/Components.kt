@@ -5593,23 +5593,39 @@ internal fun AppRow(
     // (download progress recomposes rows often). Both are
     // pure functions of the catalog entry; compute once.
     val stale = rememberEntry(app) { isStaleEntry(app) }
-    val metaLine = rememberEntry(app) {
+    // row-stars (v10.473.0): the
+    // settings switch hides only
+    // this row's star tail; the
+    // same local pref the
+    // settings page writes.
+    val rowContext = appContextEntry()
+    val showRowStars =
+        V12Prefs.showRowStars(rowContext)
+    val metaLine = rememberEntry(app, showRowStars) {
         if (app.isExternal) {
             // External-only: no in-store package, so no
             // size to show (was a meaningless 0 B). Say
             // where the download lives.
             "${app.versionName} · " +
                 formatAgeEntry(app.publishedAt) +
-                (app.stars?.letEntry {
-                    " · ★ ${formatStarsEntry(it)}"
-                } ?: "")
+                (if (showRowStars) {
+                    app.stars?.letEntry {
+                        " · ★ ${formatStarsEntry(it)}"
+                    } ?: ""
+                } else {
+                    ""
+                })
         } else {
             "${app.versionName} · " +
                 "${formatSizeEntry(app.apkSize)} · " +
                 formatAgeEntry(app.publishedAt) +
-                (app.stars?.letEntry {
-                    " · ★ ${formatStarsEntry(it)}"
-                } ?: "")
+                (if (showRowStars) {
+                    app.stars?.letEntry {
+                        " · ★ ${formatStarsEntry(it)}"
+                    } ?: ""
+                } else {
+                    ""
+                })
         }
     }
     // 大换新第二波 (v6.90.0): extraLarge shape and a

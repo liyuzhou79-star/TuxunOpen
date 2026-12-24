@@ -349,6 +349,28 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // row-stars (v10.473.0):
+    // show the star count on
+    // the standard list row.
+    // Default on; detail,
+    // compare, featured cards
+    // and star sorting keep
+    // working either way.
+    var showRowStars by mutableStateEntry(
+        V12Prefs.showRowStars(context)
+    )
+        private set
+
+    internal fun updateShowRowStars(
+        value: Boolean,
+    ) {
+        showRowStars = value
+        V12Prefs.saveShowRowStars(
+            context, value
+        )
+        hapticsTickEntry()
+    }
+
     // True only while the switch is
     // on and at least one download
     // is really moving: queued or

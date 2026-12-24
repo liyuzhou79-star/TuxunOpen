@@ -1323,6 +1323,8 @@ internal object V12Prefs {
         "keepAwakeWhileDownloading"
     private const val KEY_UPDATE_BADGE =
         "showUpdateBadge"
+    private const val KEY_ROW_STARS =
+        "showRowStars"
 
     // Perf (v10.20.0): raw parse cache, same shape
     // as above. Same ids, same order.
@@ -1788,6 +1790,30 @@ internal object V12Prefs {
     ) {
         context.cachedPrefsEntry(PREFS).editEntry()
             .putBooleanEntry(KEY_UPDATE_BADGE, value)
+            .applyEntry()
+    }
+
+    // row-stars (v10.473.0):
+    // whether the standard list
+    // row's version line ends
+    // with the star count.
+    // Default on, exactly as
+    // before; off hides only
+    // that tail.
+    internal fun showRowStars(
+        context: Context,
+    ): Boolean {
+        return context
+            .cachedPrefsEntry(PREFS)
+            .getBooleanEntry(KEY_ROW_STARS, true)
+    }
+
+    internal fun saveShowRowStars(
+        context: Context,
+        value: Boolean,
+    ) {
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putBooleanEntry(KEY_ROW_STARS, value)
             .applyEntry()
     }
 }

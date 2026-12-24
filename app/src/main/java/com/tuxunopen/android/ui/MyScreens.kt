@@ -194,6 +194,8 @@ import com.tuxunopen.android.data.keepAwakeTitleText
 import com.tuxunopen.android.data.keepAwakeSubtitleText
 import com.tuxunopen.android.data.updateBadgeTitleText
 import com.tuxunopen.android.data.updateBadgeSubtitleText
+import com.tuxunopen.android.data.rowStarsTitleText
+import com.tuxunopen.android.data.rowStarsSubtitleText
 import com.tuxunopen.android.data.licenseAppsMoreButtonText
 import com.tuxunopen.android.data.statsSummaryFeedbackText
 import com.tuxunopen.android.data.statsSummaryText
@@ -387,6 +389,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.473.0 · 7510" to "名单行后面的星标数能关了：设置「外观与反馈」里多了「列表行显示星标数」开关，关掉名单行只剩版本、大小和更新时间，详情页、对比和精选卡里的星标照常。",
     "v10.472.0 · 7510" to "底部栏的更新数字能关了：设置「外观与反馈」里多了「底部栏显示更新数字」开关，关掉只藏底栏那颗数字，首页和更新页的个数、更新提醒照常。目录也同步到 7510 个。",
     "v10.471.0 · 7426" to "详情页也能订阅分类了：介绍下面「关注作者」后面多了「订阅本分类」，看中哪个 App 就能顺手订它那一类，有新收录就提醒，不用退出去找分类页。",
     "v10.470.0 · 7426" to "官方外链的应用装好了也能直接打开了：详情页和名单行里「前往官方 GitHub」旁边多了「打开」，有新版时写「打开已装的」，不用退出商店找图标；获取新版照旧去官方页。",
@@ -7700,6 +7703,19 @@ private fun SettingsScreen(
                     state.showUpdateBadge,
                 ) {
                     state.updateShowUpdateBadge(it)
+                }
+                // row-stars (v10.473.0):
+                // hide the star count on
+                // standard list rows.
+                SwitchRowEntry(
+                    IconStar,
+                    rowStarsTitleText(),
+                    rowStarsSubtitleText(
+                        state.showRowStars
+                    ),
+                    state.showRowStars,
+                ) {
+                    state.updateShowRowStars(it)
                 }
                 AccessibilityFontCard(state)
                 AppColumnPaddingH18V10 {

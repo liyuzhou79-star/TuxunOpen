@@ -11147,6 +11147,32 @@ internal fun keepAwakeSubtitleText(
         "下载时不用反复点亮屏幕。"
 }
 
+// row-stars (v10.473.0): the
+// settings switch that hides
+// the star count at the end
+// of the standard list row's
+// version line. Plain
+// functions for the row title
+// and the subtitle that
+// follows the switch state.
+internal fun rowStarsTitleText(): String {
+    return "列表行显示星标数"
+}
+
+internal fun rowStarsSubtitleText(
+    enabled: Boolean,
+): String {
+    if (enabled) {
+        return "名单行版本后面带" +
+            "星标数；关掉只藏" +
+            "名单行这一处。"
+    }
+    return "已关：名单行不再显示" +
+        "星标数；详情页、对比和" +
+        "精选卡里的星标照常，" +
+        "按星标排序也不受影响。"
+}
+
 // update-badge (v10.472.0): the
 // settings switch that hides
 // the number badge on the
