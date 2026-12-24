@@ -13427,3 +13427,26 @@ internal fun installedApkShareFailedText(
 ): String {
     return "没分享成。" + reason
 }
+
+// widget-line-tap (v10.524.0): one desktop-widget
+// line lands on that app's detail page through the
+// same app:<id> target a pinned home-screen icon
+// uses. The id must fit the exact charset the
+// landing side trusts; anything else falls back to
+// the page the whole block used to open, never a
+// dead line.
+internal fun widgetLineTargetText(
+    appId: String,
+    fallback: String,
+): String {
+    if (appId.isEmpty() || appId.length > 160) {
+        return fallback
+    }
+    for (ch in appId) {
+        val ok = ch in 'a'..'z' || ch in 'A'..'Z' ||
+            ch in '0'..'9' || ch == '-' ||
+            ch == '_' || ch == '.'
+        if (!ok) return fallback
+    }
+    return "app:" + appId
+}

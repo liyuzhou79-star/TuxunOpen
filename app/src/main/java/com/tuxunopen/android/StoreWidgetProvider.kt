@@ -17,13 +17,16 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
 import com.tuxunopen.android.data.WidgetDataProvider
 import com.tuxunopen.android.data.WidgetSnapshotStore
 import com.tuxunopen.android.data.WidgetSnapshot
-import com.tuxunopen.android.data.takeEntry
-import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.sizeEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.widgetPreviewLineText
+import com.tuxunopen.android.data.widgetLineTargetText
 import com.tuxunopen.android.data.forEachEntry
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.mutableListOfEntry
@@ -34,9 +37,12 @@ import com.tuxunopen.android.data.mutableListOfEntry
  * Renders only the persisted [WidgetSnapshot] (rebuilt from the
  * local catalog, never the network, so a widget refresh costs
  * no traffic). Tapping the body opens the updates tab, tapping
- * the recommendation line opens recommendations, and the
- * refresh button rebuilds the snapshot on the spot. Numbers
- * carry their generation time so staleness stays visible.
+ * one of the three name lines opens that app's detail page
+ * (widget-line-tap, v10.524.0; the whole block used to land
+ * on recommendations even when the lines named updates), and
+ * the refresh button rebuilds the snapshot on the spot.
+ * Numbers carry their generation time so staleness stays
+ * visible.
  */
 class StoreWidgetProvider : AppWidgetProvider() {
 
@@ -144,14 +150,81 @@ class StoreWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(
             R.id.widget_subheadline, snapshot.subHeadline
         )
-        // Perf (v10.32.0): the three lines are
-        // cached by snapshot identity in the
-        // companion (provider instances are new
-        // every broadcast); same lines, same text.
-        views.setTextViewText(
-            R.id.widget_lines,
-            widgetLinesCached(snapshot)
+        // widget-line-tap (v10.524.0): the
+        // three lines are separate views so
+        // each name opens its own detail page
+        // through the pinned app:<id> landing,
+        // the same rows the in-store widget
+        // preview already taps through. Text
+        // comes from the shared
+        // widgetPreviewLineText, so desktop
+        // and preview never drift apart.
+        // Updates first, top three; no lines
+        // at all keeps the old invitation
+        // line landing on recommendations.
+        val lines =
+            mutableListOfEntry<Pair<String, String>>()
+        if (snapshot.updates.sizeEntry() > 0) {
+            for (item in snapshot.updates) {
+                if (lines.sizeEntry() >= 3) break
+                lines.addEntry(
+                    widgetPreviewLineText(
+                        true, item.name, item.subLabel,
+                    ) to widgetLineTargetText(
+                        item.appId, "updates",
+                    )
+                )
+            }
+        } else {
+            for (item in snapshot.recommendations) {
+                if (lines.sizeEntry() >= 3) break
+                lines.addEntry(
+                    widgetPreviewLineText(
+                        false, item.name, item.subLabel,
+                    ) to widgetLineTargetText(
+                        item.appId, "recommend",
+                    )
+                )
+            }
+        }
+        if (lines.sizeEntry() == 0) {
+            lines.addEntry(
+                "打开 TuxunOpen 看看开源应用" to
+                    "recommend"
+            )
+        }
+        val lineIds = intArrayOf(
+            R.id.widget_line_1,
+            R.id.widget_line_2,
+            R.id.widget_line_3,
         )
+        for (index in 0..2) {
+            if (index < lines.sizeEntry()) {
+                views.setTextViewText(
+                    lineIds[index], lines[index].first,
+                )
+                views.setViewVisibility(
+                    lineIds[index], View.VISIBLE,
+                )
+                // One request code per line:
+                // PendingIntent equality ignores
+                // extras, so a shared code would
+                // point every line at the same
+                // app; UPDATE_CURRENT then swaps
+                // in the fresh snapshot's target.
+                views.setOnClickPendingIntent(
+                    lineIds[index],
+                    openIntent(
+                        context, lines[index].second,
+                        11 + index,
+                    ),
+                )
+            } else {
+                views.setViewVisibility(
+                    lineIds[index], View.GONE,
+                )
+            }
+        }
         val stamp = if (snapshot.generatedAtMillis > 0) {
             "更新于 ${formatDateTimeEntry(snapshot.generatedAtMillis)}" +
                 if (snapshot.isStale()) "（有点旧，点刷新）" else ""
@@ -161,9 +234,6 @@ class StoreWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(R.id.widget_stamp, stamp)
         views.setOnClickPendingIntent(
             R.id.widget_root, openIntent(context, "updates", 1)
-        )
-        views.setOnClickPendingIntent(
-            R.id.widget_lines, openIntent(context, "recommend", 2)
         )
         val refresh = intentEntry(context, StoreWidgetProvider::class.java)
             .applyEntry { action = ACTION_REFRESH }
@@ -179,44 +249,6 @@ class StoreWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        // Perf (v10.32.0): lines cache, see
-        // buildViews. Guarded by identity only;
-        // a fresh snapshot rebuilds once.
-        private var linesSnapshot: WidgetSnapshot? = null
-        private var linesCache: String? = null
-
-        private inline fun widgetLinesCached(
-            snapshot: WidgetSnapshot,
-        ): String {
-            val cached = linesCache
-            if (cached != null &&
-                linesSnapshot === snapshot
-            ) {
-                return cached
-            }
-            val lines = mutableListOfEntry<String>()
-            snapshot.updates.takeEntry(3)
-                .forEachEntry { item ->
-                    lines += "↑ ${item.name}" + "  " +
-                        item.subLabel
-                }
-            if (lines.isEmptyEntry()) {
-                snapshot.recommendations.takeEntry(3)
-                    .forEachEntry { item ->
-                        lines += "★ ${item.name}" + "  " +
-                            item.subLabel
-                    }
-            }
-            val built = if (lines.isEmptyEntry()) {
-                "打开 TuxunOpen 看看开源应用"
-            } else {
-                lines.joinEntry("\n")
-            }
-            linesSnapshot = snapshot
-            linesCache = built
-            return built
-        }
-
         private const val ACTION_REFRESH =
             "com.tuxunopen.android.WIDGET_REFRESH"
 
