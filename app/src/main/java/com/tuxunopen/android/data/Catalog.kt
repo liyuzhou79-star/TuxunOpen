@@ -5510,7 +5510,6 @@ object CatalogParser {
                         'f' -> "leading"
                         'e' -> "v1.19.0"
                         'd' -> "Include"
-                        'c' -> "exiting"
                         'b' -> "fastest"
                         'a' -> "v0.10.0"
                         '9' -> "AES-GCM"
@@ -5798,7 +5797,6 @@ object CatalogParser {
                         'f' -> "DataSimTile"
                         'e' -> "v0.8.3-app-"
                         'd' -> "Restrictions"
-                        'c' -> "hamburger2048"
                         'b' -> "DuoFold-0.6.1-"
                         'a' -> "CubClone-0.7.0-"
                         '9' -> "CubClone-0.7.1-"
@@ -12660,8 +12658,6 @@ object CatalogParser {
                         '5' -> "language"
                         '4' -> "navigation"
                         '3' -> "background"
-                        '2' -> "notification"
-                        '1' -> "notifications"
                         else -> null
                     }
                     if (plain != null) {

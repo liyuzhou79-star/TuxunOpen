@@ -327,6 +327,28 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // update-badge (v10.472.0):
+    // show the updatable-count
+    // badge on the bottom-bar
+    // updates icon. Default on;
+    // the count itself and every
+    // other surface keep working
+    // either way.
+    var showUpdateBadge by mutableStateEntry(
+        V12Prefs.showUpdateBadge(context)
+    )
+        private set
+
+    internal fun updateShowUpdateBadge(
+        value: Boolean,
+    ) {
+        showUpdateBadge = value
+        V12Prefs.saveShowUpdateBadge(
+            context, value
+        )
+        hapticsTickEntry()
+    }
+
     // True only while the switch is
     // on and at least one download
     // is really moving: queued or

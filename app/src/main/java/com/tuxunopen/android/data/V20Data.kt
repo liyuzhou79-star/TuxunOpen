@@ -11147,6 +11147,31 @@ internal fun keepAwakeSubtitleText(
         "下载时不用反复点亮屏幕。"
 }
 
+// update-badge (v10.472.0): the
+// settings switch that hides
+// the number badge on the
+// bottom-bar updates icon.
+// Plain functions for the row
+// title and the subtitle that
+// follows the switch state.
+internal fun updateBadgeTitleText(): String {
+    return "底部栏显示更新数字"
+}
+
+internal fun updateBadgeSubtitleText(
+    enabled: Boolean,
+): String {
+    if (enabled) {
+        return "有新版时，底部栏「更新」" +
+            "图标上显示可更新个数；" +
+            "关掉只藏这个数字。"
+    }
+    return "已关：底部栏不再显示" +
+        "更新数字；首页和更新页的" +
+        "可更新个数、更新提醒" +
+        "照常，不受影响。"
+}
+
 // external-open-installed
 // (v10.470.0): an official-
 // external app that is already

@@ -192,6 +192,8 @@ import com.tuxunopen.android.data.startTabTitleText
 import com.tuxunopen.android.data.startTabSubtitleText
 import com.tuxunopen.android.data.keepAwakeTitleText
 import com.tuxunopen.android.data.keepAwakeSubtitleText
+import com.tuxunopen.android.data.updateBadgeTitleText
+import com.tuxunopen.android.data.updateBadgeSubtitleText
 import com.tuxunopen.android.data.licenseAppsMoreButtonText
 import com.tuxunopen.android.data.statsSummaryFeedbackText
 import com.tuxunopen.android.data.statsSummaryText
@@ -385,6 +387,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.472.0 · 7510" to "底部栏的更新数字能关了：设置「外观与反馈」里多了「底部栏显示更新数字」开关，关掉只藏底栏那颗数字，首页和更新页的个数、更新提醒照常。目录也同步到 7510 个。",
     "v10.471.0 · 7426" to "详情页也能订阅分类了：介绍下面「关注作者」后面多了「订阅本分类」，看中哪个 App 就能顺手订它那一类，有新收录就提醒，不用退出去找分类页。",
     "v10.470.0 · 7426" to "官方外链的应用装好了也能直接打开了：详情页和名单行里「前往官方 GitHub」旁边多了「打开」，有新版时写「打开已装的」，不用退出商店找图标；获取新版照旧去官方页。",
     "v10.469.0 · 7426" to "设置里多了「下载时保持屏幕常亮」：默认关，打开后有下载在排队、下载或校验时屏幕不自己熄，全部停下就恢复，盯大包不用反复点亮。",
@@ -7685,6 +7688,19 @@ private fun SettingsScreen(
                     "点按和切换时轻轻震一下",
                     s.haptics,
                 ) { state.updateSettingsEntry(s.copy(haptics = it)) }
+                // update-badge (v10.472.0):
+                // hide the bottom-bar
+                // update-count badge.
+                SwitchRowEntry(
+                    IconSystemUpdate,
+                    updateBadgeTitleText(),
+                    updateBadgeSubtitleText(
+                        state.showUpdateBadge
+                    ),
+                    state.showUpdateBadge,
+                ) {
+                    state.updateShowUpdateBadge(it)
+                }
                 AccessibilityFontCard(state)
                 AppColumnPaddingH18V10 {
                     AppCenterRowEntry() {

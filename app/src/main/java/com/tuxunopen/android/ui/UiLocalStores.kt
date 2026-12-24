@@ -1321,6 +1321,8 @@ internal object V12Prefs {
         "startTab"
     private const val KEY_KEEP_AWAKE =
         "keepAwakeWhileDownloading"
+    private const val KEY_UPDATE_BADGE =
+        "showUpdateBadge"
 
     // Perf (v10.20.0): raw parse cache, same shape
     // as above. Same ids, same order.
@@ -1762,6 +1764,30 @@ internal object V12Prefs {
     ) {
         context.cachedPrefsEntry(PREFS).editEntry()
             .putBooleanEntry(KEY_KEEP_AWAKE, value)
+            .applyEntry()
+    }
+
+    // update-badge (v10.472.0):
+    // whether the bottom-bar
+    // updates icon carries the
+    // updatable-count badge.
+    // Default on, exactly as
+    // before; off hides only
+    // that badge.
+    internal fun showUpdateBadge(
+        context: Context,
+    ): Boolean {
+        return context
+            .cachedPrefsEntry(PREFS)
+            .getBooleanEntry(KEY_UPDATE_BADGE, true)
+    }
+
+    internal fun saveShowUpdateBadge(
+        context: Context,
+        value: Boolean,
+    ) {
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putBooleanEntry(KEY_UPDATE_BADGE, value)
             .applyEntry()
     }
 }

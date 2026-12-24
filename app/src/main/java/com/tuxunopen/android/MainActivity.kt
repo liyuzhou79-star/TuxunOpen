@@ -701,7 +701,18 @@ private fun StoreRoot(shortcut: String? = null) {
                             icon = {
                                 BadgedBox(
                                     badge = {
-                                        if (updateCount > 0) {
+                                        // update-badge
+                                        // (v10.472.0):
+                                        // the settings
+                                        // switch hides
+                                        // only this
+                                        // badge; the
+                                        // count and
+                                        // other pages
+                                        // are untouched.
+                                        if (state.showUpdateBadge &&
+                                            updateCount > 0
+                                        ) {
                                             BadgeEntry { AppPlainTextEntry(updateCount.toStringEntry()) }
                                         }
                                     },
