@@ -31,6 +31,7 @@ import com.tuxunopen.android.data.inboxUpdateFeedbackText
 import com.tuxunopen.android.data.inboxInstallFeedbackText
 import com.tuxunopen.android.data.inboxDownloadButtonText
 import com.tuxunopen.android.data.inboxDownloadFeedbackText
+import com.tuxunopen.android.data.inboxRowOpenHintText
 import com.tuxunopen.android.data.batchFavoriteButtonText
 import com.tuxunopen.android.data.batchFavoriteFeedbackText
 import com.tuxunopen.android.data.batchSelectedSizeText
@@ -1982,6 +1983,11 @@ internal fun NotificationCenterScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
+    // inbox-changes-open (v10.446.0):
+    // a whole-catalog change notice
+    // opens the changes center, same
+    // road as the My-page entry.
+    onOpenChanges: () -> Unit = {},
 ) {
     var unreadOnly by rememberSaveableFalseStateEntry()
     var feedback by rememberNullState<String>()
@@ -2351,14 +2357,24 @@ internal fun NotificationCenterScreen(
                         state.markInboxReadEntry(entry)
                         if (app != null) {
                             onApp(app)
+                        } else if (entry.appId == null &&
+                            entry.kind ==
+                                InboxKind.CATALOG_CHANGE
+                        ) {
+                            // inbox-changes-open
+                            // (v10.446.0): no
+                            // single app behind
+                            // this notice; the
+                            // changes center is
+                            // its detail page.
+                            onOpenChanges()
                         } else {
                             feedback = if (entry.appId != null) {
                                 "这个 App 已经不在目录里了，" +
                                     "通知已标已读。"
                             } else {
-                                "这条是目录整体变化，" +
-                                    "去「我的 → 目录变更中心」" +
-                                    "看细节。已标已读。"
+                                "这条通知没有对应的 App，" +
+                                    "已标已读。"
                             }
                         }
                         hapticsTickEntry()
@@ -2413,11 +2429,13 @@ internal fun NotificationCenterScreen(
                                     formatDateTimeEntry(
                                         entry.timeMillis,
                                     ) +
-                                    if (app != null) {
-                                        " · 点开看 ${app.name}"
-                                    } else {
-                                        ""
-                                    },
+                                    inboxRowOpenHintText(
+                                        app?.name,
+                                        entry.kind ==
+                                            InboxKind.CATALOG_CHANGE,
+                                        entry.appId != null &&
+                                            app == null,
+                                    ),
                                 color = appOnSurfaceVariantColorEntry()
                             )
                             // inbox-row-toggle-read

@@ -9777,3 +9777,30 @@ internal fun storageRowJumpButtonText(
     }
     return null
 }
+
+// inbox-changes-open (v10.446.0): the
+// inbox row tail says where a tap
+// lands before it is tapped. An app
+// still in the catalog opens its
+// detail; a whole-catalog change
+// notice opens the changes center;
+// an app no longer in the catalog
+// says so up front instead of only
+// in the after-tap feedback. Plain
+// branches, no wrappers.
+internal fun inboxRowOpenHintText(
+    appName: String?,
+    isCatalogChange: Boolean,
+    appGone: Boolean,
+): String {
+    if (appName != null) {
+        return " · 点开看 " + appName
+    }
+    if (appGone) {
+        return " · 这个 App 已不在目录"
+    }
+    if (isCatalogChange) {
+        return " · 点开看目录变更"
+    }
+    return ""
+}

@@ -354,6 +354,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.446.0 · 7426" to "通知中心目录变更通知点开直达目录变更中心：行尾提前写清点开看目录变更，App 已不在目录的也提前写明，不再只提示自己去找。",
     "v10.445.0 · 7426" to "存储占用分项行能跳去细看：离线安装包、半成品、本地记录三行多一个按钮，直达对应管理页，不用退回我的页再找。",
     "v10.444.0 · 7426" to "详情页能把 App 固定到桌面：介绍下面点一下请启动器放好，点桌面图标直达这个 App 的详情，没装的也能钉。",
     "v10.443.0 · 7426" to "目录里没有的 App 也能直接卸载：已装清单那组每行多一个垃圾桶，先确认、再走系统卸载，卸掉下不回来会先说清。",
@@ -1618,9 +1619,12 @@ internal fun MyScreen(
         MyPage.BATCH -> BatchManageScreen(state, onApp) {
             onPage(SharedMyPageRoot)
         }
-        MyPage.INBOX -> NotificationCenterScreen(state, onApp) {
-            onPage(SharedMyPageRoot)
-        }
+        MyPage.INBOX -> NotificationCenterScreen(
+            state,
+            onApp,
+            onBack = { onPage(SharedMyPageRoot) },
+            onOpenChanges = { onPage(SharedMyPageChanges) },
+        )
         MyPage.ABOUT -> AboutScreen(state, onPage) {
             onPage(SharedMyPageRoot)
         }
