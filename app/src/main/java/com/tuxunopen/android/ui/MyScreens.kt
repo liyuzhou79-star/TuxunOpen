@@ -342,6 +342,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.413.0 · 7426" to "收藏夹分享里未分组的收藏也能单独分享、单独复制，不用先建个组塞进去，也不用连已分组的一起发。",
     "v10.412.0 · 7426" to "更新日志聚合先说清几个写了说明、几个没写，还能只展开有说明的，不用在一堆占位卡里找。",
     "v10.411.0 · 7426" to "通知中心未读按类拆开写清，还能只标一类已读，其它类的未读不动。",
     "v10.410.0 · 7426" to "性能页耗时趋势给准数：最近平均比之前快慢百分之多少直接摆出来。",

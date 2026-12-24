@@ -8329,3 +8329,18 @@ internal fun changelogExpandNotedFeedbackText(
         withoutNotes.toString() +
         " 个没写的没展开。"
 }
+
+// fav-ungrouped-share (v10.413.0): the
+// favorites-share group card listed every
+// real group with copy/share, but the
+// ungrouped favorites had no row even
+// though shareTextForGroup(null) already
+// builds exactly that list. Copy feedback
+// text here, plain concatenation.
+internal fun favUngroupedCopyFeedbackText(
+    count: Int,
+): String {
+    return "已复制未分组收藏的清单（" +
+        count.toString() +
+        " 个），粘贴给朋友就能导入。"
+}

@@ -25,6 +25,7 @@ import com.tuxunopen.android.data.vizExtremeTitleText
 import com.tuxunopen.android.data.vizExtremeTrailingText
 import com.tuxunopen.android.data.pendingSizeBreakdownText
 import com.tuxunopen.android.data.favGroupCopyFailedText
+import com.tuxunopen.android.data.favUngroupedCopyFeedbackText
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
@@ -290,6 +291,26 @@ internal fun FavoritesShareScreen(
     val shownFavApps = favShareShownCached(
         favoriteApps, showAllFavShare
     )
+    // fav-ungrouped-share (v10.413.0):
+    // favorites in no group, counted the
+    // same way the data layer counts
+    // appIdsInGroup(null), so the row
+    // count matches the shared list.
+    val ungroupedFavCount = rememberEntry(
+        state.favorites, state.favoriteGroups
+    ) {
+        val grouped = hashSetEntry<String>()
+        for (group in state.favoriteGroups) {
+            for (id in group.appIds) {
+                grouped.addEntry(id)
+            }
+        }
+        var count = 0
+        for (id in state.favorites) {
+            if (id !in grouped) count++
+        }
+        count
+    }
 
     fun buildPreview() {
         error = null
@@ -545,6 +566,92 @@ internal fun FavoritesShareScreen(
                                                     .shareTextForGroup(
                                                         context,
                                                         group.id,
+                                                        state.apps,
+                                                    )
+                                            )
+                                        } catch (
+                                            e: IllegalArgumentException
+                                        ) {
+                                            error = e.messageEntry()
+                                        }
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppIconEntry(
+                                        IconShare,
+                                        modifier = SharedSize18
+                                    )
+                                    SpacerW6Entry()
+                                    AppPlainTextEntry("分享")
+                                }
+                            }
+                        }
+                        // fav-ungrouped-share
+                        // (v10.413.0): ungrouped
+                        // favorites get their own
+                        // copy/share row, wired to
+                        // the existing
+                        // shareTextForGroup(null).
+                        // Only when groups exist
+                        // and something is actually
+                        // ungrouped; with no groups
+                        // the whole-favorites share
+                        // above already is this list.
+                        if (ungroupedFavCount > 0) {
+                            AppCenterRowEntry(
+                                modifier = SharedFillMaxWidthPaddingV4,
+                            ) {
+                                AppBodyTextEntry(
+                                    "未分组（" +
+                                        ungroupedFavCount
+                                            .toString() +
+                                        " 个）",
+                                    modifier = sharedWeightEntry(1f)
+                                )
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        groupFeedback = try {
+                                            if (tryCopyTextEntry(
+                                                    clipboard,
+                                                    FavoritesShare
+                                                        .shareTextForGroup(
+                                                            context,
+                                                            null,
+                                                            state.apps,
+                                                        )
+                                                )
+                                            ) {
+                                                favUngroupedCopyFeedbackText(
+                                                    ungroupedFavCount,
+                                                )
+                                            } else {
+                                                favGroupCopyFailedText()
+                                            }
+                                        } catch (
+                                            e: IllegalArgumentException
+                                        ) {
+                                            e.messageEntry()
+                                        }
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppIconEntry(
+                                        IconContentCopy,
+                                        modifier = SharedSize18
+                                    )
+                                    SpacerW6Entry()
+                                    AppPlainTextEntry("复制")
+                                }
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        try {
+                                            sharePlainTextEntry(
+                                                context,
+                                                "分享未分组收藏",
+                                                FavoritesShare
+                                                    .shareTextForGroup(
+                                                        context,
+                                                        null,
                                                         state.apps,
                                                     )
                                             )
