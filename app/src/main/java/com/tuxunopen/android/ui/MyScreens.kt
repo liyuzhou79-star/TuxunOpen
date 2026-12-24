@@ -93,6 +93,7 @@ import com.tuxunopen.android.data.recordsClearAllFeedbackText
 import com.tuxunopen.android.data.recordsClearSucceededFeedbackText
 import com.tuxunopen.android.data.recordsClearFailedFeedbackText
 import com.tuxunopen.android.data.favDownloadSummaryText
+import com.tuxunopen.android.data.favScopeLabelText
 import com.tuxunopen.android.data.favDownloadButtonText
 import com.tuxunopen.android.data.clearFinishedButtonText
 import com.tuxunopen.android.data.clearFinishedConfirmText
@@ -346,6 +347,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.430.0 · 7426" to "我的收藏按标签筛时，下载还没装和更新新版会写清只管这个标签，分组和标签一起选也都写出来，不再像要动全部收藏。",
     "v10.429.0 · 7426" to "目录里没有的已装 App 每行也能直接进应用设置了：清缓存、强行停止、改权限不用再去系统设置里找。",
     "v10.428.0 · 7426" to "有新版时详情页里就能先不更新了：已忽略的也能在详情里恢复提醒，不用退回更新页找行。",
     "v10.427.0 · 7426" to "详情页里就能给收藏打标签了：按钮摆出现有标签，点开改，常用待试一键加，还没收藏的打上标签顺带收藏。",
@@ -8400,6 +8402,22 @@ private fun FavoritesScreen(
         // Slim (v6.6.0): this filter with an installed()
         // lookup per favorite re-ran uncached on every
         // recomposition; remember it on its real inputs.
+        // fav-tag-scope (v10.430.0): the
+        // download/update rows below act on
+        // the group+tag filtered favorites;
+        // say that scope out loud instead of
+        // sounding like all favorites.
+        val favScopeLabel = favScopeLabelText(
+            if (selectedGroup != null) {
+                1
+            } else if (groupFilter == "") {
+                2
+            } else {
+                0
+            },
+            selectedGroup?.name,
+            tagFilter,
+        )
         val notInstalled = rememberEntry(
             favorites, state.installedTick,
         ) {
@@ -8463,6 +8481,7 @@ private fun FavoritesScreen(
                 text = {
                     AppPlainTextEntry(
                         favDownloadConfirmText(
+                            favScopeLabel,
                             favDownloadable.sizeEntry(),
                             com.tuxunopen.android.data
                                 .formatSize(
@@ -8481,6 +8500,7 @@ private fun FavoritesScreen(
                             }
                             favFeedback =
                                 favDownloadQueuedText(
+                                    favScopeLabel,
                                     targets.sizeEntry(),
                                     favDownloadActiveCount,
                                 )
@@ -8510,14 +8530,7 @@ private fun FavoritesScreen(
             ) {
                 AppBodyTextEntry(
                     favDownloadSummaryText(
-                        if (selectedGroup != null) {
-                            1
-                        } else if (groupFilter == "") {
-                            2
-                        } else {
-                            0
-                        },
-                        selectedGroup?.name,
+                        favScopeLabel,
                         notInstalled.sizeEntry(),
                         favDownloadActiveCount,
                     ),
@@ -8533,7 +8546,7 @@ private fun FavoritesScreen(
                 ) {
                     AppPlainTextEntry(
                         favDownloadButtonText(
-                            selectedGroup != null,
+                            favScopeLabel,
                             favDownloadable.sizeEntry(),
                         )
                     )
@@ -8625,6 +8638,7 @@ private fun FavoritesScreen(
                 text = {
                     AppPlainTextEntry(
                         favUpdateConfirmText(
+                            favScopeLabel,
                             favUpdateTarget
                                 .sizeEntry(),
                             com.tuxunopen.android.data
@@ -8648,6 +8662,7 @@ private fun FavoritesScreen(
                             }
                             favFeedback =
                                 favUpdateQueuedText(
+                                    favScopeLabel,
                                     targets.sizeEntry(),
                                     favUpdateActive,
                                 )
@@ -8678,14 +8693,7 @@ private fun FavoritesScreen(
             ) {
                 AppBodyTextEntry(
                     favUpdateSummaryText(
-                        if (selectedGroup != null) {
-                            1
-                        } else if (groupFilter == "") {
-                            2
-                        } else {
-                            0
-                        },
-                        selectedGroup?.name,
+                        favScopeLabel,
                         favUpdateTotal,
                         favUpdateActive,
                         favUpdateIgnored,
@@ -8704,7 +8712,7 @@ private fun FavoritesScreen(
                 ) {
                     AppPlainTextEntry(
                         favUpdateButtonText(
-                            selectedGroup != null,
+                            favScopeLabel,
                             favUpdateTarget
                                 .sizeEntry(),
                             favUpdateActive,

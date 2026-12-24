@@ -3631,29 +3631,51 @@ internal fun detailDownloadHistoryText(
  * confirm and queue loop all use the
  * same target list.
  */
-internal fun favUpdateSummaryText(
-    scope: Int,
+internal fun favScopeLabelText(
+    groupScope: Int,
     groupName: String?,
+    tagFilter: String?,
+): String {
+    val sb = StringBuilder()
+    var wroteGroup = false
+    if (groupScope == 1 && groupName != null) {
+        sb.appendEntry("「")
+        sb.appendEntry(groupName)
+        sb.appendEntry("」组")
+        wroteGroup = true
+    } else if (groupScope == 2) {
+        sb.appendEntry("未分组")
+        wroteGroup = true
+    }
+    if (tagFilter != null) {
+        if (wroteGroup) {
+            sb.appendEntry("＋")
+        }
+        if (tagFilter.isEmptyEntry()) {
+            sb.appendEntry("未打标签")
+        } else {
+            sb.appendEntry("「")
+            sb.appendEntry(tagFilter)
+            sb.appendEntry("」标签")
+        }
+    }
+    return sb.toStringEntry()
+}
+
+internal fun favUpdateSummaryText(
+    scopeLabel: String,
     total: Int,
     active: Int,
     ignored: Int,
     external: Int,
 ): String {
     val sb = StringBuilder()
-    if (scope == 1 && groupName != null) {
-        sb.appendEntry("「")
-        sb.appendEntry(groupName)
-        sb.appendEntry("」组里 ")
-        sb.appendEntry(total)
-        sb.appendEntry(" 个收藏有新版")
-    } else if (scope == 2) {
-        sb.appendEntry("未分组里 ")
-        sb.appendEntry(total)
-        sb.appendEntry(" 个收藏有新版")
-    } else {
-        sb.appendEntry(total)
-        sb.appendEntry(" 个收藏有新版")
+    if (scopeLabel.isNotEmptyEntry()) {
+        sb.appendEntry(scopeLabel)
+        sb.appendEntry("里 ")
     }
+    sb.appendEntry(total)
+    sb.appendEntry(" 个收藏有新版")
     var wrotePart = false
     if (active > 0 || ignored > 0 ||
         external > 0
@@ -3687,7 +3709,7 @@ internal fun favUpdateSummaryText(
 }
 
 internal fun favUpdateButtonText(
-    isGroup: Boolean,
+    scopeLabel: String,
     target: Int,
     active: Int,
 ): String {
@@ -3700,8 +3722,10 @@ internal fun favUpdateButtonText(
         }
         return sb.toStringEntry()
     }
-    if (isGroup) {
-        sb.appendEntry("更新本组收藏的新版（")
+    if (scopeLabel.isNotEmptyEntry()) {
+        sb.appendEntry("更新")
+        sb.appendEntry(scopeLabel)
+        sb.appendEntry("收藏的新版（")
     } else {
         sb.appendEntry("更新收藏里的新版（")
     }
@@ -3711,6 +3735,7 @@ internal fun favUpdateButtonText(
 }
 
 internal fun favUpdateConfirmText(
+    scopeLabel: String,
     count: Int,
     sizeText: String,
     active: Int,
@@ -3718,6 +3743,11 @@ internal fun favUpdateConfirmText(
     external: Int,
 ): String {
     val sb = StringBuilder()
+    if (scopeLabel.isNotEmptyEntry()) {
+        sb.appendEntry("范围只限")
+        sb.appendEntry(scopeLabel)
+        sb.appendEntry("，其它收藏不动。")
+    }
     sb.appendEntry("更新 ")
     sb.appendEntry(count)
     sb.appendEntry(" 个收藏到目录版，")
@@ -3760,13 +3790,20 @@ internal fun favUpdateConfirmButtonText(
 }
 
 internal fun favUpdateQueuedText(
+    scopeLabel: String,
     count: Int,
     active: Int,
 ): String {
     val sb = StringBuilder()
     sb.appendEntry("已排队更新 ")
     sb.appendEntry(count)
-    sb.appendEntry(" 个收藏，去")
+    sb.appendEntry(" 个收藏")
+    if (scopeLabel.isNotEmptyEntry()) {
+        sb.appendEntry("（")
+        sb.appendEntry(scopeLabel)
+        sb.appendEntry("）")
+    }
+    sb.appendEntry("，去")
     sb.appendEntry("「我的 → 下载队列」")
     sb.appendEntry("看进度。")
     if (active > 0) {
@@ -5190,20 +5227,14 @@ internal fun batchUnfavoriteFeedbackText(
  * from the same notInstalled list).
  */
 internal fun favDownloadSummaryText(
-    scope: Int,
-    groupName: String?,
+    scopeLabel: String,
     total: Int,
     active: Int,
 ): String {
     val sb = StringBuilder()
-    if (scope == 1 && groupName != null) {
-        sb.appendEntry("「")
-        sb.appendEntry(groupName)
-        sb.appendEntry("」组里 ")
-        sb.appendEntry(total)
-        sb.appendEntry(" 个还没装")
-    } else if (scope == 2) {
-        sb.appendEntry("未分组里 ")
+    if (scopeLabel.isNotEmptyEntry()) {
+        sb.appendEntry(scopeLabel)
+        sb.appendEntry("里 ")
         sb.appendEntry(total)
         sb.appendEntry(" 个还没装")
     } else {
@@ -5221,7 +5252,7 @@ internal fun favDownloadSummaryText(
 }
 
 internal fun favDownloadButtonText(
-    isGroup: Boolean,
+    scopeLabel: String,
     downloadable: Int,
 ): String {
     val sb = StringBuilder()
@@ -5229,8 +5260,10 @@ internal fun favDownloadButtonText(
         sb.appendEntry("都在下载中")
         return sb.toStringEntry()
     }
-    if (isGroup) {
-        sb.appendEntry("下载本组还没装的（")
+    if (scopeLabel.isNotEmptyEntry()) {
+        sb.appendEntry("下载")
+        sb.appendEntry(scopeLabel)
+        sb.appendEntry("还没装的（")
     } else {
         sb.appendEntry("下载还没装的（")
     }
@@ -5240,11 +5273,17 @@ internal fun favDownloadButtonText(
 }
 
 internal fun favDownloadConfirmText(
+    scopeLabel: String,
     count: Int,
     sizeText: String,
     active: Int,
 ): String {
     val sb = StringBuilder()
+    if (scopeLabel.isNotEmptyEntry()) {
+        sb.appendEntry("范围只限")
+        sb.appendEntry(scopeLabel)
+        sb.appendEntry("，其它收藏不动。")
+    }
     sb.appendEntry("下载 ")
     sb.appendEntry(count)
     sb.appendEntry(" 个，总大小约 ")
@@ -5273,13 +5312,20 @@ internal fun favDownloadConfirmButtonText(
 }
 
 internal fun favDownloadQueuedText(
+    scopeLabel: String,
     count: Int,
     active: Int,
 ): String {
     val sb = StringBuilder()
     sb.appendEntry("已排队下载 ")
     sb.appendEntry(count)
-    sb.appendEntry(" 个收藏，去")
+    sb.appendEntry(" 个收藏")
+    if (scopeLabel.isNotEmptyEntry()) {
+        sb.appendEntry("（")
+        sb.appendEntry(scopeLabel)
+        sb.appendEntry("）")
+    }
+    sb.appendEntry("，去")
     sb.appendEntry("「我的 → 下载队列」看进度。")
     if (active > 0) {
         sb.appendEntry("另有 ")
