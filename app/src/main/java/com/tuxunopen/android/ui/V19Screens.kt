@@ -48,6 +48,8 @@ import com.tuxunopen.android.data.hitsFavoriteConfirmButtonText
 import com.tuxunopen.android.data.hitsFavoriteConfirmText
 import com.tuxunopen.android.data.hitsFavoriteConfirmTitleText
 import com.tuxunopen.android.data.hitsFavoriteFeedbackText
+import com.tuxunopen.android.data.subscriptionHitRemoveButtonText
+import com.tuxunopen.android.data.subscriptionHitRemoveFeedbackText
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
@@ -435,6 +437,9 @@ internal fun SubscriptionManageScreen(
         rememberFalseStateEntry()
     var hitsFavoriteFeedback by
         rememberNullState<String>()
+    // subscription-hit-remove (v10.463.0)
+    var hitRemoveFeedback by
+        rememberNullState<String>()
     var note by rememberNullState<String>()
 
     val categories = subIndex.secondEntry()
@@ -559,11 +564,29 @@ internal fun SubscriptionManageScreen(
     // Recent hits: replay stored change-history entries through
     // the data detector, only entries after each subscription
     // was created count (same guard as the notifier).
-    val recentHits = rememberEntry(subs, state.changeHistory, state.apps) {
+    val allRecentHits = rememberEntry(subs, state.changeHistory, state.apps) {
         // Perf (v10.28.0): re-entry cache keyed by
         // subscriptions + history + catalog
         // identities; same hits, same order.
         recentHitsCached(state, subs)
+    }
+    // subscription-hit-remove (v10.463.0):
+    // dismissed hits leave the list, the
+    // header count and the favorite-all
+    // counts together; they all read
+    // this same filtered list.
+    val recentHits = if (state.dismissedHitIds.isEmptyEntry()) {
+        allRecentHits
+    } else {
+        val kept = arrayListEntry<Pair<CatalogApp, Long>>(
+            allRecentHits.sizeEntry()
+        )
+        for (hit in allRecentHits) {
+            if (hit.firstEntry().id !in state.dismissedHitIds) {
+                kept.addEntry(hit)
+            }
+        }
+        kept
     }
     // hits-favorite-all (v10.375.0): one
     // partition of the whole recent-hits
@@ -724,6 +747,15 @@ internal fun SubscriptionManageScreen(
                 }
             }
 
+            if (hitRemoveFeedback != null) {
+                itemEntry(key = "sub-hit-remove-feedback", contentType = "sub-hit-remove-feedback") {
+                    AppBodySemiBoldTextEntry(
+                        hitRemoveFeedback ?: "",
+                        color = appPrimaryColorEntry(),
+                        modifier = SharedPaddingHorizontal4
+                    )
+                }
+            }
             if (recentHits.isNotEmptyEntry()) {
                 itemEntry(key = "sub-hits-title", contentType = "sub-hits-title") {
                     V19SectionTitleEntry("最近命中的新应用")
@@ -907,6 +939,32 @@ internal fun SubscriptionManageScreen(
                                     modifier =
                                         SharedFillMaxWidth,
                                 )
+                                // subscription-hit-remove
+                                // (v10.463.0): dismiss
+                                // this hit only; the
+                                // subscription, favorite
+                                // and any download stay.
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        val remaining =
+                                            if (state.dismissSubscriptionHit(app)) {
+                                                recentHits.sizeEntry() - 1
+                                            } else {
+                                                recentHits.sizeEntry()
+                                            }
+                                        hitRemoveFeedback =
+                                            subscriptionHitRemoveFeedbackText(
+                                                app.name,
+                                                remaining,
+                                            )
+                                    },
+                                    modifier =
+                                        SharedFillMaxWidth,
+                                ) {
+                                    AppPlainTextEntry(
+                                        subscriptionHitRemoveButtonText()
+                                    )
+                                }
                             }
                             AppDescribedIconEntry(
                                 IconNewReleases,

@@ -10794,3 +10794,24 @@ internal fun favoriteGroupMergeFeedbackText(
     sb.appendEntry("收藏和标签都没动。")
     return sb.toStringEntry()
 }
+
+// subscription-hit-remove (v10.463.0):
+// recent subscription hits could not
+// be dismissed one by one; seen and
+// not interested rows stayed in the
+// list and in the header count.
+// Plain functions for the remove
+// button and feedback wording.
+internal fun subscriptionHitRemoveButtonText(): String {
+    return "看过了，移掉这条"
+}
+
+internal fun subscriptionHitRemoveFeedbackText(
+    name: String,
+    remaining: Int,
+): String {
+    return "已移掉「" + name + "」，还剩 " +
+        remaining + " 个最近命中。订阅还在，" +
+        "以后同分类、同作者的新应用还会提醒；" +
+        "这个 App 不会再出现在这份名单里。"
+}

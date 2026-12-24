@@ -1307,6 +1307,8 @@ internal object V12Prefs {
     private const val KEY_COMPARE_IDS = "compareIds"
     private const val KEY_HIDDEN_RECOMMEND =
         "hiddenRecommendIds"
+    private const val KEY_DISMISSED_HITS =
+        "dismissedSubscriptionHitIds"
 
     // Perf (v10.20.0): raw parse cache, same shape
     // as above. Same ids, same order.
@@ -1412,6 +1414,53 @@ internal object V12Prefs {
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(
                 KEY_HIDDEN_RECOMMEND, out.joinEntry("\n")
+            )
+            .applyEntry()
+    }
+
+    // subscription-hit-remove (v10.463.0):
+    // ids dismissed from the recent
+    // subscription hits, same newline
+    // shape and caps as hiddenRecommendIds.
+    internal fun dismissedHitIds(
+        context: Context,
+    ): Set<String> {
+        val raw = context
+            .cachedPrefsEntry(PREFS)
+            .getStringEntry(KEY_DISMISSED_HITS, "")
+            ?: return emptySetEntry()
+        val out = linkedHashSetEntry<String>(64)
+        var start = 0
+        while (start <= raw.lengthEntry() &&
+            out.sizeEntry() < 5000
+        ) {
+            val hit = raw.indexOfEntry('\n', start)
+            val end = if (hit < 0) raw.lengthEntry() else hit
+            if (end > start && end - start <= 200) {
+                val id = raw.substringEntry(start, end)
+                if (id.isNotBlankEntry()) {
+                    out.addEntry(id)
+                }
+            }
+            if (hit < 0) break
+            start = hit + 1
+        }
+        return out
+    }
+
+    internal fun saveDismissedHitIds(
+        context: Context,
+        ids: Set<String>,
+    ) {
+        val out = arrayListEntry<String>(64)
+        for (id in ids) {
+            if (id.isBlankEntry() || id in out) continue
+            out.addEntry(id)
+            if (out.sizeEntry() >= 5000) break
+        }
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putStringEntry(
+                KEY_DISMISSED_HITS, out.joinEntry("\n")
             )
             .applyEntry()
     }

@@ -413,6 +413,30 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // subscription-hit-remove (v10.463.0):
+    // ids dismissed from the recent
+    // subscription hits. Dismissing
+    // never touches the subscriptions
+    // themselves, favorites or
+    // downloads. Stored on-device only
+    // (V12Prefs), backfilled below.
+    var dismissedHitIds by mutableStateEntry<Set<String>>(
+        emptySetEntry()
+    )
+        private set
+
+    internal fun dismissSubscriptionHit(
+        app: CatalogApp,
+    ): Boolean {
+        if (app.id in dismissedHitIds) return false
+        dismissedHitIds = dismissedHitIds + app.id
+        V12Prefs.saveDismissedHitIds(
+            context, dismissedHitIds
+        )
+        hapticsTickEntry()
+        return true
+    }
+
     /** Download speed limit in KB/s, 0 = unlimited (v1.2.0).
      *  Lives in data settings; Downloader's pacing gate reads
      *  it live, so changing it also caps running downloads. */
@@ -1995,6 +2019,8 @@ internal class StoreState(private val context: Context, private val scope: Corou
             val loadedCompare = V12Prefs.compareIdsV12PrefsEntry(context)
             val loadedHidden =
                 V12Prefs.hiddenRecommendIds(context)
+            val loadedDismissedHits =
+                V12Prefs.dismissedHitIds(context)
             val loadedSubs = UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context)
             val loadedCatalogSubs =
                 CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context)
@@ -2023,6 +2049,14 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 if (loadedHidden.isNotEmptyEntry()) {
                     hiddenRecommendIds =
                         loadedHidden + hiddenRecommendIds
+                }
+                // subscription-hit-remove
+                // (v10.463.0): union, so a
+                // dismiss tapped before
+                // backfill survives.
+                if (loadedDismissedHits.isNotEmptyEntry()) {
+                    dismissedHitIds =
+                        loadedDismissedHits + dismissedHitIds
                 }
                 if (subscriptions.isEmptyEntry()) {
                     subscriptions = loadedSubs
