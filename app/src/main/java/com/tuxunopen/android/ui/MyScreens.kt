@@ -346,6 +346,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.429.0 · 7426" to "目录里没有的已装 App 每行也能直接进应用设置了：清缓存、强行停止、改权限不用再去系统设置里找。",
     "v10.428.0 · 7426" to "有新版时详情页里就能先不更新了：已忽略的也能在详情里恢复提醒，不用退回更新页找行。",
     "v10.427.0 · 7426" to "详情页里就能给收藏打标签了：按钮摆出现有标签，点开改，常用待试一键加，还没收藏的打上标签顺带收藏。",
     "v10.426.0 · 7426" to "首页区块能一次全部隐藏了：想从空白首页重排不用逐个关开关，先确认个数，顺序保留、全部显示能全回来。",
@@ -6024,6 +6025,25 @@ private fun InstalledScreen(
                                             AppDescribedIconEntry(
                                                 IconContentCopy,
                                                 contentDescription = "复制包名"
+                                            )
+                                        }
+                                        // non-catalog-app-settings
+                                        // (v10.429.0): same road
+                                        // as catalog installed
+                                        // rows; validated package
+                                        // name, failure says so.
+                                        AppIconButtonEntry(
+                                            onClick = {
+                                                hapticsTickEntry()
+                                                openAppSettings(
+                                                    context,
+                                                    other.packageName
+                                                )
+                                            }
+                                        ) {
+                                            AppDescribedIconEntry(
+                                                IconSettings,
+                                                contentDescription = "应用设置"
                                             )
                                         }
                                     }

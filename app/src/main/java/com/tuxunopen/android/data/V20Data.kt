@@ -6650,7 +6650,8 @@ internal fun nonCatalogInstalledHintText(): String {
     sb.appendEntry("找不到的，只列能在桌面打开的、")
     sb.appendEntry("非系统自带的。店里管不了")
     sb.appendEntry("它们的更新，点一行打开它，")
-    sb.appendEntry("行尾按钮复制包名。")
+    sb.appendEntry("行尾两个按钮一个复制包名、")
+    sb.appendEntry("一个进应用设置清缓存改权限。")
     sb.appendEntry("搜索和排序不影响这张卡。")
     return sb.toStringEntry()
 }
