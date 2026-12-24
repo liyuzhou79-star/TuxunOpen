@@ -1036,6 +1036,11 @@ internal fun ChangelogScreen(
                             onToggleCompare = {
                                 state.toggleCompareEntry(app)
                             },
+                            // row-favorite-rest
+                            // (v10.517.0)
+                            onToggleFavorite = {
+                                state.toggleFavoriteEntry(app)
+                            },
                             installed = info,
                             download = state.downloads[app.id]
                                 ?: SharedDownloadIdle,

@@ -2027,6 +2027,8 @@ private fun RankingRows(
                     favorite = row.app.id in state.favorites,
                     compareSelected = row.app.id in state.compareIds,
                     onToggleCompare = { state.toggleCompareEntry(row.app) },
+                    // row-favorite-rest (v10.517.0)
+                    onToggleFavorite = { state.toggleFavoriteEntry(row.app) },
                     installed = state.installedEntry(row.app),
                     download = state.downloads[row.app.id]
                         ?: SharedDownloadIdle,

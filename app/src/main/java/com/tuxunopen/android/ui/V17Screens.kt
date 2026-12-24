@@ -1694,6 +1694,8 @@ internal fun UpdatePolicyScreen(
                         download = state.downloads[app.id]
                             ?: SharedDownloadIdle,
                         favorite = app.id in state.favorites,
+                        // row-favorite-rest (v10.517.0)
+                        onToggleFavorite = { state.toggleFavoriteEntry(app) },
                         onClick = { onApp(app) },
                         onDownload = { state.downloadEntry(app) },
                         onInstall = { state.installEntry(app) },

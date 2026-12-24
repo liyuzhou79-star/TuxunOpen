@@ -2324,11 +2324,15 @@ internal fun DetailScreen(
                                 sameAuthor.takeEntry(4)
                             }
                         for (rel in shownSameAuthor) {
+                            // row-favorite-rest
+                            // (v10.517.0): same
+                            // heart as home rows.
                             AppRowEntry(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
                                 compareSelected = rel.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(rel) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(rel) },
                                 installed = state.installedEntry(rel),
                                 download = state.downloads[rel.id]
                                     ?: SharedDownloadIdle,
@@ -2483,11 +2487,15 @@ internal fun DetailScreen(
                                 related.takeEntry(4)
                             }
                         for ((rel, _) in shownRelated) {
+                            // row-favorite-rest
+                            // (v10.517.0): same
+                            // heart as home rows.
                             AppRowEntry(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
                                 compareSelected = rel.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(rel) },
+                                onToggleFavorite = { state.toggleFavoriteEntry(rel) },
                                 installed = state.installedEntry(rel),
                                 download = state.downloads[rel.id]
                                     ?: SharedDownloadIdle,
