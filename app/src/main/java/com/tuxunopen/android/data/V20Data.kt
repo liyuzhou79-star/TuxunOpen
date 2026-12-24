@@ -6683,6 +6683,78 @@ internal fun recommendHiddenInCatalogCount(
 }
 
 /**
+ * Recommend hidden list (v10.489.0):
+ * toggle, per-row restore and feedback
+ * words for seeing the hidden picks
+ * one by one and restoring just one,
+ * instead of restore-all-or-nothing.
+ * Remaining counts come from the same
+ * hidden total the count row shows.
+ */
+internal fun recommendHiddenToggleText(
+    expanded: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (expanded) {
+        sb.appendEntry("收起")
+    } else {
+        sb.appendEntry("逐个看")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun recommendHiddenRestoreButtonText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("恢复这个")
+    return sb.toStringEntry()
+}
+
+internal fun recommendHiddenRestoredText(
+    appName: String,
+    remainingCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已恢复「")
+    sb.appendEntry(appName)
+    sb.appendEntry("」，以后可能再推给你")
+    sb.appendEntry("（不保证马上出现）。")
+    if (remainingCount > 0) {
+        sb.appendEntry("还藏着 ")
+        sb.appendEntry(remainingCount)
+        sb.appendEntry(" 个。")
+    } else {
+        sb.appendEntry("藏起来的都恢复完了。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun recommendHiddenGoneRestoredText(
+    appId: String,
+    remainingCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已清掉「")
+    sb.appendEntry(appId)
+    sb.appendEntry("」这条隐藏记录")
+    sb.appendEntry("（它已不在目录里）。")
+    if (remainingCount > 0) {
+        sb.appendEntry("还藏着 ")
+        sb.appendEntry(remainingCount)
+        sb.appendEntry(" 个。")
+    } else {
+        sb.appendEntry("藏起来的都恢复完了。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun recommendHiddenGoneRowText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已不在目录里，恢复只是")
+    sb.appendEntry("把这条隐藏记录清掉")
+    return sb.toStringEntry()
+}
+
+/**
  * Installed collect-all (v10.373.0):
  * button, confirm and feedback words for
  * collecting every installed-but-not-yet-

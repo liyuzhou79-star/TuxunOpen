@@ -34,6 +34,11 @@ import com.tuxunopen.android.data.recommendHideButtonText
 import com.tuxunopen.android.data.recommendHiddenFeedbackText
 import com.tuxunopen.android.data.recommendHiddenCountText
 import com.tuxunopen.android.data.recommendHiddenInCatalogCount
+import com.tuxunopen.android.data.recommendHiddenToggleText
+import com.tuxunopen.android.data.recommendHiddenRestoreButtonText
+import com.tuxunopen.android.data.recommendHiddenRestoredText
+import com.tuxunopen.android.data.recommendHiddenGoneRestoredText
+import com.tuxunopen.android.data.recommendHiddenGoneRowText
 import com.tuxunopen.android.data.trafficDayDetailText
 import com.tuxunopen.android.data.trafficDayHintText
 import com.tuxunopen.android.data.trafficBudgetTitleText
@@ -923,6 +928,12 @@ internal fun SmartRecommendScreen(
     // hidden app, for the feedback + undo row.
     var lastHiddenId by rememberNullState<String>()
     var lastHiddenName by rememberNullState<String>()
+    // recommend-hidden-list (v10.489.0):
+    // expand the hidden picks one by one
+    // and restore just one; feedback
+    // survives restoring the last one.
+    var hiddenExpanded by rememberFalseStateEntry()
+    var hiddenFeedback by rememberNullState<String>()
     val result = rememberEntry(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
@@ -932,46 +943,67 @@ internal fun SmartRecommendScreen(
         // same as the home strip. Same items.
         recommendCachedEntry(state, limit = 90)
     }
-    val hiddenInCatalog = rememberEntry(
+    // recommend-hidden-list (v10.489.0):
+    // one split serves the count row, the
+    // rows and the remaining count:
+    // in-catalog hidden + gone ids =
+    // hidden total. An unloaded catalog
+    // lists nothing and fakes no delisted
+    // ids. Name order, gone ids by id.
+    val hiddenPair = rememberEntry(
         state.apps, state.hiddenRecommendIds,
     ) {
-        recommendHiddenInCatalogCount(
-            state.apps, state.hiddenRecommendIds
-        )
+        val inCatalog = arrayListEntry<CatalogApp>()
+        val gone = arrayListEntry<String>()
+        if (state.apps.isNotEmptyEntry()) {
+            val foundIds = linkedHashSetEntry<String>(
+                state.hiddenRecommendIds.sizeEntry() * 2 + 2
+            )
+            for (app in state.apps) {
+                if (app.id in state.hiddenRecommendIds) {
+                    inCatalog.addEntry(app)
+                    foundIds.addEntry(app.id)
+                }
+            }
+            for (id in state.hiddenRecommendIds) {
+                if (id !in foundIds) {
+                    gone.addEntry(id)
+                }
+            }
+            inCatalog.sortByEntry { it.name }
+            gone.sortByEntry { it }
+        }
+        inCatalog to gone
     }
+    val hiddenApps = hiddenPair.firstEntry()
+    val hiddenGoneIds = hiddenPair.secondEntry()
     val shown = result.items
     AppColumnFillMaxSize {
         SubTopBarEntry("为你推荐", onBack)
-        if (result.items.isEmptyEntry()) {
-            if (state.apps.isNotEmptyEntry() &&
-                state.hiddenRecommendIds.isNotEmptyEntry()
-            ) {
-                // recommend-hide (v10.372.0)
-                EmptyStateEntry(
-                    icon = IconAutoAwesome,
-                    title = "推荐都被你藏起来了",
-                    subtitle = recommendHiddenCountText(
-                        hiddenInCatalog,
-                        state.hiddenRecommendIds.sizeEntry(),
-                    ) + "全部恢复后会按原来的顺序" +
-                        "重新推给你。",
-                    actionLabel = "全部恢复推荐",
-                    onAction = {
-                        state.restoreAllRecommend()
-                        lastHiddenId = null
-                        lastHiddenName = null
-                    }
-                )
-            } else {
-                EmptyStateEntry(
-                    icon = IconAutoAwesome,
-                    title = "暂时没有可推荐的",
-                    subtitle = "目录里没装、没收藏的 App 都推完了，" +
-                        "或者目录还没加载出来。刷新目录后再来看看。",
-                    actionLabel = "刷新目录",
-                    onAction = { state.refreshEntry() }
-                )
-            }
+        // recommend-hidden-list (v10.489.0):
+        // all-hidden no longer dead-ends in a
+        // restore-all-only empty state; it
+        // falls through to the list below,
+        // which names every hidden pick.
+        // Feedback also keeps the page after
+        // the last restore. Only a truly
+        // empty page (nothing hidden, no
+        // feedback) keeps the refresh state,
+        // so an unloaded catalog never fakes
+        // delisted hidden picks.
+        if (result.items.isEmptyEntry() &&
+            hiddenFeedback == null &&
+            !(state.apps.isNotEmptyEntry() &&
+                state.hiddenRecommendIds.isNotEmptyEntry())
+        ) {
+            EmptyStateEntry(
+                icon = IconAutoAwesome,
+                title = "暂时没有可推荐的",
+                subtitle = "目录里没装、没收藏的 App 都推完了，" +
+                    "或者目录还没加载出来。刷新目录后再来看看。",
+                actionLabel = "刷新目录",
+                onAction = { state.refreshEntry() }
+            )
             return@AppColumnFillMaxSize
         }
         AppPageList {
@@ -985,6 +1017,7 @@ internal fun SmartRecommendScreen(
             // Category scores are weighted
             // affinity, labeled as such,
             // never app counts.
+            if (shown.isNotEmptyEntry()) {
             itemEntry(key = "recommend-taste-profile", contentType = "recommend-taste-profile") {
                 val profile = result.profile
                 AppCardEntry(
@@ -1062,6 +1095,52 @@ internal fun SmartRecommendScreen(
                     }
                 }
             }
+            }
+            if (shown.isEmptyEntry() &&
+                state.hiddenRecommendIds.isNotEmptyEntry()
+            ) {
+                itemEntry(key = "recommend-all-hidden", contentType = "recommend-all-hidden") {
+                    InfoCard(
+                        "推荐都被你藏起来了",
+                        "下面就是你藏起来的全部，" +
+                            "可以逐个恢复，也可以全部恢复。" +
+                            "恢复的以后可能再推给你，" +
+                            "不保证马上出现。"
+                    )
+                }
+            }
+            if (hiddenFeedback != null) {
+                itemEntry(key = "recommend-hidden-restored", contentType = "recommend-hidden-restored") {
+                    AppBodySemiBoldTextEntry(
+                        hiddenFeedback ?: "",
+                        color = appPrimaryColorEntry(),
+                        modifier = SharedFillMaxWidth
+                    )
+                }
+            }
+            if (shown.isEmptyEntry() &&
+                state.hiddenRecommendIds.isEmptyEntry() &&
+                hiddenFeedback != null
+            ) {
+                itemEntry(key = "recommend-empty-after-restore", contentType = "recommend-empty-after-restore") {
+                    AppColumnEntry(
+                        modifier = SharedFillMaxWidth
+                    ) {
+                        AppBodyTextEntry(
+                            "暂时没有可推荐的，" +
+                                "目录里没装、没收藏的 App " +
+                                "都推完了。刷新目录后再来看看。",
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                        SpacerH8Entry()
+                        AppOutlinedButtonEntry(
+                            onClick = { state.refreshEntry() },
+                        ) {
+                            AppPlainTextEntry("刷新目录")
+                        }
+                    }
+                }
+            }
             if (lastHiddenName != null) {
                 itemEntry(key = "recommend-hidden-feedback", contentType = "recommend-hidden-feedback") {
                     AppCenterRowEntry(
@@ -1099,22 +1178,150 @@ internal fun SmartRecommendScreen(
                     ) {
                         AppBodyTextEntry(
                             recommendHiddenCountText(
-                                hiddenInCatalog,
+                                hiddenApps.sizeEntry(),
                                 state.hiddenRecommendIds
                                     .sizeEntry(),
                             ),
                             color = appOnSurfaceVariantColorEntry(),
                             modifier = sharedWeightEntry(1f)
                         )
+                        if (shown.isNotEmptyEntry()) {
+                            AppTextButtonEntry(
+                                onClick = {
+                                    hiddenExpanded =
+                                        !hiddenExpanded
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    recommendHiddenToggleText(
+                                        hiddenExpanded
+                                    )
+                                )
+                            }
+                        }
                         AppTextButtonEntry(
                             onClick = {
                                 state.restoreAllRecommend()
                                 lastHiddenId = null
                                 lastHiddenName = null
+                                hiddenExpanded = false
+                                hiddenFeedback = null
                                 hapticsTickEntry()
                             },
                         ) {
                             AppPlainTextEntry("全部恢复")
+                        }
+                    }
+                }
+                // recommend-hidden-list
+                // (v10.489.0): all-hidden shows
+                // the list outright; otherwise
+                // the toggle above expands it.
+                // Each row restores just itself.
+                if (hiddenExpanded ||
+                    shown.isEmptyEntry()
+                ) {
+                    itemsEntry(hiddenApps, key = { "rechidden-${it.listKey}" }, contentType = { "hidden-app" }) { app ->
+                        AppCardEntry(
+                            onClick = { onApp(app) },
+                            modifier = SharedFillMaxWidth,
+                            shape = appLargeShapeEntry(),
+                            containerColor = appSurfaceContainerLowColorEntry(),
+                        ) {
+                            AppCenterRowEntry(
+                                modifier = SharedFillMaxWidthPaddingH14V10
+                            ) {
+                                AppIconEntry(app, size = 44)
+                                SpacerW10Entry()
+                                AppColumnEntry(
+                                    modifier = sharedWeightEntry(1f)
+                                ) {
+                                    AppTitleSemiBoldTextEntry(
+                                        app.name
+                                    )
+                                    AppSmallTextEntry(
+                                        app.category + " · " +
+                                            app.versionName,
+                                        color = appOnSurfaceVariantColorEntry()
+                                    )
+                                }
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        val remaining =
+                                            state.hiddenRecommendIds
+                                                .sizeEntry() - 1
+                                        hiddenFeedback =
+                                            recommendHiddenRestoredText(
+                                                app.name,
+                                                remaining,
+                                            )
+                                        if (lastHiddenId ==
+                                            app.id
+                                        ) {
+                                            lastHiddenId = null
+                                            lastHiddenName = null
+                                        }
+                                        state.unhideRecommend(
+                                            app.id
+                                        )
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppPlainTextEntry(
+                                        recommendHiddenRestoreButtonText()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    itemsEntry(hiddenGoneIds, key = { "rechiddengone-$it" }, contentType = { "hidden-gone" }) { goneId ->
+                        AppCardEntry(
+                            modifier = SharedFillMaxWidth,
+                            shape = appLargeShapeEntry(),
+                            containerColor = appSurfaceContainerLowColorEntry(),
+                        ) {
+                            AppCenterRowEntry(
+                                modifier = SharedFillMaxWidthPaddingH14V10
+                            ) {
+                                AppColumnEntry(
+                                    modifier = sharedWeightEntry(1f)
+                                ) {
+                                    AppTitleSemiBoldTextEntry(
+                                        goneId
+                                    )
+                                    AppSmallTextEntry(
+                                        recommendHiddenGoneRowText(),
+                                        color = appOnSurfaceVariantColorEntry()
+                                    )
+                                }
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        val remaining =
+                                            state.hiddenRecommendIds
+                                                .sizeEntry() - 1
+                                        hiddenFeedback =
+                                            recommendHiddenGoneRestoredText(
+                                                goneId,
+                                                remaining,
+                                            )
+                                        if (lastHiddenId ==
+                                            goneId
+                                        ) {
+                                            lastHiddenId = null
+                                            lastHiddenName = null
+                                        }
+                                        state.unhideRecommend(
+                                            goneId
+                                        )
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppPlainTextEntry(
+                                        recommendHiddenRestoreButtonText()
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -1168,6 +1375,7 @@ internal fun SmartRecommendScreen(
                     onHide = {
                         lastHiddenId = rec.app.id
                         lastHiddenName = rec.app.name
+                        hiddenFeedback = null
                         state.hideRecommend(rec.app)
                     }
                 )
