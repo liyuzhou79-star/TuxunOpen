@@ -7760,6 +7760,17 @@ internal fun detailCategoryChipText(
     return sb.toStringEntry()
 }
 
+// detail-license-chip (v10.518.0)
+internal fun detailLicenseChipText(
+    license: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("许可证：")
+    sb.appendEntry(license)
+    sb.appendEntry(" ›")
+    return sb.toStringEntry()
+}
+
 // detail-copy-digest-cert (v10.383.0)
 internal fun detailCopyDigestText(): String {
     val sb = StringBuilder()

@@ -411,6 +411,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.518.0 · 7510" to "详情页的许可证标签能点了：以前分类标签能点直达分类页，紧挨着的许可证标签却点了没反应，想看这个许可证允许什么、还有哪些 App 同许可证，只能退出详情去「我的」翻许可证说明再逐个找。现在点「许可证：GPL-3.0 ›」直达许可证说明页，那一种排最前面并已展开它那批 App，讲解、个数和店内/官方外链拆分与正常进来同一份；返回回「我的」首页。许可证为空的 App 照旧不摆这个标签。",
     "v10.517.0 · 7510" to "剩下的名单行也能直接收藏了：详情页同一作者和同类推荐、更新日志、分类深度榜单、更新策略等着更新的行，以前能下载能对比、已收藏也只露小红心，想收藏必须点进详情再返回。现在这五处行右上角也有同一颗心，点一下当场收藏、再点取消，分组和标签记录不删；官方外链照样能收藏、下载仍去官方页。我的收藏名单行下照旧用「取消收藏」按钮。",
     "v10.516.0 · 7510" to "「我星标的」能搜了：以前星标几十上百个只能逐行翻，收藏、更新、通知这些长名单早都能搜，就这页漏了。现在汇总下面有搜索框，按名称、作者、包名或仓库名搜，店里有的和店里没有的一起过滤，找到几个、两边各几个写清；搜不到有空状态一键清空。汇总和「下载这几个」「一次全收藏」仍管整份名单，不受搜索影响。",
     "v10.515.0 · 7510" to "记下的对比能记更多了：以前最多记 20 组，保存的搜索能存 200 个、收藏分组能建 200 个，常拿同类 App 两两对比记到第 21 组最旧一组就被挤掉，选 App 页的区头还不写上限。现在最多记 100 组，旧记下的原样保留、顺序不变；区头下面写明最多记最近 100 组、满了最旧一组会被挤掉。左右顺序、同一组不重复、已下架的行照摆能移掉都照旧，记下的对比仍不在设置备份里。",
@@ -1725,6 +1726,7 @@ private fun <T> countDesc(
 internal fun MyScreen(
     state: StoreState,
     page: MyPage,
+    initialLicense: String? = null,
     onPage: (MyPage) -> Unit,
     onApp: (CatalogApp) -> Unit,
     onCompare: () -> Unit = {},
@@ -1753,7 +1755,10 @@ internal fun MyScreen(
         MyPage.HEALTH -> CatalogHealthScreen(state, onApp) {
             onPage(SharedMyPageRoot)
         }
-        MyPage.LICENSES -> LicensesScreen(state, onApp) { onPage(SharedMyPageRoot) }
+        MyPage.LICENSES -> LicensesScreen(
+            state, onApp,
+            initialLicense = initialLicense,
+        ) { onPage(SharedMyPageRoot) }
         MyPage.SETTINGS -> SettingsScreen(
             state,
             onBack = { onPage(SharedMyPageRoot) },
@@ -12876,6 +12881,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
 private fun LicensesScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
+    initialLicense: String? = null,
     onBack: () -> Unit,
 ) {
     // Slim (v4.6.0): only licenses actually in the catalog show
@@ -12927,7 +12933,20 @@ private fun LicensesScreen(
         rest
     }
     var showOthers by rememberFalseStateEntry()
-    var expandedLicense by rememberSaveableEmptyStringStateEntry()
+    // detail-license-chip (v10.518.0):
+    // a jump from a detail page lands
+    // with that license expanded; a
+    // plain entry from My keeps the
+    // old empty start.
+    var expandedLicense by rememberSaveableEntry {
+        mutableStateEntry(
+            if (initialLicense.isNullOrBlankEntry()) {
+                ""
+            } else {
+                initialLicense
+            }
+        )
+    }
     // license-apps-more (v10.394.0):
     // extra 30-row steps past the first
     // fifteen; switching license resets.
@@ -12946,8 +12965,20 @@ private fun LicensesScreen(
         }
         out
     }
-    val shown = rememberEntry(present, others, showOthers) {
-        if (showOthers) {
+    // detail-license-chip (v10.518.0):
+    // honor a changed jump target even
+    // if this page was composed before
+    // (same road as the category jump).
+    launchedEffectEntry(initialLicense) {
+        if (!initialLicense.isNullOrBlankEntry()) {
+            expandedLicense = initialLicense
+            licenseMoreSteps = 0
+        }
+    }
+    val shown = rememberEntry(
+        present, others, showOthers, initialLicense,
+    ) {
+        val base = if (showOthers) {
             val all = arrayListEntry<String>(
                 present.sizeEntry() + others.sizeEntry()
             )
@@ -12956,6 +12987,26 @@ private fun LicensesScreen(
             all
         } else {
             present
+        }
+        // The jumped license goes first so
+        // the expanded card is right under
+        // the intro; every other license
+        // keeps its count order.
+        if (!initialLicense.isNullOrBlankEntry() &&
+            initialLicense in base
+        ) {
+            val jumped = arrayListEntry<String>(
+                base.sizeEntry()
+            )
+            jumped.addEntry(initialLicense)
+            for (spdx in base) {
+                if (spdx != initialLicense) {
+                    jumped.addEntry(spdx)
+                }
+            }
+            jumped
+        } else {
+            base
         }
     }
     AppColumnFillMaxSize {

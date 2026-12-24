@@ -73,6 +73,7 @@ import com.tuxunopen.android.data.detailCategorySizeHelpText
 import com.tuxunopen.android.data.detailCompletenessText
 import com.tuxunopen.android.data.detailCompletenessHelpText
 import com.tuxunopen.android.data.detailCategoryChipText
+import com.tuxunopen.android.data.detailLicenseChipText
 import com.tuxunopen.android.data.detailCopyDigestText
 import com.tuxunopen.android.data.detailCopyCertText
 import com.tuxunopen.android.data.detailDigestCopiedText
@@ -239,6 +240,7 @@ internal fun DetailScreen(
     onApp: (CatalogApp) -> Unit,
     onCompare: () -> Unit = {},
     onCategory: (String) -> Unit = {},
+    onLicense: (String) -> Unit = {},
     onBack: () -> Unit,
 ) {
     @Suppress("UNUSED_EXPRESSION")
@@ -829,8 +831,29 @@ internal fun DetailScreen(
                         IconStar
                     )
                 }
+                // detail-license-chip
+                // (v10.518.0): the license
+                // chip used to be a dead
+                // label next to the tappable
+                // category chip; tapping it
+                // jumps to the licenses page
+                // with this license first and
+                // expanded. Blank license,
+                // no chip at all.
                 if (app.license.isNotBlankEntry()) {
-                    InfoChipEntry(app.license, IconGavel)
+                    AppAssistChipEntry(
+                        onClick = {
+                            onLicense(app.license)
+                            hapticsTickEntry()
+                        },
+                        label = {
+                            AppPlainTextEntry(
+                                detailLicenseChipText(
+                                    app.license
+                                )
+                            )
+                        }
+                    )
                 }
             }
 

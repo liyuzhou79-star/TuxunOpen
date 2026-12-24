@@ -60,6 +60,7 @@ import com.tuxunopen.android.ui.SharedMyPageChangelog
 import com.tuxunopen.android.ui.SharedMyPageFavShare
 import com.tuxunopen.android.ui.SharedMyPageFavorites
 import com.tuxunopen.android.ui.SharedMyPageHomeLayout
+import com.tuxunopen.android.ui.SharedMyPageLicenses
 import com.tuxunopen.android.ui.SharedMyPageOffline
 import com.tuxunopen.android.ui.SharedMyPageQueue
 import com.tuxunopen.android.ui.SharedMyPageRoot
@@ -475,6 +476,12 @@ private fun StoreRoot(shortcut: String? = null) {
     // detail-return-origin (v10.374.0)
     var compareOverDetail by rememberFalseStateEntry()
     var categoryJump by rememberEntry { mutableStateEntry<String?>(null) }
+    // detail-license-chip (v10.518.0):
+    // license the detail chip jumped
+    // with; cleared when leaving the
+    // licenses page so a later manual
+    // entry keeps the plain order.
+    var licenseJump by rememberEntry { mutableStateEntry<String?>(null) }
     // v1.6.0 overlays: category depth + smart recommendations.
     var depthOpen by rememberFalseStateEntry()
     var depthInitial by rememberEntry { mutableStateEntry<String?>(null) }
@@ -871,6 +878,26 @@ private fun StoreRoot(shortcut: String? = null) {
                                     recommendOpen = false
                                     tab = Tab.CATEGORY
                                 },
+                                onLicense = { license ->
+                                    // detail-license-chip
+                                    // (v10.518.0): same
+                                    // overlay-closing road
+                                    // as the category
+                                    // chip; land on the
+                                    // licenses page with
+                                    // this license first
+                                    // and expanded.
+                                    licenseJump = license
+                                    detailApp = null
+                                    searching = false
+                                    comparing = false
+                                    compareOverDetail = false
+                                    depthOpen = false
+                                    recommendOpen = false
+                                    myPage =
+                                        SharedMyPageLicenses
+                                    tab = Tab.MY
+                                },
                             ) {
                                 detailApp = null
                             }
@@ -938,7 +965,15 @@ private fun StoreRoot(shortcut: String? = null) {
                         else -> MyScreen(
                             state,
                             page = myPage,
-                            onPage = { myPage = it },
+                            initialLicense = licenseJump,
+                            onPage = {
+                                myPage = it
+                                if (it !=
+                                    SharedMyPageLicenses
+                                ) {
+                                    licenseJump = null
+                                }
+                            },
                             onApp = { detailApp = it },
                             onCompare = { comparing = true },
                             onCategoryDepth = {
