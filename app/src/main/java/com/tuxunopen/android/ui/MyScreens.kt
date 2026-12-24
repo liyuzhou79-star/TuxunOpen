@@ -343,6 +343,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.418.0 · 7426" to "GitHub 星标页批量下载先弹确认：几个、共多大、已装和外链几个不动先说清，确认了才排队，不再一点全排上。",
     "v10.417.0 · 7426" to "搜索页搜到的这批先说清构成：几个你已装、几个没装能在店内下、几个没装是官方外链要去官方页下，不用逐行翻徽标。",
     "v10.416.0 · 7426" to "已装清单页头把三类拆开写：几个有新版、几个有新版但被你忽略了、几个已是最新，不再把忽略了的更新说成没有新版。",
     "v10.415.0 · 7426" to "应用对比表多一行校验值：目录里有没有官方校验值、下完能不能核对文件，两个 App 并排一眼看清，不用逐个进详情翻。",

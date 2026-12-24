@@ -8525,3 +8525,54 @@ internal fun searchResultSplitText(
     text += "。"
     return text
 }
+
+// starred-download-confirm (v10.418.0):
+// the starred shelf batch download was
+// the only batch download that queued
+// everything on one tap with no count
+// or size shown first. The confirm
+// words come from the same pass that
+// builds the target list: target +
+// already-downloading + installed +
+// external sum to the shelf total, and
+// apps with no catalog size are named
+// as not counted in the size total,
+// never priced as zero. Plain
+// branches, no wrapper helpers.
+internal fun starredDownloadConfirmText(
+    count: Int,
+    sizeText: String,
+    unknownSize: Int,
+    active: Int,
+    installed: Int,
+    external: Int,
+): String {
+    var text = "下载 " + count.toString() +
+        " 个星标了还没装的，总大小约 " +
+        sizeText + "。"
+    if (unknownSize > 0) {
+        text += "其中 " + unknownSize.toString() +
+            " 个目录没标大小，没算进这个总数，实际会更大。"
+    }
+    if (installed > 0) {
+        text += "已装的 " + installed.toString() +
+            " 个不动；"
+    }
+    if (external > 0) {
+        text += "官方外链 " + external.toString() +
+            " 个不在店内下，要去官方页；"
+    }
+    if (active > 0) {
+        text += "另有 " + active.toString() +
+            " 个已在下载或排队，不会重复排；"
+    }
+    text += "下载走和逐个下载同一条路，" +
+        "流量计划拦下的会在下载队列里写明原因。"
+    return text
+}
+
+internal fun starredDownloadConfirmButtonText(
+    count: Int,
+): String {
+    return "下载 " + count.toString() + " 个"
+}

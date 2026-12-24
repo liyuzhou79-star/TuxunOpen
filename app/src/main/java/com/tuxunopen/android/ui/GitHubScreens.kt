@@ -31,6 +31,9 @@ import com.tuxunopen.android.data.starredFavoriteConfirmTitleText
 import com.tuxunopen.android.data.starredFavoriteConfirmText
 import com.tuxunopen.android.data.starredFavoriteConfirmButtonText
 import com.tuxunopen.android.data.starredFavoriteFeedbackText
+import com.tuxunopen.android.data.starredDownloadConfirmText
+import com.tuxunopen.android.data.starredDownloadConfirmButtonText
+import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.emptyListEntry
 
@@ -145,6 +148,9 @@ internal fun GitHubScreen(
     var pollJob by rememberNullState<Job>()
     // starred-favorite-all (v10.371.0)
     var confirmStarredFavorite by
+        rememberFalseStateEntry()
+    // starred-download-confirm (v10.418.0)
+    var confirmStarredDownload by
         rememberFalseStateEntry()
 
     fun stopPolling() {
@@ -488,6 +494,13 @@ internal fun GitHubScreen(
                                     shelf.sizeEntry() * 2 + 2
                                 )
                             var starredFavAlready = 0
+                            // starred-download-confirm
+                            // (v10.418.0): size total
+                            // over the same target
+                            // list; no catalog size
+                            // counted separately.
+                            var starredMissingBytes = 0L
+                            var starredUnknownSize = 0
                             for (app in shelf) {
                                 if (app.id in
                                     state.favorites
@@ -516,6 +529,12 @@ internal fun GitHubScreen(
                                     dl !is DownloadState.ReadyToInstall
                                 ) {
                                     starredNotInstalled.addEntry(app)
+                                    if (app.apkSize > 0) {
+                                        starredMissingBytes +=
+                                            app.apkSize
+                                    } else {
+                                        starredUnknownSize++
+                                    }
                                 }
                             }
                             AppCenterRowEntry {
@@ -542,18 +561,13 @@ internal fun GitHubScreen(
                                                         "去「我的 → 设置」" +
                                                         "关掉离线模式再下。"
                                             } else {
-                                                for (app in
-                                                    starredNotInstalled
-                                                ) {
-                                                    state
-                                                        .downloadEntry(app)
-                                                }
-                                                message =
-                                                    "已排队下载 " +
-                                                        starredNotInstalled
-                                                            .sizeEntry() +
-                                                        " 个星标的 App，" +
-                                                        "去下载队列看进度。"
+                                                // starred-download-confirm
+                                                // (v10.418.0):
+                                                // count and size
+                                                // first, queue
+                                                // only on confirm.
+                                                confirmStarredDownload =
+                                                    true
                                             }
                                             hapticsTickEntry()
                                         },
@@ -647,6 +661,83 @@ internal fun GitHubScreen(
                                         AppTextButtonEntry(
                                             onClick = {
                                                 confirmStarredFavorite =
+                                                    false
+                                            },
+                                        ) {
+                                            AppPlainTextEntry(
+                                                "先不"
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+                            // starred-download-confirm
+                            // (v10.418.0): same target
+                            // list as the button count
+                            // and the queue loop;
+                            // active is the missing
+                            // remainder already on
+                            // its way.
+                            if (confirmStarredDownload) {
+                                AppAlertDialogEntry(
+                                    onDismissRequest = {
+                                        confirmStarredDownload =
+                                            false
+                                    },
+                                    title = {
+                                        AppPlainTextEntry(
+                                            "下载星标里还没装的？"
+                                        )
+                                    },
+                                    text = {
+                                        AppPlainTextEntry(
+                                            starredDownloadConfirmText(
+                                                starredNotInstalled
+                                                    .sizeEntry(),
+                                                formatSizeEntry(
+                                                    starredMissingBytes
+                                                ),
+                                                starredUnknownSize,
+                                                starredMissingCount -
+                                                    starredNotInstalled
+                                                        .sizeEntry(),
+                                                starredInstalledCount,
+                                                starredExternalCount,
+                                            )
+                                        )
+                                    },
+                                    confirmButton = {
+                                        AppButtonEntry(
+                                            onClick = {
+                                                confirmStarredDownload =
+                                                    false
+                                                for (app in
+                                                    starredNotInstalled
+                                                ) {
+                                                    state
+                                                        .downloadEntry(app)
+                                                }
+                                                message =
+                                                    "已排队下载 " +
+                                                        starredNotInstalled
+                                                            .sizeEntry() +
+                                                        " 个星标的 App，" +
+                                                        "去下载队列看进度。"
+                                                hapticsTickEntry()
+                                            },
+                                        ) {
+                                            AppPlainTextEntry(
+                                                starredDownloadConfirmButtonText(
+                                                    starredNotInstalled
+                                                        .sizeEntry()
+                                                )
+                                            )
+                                        }
+                                    },
+                                    dismissButton = {
+                                        AppTextButtonEntry(
+                                            onClick = {
+                                                confirmStarredDownload =
                                                     false
                                             },
                                         ) {
