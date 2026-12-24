@@ -12433,3 +12433,47 @@ internal fun relatedExpandText(
     }
     return "展开全部 " + matched.toString() + " 个"
 }
+
+// viz-other-expand (v10.497.0): the
+// distribution page folded the tail
+// classes into one merged card whose
+// expanded body pointed at a complete
+// distribution that does not exist,
+// so those classes and their apps
+// were unreachable. The merged card
+// now lists its classes and a button
+// unfolds every class in place.
+internal fun vizOtherTailHeadText(
+    tailClasses: Int,
+    tailCount: Int,
+): String {
+    return "这一组是后面 " +
+        tailClasses.toString() +
+        " 类合并的，一共 " +
+        tailCount.toString() +
+        " 个 App，逐类是："
+}
+
+internal fun vizOtherTailHintText(): String {
+    return "点下面展开全部类的按钮，" +
+        "就能逐类点开看里面的 App。"
+}
+
+internal fun vizEmptySliceText(): String {
+    return "这一组现在没有 App。"
+}
+
+internal fun vizExpandAllSlicesText(
+    totalClasses: Int,
+    tailClasses: Int,
+    expanded: Boolean,
+): String {
+    if (expanded) {
+        return "收起，只看前 11 类和「其他」"
+    }
+    return "展开全部 " +
+        totalClasses.toString() +
+        " 类（其余 " +
+        tailClasses.toString() +
+        " 类现在合并成「其他」）"
+}

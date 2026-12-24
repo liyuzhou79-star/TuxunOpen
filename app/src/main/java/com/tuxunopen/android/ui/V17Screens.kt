@@ -23,6 +23,11 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.favGroupCopyFeedbackText
 import com.tuxunopen.android.data.vizExtremeTitleText
 import com.tuxunopen.android.data.vizExtremeTrailingText
+import com.tuxunopen.android.data.vizOtherTailHeadText
+import com.tuxunopen.android.data.vizOtherTailHintText
+import com.tuxunopen.android.data.vizEmptySliceText
+import com.tuxunopen.android.data.vizExpandAllSlicesText
+import com.tuxunopen.android.data.dropEntry
 import com.tuxunopen.android.data.pendingSizeBreakdownText
 import com.tuxunopen.android.data.policyPendingExcludedText
 import com.tuxunopen.android.data.policyManualConfirmText
@@ -1892,6 +1897,8 @@ private fun VizSliceCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     onApp: (CatalogApp) -> Unit,
+    otherTail: List<DistributionSlice> =
+        emptyListEntry(),
 ) {
     V17Card {
         AppColumnEntry(
@@ -1954,11 +1961,41 @@ private fun VizSliceCard(
             SpacerH8Entry()
             HorizontalDivider(thickness = DividerDefaults.Thickness, color = appDividerColor())
             if (apps.isEmptyEntry()) {
-                AppSmallTextEntry(
-                    "这一组是合并出来的「其他」，细项在完整分布里。",
-                    color = appOnSurfaceVariantColorEntry(),
-                    modifier = SharedPaddingVertical6
-                )
+                // viz-other-expand (v10.497.0):
+                // the merged card lists the
+                // classes folded into it, from
+                // the same full slice list the
+                // fold came from; a genuinely
+                // empty group says so plainly.
+                if (otherTail.isNotEmptyEntry()) {
+                    AppSmallTextEntry(
+                        vizOtherTailHeadText(
+                            otherTail.sizeEntry(),
+                            slice.count,
+                        ),
+                        color = appOnSurfaceVariantColorEntry(),
+                        modifier = SharedPaddingVertical6
+                    )
+                    for (tail in otherTail) {
+                        AppSmallTextEntry(
+                            "· " + tail.label + "：" +
+                                tail.countLabel,
+                            color = appOnSurfaceVariantColorEntry(),
+                            modifier = SharedPaddingVertical6
+                        )
+                    }
+                    AppSmallTextEntry(
+                        vizOtherTailHintText(),
+                        color = appOnSurfaceVariantColorEntry(),
+                        modifier = SharedPaddingVertical6
+                    )
+                } else {
+                    AppSmallTextEntry(
+                        vizEmptySliceText(),
+                        color = appOnSurfaceVariantColorEntry(),
+                        modifier = SharedPaddingVertical6
+                    )
+                }
             } else {
                 // Slim (v4.9.0): a big group used to list
                 // every app inside the card; default 12
@@ -2112,6 +2149,12 @@ internal fun CatalogVizScreen(
     val apps = state.apps
     var dimension by rememberSaveableZeroIntState()
     var expandedKey by rememberSaveableNullState<String>()
+    // viz-other-expand (v10.497.0):
+    // unfold every class of a folded
+    // dimension in place; switching
+    // dimension folds back.
+    var showAllSlices by
+        rememberSaveableFalseStateEntry()
     // Slim (v6.12.0): constant list, remembered.
     val dimensions = rememberEntry {
         listOfEntry(
@@ -2132,10 +2175,36 @@ internal fun CatalogVizScreen(
     }
     val slices = vizPair.firstEntry()
     val maxCount = vizPair.secondEntry()
-    val expandedApps = rememberEntry(
-        apps, dimension, expandedKey, slices,
+    // viz-other-expand (v10.497.0): the
+    // two folded dimensions keep their
+    // full class list beside the folded
+    // one, so the merged tail can be
+    // listed and unfolded; every other
+    // dimension already shows all.
+    val fullSlices = when (dimension) {
+        0 -> stats.byLicense
+        5 -> stats.byCategory
+        else -> slices
+    }
+    val foldedDimension =
+        (dimension == 0 || dimension == 5) &&
+            fullSlices.sizeEntry() > 12
+    val shownSlices = if (foldedDimension &&
+        !showAllSlices
     ) {
-        val slice = slices.firstEntry { it.key == expandedKey }
+        slices
+    } else {
+        fullSlices
+    }
+    val tailSlices = if (foldedDimension) {
+        fullSlices.dropEntry(11)
+    } else {
+        emptyListEntry()
+    }
+    val expandedApps = rememberEntry(
+        apps, dimension, expandedKey, shownSlices,
+    ) {
+        val slice = shownSlices.firstEntry { it.key == expandedKey }
         if (slice == null) {
             emptyListEntry()
         } else {
@@ -2231,13 +2300,13 @@ internal fun CatalogVizScreen(
                     SpacerH12Entry()
                     AppOutlinedButtonEntry(
                         onClick = {
-                            val text = buildString(slices.sizeEntry() * 48 + 128) {
+                            val text = buildString(shownSlices.sizeEntry() * 48 + 128) {
                                 appendLineEntry(
                                     "TuxunOpen 目录分布 · " +
                                         dimensions[dimension]
                                 )
                                 appendLineEntry(stats.summary)
-                                slices.forEachEntry { slice ->
+                                shownSlices.forEachEntry { slice ->
                                     appendLineEntry(
                                         "· ${slice.label}：" +
                                             slice.countLabel +
@@ -2268,6 +2337,7 @@ internal fun CatalogVizScreen(
                             onClick = {
                                 dimension = index
                                 expandedKey = null
+                                showAllSlices = false
                                 hapticsTickEntry()
                             },
                             label = { AppPlainTextEntry(label) }, border = appFilterChipBorderEntry(true, dimension == index)
@@ -2279,7 +2349,7 @@ internal fun CatalogVizScreen(
             // "other", which a real category/license named
             // "other" would collide with; index joins.
             itemsIndexedEntry(
-                slices,
+                shownSlices,
                 key = { index, slice ->
                     "viz-$dimension" + "-${slice.key}" +
                         "-$index"
@@ -2303,8 +2373,59 @@ internal fun CatalogVizScreen(
                         }
                         hapticsTickEntry()
                     },
-                    onApp = onApp
+                    onApp = onApp,
+                    otherTail = if (foldedDimension &&
+                        !showAllSlices &&
+                        slice.key == "other"
+                    ) {
+                        tailSlices
+                    } else {
+                        emptyListEntry()
+                    }
                 )
+            }
+            if (foldedDimension) {
+                itemEntry(
+                    key = "viz-expand-all",
+                    contentType = "viz-expand-all",
+                ) {
+                    AppTextButtonEntry(
+                        onClick = {
+                            if (showAllSlices) {
+                                var expandedInTail = false
+                                for (tail in tailSlices) {
+                                    if (tail.key ==
+                                        expandedKey
+                                    ) {
+                                        expandedInTail = true
+                                    }
+                                }
+                                if (expandedInTail) {
+                                    expandedKey = null
+                                }
+                            }
+                            showAllSlices = !showAllSlices
+                            hapticsTickEntry()
+                        },
+                        modifier = SharedFillMaxWidth,
+                    ) {
+                        AppIconEntry(
+                            if (showAllSlices) {
+                                IconExpandLess
+                            } else {
+                                IconExpandMore
+                            }
+                        )
+                        SpacerW8Entry()
+                        AppPlainTextEntry(
+                            vizExpandAllSlicesText(
+                                fullSlices.sizeEntry(),
+                                tailSlices.sizeEntry(),
+                                showAllSlices,
+                            )
+                        )
+                    }
+                }
             }
             itemEntry(key = "viz-tail", contentType = "viz-tail") {
                 SpacerH24Entry()
