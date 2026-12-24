@@ -102,6 +102,7 @@ import com.tuxunopen.android.data.offlineOrphanFeedbackText
 import com.tuxunopen.android.data.offlineInstallButtonText
 import com.tuxunopen.android.data.offlineInstallConfirmText
 import com.tuxunopen.android.data.offlineInstallFeedbackText
+import com.tuxunopen.android.data.offlineHeaderBreakdownText
 import com.tuxunopen.android.data.offlineVerifyButtonText
 import com.tuxunopen.android.data.offlineVerifyBusyText
 import com.tuxunopen.android.data.offlineVerifyOkText
@@ -343,6 +344,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.423.0 · 7426" to "离线安装包页头把五类包拆开写清：还没装的、已经装好的、没下完的、目录里找不到的、正在下载的，个数和占用都对得上总数。",
     "v10.422.0 · 7426" to "存储占用页头拆分补全六项，目录缓存和调试日志不再藏着，几项加起来对得上总数。",
     "v10.421.0 · 7426" to "分类深度趋势句补上近 180 天那一档，前四档是累计数、短的含在长的里写清，不再看着像能加起来。",
     "v10.420.0 · 7426" to "应用健康体检页头问题拆分补全七类：权限偏多、体积对不上、质量分偏低不再漏，项数和个数口径写清。",
@@ -2382,16 +2384,38 @@ private fun OfflineScreen(
     var installSkipPartial = 0
     var installSkipOrphan = 0
     var installSkipActive = 0
+    // offline-header-breakdown (v10.423.0):
+    // per-kind bytes over the same mutually
+    // exclusive partition, for the header
+    // sentence; counts and batch unchanged.
+    var installableBytes = 0L
+    var installSkipInstalledBytes = 0L
+    var installSkipPartialBytes = 0L
+    var installSkipOrphanBytes = 0L
+    var installSkipActiveBytes = 0L
     for (pkg in packages) {
         val pkgApp = pkg.app
         when {
-            pkg.partial -> installSkipPartial++
-            pkgApp == null -> installSkipOrphan++
-            pkgApp.id in activeIds ->
+            pkg.partial -> {
+                installSkipPartial++
+                installSkipPartialBytes += pkg.sizeBytes
+            }
+            pkgApp == null -> {
+                installSkipOrphan++
+                installSkipOrphanBytes += pkg.sizeBytes
+            }
+            pkgApp.id in activeIds -> {
                 installSkipActive++
-            state.installedEntry(pkgApp) != null ->
+                installSkipActiveBytes += pkg.sizeBytes
+            }
+            state.installedEntry(pkgApp) != null -> {
                 installSkipInstalled++
-            else -> installablePkgs.addEntry(pkg)
+                installSkipInstalledBytes += pkg.sizeBytes
+            }
+            else -> {
+                installablePkgs.addEntry(pkg)
+                installableBytes += pkg.sizeBytes
+            }
         }
     }
     var installLauncher:
@@ -2477,6 +2501,22 @@ private fun OfflineScreen(
                                             // via packagesBytes.
                                             packagesBytes,
                                         )
+                            )
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                offlineHeaderBreakdownText(
+                                    installablePkgs.sizeEntry(),
+                                    installableBytes,
+                                    installSkipInstalled,
+                                    installSkipInstalledBytes,
+                                    installSkipPartial,
+                                    installSkipPartialBytes,
+                                    installSkipOrphan,
+                                    installSkipOrphanBytes,
+                                    installSkipActive,
+                                    installSkipActiveBytes,
+                                ),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                             if (note != null) {
                                 SpacerH6Entry()

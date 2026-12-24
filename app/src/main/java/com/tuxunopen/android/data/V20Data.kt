@@ -8806,3 +8806,68 @@ internal fun storageHeaderBreakdownText(
     }
     return text
 }
+
+// offline-header-breakdown (v10.423.0):
+// The offline packages header only said
+// the total count and bytes, while the
+// clean/install buttons below each carry
+// their own overlapping count (clean
+// partial and clean installed both skip
+// active downloads), so the button
+// numbers never added up to the total
+// and nothing said which kind of package
+// holds the space. The page already
+// partitions every package into five
+// mutually exclusive kinds for the
+// install-missing batch (installable /
+// already installed / partial / orphan /
+// still downloading); this words that
+// same partition with per-kind bytes in
+// the header. Zero kinds are omitted.
+// Plain branches, no wrappers.
+internal fun offlineHeaderBreakdownText(
+    installableCount: Int,
+    installableBytes: Long,
+    installedCount: Int,
+    installedBytes: Long,
+    partialCount: Int,
+    partialBytes: Long,
+    orphanCount: Int,
+    orphanBytes: Long,
+    activeCount: Int,
+    activeBytes: Long,
+): String {
+    var text = ""
+    if (installableCount > 0) {
+        text += "还没装的完整包 " + installableCount +
+            " 个（占 " + formatSizeEntry(installableBytes) +
+            "，能逐个装）"
+    }
+    if (installedCount > 0) {
+        if (text.isNotEmpty()) text += " · "
+        text += "已经装好的完整包 " + installedCount +
+            " 个（占 " + formatSizeEntry(installedBytes) + "）"
+    }
+    if (partialCount > 0) {
+        if (text.isNotEmpty()) text += " · "
+        text += "没下完的包 " + partialCount +
+            " 个（占 " + formatSizeEntry(partialBytes) + "）"
+    }
+    if (orphanCount > 0) {
+        if (text.isNotEmpty()) text += " · "
+        text += "目录里找不到的完整包 " + orphanCount +
+            " 个（占 " + formatSizeEntry(orphanBytes) + "）"
+    }
+    if (activeCount > 0) {
+        if (text.isNotEmpty()) text += " · "
+        text += "正在下载流程里的完整包 " + activeCount +
+            " 个（占 " + formatSizeEntry(activeBytes) + "）"
+    }
+    if (text.isEmpty()) {
+        return "现在没有离线安装包。"
+    }
+    text += "，这几类加起来就是上面的总数和总占用。" +
+        "下面按钮上的数各有各的口径（比如清理时" +
+        "不碰正在下载的），和这里对不上是正常的。"
+    return text
+}
