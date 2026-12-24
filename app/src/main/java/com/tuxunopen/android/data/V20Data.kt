@@ -8467,7 +8467,7 @@ internal fun installedUpdateSplitText(
         } else {
             "没有等着更新的，但有 "
         }
-        text += ignoredCount +
+        text += ignoredCount.toString() +
             " 个有新版但你忽略了，" +
             "不取消忽略就不会提醒。"
     }
