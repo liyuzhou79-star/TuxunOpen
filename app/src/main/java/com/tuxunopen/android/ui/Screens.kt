@@ -56,6 +56,13 @@ import com.tuxunopen.android.data.recentFavoriteFeedbackText
 import com.tuxunopen.android.data.recentClearConfirmText
 import com.tuxunopen.android.data.recentClearConfirmButtonText
 import com.tuxunopen.android.data.recentClearFeedbackText
+import com.tuxunopen.android.data.searchHistoryTitleText
+import com.tuxunopen.android.data.searchHistoryHintText
+import com.tuxunopen.android.data.searchHistoryPausedEmptyText
+import com.tuxunopen.android.data.searchHistoryClearConfirmText
+import com.tuxunopen.android.data.searchHistoryClearConfirmButtonText
+import com.tuxunopen.android.data.searchHistoryRemovedFeedbackText
+import com.tuxunopen.android.data.searchHistoryClearedFeedbackText
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
@@ -3516,6 +3523,15 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             SearchHistoryStore.load(context)
         )
     }
+    // search-history-guard (v10.483.0):
+    // clear asks first, the 12-word cap
+    // and a paused recording switch are
+    // stated on this page, and single
+    // deletes / clears report in place.
+    // Page-local state: leaving the
+    // search page drops the note.
+    var historyFeedback by rememberNullState<String>()
+    var confirmClearHistory by rememberFalseStateEntry()
     AppColumnFillMaxSize {
         AppTopAppBarEntry(
             title = { AppBoldTextEntry("搜索") },
@@ -3549,44 +3565,126 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             singleLine = true,
             shape = appExtraLargeShapeEntry()
         )
-        if (query.isEmptyEntry() && history.isNotEmptyEntry()) {
-            AppFlowRowFillH16V4Spaced8 {
+        if (query.isEmptyEntry()) {
+            if (history.isNotEmptyEntry()) {
                 AppTitleSemiBoldTextEntry(
-                    "最近搜过"
+                    searchHistoryTitleText(
+                        history.sizeEntry()
+                    ),
+                    modifier = SharedPaddingH16V2
                 )
-                for (h in history) {
-                    InputChip(
-                        colors = appInputChipColors(),
+                AppSmallTextEntry(
+                    searchHistoryHintText(
+                        state.recordHistory
+                    ),
+                    color = appOnSurfaceVariantColorEntry(),
+                    modifier = SharedPaddingH16V2
+                )
+                AppFlowRowFillH16V4Spaced8 {
+                    for (h in history) {
+                        InputChip(
+                            colors = appInputChipColors(),
+                            selected = false,
+                            onClick = { query = h },
+                            label = { AppPlainTextEntry(h) },
+                            trailingIcon = {
+                                AppIconButtonEntry(
+                                    onClick = {
+                                        history = com.tuxunopen.android.data
+                                            .SearchHistoryStore.remove(context, h)
+                                        historyFeedback =
+                                            searchHistoryRemovedFeedbackText(
+                                                h,
+                                                history.sizeEntry(),
+                                            )
+                                        hapticsTickEntry()
+                                    },
+                                    modifier = SharedSize24,
+                                ) {
+                                    AppDescribedIconEntry(
+                                        IconClose,
+                                        contentDescription = "删掉搜索记录 $h",
+                                        modifier = SharedSize16
+                                    )
+                                }
+                            }, elevation = appInputChipElevation(), border = appInputChipBorder(true, false),
+                            shapes = appInputChipShapes()
+                        )
+                    }
+                    AppFilterChipEntry(
                         selected = false,
-                        onClick = { query = h },
-                        label = { AppPlainTextEntry(h) },
-                        trailingIcon = {
-                            AppIconButtonEntry(
-                                onClick = {
-                                    history = com.tuxunopen.android.data
-                                        .SearchHistoryStore.remove(context, h)
-                                },
-                                modifier = SharedSize24,
-                            ) {
-                                AppDescribedIconEntry(
-                                    IconClose,
-                                    contentDescription = "删掉搜索记录 $h",
-                                    modifier = SharedSize16
-                                )
-                            }
-                        }, elevation = appInputChipElevation(), border = appInputChipBorder(true, false),
-                        shapes = appInputChipShapes()
+                        onClick = {
+                            confirmClearHistory = true
+                            hapticsTickEntry()
+                        },
+                        label = { AppPlainTextEntry("清空") }, border = appFilterChipBorderEntry(true, false)
                     )
                 }
-                AppFilterChipEntry(
-                    selected = false,
-                    onClick = {
-                        SearchHistoryStore.clear(context)
-                        history = emptyListEntry()
-                    },
-                    label = { AppPlainTextEntry("清空") }, border = appFilterChipBorderEntry(true, false)
+            } else if (!state.recordHistory &&
+                historyFeedback == null
+            ) {
+                AppSmallTextEntry(
+                    searchHistoryPausedEmptyText(),
+                    color = appOnSurfaceVariantColorEntry(),
+                    modifier = SharedPaddingH16V2
                 )
             }
+            val historyNote = historyFeedback
+            if (historyNote != null) {
+                AppBodySemiBoldTextEntry(
+                    historyNote,
+                    color = appPrimaryColorEntry(),
+                    modifier = SharedPaddingH16V2
+                )
+            }
+        }
+        if (confirmClearHistory &&
+            history.isNotEmptyEntry()
+        ) {
+            val clearHistoryCount = history.sizeEntry()
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    confirmClearHistory = false
+                },
+                title = {
+                    AppPlainTextEntry("清空最近搜过？")
+                },
+                text = {
+                    AppPlainTextEntry(
+                        searchHistoryClearConfirmText(
+                            clearHistoryCount,
+                            state.recordHistory,
+                        )
+                    )
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            SearchHistoryStore.clear(context)
+                            history = emptyListEntry()
+                            confirmClearHistory = false
+                            historyFeedback =
+                                searchHistoryClearedFeedbackText(
+                                    clearHistoryCount
+                                )
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            searchHistoryClearConfirmButtonText(
+                                clearHistoryCount
+                            )
+                        )
+                    }
+                },
+                dismissButton = {
+                    AppTextButtonEntry( onClick = {
+                        confirmClearHistory = false
+                    }) {
+                        AppPlainTextEntry("先不")
+                    }
+                }
+            )
         }
         if (query.isEmptyEntry()) {
             AppFlowRowFillH16V4Spaced8 {

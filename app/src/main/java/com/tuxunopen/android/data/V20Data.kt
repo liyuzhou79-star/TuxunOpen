@@ -9170,6 +9170,93 @@ internal fun recentClearFeedbackText(
         stored.toString() + " 个。"
 }
 
+// search-history-guard (v10.483.0):
+// the search page history chips were
+// the last unguarded list of their
+// family: clear was one tap with no
+// confirm and no feedback, the
+// 12-word cap that evicts the oldest
+// was never stated, and pausing
+// recording in settings (v10.467.0)
+// left this page showing old words
+// with no word that recording is
+// paused. Plain branches, no
+// wrapper helpers. The cap number
+// matches SearchHistoryStore.
+internal fun searchHistoryTitleText(
+    count: Int,
+): String {
+    return "最近搜过 · " + count.toString() + " 个"
+}
+
+internal fun searchHistoryHintText(
+    recordHistory: Boolean,
+): String {
+    if (recordHistory) {
+        return "最多记 12 个，满了最旧的" +
+            "会被挤掉；点词直接搜，" +
+            "点叉删单个。"
+    }
+    return "已暂停记录：新搜的词不再记，" +
+        "下面是以前记的旧词；去设置里" +
+        "打开「记录搜索词和最近看过」" +
+        "就恢复记，关着期间的不补记。"
+}
+
+internal fun searchHistoryPausedEmptyText(): String {
+    return "已暂停记录，所以这里没有" +
+        "最近搜过；去设置里打开" +
+        "「记录搜索词和最近看过」" +
+        "就恢复记，关着期间的不补记。"
+}
+
+internal fun searchHistoryClearConfirmText(
+    count: Int,
+    recordHistory: Boolean,
+): String {
+    var text = "最近搜过一共记了 " +
+        count.toString() +
+        " 个，清掉之后找不回来。" +
+        "收藏、最近看过和下载记录" +
+        "都不动；"
+    text += if (recordHistory) {
+        "之后再搜，会从头重新记。"
+    } else {
+        "现在暂停记录，清完也不会" +
+            "记新的，要去设置里打开" +
+            "「记录搜索词和最近看过」" +
+            "才恢复记。"
+    }
+    return text
+}
+
+internal fun searchHistoryClearConfirmButtonText(
+    count: Int,
+): String {
+    return "清空 " + count.toString() + " 个"
+}
+
+internal fun searchHistoryRemovedFeedbackText(
+    word: String,
+    remaining: Int,
+): String {
+    var text = "已删掉搜索记录「" + word + "」"
+    text += if (remaining > 0) {
+        "，还剩 " + remaining.toString() + " 个。"
+    } else {
+        "，最近搜过现在空了。"
+    }
+    return text
+}
+
+internal fun searchHistoryClearedFeedbackText(
+    count: Int,
+): String {
+    return "已清空 " + count.toString() +
+        " 个搜索记录，收藏、最近看过" +
+        "和下载记录都没动。"
+}
+
 // health-issue-breakdown (v10.420.0):
 // the health header split only four
 // of the seven issue groups the
