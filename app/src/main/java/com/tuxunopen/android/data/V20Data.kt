@@ -11147,6 +11147,49 @@ internal fun keepAwakeSubtitleText(
         "下载时不用反复点亮屏幕。"
 }
 
+// detail-compare-feedback
+// (v10.477.0): the detail
+// compare chip was the only
+// chip in the row with no
+// feedback line, and adding
+// a third app silently
+// evicted the earliest pick
+// (compare holds at most
+// two). Plain function for
+// the feedback line.
+internal fun detailCompareFeedbackText(
+    appName: String,
+    joined: Boolean,
+    countAfter: Int,
+    evictedName: String?,
+): String {
+    return if (!joined) {
+        "已把「" + appName +
+            "」移出对比，对比里现在空了。"
+    } else if (evictedName != null) {
+        if (evictedName.isEmpty()) {
+            "对比最多放两个，已把「" +
+                appName + "」加入，" +
+                "最早选的那个已不在目录里，" +
+                "被换下去了。"
+        } else {
+            "对比最多放两个，已把「" +
+                appName + "」加入，" +
+                "最早选的「" + evictedName +
+                "」被换下去了。"
+        }
+    } else if (countAfter >= 2) {
+        "已把「" + appName +
+            "」加入对比，两个凑满了，" +
+            "点「看对比」就能看。"
+    } else {
+        "已把「" + appName +
+            "」加入对比，还差一个：" +
+            "再去另一个 App 的详情点" +
+            "「加入对比」，凑满两个就能看。"
+    }
+}
+
 // detail-sub-feedback
 // (v10.476.0): the detail
 // update-reminder and

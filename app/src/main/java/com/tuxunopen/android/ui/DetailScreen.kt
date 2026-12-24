@@ -33,6 +33,7 @@ import com.tuxunopen.android.data.categorySubscribeChipText
 import com.tuxunopen.android.data.categorySubscribeFeedbackText
 import com.tuxunopen.android.data.detailUpdateSubFeedbackText
 import com.tuxunopen.android.data.detailAuthorSubFeedbackText
+import com.tuxunopen.android.data.detailCompareFeedbackText
 import com.tuxunopen.android.data.saveAllShotsButtonText
 import com.tuxunopen.android.data.saveAllShotsBusyText
 import com.tuxunopen.android.data.saveAllShotsFeedbackText
@@ -303,6 +304,12 @@ internal fun DetailScreen(
     // leaks onto the next
     // detail page.
     var detailSubFeedback by
+        rememberNullState<String>(app.id)
+    // detail-compare-feedback
+    // (v10.477.0): keyed by app
+    // so it never leaks onto
+    // the next detail page.
+    var detailCompareFeedback by
         rememberNullState<String>(app.id)
     val detailContext = appContextEntry()
 
@@ -1053,7 +1060,36 @@ internal fun DetailScreen(
                         ) {
                             onCompare()
                         } else {
+                            val wasIn =
+                                app.id in state.compareIds
+                            var evictedName: String? =
+                                null
+                            if (!wasIn &&
+                                state.compareIds
+                                    .sizeEntry() >= 2
+                            ) {
+                                val evictedId =
+                                    state.compareIds[0]
+                                evictedName = ""
+                                for (other in state.apps) {
+                                    if (other.id ==
+                                        evictedId
+                                    ) {
+                                        evictedName =
+                                            other.name
+                                        break
+                                    }
+                                }
+                            }
                             state.toggleCompareEntry(app)
+                            detailCompareFeedback =
+                                detailCompareFeedbackText(
+                                    app.name,
+                                    !wasIn,
+                                    state.compareIds
+                                        .sizeEntry(),
+                                    evictedName,
+                                )
                         }
                         hapticsTickEntry()
                     },
@@ -1193,6 +1229,13 @@ internal fun DetailScreen(
                 SpacerH8Entry()
                 AppBodyTextEntry(
                     detailSubFeedback ?: "",
+                    color = appPrimaryColorEntry()
+                )
+            }
+            if (detailCompareFeedback != null) {
+                SpacerH8Entry()
+                AppBodyTextEntry(
+                    detailCompareFeedback ?: "",
                     color = appPrimaryColorEntry()
                 )
             }
