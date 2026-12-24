@@ -4174,6 +4174,48 @@ internal fun batchFavoriteButtonText(
     return sb.toStringEntry()
 }
 
+// coverage-duplicate-rows (v10.437.0):
+// subtitle for one duplicate entry
+// row: category, author, version
+// and source joined so same-name
+// entries can be told apart. Blank
+// fields are skipped, never filled
+// with a made-up value; all blank
+// says so plainly.
+internal fun duplicateRowSubtitleText(
+    category: String,
+    author: String,
+    versionName: String,
+    sourceLabel: String,
+): String {
+    val sb = StringBuilder()
+    if (category.isNotBlankEntry()) {
+        sb.appendEntry(category)
+    }
+    if (author.isNotBlankEntry()) {
+        if (sb.isNotEmptyEntry()) {
+            sb.appendEntry(" · ")
+        }
+        sb.appendEntry(author)
+    }
+    if (versionName.isNotBlankEntry()) {
+        if (sb.isNotEmptyEntry()) {
+            sb.appendEntry(" · ")
+        }
+        sb.appendEntry(versionName)
+    }
+    if (sourceLabel.isNotBlankEntry()) {
+        if (sb.isNotEmptyEntry()) {
+            sb.appendEntry(" · ")
+        }
+        sb.appendEntry(sourceLabel)
+    }
+    if (sb.isEmptyEntry()) {
+        return "目录里没记分类、作者和版本"
+    }
+    return sb.toStringEntry()
+}
+
 // batch-selected-size (v10.436.0):
 // one line for the batch header and
 // the batch-uninstall confirm: the

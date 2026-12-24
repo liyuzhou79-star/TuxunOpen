@@ -20,6 +20,7 @@ import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
+import com.tuxunopen.android.data.duplicateRowSubtitleText
 import com.tuxunopen.android.data.linkedHashMapEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.intArrayEntry
@@ -4165,6 +4166,12 @@ null, null, ),
     "打开「我的 → 批量管理」，勾上几个 App，上面头卡标题下面会多一行：勾选的安装包共多大、批量卸载完大约能腾出多少，不用自己逐个加。算的是手机上现在装的这份安装包本身，不含 App 数据和分包，所以实际腾出的只会多不会少；哪个勾选项没记到大小会明说有几个没算进去，不会当成零糊弄。点「批量卸载」时确认框里也是同一句合计，取消就什么都不动。没勾选时这一行不出现，勾选、筛选和搜索照旧。",
     null, null,
     ),
+    FaqItem(
+    "目录",
+    "覆盖报告里重复条目怎么核对？",
+    "打开「我的 → 更多工具 → 目录覆盖报告」，如果目录里有共用同一个包名或条目 id 的 App，规模下面会出现「重复条目（要修）」一节。以前每组只把名字用顿号连成一行，同名的分不清哪条是哪条，也点不进去；现在每条都是单独一行，带图标、分类、作者、版本和来源，点任意一行就进那条条目自己的详情核对，返回后报告位置不变。没有重复时这一节不出现，报告的数字、分享和复制照旧。",
+    null, null,
+    ),
 )
 
 @Composable
@@ -4925,7 +4932,8 @@ internal fun CatalogCoverageScreen(
                             AppColumnPadding18 {
                                 AppBodyTextEntry(
                                     "下面这些条目共用了同一个包名或 id，" +
-                                        "是目录数据的问题，不是你的手机的问题。",
+                                        "是目录数据的问题，不是你的手机的问题。" +
+                                        "点任意一行进详情核对哪条对哪条。",
                                     color = appOnSurfaceVariantColorEntry()
                                 )
                                 for (group in report.duplicateGroups) {
@@ -4934,22 +4942,57 @@ internal fun CatalogCoverageScreen(
                                         group.label,
                                         color = appErrorColorEntry()
                                     )
-                                    AppBodyTextEntry(
-                                        // Perf (v6.66.0):
-                                        // joinToString lambda
-                                        // pass; build directly.
-                                        buildString {
-                                            var first = true
-                                            for (app in group.apps) {
-                                                if (!first) {
-                                                    appendEntry('、')
+                                    // coverage-duplicate-rows
+                                    // (v10.437.0): each entry
+                                    // is its own tappable
+                                    // row into that entry's
+                                    // detail, same look as
+                                    // the gap rows below;
+                                    // same-name entries are
+                                    // told apart by the
+                                    // subtitle. Grouping,
+                                    // order and counts
+                                    // unchanged.
+                                    for (app in group.apps) {
+                                        SpacerH6Entry()
+                                        AppCenterRowEntry(
+                                            modifier = SharedFillMaxWidth
+                                                .semanticsEntry(mergeDescendants = true) {
+                                                    contentDescription = app.name +
+                                                        "，点按看详情核对"
                                                 }
-                                                first = false
-                                                appendEntry(app.name)
+                                                .clickableEntry(role = SharedRoleButton) {
+                                                    hapticsTickEntry()
+                                                    onApp(app)
+                                                },
+                                        ) {
+                                            AppIconEntry(app, size = 44)
+                                            SpacerW12Entry()
+                                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
+                                                AppTitleSemiBoldTextEntry(
+                                                    app.name,
+                                                    maxLines = 1,
+                                                    overflow = SharedOverflowEllipsis
+                                                )
+                                                AppBodyTextEntry(
+                                                    duplicateRowSubtitleText(
+                                                        app.category,
+                                                        app.author,
+                                                        app.versionName,
+                                                        app.sourceLabel,
+                                                    ),
+                                                    color = appOnSurfaceVariantColorEntry(),
+                                                    maxLines = 1,
+                                                    overflow = SharedOverflowEllipsis
+                                                )
                                             }
-                                        },
-                                        color = appOnSurfaceVariantColorEntry()
-                                    )
+                                            AppDescribedIconEntry(
+                                                IconMirroredKeyboardArrowRight,
+                                                contentDescription = "查看详情",
+                                                tint = appOnSurfaceVariantColorEntry()
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
