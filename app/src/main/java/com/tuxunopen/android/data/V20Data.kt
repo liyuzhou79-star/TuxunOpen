@@ -14411,3 +14411,19 @@ internal fun marketSearchNoteText(
         "没直接对上，先按「" + query +
         "」帮你搜，改词就能重搜。"
 }
+
+// drag-drop (v10.545.0): note under
+// the search box when the words were
+// dragged into the store from
+// another window, kept apart from
+// the share-in, selected-text and
+// store-link notes so the origin is
+// never misstated. Plain fun,
+// ordinary concatenation.
+internal fun droppedSearchNoteText(
+    query: String,
+): String {
+    return "拖进商店打开的：目录里" +
+        "没直接对上，先按「" + query +
+        "」帮你搜，改词就能重搜。"
+}

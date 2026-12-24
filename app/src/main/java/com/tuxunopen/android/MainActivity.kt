@@ -1,6 +1,7 @@
 @file:OptIn(
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalFoundationApi::class
 )
 
 package com.tuxunopen.android
@@ -93,6 +94,10 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
+import androidx.compose.foundation.draganddrop.DragAndDropTarget
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -114,6 +119,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draganddrop.DragAndDropEvent
+import androidx.compose.ui.draganddrop.mimeTypes
+import androidx.compose.ui.draganddrop.toAndroidDragEvent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -141,6 +149,7 @@ import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
 import com.tuxunopen.android.ui.UpdatesScreen
 import com.tuxunopen.android.ui.appNavigationBarContainerColor
+import com.tuxunopen.android.ui.appPrimaryColorEntry
 import com.tuxunopen.android.ui.appNavigationBarContentColor
 import com.tuxunopen.android.ui.appNavigationBarWindowInsets
 import com.tuxunopen.android.ui.appScaffoldContainerColor
@@ -814,6 +823,109 @@ private fun StoreRoot(
     var sharedQuery by rememberEntry {
         mutableStateEntry<String?>(null)
     }
+    // drag-drop (v10.545.0): split
+    // screen / small window / desktop
+    // mode can drag plain text or an
+    // APK file straight into the
+    // store. Text lands through the
+    // same match-or-search pipeline
+    // as share-in, origin kept; an
+    // APK goes to the same local
+    // ApkOpenScreen as apk-open.
+    // Anything else never lights the
+    // border and is never accepted.
+    var droppedText by rememberEntry {
+        mutableStateEntry<String?>(null)
+    }
+    var droppedHandled by rememberFalseStateEntry()
+    var dragHover by rememberFalseStateEntry()
+    var dropPermission by rememberEntry {
+        mutableStateEntry<android.view.DragAndDropPermissions?>(
+            null
+        )
+    }
+    val dropTarget = rememberEntry {
+        object : DragAndDropTarget {
+            override fun onEntered(
+                event: DragAndDropEvent,
+            ) {
+                dragHover = true
+            }
+
+            override fun onExited(
+                event: DragAndDropEvent,
+            ) {
+                dragHover = false
+            }
+
+            override fun onEnded(
+                event: DragAndDropEvent,
+            ) {
+                dragHover = false
+            }
+
+            override fun onDrop(
+                event: DragAndDropEvent,
+            ): Boolean {
+                dragHover = false
+                if (!state.onboardingDone) {
+                    return false
+                }
+                val androidEvent =
+                    event.toAndroidDragEvent()
+                val clip = androidEvent.clipData
+                    ?: return false
+                if (clip.itemCount == 0) {
+                    return false
+                }
+                val item = clip.getItemAt(0)
+                val uri = item.uri
+                if (uri != null) {
+                    val scheme = uri.scheme
+                    if (scheme != "content" &&
+                        scheme != "file"
+                    ) {
+                        return false
+                    }
+                    val activity =
+                        context as? MainActivity
+                            ?: return false
+                    try {
+                        dropPermission?.release()
+                    } catch (_: Throwable) {
+                    }
+                    // Hold the drag read
+                    // permission until the
+                    // next drop replaces it;
+                    // releasing early could
+                    // cut the local copy in
+                    // ApkOpenScreen short.
+                    dropPermission = try {
+                        activity
+                            .requestDragAndDropPermissions(
+                                androidEvent
+                            )
+                    } catch (_: Throwable) {
+                        null
+                    }
+                    apkOpenUri = uri.toString()
+                    return true
+                }
+                if (apkOpenUri != null) {
+                    return false
+                }
+                val text = item.text
+                    ?.toString()?.trim()
+                    ?: return false
+                if (text.isEmpty()) {
+                    return false
+                }
+                droppedHandled = false
+                droppedText = text.takeEntry(4000)
+                return true
+            }
+        }
+    }
     // keyboard-shortcuts (v10.543.0):
     // a hardware keyboard gets the
     // usual store keys: Ctrl+K or
@@ -981,8 +1093,23 @@ private fun StoreRoot(
     launchedEffectEntry(
         state.catalogState,
         sharedHandled,
+        droppedText,
+        droppedHandled,
     ) {
-        if (sharedText == null || sharedHandled) {
+        // drag-drop (v10.545.0): dropped
+        // text takes the same road as
+        // shared text, with its own
+        // handled flag so a second drop
+        // lands again even after a
+        // share already landed once.
+        val incomingText = droppedText ?: sharedText
+        if (incomingText == null) {
+            return@launchedEffectEntry
+        }
+        if (droppedText == null && sharedHandled) {
+            return@launchedEffectEntry
+        }
+        if (droppedText != null && droppedHandled) {
             return@launchedEffectEntry
         }
         val catalogState = state.catalogState
@@ -991,18 +1118,26 @@ private fun StoreRoot(
             return@launchedEffectEntry
         }
         val found = sharedTextMatch(
-            state.apps, sharedText
+            state.apps, incomingText
         )
         if (found != null) {
-            sharedHandled = true
+            if (droppedText != null) {
+                droppedHandled = true
+            } else {
+                sharedHandled = true
+            }
             detailApp = found
         } else if (catalogState.origin ==
             CatalogOrigin.NETWORK ||
             catalogState.refreshError != null
         ) {
-            sharedHandled = true
+            if (droppedText != null) {
+                droppedHandled = true
+            } else {
+                sharedHandled = true
+            }
             sharedQuery = sharedTextQuery(
-                sharedText
+                incomingText
             )
             searching = true
         }
@@ -1190,8 +1325,45 @@ private fun StoreRoot(
             animationSpec = SharedFloatSpring,
             label = "predictive-back",
         )
+        // drag-drop (v10.545.0): the
+        // whole window is the drop
+        // target; only plain text and
+        // package archives light the
+        // theme border, and only after
+        // onboarding is done. Text is
+        // not accepted while the
+        // opened-APK page is up, so a
+        // drop never lands hidden
+        // underneath it.
+        val dropBorderColor = appPrimaryColorEntry()
         AppBoxEntry(
             modifier = Modifier.fillMaxSizeEntry()
+                .dragAndDropTarget(
+                    shouldStartDragAndDrop = { event ->
+                        val types = event.mimeTypes()
+                        val isApk = types.contains(
+                            "application/vnd.android.package-archive"
+                        )
+                        val isText = types.contains(
+                            "text/plain"
+                        )
+                        state.onboardingDone &&
+                            (isApk ||
+                                (isText &&
+                                    apkOpenUri == null))
+                    },
+                    target = dropTarget,
+                )
+                .then(
+                    if (dragHover) {
+                        Modifier.border(
+                            3.dpEntry(),
+                            dropBorderColor,
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
                 .graphicsLayer {
                     val p = animatedBack.value
                         .coerceIn(0f, 1f)
@@ -1564,6 +1736,7 @@ private fun StoreRoot(
                             sharedQuery ?: "",
                             fromSelection,
                             fromMarketLink,
+                            droppedText != null,
                         ) { detailApp = it }
                         currentTab == Tab.HOME -> HomeScreen(
                             state,

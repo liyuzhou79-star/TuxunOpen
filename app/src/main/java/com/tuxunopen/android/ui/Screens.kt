@@ -33,6 +33,7 @@ import com.tuxunopen.android.data.updatesAllQueuedText
 import com.tuxunopen.android.data.sharedSearchNoteText
 import com.tuxunopen.android.data.selectedSearchNoteText
 import com.tuxunopen.android.data.marketSearchNoteText
+import com.tuxunopen.android.data.droppedSearchNoteText
 import com.tuxunopen.android.data.updatesSmallHintText
 import com.tuxunopen.android.data.updatesUnknownSizeSuffixText
 import com.tuxunopen.android.data.restoreIgnoredButtonText
@@ -3730,6 +3731,7 @@ internal fun SearchScreen(
     initialQuery: String = "",
     fromSelection: Boolean = false,
     fromMarketLink: Boolean = false,
+    fromDrop: Boolean = false,
     onApp: (CatalogApp) -> Unit,
 ) {
     var query by rememberSaveableEmptyStringStateEntry()
@@ -3889,7 +3891,11 @@ internal fun SearchScreen(
             query == initialQuery
         ) {
             AppSmallTextEntry(
-                if (fromMarketLink) {
+                if (fromDrop) {
+                    droppedSearchNoteText(
+                        initialQuery
+                    )
+                } else if (fromMarketLink) {
                     marketSearchNoteText(
                         initialQuery
                     )
