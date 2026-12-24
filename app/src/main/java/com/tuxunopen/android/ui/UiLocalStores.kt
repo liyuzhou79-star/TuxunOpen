@@ -1548,7 +1548,8 @@ internal object V12Prefs {
     // pair can still be shown and
     // removed; order is the saved
     // left/right order, duplicates
-    // dropped, capped at 20 pairs.
+    // dropped, capped at 100 pairs
+    // since v10.515.0 (was 20).
     internal fun compareHistory(
         context: Context,
     ): List<List<String>> {
@@ -1556,10 +1557,10 @@ internal object V12Prefs {
             .cachedPrefsEntry(PREFS)
             .getStringEntry(KEY_COMPARE_HISTORY, "")
             ?: return emptyListEntry()
-        val out = arrayListEntry<List<String>>(20)
+        val out = arrayListEntry<List<String>>(100)
         var start = 0
         while (start <= raw.lengthEntry() &&
-            out.sizeEntry() < 20
+            out.sizeEntry() < 100
         ) {
             val hit = raw.indexOfEntry('\n', start)
             val end = if (hit < 0) raw.lengthEntry() else hit
@@ -1607,7 +1608,7 @@ internal object V12Prefs {
         context: Context,
         entries: List<List<String>>,
     ) {
-        val lines = arrayListEntry<String>(20)
+        val lines = arrayListEntry<String>(100)
         for (entry in entries) {
             if (entry.sizeEntry() < 4) continue
             val idA = entry[0]
@@ -1646,7 +1647,7 @@ internal object V12Prefs {
                 idA + "\t" + idB + "\t" +
                     nameA + "\t" + nameB
             )
-            if (lines.sizeEntry() >= 20) break
+            if (lines.sizeEntry() >= 100) break
         }
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(

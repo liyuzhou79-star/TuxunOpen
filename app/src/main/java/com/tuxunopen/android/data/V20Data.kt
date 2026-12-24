@@ -12003,7 +12003,7 @@ internal fun compareHistorySaveFeedbackText(
 ): String {
     if (droppedOldest) {
         return "已记下「" + nameA + " 对 " +
-            nameB + "」。只记最近 20 组，" +
+            nameB + "」。只记最近 100 组，" +
             "最旧一组被挤掉了，现在共 " +
             count + " 组；点「清空重选」" +
             "后在选 App 的页面能一键再看。"
@@ -12025,6 +12025,17 @@ internal fun compareHistoryHeadText(
     }
     return "记下的对比 · " + count +
         " 组（点一组直接看）"
+}
+
+// compare-history-cap (v10.515.0):
+// saved pairs keep 100 since this
+// version (was 20); the picker head
+// never stated the cap, so the
+// oldest pair vanished with only
+// the save feedback naming why.
+internal fun compareHistoryCapText(): String {
+    return "最多记最近 100 组，" +
+        "满了最旧一组会被挤掉。"
 }
 
 internal fun compareHistoryRowText(

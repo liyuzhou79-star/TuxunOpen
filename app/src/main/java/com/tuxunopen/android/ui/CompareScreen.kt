@@ -67,6 +67,7 @@ import com.tuxunopen.android.data.compareFavoriteButtonText
 import com.tuxunopen.android.data.compareHistoryButtonText
 import com.tuxunopen.android.data.compareHistorySaveFeedbackText
 import com.tuxunopen.android.data.compareHistoryHeadText
+import com.tuxunopen.android.data.compareHistoryCapText
 import com.tuxunopen.android.data.compareHistoryRowText
 import com.tuxunopen.android.data.compareHistoryMetaText
 import com.tuxunopen.android.data.compareHistoryRemoveButtonText
@@ -376,13 +377,26 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 key = "picker-history-head",
                 contentType = "picker-history-head",
             ) {
-                AppBodySemiBoldTextEntry(
-                    compareHistoryHeadText(
-                        state.compareHistory
-                            .sizeEntry(),
-                        picked.isNotEmptyEntry(),
+                Column {
+                    AppBodySemiBoldTextEntry(
+                        compareHistoryHeadText(
+                            state.compareHistory
+                                .sizeEntry(),
+                            picked.isNotEmptyEntry(),
+                        )
                     )
-                )
+                    // compare-history-cap
+                    // (v10.515.0): the cap is
+                    // stated under the head,
+                    // not only in the save
+                    // feedback after the
+                    // oldest pair is gone.
+                    AppBodyTextEntry(
+                        compareHistoryCapText(),
+                        color =
+                            appOnSurfaceVariantColorEntry()
+                    )
+                }
             }
             itemsEntry(
                 state.compareHistory,

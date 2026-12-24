@@ -618,7 +618,8 @@ internal class StoreState(private val context: Context, private val scope: Corou
     // saved compare pairs as
     // [idA, idB, nameA, nameB] in
     // saved left/right order, newest
-    // first, at most 20. Saving or
+    // first, at most 100 since
+    // v10.515.0 (was 20). Saving or
     // removing a pair never touches
     // the current picks, favorites
     // or downloads. Stored on-device
@@ -647,7 +648,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             .replaceEntry("\r", " ")
             .takeEntry(80)
         val out =
-            arrayListEntry<List<String>>(20)
+            arrayListEntry<List<String>>(100)
         out.addEntry(
             listOfEntry(a.id, b.id, nameA, nameB)
         )
@@ -661,7 +662,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             out.addEntry(entry)
         }
         var droppedOldest = false
-        while (out.sizeEntry() > 20) {
+        while (out.sizeEntry() > 100) {
             out.removeAtEntry(out.sizeEntry() - 1)
             droppedOldest = true
         }
@@ -679,7 +680,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     ): Boolean {
         var removed = false
         val out =
-            arrayListEntry<List<String>>(20)
+            arrayListEntry<List<String>>(100)
         for (entry in compareHistory) {
             if (entry.sizeEntry() >= 2 &&
                 entry[0] == idA &&
@@ -2363,13 +2364,14 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 // (v10.465.0): loaded order
                 // first, a pair saved
                 // before backfill stays
-                // after it, capped at 20.
+                // after it, capped at 100
+                // since v10.515.0.
                 if (loadedCompareHistory
                         .isNotEmptyEntry()
                 ) {
                     val mergedHistory =
                         arrayListEntry<List<String>>(
-                            20
+                            100
                         )
                     for (entry in
                         loadedCompareHistory) {
@@ -2394,7 +2396,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                         }
                     }
                     while (mergedHistory
-                            .sizeEntry() > 20
+                            .sizeEntry() > 100
                     ) {
                         mergedHistory.removeAtEntry(
                             mergedHistory.sizeEntry() - 1
