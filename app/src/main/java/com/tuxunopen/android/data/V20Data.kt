@@ -8068,3 +8068,32 @@ internal fun detailCompletenessHelpText(): String {
         "校验值这一说，所以不算缺。" +
         "资料缺一点不拦下载，按钮照旧能点。"
 }
+
+// license-split (v10.407.0): each license card
+// only said how many catalog apps carry it;
+// whether those can download in-store or only
+// jump to the official page was invisible until
+// the list was opened. Split counts come from
+// the same catalog list (inStore + external =
+// card total, mutually exclusive). A zero side
+// is not written as "0"; both zero gets null
+// (no row), never a made-up split.
+internal fun licenseSplitText(
+    inStore: Int,
+    external: Int,
+): String? {
+    if (inStore <= 0 && external <= 0) {
+        return null
+    }
+    if (external <= 0) {
+        return "这 " + inStore.toString() +
+            " 个都能在店内直接下"
+    }
+    if (inStore <= 0) {
+        return "这 " + external.toString() +
+            " 个都只能去官方页下"
+    }
+    return "店内可下 " + inStore.toString() +
+        " 个 · 官方外链 " +
+        external.toString() + " 个"
+}

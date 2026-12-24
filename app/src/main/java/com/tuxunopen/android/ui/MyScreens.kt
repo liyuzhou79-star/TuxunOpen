@@ -151,6 +151,7 @@ import com.tuxunopen.android.data.arrayOfDirect
 import com.tuxunopen.android.data.backupFileNameText
 import com.tuxunopen.android.data.backupFileSaveButtonText
 import com.tuxunopen.android.data.licenseAppsHintText
+import com.tuxunopen.android.data.licenseSplitText
 import com.tuxunopen.android.data.licenseAppsMoreButtonText
 import com.tuxunopen.android.data.statsSummaryFeedbackText
 import com.tuxunopen.android.data.statsSummaryText
@@ -341,6 +342,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.407.0 · 7426" to "许可证说明页每种许可证拆开写店内能下几个、官方外链几个，点开名单前先看清。",
     "v10.406.0 · 7426" to "详情页摆出资料完整度，目录收集到了多少、还缺什么下载前先看清。",
     "v10.405.0 · 7426" to "详情页写清包大小在同分类里排第几大，不用只看一个绝对数字猜。",
     "v10.404.0 · 7426" to "应用对比多一行链接健康，链接坏的那个摆一起一眼看清。",
@@ -11072,6 +11074,26 @@ private fun LicensesScreen(
     // licenses page recounted the whole catalog on
     // every entry. Same counts.
     val counts = state.licenseCountsEntry()
+    // license-split (v10.407.0): per-license
+    // in-store vs external split, one pass
+    // over the same catalog list the counts
+    // come from; inStore + external = total.
+    val licenseSplits = rememberEntry(state.apps) {
+        val map = hashMapEntry<String, IntArray>(64)
+        for (app in state.apps) {
+            var pair = map[app.license]
+            if (pair == null) {
+                pair = intArrayOf(0, 0)
+                map[app.license] = pair
+            }
+            if (app.isExternal) {
+                pair[1] = pair[1] + 1
+            } else {
+                pair[0] = pair[0] + 1
+            }
+        }
+        map
+    }
     val present = rememberEntry(counts) {
         val keys = arrayListEntry(counts.keysEntry())
         keys.sortWithEntry(
@@ -11141,6 +11163,25 @@ private fun LicensesScreen(
                             spdx + if (count > 0) " · 目录里 $count 个 App" else "",
                             color = appOnSurfaceVariantColorEntry()
                         )
+                        // license-split (v10.407.0)
+                        val splitText = if (count > 0) {
+                            val pair = licenseSplits[spdx]
+                            if (pair == null) {
+                                null
+                            } else {
+                                licenseSplitText(
+                                    pair[0], pair[1]
+                                )
+                            }
+                        } else {
+                            null
+                        }
+                        if (splitText != null) {
+                            AppSmallTextEntry(
+                                splitText,
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                        }
                         SpacerH6Entry()
                         AppBodyTextEntry(
                             licenseExplanationEntry(spdx)
