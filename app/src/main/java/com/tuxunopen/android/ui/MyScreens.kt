@@ -59,6 +59,7 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.recordRowStatusText
 import com.tuxunopen.android.data.recordRowButtonText
 import com.tuxunopen.android.data.recordQueuedText
+import com.tuxunopen.android.data.emptyGoHomeButtonText
 import com.tuxunopen.android.data.installedBigTitleText
 import com.tuxunopen.android.data.installedBigSummaryText
 import com.tuxunopen.android.data.installedBigRowText
@@ -354,6 +355,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.448.0 · 7426" to "下载队列、离线安装包、下载记录三页空着的时候，正文下面多了「去首页逛逛」按钮，点一下直达首页，不用自己退回再切页。",
     "v10.447.0 · 7426" to "分类深度头卡加去逛这个分类按钮：看完概览和榜单点一下直达分类名单并选好分类，不用退回再自己选一遍。",
     "v10.446.0 · 7426" to "通知中心目录变更通知点开直达目录变更中心：行尾提前写清点开看目录变更，App 已不在目录的也提前写明，不再只提示自己去找。",
     "v10.445.0 · 7426" to "存储占用分项行能跳去细看：离线安装包、半成品、本地记录三行多一个按钮，直达对应管理页，不用退回我的页再找。",
@@ -1599,11 +1601,21 @@ internal fun MyScreen(
 ) {
     when (page) {
         MyPage.ROOT -> MyRoot(state, onPage, onCompare, onCategoryDepth, onApp)
-        MyPage.QUEUE -> DownloadQueueScreen(state, onApp) { onPage(SharedMyPageRoot) }
-        MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(SharedMyPageRoot) })
+        MyPage.QUEUE -> DownloadQueueScreen(
+            state, onApp,
+            onGoHome = { onOpenTab("home") },
+        ) { onPage(SharedMyPageRoot) }
+        MyPage.RECORDS -> RecordsScreen(
+            state, onApp,
+            onGoHome = { onOpenTab("home") },
+            onBack = { onPage(SharedMyPageRoot) },
+        )
         MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(SharedMyPageRoot) }
         MyPage.FAVORITES -> FavoritesScreen(state, onApp) { onPage(SharedMyPageRoot) }
-        MyPage.OFFLINE -> OfflineScreen(state, onApp) { onPage(SharedMyPageRoot) }
+        MyPage.OFFLINE -> OfflineScreen(
+            state, onApp,
+            onGoHome = { onOpenTab("home") },
+        ) { onPage(SharedMyPageRoot) }
         MyPage.NEWLY -> NewlyScreen(state, onApp) { onPage(SharedMyPageRoot) }
         MyPage.STATS -> StatsScreen(state, onApp) { onPage(SharedMyPageRoot) }
         MyPage.HEALTH -> CatalogHealthScreen(state, onApp) {
@@ -2250,6 +2262,11 @@ internal fun SubTopBar(title: String, onBack: () -> Unit) {
 private fun OfflineScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
+    // empty-go-home (v10.448.0):
+    // empty-state button to the home
+    // tab; before onBack so the
+    // trailing lambda still binds it.
+    onGoHome: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     val context = appContextEntry()
@@ -2518,7 +2535,13 @@ private fun OfflineScreen(
                 icon = IconDownload,
                 title = "缓存里还没有安装包",
                 subtitle = "在商店里下载过的 App 安装包会留在这里，" +
-                    "没网时也能直接装。去首页逛逛吧。"
+                    "没网时也能直接装。去首页逛逛吧。",
+                // empty-go-home (v10.448.0)
+                actionLabel = emptyGoHomeButtonText(),
+                onAction = {
+                    hapticsTickEntry()
+                    onGoHome()
+                }
             )
         } else {
             AppPageList {
@@ -4061,6 +4084,11 @@ private inline fun queueStatusText(download: DownloadState): String =
 private fun DownloadQueueScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
+    // empty-go-home (v10.448.0):
+    // empty-state button to the home
+    // tab; before onBack so the
+    // trailing lambda still binds it.
+    onGoHome: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     // Slim (v6.12.0): filter+sort reran on every
@@ -4153,7 +4181,13 @@ private fun DownloadQueueScreen(
                 icon = IconQueue,
                 title = "队列是空的",
                 subtitle = "开始下载后，排队、进度和待安装的 App " +
-                    "都会统一列在这里。"
+                    "都会统一列在这里。",
+                // empty-go-home (v10.448.0)
+                actionLabel = emptyGoHomeButtonText(),
+                onAction = {
+                    hapticsTickEntry()
+                    onGoHome()
+                }
             )
         } else {
             AppPageList16(state = queueListState) {
@@ -4692,7 +4726,14 @@ private fun DownloadQueueScreen(
 }
 
 @Composable
-private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack: () -> Unit) {
+private fun RecordsScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    // empty-go-home (v10.448.0):
+    // empty-state button to the home tab.
+    onGoHome: () -> Unit = {},
+    onBack: () -> Unit,
+) {
     val context = appContextEntry()
     var recordsTick by rememberZeroIntStateEntry()
     val records = rememberEntry(recordsTick) { DownloadRecords.listDownloadRecordsEntry(context) }
@@ -4880,7 +4921,13 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
             EmptyStateEntry(
                 icon = IconDownload,
                 title = "还没下载过",
-                subtitle = "在商店里下的 App 会记在这里。"
+                subtitle = "在商店里下的 App 会记在这里。",
+                // empty-go-home (v10.448.0)
+                actionLabel = emptyGoHomeButtonText(),
+                onAction = {
+                    hapticsTickEntry()
+                    onGoHome()
+                }
             )
         } else {
             AppPageList16 {

@@ -9815,3 +9815,13 @@ internal fun depthOpenCategoryButtonText(
 ): String {
     return "去逛" + category + "分类"
 }
+
+// empty-go-home (v10.448.0): the
+// download queue / offline packages /
+// download records empty states all
+// offer the same way out to the home
+// tab. One plain function, three
+// callers, no wrappers.
+internal fun emptyGoHomeButtonText(): String {
+    return "去首页逛逛"
+}
