@@ -10358,3 +10358,89 @@ internal fun starredUnstarOfflineText(): String {
     return "离线模式开着，没有取消星标。" +
         "去「我的 → 设置」关掉离线模式再取消。"
 }
+
+// queue-install-ready (v10.458.0):
+// the download queue could only
+// install ready rows one tap at a
+// time; the offline packages page
+// already installs one by one
+// through the system installer.
+// Plain functions for the queue
+// button, its confirm dialog and
+// the feedback. Only rows verified
+// installed on return count as
+// done; already-current rows never
+// enter the batch because a cancel
+// cannot be told from a reinstall.
+internal fun queueInstallReadyButtonText(
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("逐个安装待安装的（")
+    sb.appendEntry(count)
+    sb.appendEntry("）")
+    return sb.toStringEntry()
+}
+
+internal fun queueInstallReadyConfirmText(
+    count: Int,
+    skipCurrent: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("会按队列顺序逐个安装 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个待安装的 App，")
+    sb.appendEntry("系统会逐个弹安装确认，")
+    sb.appendEntry("装好一个自动弹下一个。")
+    sb.appendEntry("在系统安装器里取消或")
+    sb.appendEntry("没装成，就会停在这里，")
+    sb.appendEntry("剩下的不动，之后想装")
+    sb.appendEntry("再点一次就行。")
+    sb.appendEntry("下载中、排队、校验中和")
+    sb.appendEntry("没下成的都不动，")
+    sb.appendEntry("新下完的也不进这一批。")
+    if (skipCurrent > 0) {
+        sb.appendEntry("已经是目录版本的 ")
+        sb.appendEntry(skipCurrent)
+        sb.appendEntry(" 个不进整批，")
+        sb.appendEntry("想重装逐行点「安装」。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun queueInstallReadyFeedbackText(
+    done: Int,
+    remaining: Int,
+): String {
+    val sb = StringBuilder()
+    if (remaining <= 0) {
+        sb.appendEntry("逐个安装完了，")
+        sb.appendEntry("这次装好了 ")
+        sb.appendEntry(done)
+        sb.appendEntry(" 个。")
+    } else {
+        sb.appendEntry("逐个安装停在这里：")
+        sb.appendEntry("这次装好了 ")
+        sb.appendEntry(done)
+        sb.appendEntry(" 个，还有 ")
+        sb.appendEntry(remaining)
+        sb.appendEntry(" 个没装，留在队列里，")
+        sb.appendEntry("想继续再点一次。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun queueInstallReadyNoPermissionText(
+    opened: Boolean,
+): String {
+    return if (opened) {
+        "还没允许 TuxunOpen 安装应用，" +
+            "已打开系统设置，允许后回来" +
+            "再点「逐个安装待安装的」。"
+    } else {
+        "还没允许 TuxunOpen 安装应用，" +
+            "系统设置也没打开。请到系统" +
+            "设置里允许 TuxunOpen 安装" +
+            "应用，再回来装。"
+    }
+}

@@ -105,6 +105,10 @@ import com.tuxunopen.android.data.favScopeLabelText
 import com.tuxunopen.android.data.favRandomSummaryText
 import com.tuxunopen.android.data.favDownloadButtonText
 import com.tuxunopen.android.data.clearFinishedButtonText
+import com.tuxunopen.android.data.queueInstallReadyButtonText
+import com.tuxunopen.android.data.queueInstallReadyConfirmText
+import com.tuxunopen.android.data.queueInstallReadyFeedbackText
+import com.tuxunopen.android.data.queueInstallReadyNoPermissionText
 import com.tuxunopen.android.data.clearFinishedConfirmText
 import com.tuxunopen.android.data.clearFinishedConfirmButtonText
 import com.tuxunopen.android.data.downloadCacheCleanConfirmText
@@ -361,6 +365,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.458.0 · 7426" to "下载队列待安装的能逐个装了：汇总卡多了「逐个安装待安装的」，系统逐个弹确认，装好一个自动弹下一个，取消就停、剩下的留在队列里。",
     "v10.457.0 · 7426" to "「我星标的」货架每行能直接取消星标：不用先点进详情页，目录里没有的星标仓库也不用跳去 GitHub 网页，确认后行当场消失并回音还剩几个。",
     "v10.456.0 · 7426" to "新收录日志每条能单独移掉：看过不感兴趣的点「看过了，移掉这条」就走，不用等它被挤出日志，老 App 也不会重新算新收录。",
     "v10.455.0 · 7426" to "更新日志聚合每行能直接跳过或恢复提醒：不用先展开说明，点完行还在原地，汇总个数当场跟着变。",
@@ -4217,6 +4222,24 @@ private fun DownloadQueueScreen(
     // last prioritize result, screen-local
     // so leaving the queue clears it.
     var queueFeedback by rememberNullState<String>()
+    // queue-install-ready (v10.458.0):
+    // install ready rows one by one
+    // through the system installer,
+    // same road as the offline page;
+    // returning with the app still
+    // not at the catalog version
+    // stops the batch. The snapshot
+    // holds (app, package file).
+    val queueContext = appContextEntry()
+    var confirmInstallReady by
+        rememberFalseStateEntry()
+    var installReadyQueue by rememberEntry {
+        mutableStateEntry<
+            List<Pair<CatalogApp, java.io.File>>
+        >(emptyListEntry())
+    }
+    var installReadyDone by
+        rememberZeroIntStateEntry()
     // State restore (v7.1.0): queue scroll survives
     // rotation/process death like the other tabs.
     val queueListState = rememberSaveableLazyListStateEntry("queue-scroll")
@@ -4254,6 +4277,123 @@ private fun DownloadQueueScreen(
     // True pause-all (v1.1.0): gate in the data layer, entries
     // stay in the queue with progress kept.
     val pausedAll = state.pausedAll
+    // queue-install-ready (v10.458.0):
+    // one partition of the ready rows
+    // in queue order. Batchable =
+    // not installed yet, or installed
+    // below the catalog version code
+    // (an update). Already at the
+    // catalog version is counted
+    // apart and never queued: a
+    // cancel cannot be told from a
+    // same-version reinstall.
+    val installReadyApps =
+        mutableListOfEntry<
+            Pair<CatalogApp, java.io.File>
+        >()
+    var installReadySkipCurrent = 0
+    for (entry in entries) {
+        val readyState = entry.secondEntry()
+        if (readyState is
+            DownloadState.ReadyToInstall
+        ) {
+            val readyApp = entry.firstEntry()
+            val readyInstalled =
+                state.installedEntry(readyApp)
+            val readyTarget = readyApp.versionCode
+            val batchable = when {
+                readyInstalled == null -> true
+                readyTarget == null -> false
+                else -> readyInstalled.versionCode <
+                    readyTarget
+            }
+            if (batchable) {
+                installReadyApps.addEntry(
+                    readyApp to readyState.file
+                )
+            } else {
+                installReadySkipCurrent++
+            }
+        }
+    }
+    var installReadyLauncher:
+        ActivityResultLauncher<Intent>? = null
+    installReadyLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts
+                .StartActivityForResult(),
+        ) {
+            val current =
+                installReadyQueue.firstDirectOrNull()
+            state.refreshInstalledEntry()
+            if (current == null) {
+                installReadyQueue = emptyListEntry()
+            } else {
+                val currentApp = current.firstEntry()
+                val nowInstalled =
+                    state.installedEntry(currentApp)
+                val target = currentApp.versionCode
+                val installedNow = when {
+                    nowInstalled == null -> false
+                    target == null -> true
+                    else -> nowInstalled.versionCode >=
+                        target
+                }
+                if (!installedNow) {
+                    // Cancelled or failed in
+                    // the system installer:
+                    // stop here, the rest
+                    // stay in the queue.
+                    queueFeedback =
+                        queueInstallReadyFeedbackText(
+                            installReadyDone,
+                            installReadyQueue
+                                .sizeEntry(),
+                        )
+                    installReadyQueue =
+                        emptyListEntry()
+                    hapticsDoubleClickEntry()
+                } else {
+                    installReadyDone += 1
+                    state.dismissDownloadEntry(
+                        currentApp
+                    )
+                    val rest =
+                        installReadyQueue.dropEntry(1)
+                    installReadyQueue = rest
+                    val next =
+                        rest.firstDirectOrNull()
+                    if (next == null) {
+                        queueFeedback =
+                            queueInstallReadyFeedbackText(
+                                installReadyDone, 0,
+                            )
+                        hapticsDoubleClickEntry()
+                    } else {
+                        try {
+                            installReadyLauncher
+                                ?.launch(
+                                    com.tuxunopen
+                                        .android.data
+                                        .Downloader
+                                        .installIntent(
+                                            queueContext,
+                                            next.secondEntry(),
+                                        )
+                                )
+                        } catch (e: Exception) {
+                            queueFeedback =
+                                queueInstallReadyFeedbackText(
+                                    installReadyDone,
+                                    rest.sizeEntry(),
+                                )
+                            installReadyQueue =
+                                emptyListEntry()
+                        }
+                    }
+                }
+            }
+        }
     AppColumnFillMaxSize {
         SubTopBarEntry("下载队列", onBack)
         if (entries.isEmptyEntry()) {
@@ -4446,6 +4586,32 @@ private fun DownloadQueueScreen(
                                                 "重试全部没下成的（" +
                                                     failedCount +
                                                     "）"
+                                            )
+                                        }
+                                    }
+                                    if (installReadyApps
+                                            .isNotEmptyEntry() &&
+                                        installReadyQueue
+                                            .isEmptyEntry()
+                                    ) {
+                                        // queue-install-ready
+                                        // (v10.458.0)
+                                        AppButtonFullEntry(
+                                            onClick = {
+                                                confirmInstallReady =
+                                                    true
+                                                hapticsTickEntry()
+                                            },
+                                        ) {
+                                            AppIconEntry(
+                                                IconDownload
+                                            )
+                                            SpacerW6Entry()
+                                            AppPlainTextEntry(
+                                                queueInstallReadyButtonText(
+                                                    installReadyApps
+                                                        .sizeEntry()
+                                                )
                                             )
                                         }
                                     }
@@ -4798,6 +4964,111 @@ private fun DownloadQueueScreen(
                 AppTextButtonEntry(
                     onClick = {
                         confirmCancelAll = false
+                    },
+                ) { AppPlainTextEntry("先不") }
+            }
+        )
+    }
+    // queue-install-ready (v10.458.0):
+    // confirm before the batch; the
+    // snapshot is taken here, in queue
+    // order, and dismissing installs
+    // nothing.
+    if (confirmInstallReady) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmInstallReady = false
+            },
+            title = {
+                AppPlainTextEntry("逐个安装待安装的？")
+            },
+            text = {
+                AppPlainTextEntry(
+                    queueInstallReadyConfirmText(
+                        installReadyApps.sizeEntry(),
+                        installReadySkipCurrent,
+                    )
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        confirmInstallReady = false
+                        if (!com.tuxunopen.android
+                                .data.Downloader
+                                .canInstall(queueContext)
+                        ) {
+                            var opened = false
+                            try {
+                                queueContext
+                                    .safeStartActivityEntry(
+                                        intentEntry(
+                                            android.provider
+                                                .Settings
+                                                .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                            uriParseEntry(
+                                                "package:" +
+                                                    queueContext
+                                                        .packageName,
+                                            ),
+                                        ).addFlagsEntry(
+                                            Intent
+                                                .FLAG_ACTIVITY_NEW_TASK,
+                                        )
+                                    )
+                                opened = true
+                            } catch (_: Exception) {
+                                opened = false
+                            }
+                            queueFeedback =
+                                queueInstallReadyNoPermissionText(
+                                    opened
+                                )
+                        } else {
+                            val first = installReadyApps
+                                .firstDirectOrNull()
+                            if (first != null) {
+                                installReadyQueue =
+                                    installReadyApps
+                                installReadyDone = 0
+                                try {
+                                    installReadyLauncher
+                                        ?.launch(
+                                            com.tuxunopen
+                                                .android.data
+                                                .Downloader
+                                                .installIntent(
+                                                    queueContext,
+                                                    first
+                                                        .secondEntry(),
+                                                )
+                                        )
+                                } catch (e: Exception) {
+                                    queueFeedback =
+                                        queueInstallReadyFeedbackText(
+                                            0,
+                                            installReadyApps
+                                                .sizeEntry(),
+                                        )
+                                    installReadyQueue =
+                                        emptyListEntry()
+                                }
+                            }
+                        }
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppPlainTextEntry(
+                        queueInstallReadyButtonText(
+                            installReadyApps.sizeEntry()
+                        )
+                    )
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmInstallReady = false
                     },
                 ) { AppPlainTextEntry("先不") }
             }
