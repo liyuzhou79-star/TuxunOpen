@@ -7938,11 +7938,44 @@ internal fun licenseAppsMoreButtonText(
     return sb.toStringEntry()
 }
 
+// stats-two-dimensions (v10.486.0):
+// origin (curated/auto/other) and
+// download policy (in-store/external)
+// are two dimensions; each sums to
+// the total, never add across them.
+// The old header counted curated
+// external apps twice and understated
+// auto by its external members.
+internal fun statsOriginBreakdownText(
+    curated: Int,
+    auto: Int,
+    other: Int,
+): String {
+    var text = "收录方式：人工精选 " +
+        curated.toString() +
+        " 个 · 自动发现 " + auto.toString() + " 个"
+    if (other > 0) {
+        text += " · 其他标注 " + other.toString() + " 个"
+    }
+    return text
+}
+
+internal fun statsDownloadBreakdownText(
+    inStore: Int,
+    external: Int,
+): String {
+    return "下载方式：店内直下 " +
+        inStore.toString() +
+        " 个 · 官方外链 " + external.toString() + " 个"
+}
+
 // stats-summary (v10.395.0)
 internal fun statsSummaryText(
     total: Int,
     curated: Int,
     auto: Int,
+    otherOrigin: Int,
+    inStore: Int,
     external: Int,
     totalStars: Long,
     screenshot: Int,
@@ -7952,13 +7985,15 @@ internal fun statsSummaryText(
     val sb = StringBuilder()
     sb.appendEntry("TuxunOpen 商店统计：共收录 ")
     sb.appendEntry(total)
-    sb.appendEntry(" 个开源 App，人工精选 ")
-    sb.appendEntry(curated)
-    sb.appendEntry(" 个、自动发现 ")
-    sb.appendEntry(auto)
-    sb.appendEntry(" 个、官方外链 ")
-    sb.appendEntry(external)
-    sb.appendEntry(" 个。")
+    sb.appendEntry(" 个开源 App。")
+    sb.appendEntry(
+        statsOriginBreakdownText(curated, auto, otherOrigin)
+    )
+    sb.appendEntry("；")
+    sb.appendEntry(
+        statsDownloadBreakdownText(inStore, external)
+    )
+    sb.appendEntry("。")
     if (totalStars > 0) {
         sb.appendEntry("这些项目在 GitHub 上一共被点了 ")
         sb.appendEntry(formatStars(totalStars))

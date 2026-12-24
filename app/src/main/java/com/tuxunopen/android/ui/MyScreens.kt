@@ -205,6 +205,8 @@ import com.tuxunopen.android.data.rowStarsSubtitleText
 import com.tuxunopen.android.data.licenseAppsMoreButtonText
 import com.tuxunopen.android.data.statsSummaryFeedbackText
 import com.tuxunopen.android.data.statsSummaryText
+import com.tuxunopen.android.data.statsOriginBreakdownText
+import com.tuxunopen.android.data.statsDownloadBreakdownText
 import com.tuxunopen.android.data.backupFilePickButtonText
 import com.tuxunopen.android.data.backupFileSavedText
 import com.tuxunopen.android.data.backupFileNoPlaceText
@@ -395,6 +397,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.486.0 · 7510" to "商店统计的计数分清两个维度了：以前头卡把人工精选、自动发现、官方外链摆成一排，精选里的外链被数两遍、自动发现又少报了外链那批，三个数加起来比共收录还多。现在收录方式（人工精选/自动发现）和下载方式（店内直下/官方外链）分开两行写，每行相加正好等于总数；收录构成条和复制/分享的统计摘要也是同一口径。",
     "v10.485.0 · 7510" to "收藏夹分享页计数对齐了：以前页头只数目录里找得到的收藏，分享出去的清单却带全部收藏，两边对不上；收藏全是目录里没有的（或目录还没加载）时按钮还全变灰、摆假空状态。现在页头数全部收藏并拆清目录里找到几个、没有几个，目录外的照样能分享、复制和复制短码（只写 id），分组行也改数还在收藏里的成员，标题留言超了分享上限会当场提示。",
     "v10.484.0 · 7510" to "桌面小部件页点「立即刷新」说实话了：以前刷新失败也报已刷新、桌面还是旧数字。现在刷好了会报真实数字——几个待更新、几个推荐、目录共几个、什么时候生成的；没刷好就明说还是旧的那份、没被改动。这次刷新只用本机目录，不联网。",
     "v10.483.0 · 7510" to "搜索页「最近搜过」清空先弹确认了：共记了几个、清掉找不回来、收藏和最近看过不动都写清，确认了才清，清完和删单个都有回音；标题带个数，最多记 12 个、满了挤掉最旧的也写清，暂停记录时这页会当场说明。",
@@ -11487,6 +11490,8 @@ private fun <T> statsPiece(
 private data class CatalogStatsCounts(
     val curated: Int,
     val auto: Int,
+    val otherOrigin: Int,
+    val inStore: Int,
     val external: Int,
     val totalStars: Long,
     val screenshot: Int,
@@ -11524,6 +11529,8 @@ private fun StatsScreen(
         val mb = 1024L * 1024L
         var curated = 0
         var auto = 0
+        var otherOrigin = 0
+        var inStore = 0
         var external = 0
         var stars = 0L
         var screenshot = 0
@@ -11540,9 +11547,23 @@ private fun StatsScreen(
         // app; same count.
         val statsNow = nowMillisEntry()
         for (app in apps) {
-            if (app.origin == "curated") curated++
-            if (app.origin == "auto" && !app.isExternal) auto++
-            if (app.isExternal) external++
+            // stats-two-dimensions
+            // (v10.486.0): origin and
+            // download policy counted
+            // separately, each sums to
+            // the total.
+            if (app.origin == "curated") {
+                curated++
+            } else if (app.origin == "auto") {
+                auto++
+            } else {
+                otherOrigin++
+            }
+            if (app.isExternal) {
+                external++
+            } else {
+                inStore++
+            }
             stars += app.stars ?: 0L
             if (app.screenshots.isNotEmptyEntry()) screenshot++
             if (!app.iconUrl.isNullOrBlankEntry()) icon++
@@ -11571,6 +11592,8 @@ private fun StatsScreen(
         CatalogStatsCounts(
             curated,
             auto,
+            otherOrigin,
+            inStore,
             external,
             totalStars = stars,
             screenshot = screenshot,
@@ -11606,6 +11629,8 @@ private fun StatsScreen(
     }
     val curatedCount = statsCounts.curated
     val autoCount = statsCounts.auto
+    val otherOriginCount = statsCounts.otherOrigin
+    val inStoreCount = statsCounts.inStore
     val externalCount = statsCounts.external
     val totalStars = statsCounts.totalStars
     val screenshotCount = statsCounts.screenshot
@@ -11627,9 +11652,18 @@ private fun StatsScreen(
                     AppHeadlineSmallBoldTextEntry("共收录 ${apps.sizeEntry()} 个 App")
                     SpacerH6Entry()
                     AppBodyTextEntry(
-                        "人工精选 $curatedCount 个 · " +
-                            "自动发现 $autoCount 个 · " +
-                            "官方外链 $externalCount 个",
+                        statsOriginBreakdownText(
+                            curatedCount,
+                            autoCount,
+                            otherOriginCount,
+                        ),
+                        color = appOnSurfaceVariantColorEntry()
+                    )
+                    AppBodyTextEntry(
+                        statsDownloadBreakdownText(
+                            inStoreCount,
+                            externalCount,
+                        ),
                         color = appOnSurfaceVariantColorEntry()
                     )
                     if (totalStars > 0) {
@@ -11669,6 +11703,8 @@ private fun StatsScreen(
                                                     apps.sizeEntry(),
                                                     curatedCount,
                                                     autoCount,
+                                                    otherOriginCount,
+                                                    inStoreCount,
                                                     externalCount,
                                                     totalStars,
                                                     screenshotCount,
@@ -11696,6 +11732,8 @@ private fun StatsScreen(
                                                         apps.sizeEntry(),
                                                         curatedCount,
                                                         autoCount,
+                                                        otherOriginCount,
+                                                        inStoreCount,
                                                         externalCount,
                                                         totalStars,
                                                         screenshotCount,
@@ -11985,20 +12023,29 @@ private fun StatsScreen(
                         statsPieceEntry(apps, "makeup") {
                         var curated = 0
                         var auto = 0
+                        var otherOrigin = 0
+                        var inStore = 0
                         var external = 0
                         var biggestApp: CatalogApp? = null
                         var smallestApp: CatalogApp? = null
                         var newestApp: CatalogApp? = null
                         for (app in apps) {
+                            // stats-two-dimensions
+                            // (v10.486.0): same
+                            // two-dimension count
+                            // as the header card.
                             if (app.origin == "curated") {
                                 curated++
-                            }
-                            if (app.origin == "auto" &&
-                                !app.isExternal
-                            ) {
+                            } else if (app.origin == "auto") {
                                 auto++
+                            } else {
+                                otherOrigin++
                             }
-                            if (app.isExternal) external++
+                            if (app.isExternal) {
+                                external++
+                            } else {
+                                inStore++
+                            }
                             if (app.apkSize > 0) {
                                 if (biggestApp == null ||
                                     app.apkSize >
@@ -12023,6 +12070,8 @@ private fun StatsScreen(
                         CatalogMakeupCounts(
                             curated,
                             auto,
+                            otherOrigin,
+                            inStore,
                             external,
                             biggest = biggestApp,
                             smallest = smallestApp,
@@ -12038,6 +12087,18 @@ private fun StatsScreen(
                     StatRowEntry(
                         "自动发现",
                         makeup.auto,
+                        apps.sizeEntry()
+                    )
+                    if (makeup.otherOrigin > 0) {
+                        StatRowEntry(
+                            "其他标注",
+                            makeup.otherOrigin,
+                            apps.sizeEntry()
+                        )
+                    }
+                    StatRowEntry(
+                        "店内直下",
+                        makeup.inStore,
                         apps.sizeEntry()
                     )
                     StatRowEntry(
@@ -12916,6 +12977,8 @@ private data class DownloadRecordCounts(
 private data class CatalogMakeupCounts(
     val curated: Int,
     val auto: Int,
+    val otherOrigin: Int,
+    val inStore: Int,
     val external: Int,
     val biggest: CatalogApp?,
     val smallest: CatalogApp?,

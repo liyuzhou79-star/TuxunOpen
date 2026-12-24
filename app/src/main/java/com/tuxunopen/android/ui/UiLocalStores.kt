@@ -307,12 +307,14 @@ internal object CatalogSnapshotStore {
             if (!firstId) idsText.appendEntry("\n")
             firstId = false
             idsText.appendEntry(flatId)
+            // stats-two-dimensions
+            // (v10.486.0): auto counts
+            // every auto-origin app,
+            // external or not, same as
+            // the stats page header.
             if (app.origin == "curated") curatedCount++
-            if (app.isExternal) {
-                externalCount++
-            } else if (app.origin == "auto") {
-                autoCount++
-            }
+            if (app.origin == "auto") autoCount++
+            if (app.isExternal) externalCount++
             if (trackNew && rows.sizeEntry() < 80 &&
                 flatId !in known
             ) {
