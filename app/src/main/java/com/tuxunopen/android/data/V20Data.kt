@@ -8904,3 +8904,40 @@ internal fun recordsClearFailedFeedbackText(
     return "已清掉没下成的记录 " + removed +
         " 条，成功的 " + keptOk + " 条还留着。"
 }
+
+// detail-recommend-hide (v10.425.0):
+// Hiding a recommendation lived only on
+// the recommend page cards (v10.372.0),
+// so deciding in the detail page meant
+// going back to find the card, and a
+// hidden app opened from search showed
+// no sign of being hidden. The detail
+// hero now carries the same action on
+// the same hiddenRecommendIds set:
+// button words follow the one fact of
+// membership, feedback says plainly
+// what hiding does and does not touch,
+// and restoring only promises the app
+// may come back, never that it will.
+// Plain branches, no wrappers.
+internal fun detailRecommendHideButtonText(
+    hidden: Boolean,
+): String {
+    if (hidden) {
+        return "已隐藏推荐，恢复它"
+    }
+    return "不感兴趣，不再推荐这个"
+}
+
+internal fun detailRecommendHideFeedbackText(
+    hiddenAfter: Boolean,
+): String {
+    if (hiddenAfter) {
+        return "已隐藏推荐：首页推荐条和" +
+            "为你推荐页都不会再推它，" +
+            "收藏、评分和已装状态不动。" +
+            "点上面的按钮能恢复。"
+    }
+    return "已恢复推荐：它可能重新出现" +
+        "在首页推荐条和为你推荐页里。"
+}

@@ -21,6 +21,8 @@ import com.tuxunopen.android.data.formatStarsEntry
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.detailGroupButtonText
+import com.tuxunopen.android.data.detailRecommendHideButtonText
+import com.tuxunopen.android.data.detailRecommendHideFeedbackText
 import com.tuxunopen.android.data.detailGroupDialogText
 import com.tuxunopen.android.data.detailGroupRowText
 import com.tuxunopen.android.data.detailGroupFeedbackText
@@ -237,6 +239,11 @@ internal fun DetailScreen(
         rememberFalseStateEntry(app.id)
     var sameAuthorDownloadFeedback by
         rememberNullState<String>()
+    // detail-recommend-hide (v10.425.0):
+    // feedback keyed by app so it never
+    // leaks onto the next detail page.
+    var detailRecommendHideFeedback by
+        rememberNullState<String>(app.id)
     val detailContext = appContextEntry()
 
     AppColumnFillMaxSize {
@@ -405,6 +412,23 @@ internal fun DetailScreen(
                                             null
                                     },
                                 )
+                                // detail-recommend-hide
+                                // (v10.425.0)
+                                SpacerH10Entry()
+                                DetailRecommendHideEntry(
+                                    state = state,
+                                    app = app,
+                                    feedback =
+                                        detailRecommendHideFeedback,
+                                    onToggle = {
+                                        detailRecommendHideFeedback =
+                                            detailRecommendHideFeedbackText(
+                                                toggleDetailRecommendHide(
+                                                    state, app,
+                                                )
+                                            )
+                                    },
+                                )
                             }
                         }
                     }
@@ -514,6 +538,23 @@ internal fun DetailScreen(
                         onOpen = {
                             showDetailGroupMove = true
                             detailGroupError = null
+                        },
+                    )
+                    // detail-recommend-hide
+                    // (v10.425.0)
+                    SpacerH10Entry()
+                    DetailRecommendHideEntry(
+                        state = state,
+                        app = app,
+                        feedback =
+                            detailRecommendHideFeedback,
+                        onToggle = {
+                            detailRecommendHideFeedback =
+                                detailRecommendHideFeedbackText(
+                                    toggleDetailRecommendHide(
+                                        state, app,
+                                    )
+                                )
                         },
                     )
                     if (download is DownloadState.Failed) {
@@ -2332,6 +2373,65 @@ private fun DetailFavoriteGroupEntry(
             color = appOnSurfaceVariantColorEntry()
         )
     }
+}
+
+/**
+ * detail-recommend-hide (v10.425.0):
+ * full-width outlined button under the
+ * favorite-group button, in both the
+ * portrait hero and the wide left pane,
+ * same shape as the group button. The
+ * label follows the one fact of whether
+ * this app is in the hidden-recommend
+ * set the recommend page uses; tapping
+ * flips it on that same set and the
+ * feedback line under it says what
+ * happened. Reversible, so no confirm.
+ */
+@Composable
+private fun DetailRecommendHideEntry(
+    state: StoreState,
+    app: CatalogApp,
+    feedback: String?,
+    onToggle: () -> Unit,
+) {
+    AppOutlinedButtonEntry(
+        modifier = SharedFillMaxWidth,
+        onClick = {
+            hapticsTickEntry()
+            onToggle()
+        },
+    ) {
+        AppPlainTextEntry(
+            detailRecommendHideButtonText(
+                app.id in state.hiddenRecommendIds,
+            )
+        )
+    }
+    if (feedback != null) {
+        SpacerH6Entry()
+        AppBodyTextEntry(
+            feedback,
+            color = appOnSurfaceVariantColorEntry()
+        )
+    }
+}
+
+// detail-recommend-hide (v10.425.0):
+// flip this app on the same hidden set
+// the recommend page uses and report
+// the membership after the flip, so
+// the feedback words match reality.
+private fun toggleDetailRecommendHide(
+    state: StoreState,
+    app: CatalogApp,
+): Boolean {
+    if (app.id in state.hiddenRecommendIds) {
+        state.unhideRecommend(app.id)
+    } else {
+        state.hideRecommend(app)
+    }
+    return app.id in state.hiddenRecommendIds
 }
 
 /** One plain-language permission group with a ? explanation. */
