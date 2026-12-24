@@ -8738,3 +8738,71 @@ internal fun categoryTrendCountsText(
     }
     return text
 }
+
+// storage-header-breakdown (v10.422.0):
+// StorageUsage.totalBytes is cache +
+// offline packages + partials +
+// catalog cache + log + records, but
+// the storage page header only named
+// cache, offline and records, so the
+// named parts never added up to the
+// total (the catalog cache alone is
+// usually megabytes). This words all
+// six non-overlapping parts, omits
+// zero parts (formatSize would call
+// them unknown size), and says which
+// parts the one-tap clean actually
+// frees. Plain branches, no wrappers.
+internal fun storageHeaderBreakdownText(
+    cacheBytes: Long,
+    offlinePackageBytes: Long,
+    partialBytes: Long,
+    catalogCacheBytes: Long,
+    logBytes: Long,
+    recordsBytes: Long,
+    cleanableBytes: Long,
+): String {
+    var text = ""
+    if (cacheBytes > 0) {
+        text += "缓存（图标截图和其他缓存）" +
+            formatSizeEntry(cacheBytes)
+    }
+    if (offlinePackageBytes > 0) {
+        if (text.isNotEmpty()) text += " · "
+        text += "完整离线包 " +
+            formatSizeEntry(offlinePackageBytes)
+    }
+    if (partialBytes > 0) {
+        if (text.isNotEmpty()) text += " · "
+        text += "没下完的半成品 " +
+            formatSizeEntry(partialBytes)
+    }
+    if (catalogCacheBytes > 0) {
+        if (text.isNotEmpty()) text += " · "
+        text += "目录缓存 " +
+            formatSizeEntry(catalogCacheBytes)
+    }
+    if (logBytes > 0) {
+        if (text.isNotEmpty()) text += " · "
+        text += "调试日志 " + formatSizeEntry(logBytes)
+    }
+    if (recordsBytes > 0) {
+        if (text.isNotEmpty()) text += " · "
+        text += "本地记录 " + formatSizeEntry(recordsBytes)
+    }
+    if (text.isEmpty()) {
+        return "现在没测到商店占用，" +
+            "也没有可一键清理的。"
+    }
+    text += "，这几项加起来就是上面的总数。"
+    if (cleanableBytes > 0) {
+        text += "一键清理能释放约 " +
+            formatSizeEntry(cleanableBytes) +
+            "（缓存、完整离线包、半成品和日志；" +
+            "目录缓存和本地记录不动）。"
+    } else {
+        text += "一键清理现在没有可释放的" +
+            "（目录缓存和本地记录不会被一键清理动）。"
+    }
+    return text
+}

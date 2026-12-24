@@ -20,6 +20,7 @@ import com.tuxunopen.android.data.usageStorageManagerEntry
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.storageUsageCopyText
+import com.tuxunopen.android.data.storageHeaderBreakdownText
 import com.tuxunopen.android.data.storageUsageCopyFeedbackText
 import com.tuxunopen.android.data.storageUsageCopyFailedText
 import com.tuxunopen.android.data.SharedDownloadIdle
@@ -353,15 +354,15 @@ internal fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     }
                     SpacerH6Entry()
                     AppBodyTextEntry(
-                        "缓存 ${formatSizeEntry(usage.cacheBytes)}" +
-                            " · 离线包 " +
-                            formatSizeEntry(usage.offlineBytes) +
-                            " · 记录 " +
-                            formatSizeEntry(usage.recordsBytes) +
-                            "。一键清理能释放约 " +
-                            formatSizeEntry(usage.cleanableBytes) +
-                            "（缓存、离线包、半成品和日志；" +
-                            "目录缓存和历史记录不动）。",
+                        storageHeaderBreakdownText(
+                            usage.cacheBytes,
+                            usage.offlinePackageBytes,
+                            usage.partialBytes,
+                            usage.catalogCacheBytes,
+                            usage.logBytes,
+                            usage.recordsBytes,
+                            usage.cleanableBytes,
+                        ),
                         color = appOnPrimaryContainerColorEntry()
                     )
                     SpacerH12Entry()
