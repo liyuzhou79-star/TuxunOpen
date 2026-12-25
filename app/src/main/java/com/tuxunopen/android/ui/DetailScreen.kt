@@ -127,7 +127,10 @@ import com.tuxunopen.android.data.removeEntry
 import com.tuxunopen.android.data.toDoubleEntry
 
 import com.tuxunopen.android.data.toStringEntry
+import android.content.Context
+import android.content.pm.PackageManager
 import com.tuxunopen.android.data.mutableStateEntry
+import com.tuxunopen.android.data.withIoEntry
 import com.tuxunopen.android.data.launchEntry
 import com.tuxunopen.android.data.showEntry
 
@@ -439,6 +442,35 @@ internal fun DetailScreen(
     var installedApkSplitCount by
         rememberEntry(app.id) { mutableStateEntry(-1) }
     val detailContext = appContextEntry()
+    // third-party-components (v10.549.0):
+    // scan result + done flag keyed by app
+    // so neither leaks onto the next detail
+    // page; a null result with done=true is
+    // the honest "could not read" state,
+    // never shown as "none found". The old
+    // result is cleared before each scan.
+    var thirdPartyScan by rememberEntry(app.id) {
+        mutableStateEntry<ThirdPartyScan?>(null)
+    }
+    var thirdPartyScanDone by
+        rememberFalseStateEntry(app.id)
+    launchedEffectEntry(
+        app.packageName,
+        installed?.versionCode,
+    ) {
+        thirdPartyScan = null
+        thirdPartyScanDone = false
+        if (installed == null) {
+            return@launchedEffectEntry
+        }
+        thirdPartyScan = withIoEntry {
+            scanThirdPartyComponents(
+                detailContext,
+                app.packageName,
+            )
+        }
+        thirdPartyScanDone = true
+    }
 
     AppColumnFillMaxSize {
         // Small top bar (v3.4.0): the medium collapsing bar
@@ -2194,6 +2226,66 @@ internal fun DetailScreen(
                         PermissionWatchSummary(catalogGroups)
                         for (group in catalogGroups) {
                             PermissionGroupRow(group)
+                        }
+                    }
+                }
+            }
+            // third-party-components
+            // (v10.549.0): which known
+            // analytics / ads / crash /
+            // push SDKs the installed copy
+            // declares, read locally from
+            // its component list. Counts
+            // and rows come from this one
+            // scan; each SDK sits in one
+            // category only.
+            if (installed != null) {
+                SectionTitleEntry("第三方组件")
+                GroupCard {
+                    AppColumnPadding18 {
+                        val scan = thirdPartyScan
+                        if (!thirdPartyScanDone) {
+                            AppBodyTextEntry(
+                                "正在查已装版的组件清单…"
+                            )
+                        } else if (scan == null) {
+                            AppBodyTextEntry(
+                                "查不了：读不到这个应用在系统里声明的组件清单（可能刚被卸载）。这不代表它没有第三方组件。"
+                            )
+                        } else if (
+                            scan.hits.sizeEntry() == 0
+                        ) {
+                            AppBodySemiBoldTextEntry(
+                                "没发现已知的第三方组件"
+                            )
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                "查了已装版声明的 " +
+                                    scan.scanned +
+                                    " 个组件（活动、服务、接收器、内容提供者），没有对上已知的统计分析、广告、崩溃上报或推送 SDK。只查了组件名：SDK 把组件藏起来或改了名就认不出，查不到不等于绝对没有。"
+                            )
+                        } else {
+                            AppBodySemiBoldTextEntry(
+                                "发现 " +
+                                    scan.hits.sizeEntry() +
+                                    " 个已知第三方 SDK"
+                            )
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
+                                "查了已装版声明的 " +
+                                    scan.scanned +
+                                    " 个组件（活动、服务、接收器、内容提供者），下面这些对上了已知的统计分析、广告、崩溃上报或推送 SDK。只查了组件名，没对上的不代表没有。"
+                            )
+                            for (hit in scan.hits) {
+                                SpacerH6Entry()
+                                AppBodyTextEntry(
+                                    hit.name + " · " +
+                                        hit.category +
+                                        " · " +
+                                        hit.components +
+                                        " 个组件"
+                                )
+                            }
                         }
                     }
                 }
@@ -4292,6 +4384,195 @@ private fun ScreenshotGallery(
             },
         )
     }
+}
+
+// third-party-components (v10.549.0): one
+// known SDK found in the installed copy,
+// with how many declared components matched
+// it. Each SDK belongs to one category.
+private class ThirdPartySdkHit(
+    val name: String,
+    val category: String,
+    val components: Int,
+)
+
+// third-party-components (v10.549.0): the
+// whole scan: how many declared components
+// were read, and the deduped SDK hits.
+// The section header count and the rows
+// both come from this one result.
+private class ThirdPartyScan(
+    val scanned: Int,
+    val hits: List<ThirdPartySdkHit>,
+)
+
+// third-party-components (v10.549.0): known
+// SDK class-name prefixes, grouped by what
+// they do. A component matches when its
+// class name equals the prefix or starts
+// with the prefix plus a dot, so a lookalike
+// package is never claimed. Specific
+// prefixes sit before broader ones.
+private val THIRD_PARTY_SDK_PREFIXES = listOfEntry(
+    Triple("com.google.firebase.analytics", "Firebase 统计", "统计分析"),
+    Triple("com.google.android.gms.measurement", "Google Analytics", "统计分析"),
+    Triple("com.google.android.gms.analytics", "Google Analytics", "统计分析"),
+    Triple("com.google.android.gms.tagmanager", "Google Tag Manager", "统计分析"),
+    Triple("com.facebook.appevents", "Meta 应用事件", "统计分析"),
+    Triple("com.umeng", "友盟", "统计分析"),
+    Triple("com.baidu.mobstat", "百度统计", "统计分析"),
+    Triple("com.sensorsdata", "神策数据", "统计分析"),
+    Triple("com.growingio", "GrowingIO", "统计分析"),
+    Triple("com.zhugeio", "诸葛 io", "统计分析"),
+    Triple("com.talkingdata", "TalkingData", "统计分析"),
+    Triple("com.appsflyer", "AppsFlyer", "统计分析"),
+    Triple("com.adjust.sdk", "Adjust", "统计分析"),
+    Triple("com.amplitude", "Amplitude", "统计分析"),
+    Triple("com.mixpanel", "Mixpanel", "统计分析"),
+    Triple("com.segment.analytics", "Segment", "统计分析"),
+    Triple("com.flurry", "Flurry", "统计分析"),
+    Triple("com.kochava", "Kochava", "统计分析"),
+    Triple("com.singular", "Singular", "统计分析"),
+    Triple("io.branch", "Branch", "统计分析"),
+    Triple("io.appmetrica", "AppMetrica", "统计分析"),
+    Triple("com.yandex.metrica", "AppMetrica", "统计分析"),
+    Triple("com.my.tracker", "MyTracker", "统计分析"),
+    Triple("com.clevertap", "CleverTap", "统计分析"),
+    Triple("com.moengage", "MoEngage", "统计分析"),
+    Triple("com.webengage", "WebEngage", "统计分析"),
+    Triple("com.leanplum", "Leanplum", "统计分析"),
+    Triple("com.microsoft.clarity", "Microsoft Clarity", "统计分析"),
+    Triple("com.datadog", "Datadog", "统计分析"),
+    Triple("com.google.android.gms.ads", "AdMob", "广告"),
+    Triple("com.facebook.ads", "Meta 广告", "广告"),
+    Triple("com.bytedance.sdk.openadsdk", "穿山甲广告", "广告"),
+    Triple("com.qq.e", "优量汇广告", "广告"),
+    Triple("com.baidu.mobads", "百度联盟广告", "广告"),
+    Triple("com.kwad.sdk", "快手广告联盟", "广告"),
+    Triple("com.sigmob", "Sigmob 广告", "广告"),
+    Triple("com.huawei.hms.ads", "华为广告", "广告"),
+    Triple("com.unity3d.ads", "Unity 广告", "广告"),
+    Triple("com.applovin", "AppLovin", "广告"),
+    Triple("com.mintegral", "Mintegral", "广告"),
+    Triple("com.mbridge", "Mintegral", "广告"),
+    Triple("com.chartboost", "Chartboost", "广告"),
+    Triple("com.vungle", "Vungle", "广告"),
+    Triple("com.ironsource", "ironSource", "广告"),
+    Triple("com.inmobi", "InMobi", "广告"),
+    Triple("com.mopub", "MoPub", "广告"),
+    Triple("com.startapp", "StartApp", "广告"),
+    Triple("com.tapjoy", "Tapjoy", "广告"),
+    Triple("com.adcolony", "AdColony", "广告"),
+    Triple("com.fyber", "Fyber", "广告"),
+    Triple("com.my.target", "myTarget 广告", "广告"),
+    Triple("com.yandex.mobile.ads", "Yandex 广告", "广告"),
+    Triple("com.google.firebase.crashlytics", "Firebase Crashlytics", "崩溃上报"),
+    Triple("com.crashlytics", "Crashlytics", "崩溃上报"),
+    Triple("com.tencent.bugly", "Bugly", "崩溃上报"),
+    Triple("io.sentry", "Sentry", "崩溃上报"),
+    Triple("com.bugsnag", "Bugsnag", "崩溃上报"),
+    Triple("com.microsoft.appcenter", "App Center", "崩溃上报"),
+    Triple("com.newrelic", "New Relic", "崩溃上报"),
+    Triple("cn.jpush", "极光推送", "推送"),
+    Triple("com.igexin", "个推", "推送"),
+    Triple("com.getui", "个推", "推送"),
+    Triple("com.xiaomi.mipush", "小米推送", "推送"),
+    Triple("com.huawei.hms.push", "华为推送", "推送"),
+    Triple("com.vivo.push", "vivo 推送", "推送"),
+    Triple("com.heytap.msp", "OPPO 推送", "推送"),
+    Triple("com.meizu.cloud.pushsdk", "魅族推送", "推送"),
+    Triple("com.onesignal", "OneSignal", "推送"),
+    Triple("com.pushwoosh", "Pushwoosh", "推送"),
+    Triple("com.airship", "Airship", "推送"),
+)
+
+// third-party-components (v10.549.0): read
+// the installed copy's declared components
+// (activities, services, receivers,
+// providers) and match class names against
+// the known-SDK table. Local read only:
+// nothing is started or called, no app
+// data is touched, no network. Returns
+// null when the component list cannot be
+// read, so the page can say so instead of
+// claiming none were found.
+private fun scanThirdPartyComponents(
+    context: Context,
+    packageName: String,
+): ThirdPartyScan? {
+    val flags = PackageManager.GET_ACTIVITIES or
+        PackageManager.GET_SERVICES or
+        PackageManager.GET_RECEIVERS or
+        PackageManager.GET_PROVIDERS
+    val pkg = try {
+        context.packageManager
+            .getPackageInfo(packageName, flags)
+    } catch (e: Exception) {
+        return null
+    }
+    val classNames = ArrayList<String>()
+    val activities = pkg.activities
+    if (activities != null) {
+        for (info in activities) {
+            classNames.add(info.name)
+        }
+    }
+    val services = pkg.services
+    if (services != null) {
+        for (info in services) {
+            classNames.add(info.name)
+        }
+    }
+    val receivers = pkg.receivers
+    if (receivers != null) {
+        for (info in receivers) {
+            classNames.add(info.name)
+        }
+    }
+    val providers = pkg.providers
+    if (providers != null) {
+        for (info in providers) {
+            classNames.add(info.name)
+        }
+    }
+    val counts = LinkedHashMap<String, Int>()
+    val categories = HashMap<String, String>()
+    for (className in classNames) {
+        for (entry in THIRD_PARTY_SDK_PREFIXES) {
+            val prefix = entry.first
+            if (className == prefix ||
+                className.startsWith(prefix + ".")
+            ) {
+                val name = entry.second
+                counts[name] = (counts[name] ?: 0) + 1
+                categories[name] = entry.third
+                break
+            }
+        }
+    }
+    val hits = ArrayList<ThirdPartySdkHit>()
+    val categoryOrder = listOfEntry(
+        "统计分析", "广告", "崩溃上报", "推送",
+    )
+    for (category in categoryOrder) {
+        val names = ArrayList<String>()
+        for (name in counts.keys) {
+            if (categories[name] == category) {
+                names.add(name)
+            }
+        }
+        names.sort()
+        for (name in names) {
+            hits.add(
+                ThirdPartySdkHit(
+                    name,
+                    category,
+                    counts[name] ?: 0,
+                )
+            )
+        }
+    }
+    return ThirdPartyScan(classNames.size, hits)
 }
 
 @Composable
