@@ -6470,7 +6470,10 @@ private fun AppRowSwipeBox(
                     ) {}
             }
         },
-        content = content,
+        // material3 1.5: the box content
+        // lambda carries a RowScope receiver;
+        // the row itself does not need it.
+        content = { content() },
     )
 }
 
