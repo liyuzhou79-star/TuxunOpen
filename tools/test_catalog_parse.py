@@ -183,6 +183,24 @@ def main():
         print(f"FAIL: bundled catalog {per_app:.0f} "
               f"bytes/app over slim budget 1020")
         return 1
+    # OOM fix (v10.555.0): the app must fetch the compact
+    # catalog-app.json, never the diagnostic-laden
+    # catalog.json that decompresses to ~63MB at 7574 apps.
+    if "catalog/catalog-app.json" not in src:
+        print("FAIL: app no longer fetches catalog-app.json")
+        return 1
+    if "catalog/catalog.json" in src:
+        print("FAIL: app fetches full catalog.json again")
+        return 1
+    app_file = ROOT / "catalog" / "catalog-app.json"
+    if app_file.exists():
+        app_data = json.loads(app_file.read_text())
+        if banned_top & set(app_data):
+            print("FAIL: catalog-app.json carries diagnostics")
+            return 1
+        if len(app_data.get("apps") or []) < 100:
+            print("FAIL: catalog-app.json too few apps")
+            return 1
     print(
         f"catalog-parse guard OK: {len(apps)} apps, "
         f"non-blank nullable fields {hits}, signature pinned"

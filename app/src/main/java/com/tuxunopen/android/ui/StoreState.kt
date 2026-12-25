@@ -3607,6 +3607,12 @@ internal class StoreState(private val context: Context, private val scope: Corou
     /** Plain reason, never a raw path/exception dump. */
     private inline fun plainRefreshReason(e: Exception): String {
         val msg = e.messageEntry() ?: return "网络出错"
+        if (msg.containsEntry("Failed to allocate") ||
+            msg.containsEntry("OutOfMemory")
+        ) {
+            return "目录太大、手机内存不够。" +
+                "关掉几个应用后再刷新"
+        }
         return if (msg.containsEntry('/') ||
             msg.containsEntry(".tmp") ||
             msg.containsEntry("catalog-cache") ||

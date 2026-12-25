@@ -256,6 +256,7 @@ ROOT = Path(__file__).resolve().parent.parent
 APPS_FILE = ROOT / "catalog" / "apps.json"
 DISCOVERED_FILE = ROOT / "catalog" / "discovered.json"
 CATALOG_FILE = ROOT / "catalog" / "catalog.json"
+APP_CATALOG_FILE = ROOT / "catalog" / "catalog-app.json"
 ETAG_FILE = ROOT / "catalog" / "etags.json"
 CANDIDATES_FILE = ROOT / "catalog" / "candidates.json"
 
@@ -603,6 +604,55 @@ def strip_nulls(value):
     if isinstance(value, list):
         return [strip_nulls(v) for v in value]
     return value
+
+
+# Fields the Android parser actually reads. The full catalog.json
+# also carries crawler diagnostics (linkHealth, repairClosure,
+# per-app linkRepair*, activity, gaps...) and is pretty-printed:
+# at 7574 apps it decompresses to ~63MB and OOM-killed the app
+# refresh on a 256MB heap (device report 2026-12-26). The app
+# fetches this compact edition instead; catalog.json stays the
+# full record for the crawler and humans.
+APP_CATALOG_FIELDS = (
+    "id", "name", "author", "description", "intro", "category",
+    "license", "licenseName", "packageName", "version",
+    "versionName", "versionCode", "publishedAt", "source",
+    "sourceUrl", "iconUrl", "screenshots", "permissions",
+    "stars", "forks", "featured", "stale", "healthScore",
+    "healthFlags", "quality", "downloadPolicy", "origin",
+    "releaseNotes", "apk",
+)
+
+
+def app_catalog(catalog):
+    apps = []
+    for entry in catalog.get("apps", []):
+        slim = {k: entry[k] for k in APP_CATALOG_FIELDS
+                if entry.get(k) not in (None, "", [], False)}
+        history = entry.get("history") or []
+        if history:
+            rows = []
+            for h in history[:3]:
+                if not isinstance(h, dict):
+                    continue
+                row = {k: h[k] for k in ("version", "publishedAt",
+                                         "apk")
+                       if h.get(k) not in (None, "")}
+                notes = h.get("notes") or ""
+                # The parser reuses top-level releaseNotes for a
+                # noteless first history row, so an identical copy
+                # is pure bytes; other notes cap like releaseNotes.
+                if notes and notes != entry.get("releaseNotes"):
+                    row["notes"] = notes[:1500]
+                rows.append(row)
+            slim["history"] = rows
+        apps.append(slim)
+    return {
+        "generatedAt": catalog.get("generatedAt", ""),
+        "appCount": len(apps),
+        "changelog": catalog.get("changelog"),
+        "apps": apps,
+    }
 
 
 def _dedupe_rank(entry):
@@ -3327,6 +3377,11 @@ def main():
     # read the full entries.
     CATALOG_FILE.write_text(
         json.dumps(strip_nulls(catalog), ensure_ascii=False, indent=2)
+        + "\n", encoding="utf-8"
+    )
+    APP_CATALOG_FILE.write_text(
+        json.dumps(strip_nulls(app_catalog(catalog)),
+                   ensure_ascii=False, separators=(",", ":"))
         + "\n", encoding="utf-8"
     )
     etags["__probeCache__"] = probe_cache_dump()

@@ -2578,7 +2578,103 @@ object CatalogParser {
             value.substringEntry(0, max)
         }
 
+    // OOM fix (v10.555.0): a 7574-app catalog parsed as one
+    // JSONObject tree on top of the raw text and the catalog
+    // already on screen blew a 256MB heap during refresh.
+    // Large catalogs now parse in batches of 400 apps: each
+    // batch reuses the whole-document parser below on a
+    // synthetic document (same header/dicts/suffix, 400 app
+    // objects), so only one batch tree is alive at a time.
+    // Small catalogs and shapes whose header alone is huge
+    // (the old diagnostic-laden catalog.json) parse as before.
     fun parse(text: String): Catalog {
+        if (text.length < 4_000_000) return parseWhole(text)
+        val keyAt = text.indexOf("\"apps\"")
+        if (keyAt < 0) return parseWhole(text)
+        val arrAt = text.indexOf('[', keyAt)
+        if (arrAt < 0) return parseWhole(text)
+        // Split the apps array into element ranges with a
+        // string-aware brace scanner (no tree built).
+        val starts = ArrayList<Int>()
+        val ends = ArrayList<Int>()
+        var i = arrAt + 1
+        var arrEnd = -1
+        while (i < text.length) {
+            val c = text[i]
+            if (c == ']') { arrEnd = i; break }
+            if (c == '{') {
+                val start = i
+                var depth = 0
+                var inStr = false
+                var esc = false
+                while (i < text.length) {
+                    val ch = text[i]
+                    if (inStr) {
+                        if (esc) esc = false
+                        else if (ch == '\\') esc = true
+                        else if (ch == '"') inStr = false
+                    } else if (ch == '"') inStr = true
+                    else if (ch == '{' || ch == '[') depth++
+                    else if (ch == '}' || ch == ']') {
+                        depth--
+                        if (depth == 0) { i++; break }
+                    }
+                    i++
+                }
+                starts.add(start); ends.add(i)
+            } else {
+                i++
+            }
+        }
+        if (arrEnd < 0 || starts.size <= 400) return parseWhole(text)
+        val prefix = text.substring(0, arrAt + 1)
+        val suffix = text.substring(arrEnd)
+        if (prefix.length + suffix.length > 2_000_000) {
+            return parseWhole(text)
+        }
+        val apps = ArrayList<CatalogApp>(starts.size)
+        val seenIds = HashSet<String>(starts.size * 2)
+        var head: Catalog? = null
+        var batchStart = 0
+        while (batchStart < starts.size) {
+            val batchEnd = minOf(batchStart + 400, starts.size)
+            val doc = StringBuilder(
+                prefix.length + suffix.length +
+                    (ends[batchEnd - 1] - starts[batchStart]) + 8
+            )
+            doc.append(prefix)
+            for (j in batchStart until batchEnd) {
+                if (j > batchStart) doc.append(',')
+                doc.append(text, starts[j], ends[j])
+            }
+            doc.append(suffix)
+            val part = parseWhole(doc.toString())
+            if (head == null) head = part
+            for (app in part.apps) {
+                if (seenIds.add(app.id)) {
+                    apps.add(app)
+                } else {
+                    var suffixN = 2
+                    var newId = app.id + "-" + suffixN
+                    while (!seenIds.add(newId)) {
+                        suffixN++
+                        newId = app.id + "-" + suffixN
+                    }
+                    apps.add(app.copy(id = newId))
+                }
+            }
+            batchStart = batchEnd
+        }
+        val first = head ?: return parseWhole(text)
+        return Catalog(
+            generatedAt = first.generatedAt,
+            apps = apps,
+            changelog = first.changelog,
+            historyDepth = first.historyDepth,
+        )
+    }
+
+    private fun parseWhole(text: String): Catalog {
         val root = jsonObjectEntry(text)
         val arr = root.optJSONArrayEntry("apps")
             ?: throw org.json.JSONException("catalog has no apps array")
@@ -14742,7 +14838,7 @@ enum class CatalogSource(
         id = "official",
         label = "官方源",
         url = "https://raw.githubusercontent.com/liyuzhou79-star" +
-            "/TuxunOpen/main/catalog/catalog.json",
+            "/TuxunOpen/main/catalog/catalog-app.json",
         isMirror = false,
         description = "直接从 TuxunOpen 官方仓库拉目录，最新最靠谱；" +
             "拉不到会自动换镜像试，并告诉你实际用的哪条。",
@@ -14751,7 +14847,7 @@ enum class CatalogSource(
         id = "jsdelivr",
         label = "jsDelivr 镜像",
         url = "https://cdn.jsdelivr.net/gh/liyuzhou79-star" +
-            "/TuxunOpen@main/catalog/catalog.json",
+            "/TuxunOpen@main/catalog/catalog-app.json",
         isMirror = true,
         description = "公共 CDN 镜像，只镜像目录文件；" +
             "可能比官方慢，拉不到会自动切回官方源。",
@@ -14761,7 +14857,7 @@ enum class CatalogSource(
         label = "gh-proxy 镜像",
         url = "https://gh-proxy.com/https://raw." +
             "githubusercontent.com/liyuzhou79-star/TuxunOpen" +
-            "/main/catalog/catalog.json",
+            "/main/catalog/catalog-app.json",
         isMirror = true,
         description = "公共代理镜像，只镜像目录文件；" +
             "可能比官方慢，拉不到会自动切回官方源。",
@@ -15533,7 +15629,14 @@ internal object CatalogRepository {
 
     /** Plain-language reason a catalog fetch failed. */
     private inline fun plainCatalogError(e: Exception): String =
-        when (e) {
+        when {
+            e is OutOfMemoryError ||
+                (e.messageEntry()?.containsEntry(
+                    "Failed to allocate"
+                ) == true) ->
+                "目录太大、手机内存不够，已保留旧目录。" +
+                    "关掉几个应用后再刷新"
+            else -> when (e) {
             is SocketTimeoutException ->
                 "连接超时，目录有十几 MB，网络慢时容易断，换个网络再试"
             is UnknownHostException ->
@@ -15553,6 +15656,7 @@ internal object CatalogRepository {
                 } else {
                     msg
                 }
+            }
             }
         }
 
