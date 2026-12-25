@@ -1,6 +1,7 @@
 package com.tuxunopen.android.ui
 
 import android.os.SystemClock
+import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.StoreWidgetProvider
 import com.tuxunopen.android.data.AutoUpdatePolicy
 import com.tuxunopen.android.data.Catalog
@@ -262,7 +263,43 @@ internal class StoreState(private val context: Context, private val scope: Corou
     internal fun finishOnboarding() {
         onboardingDone = true
         UiPrefsStore.saveOnboardingDoneUiPrefsStoreEntry(context, true)
+        // whats-new (v10.552.0): finishing the
+        // intro records the current version as
+        // seen, so a fresh install never gets
+        // the upgrade note on top of it. A
+        // replay from the About page records
+        // the same code again, which changes
+        // nothing.
+        showWhatsNew = false
+        UiPrefsStore.saveLastSeenVersionCode(
+            context,
+            BuildConfig.VERSION_CODE,
+        )
         hapticsDoubleClickEntry()
+    }
+
+    // whats-new (v10.552.0): true only when
+    // the intro is done and the recorded
+    // seen version is older than this build
+    // (zero included: users from before the
+    // record existed). Same version, a
+    // downgrade, or a fresh install never
+    // shows it. Dismissing records this
+    // build, so it shows once per version.
+    var showWhatsNew by mutableStateEntry(
+        onboardingDone &&
+            UiPrefsStore.lastSeenVersionCode(context) <
+            BuildConfig.VERSION_CODE
+    )
+        private set
+
+    internal fun dismissWhatsNew() {
+        showWhatsNew = false
+        UiPrefsStore.saveLastSeenVersionCode(
+            context,
+            BuildConfig.VERSION_CODE,
+        )
+        hapticsTickEntry()
     }
 
     /** About page: replay the intro on demand. */

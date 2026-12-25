@@ -834,6 +834,7 @@ internal object UiPrefsStore {
     private const val KEY_UPDATE_NOTIFY = "updateNotify"
     private const val KEY_NOTIFIED_UPDATES = "notifiedUpdates"
     private const val KEY_ONBOARDING_DONE = "onboardingDone"
+    private const val KEY_LAST_SEEN_VERSION = "lastSeenVersionCode"
 
     internal fun autoInstall(context: Context): Boolean =
         context.cachedPrefsEntry(PREFS)
@@ -948,6 +949,30 @@ internal object UiPrefsStore {
             prefs.getBooleanEntry("welcomeSeen", false)
         cachedOnboardingDone = value
         return value
+    }
+
+    // whats-new (v10.552.0): the version code
+    // whose "what changed" note was last
+    // shown and dismissed on this phone.
+    // Zero means never recorded: a fresh
+    // install (onboarding not done) stays
+    // quiet and records the current code
+    // when onboarding finishes, while an
+    // existing user from before this record
+    // existed counts as upgraded and sees
+    // the note once. Local only, never in
+    // the settings backup.
+    internal fun lastSeenVersionCode(context: Context): Int =
+        context.cachedPrefsEntry(PREFS)
+            .getIntEntry(KEY_LAST_SEEN_VERSION, 0)
+
+    internal fun saveLastSeenVersionCode(
+        context: Context,
+        value: Int,
+    ) {
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putIntEntry(KEY_LAST_SEEN_VERSION, value)
+            .applyEntry()
     }
 
     internal fun saveOnboardingDone(context: Context, value: Boolean) {

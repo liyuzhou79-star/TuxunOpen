@@ -33,7 +33,12 @@ import com.tuxunopen.android.ui.startEntry
 import com.tuxunopen.android.ui.updateCountEntry
 import com.tuxunopen.android.ui.appsByIdEntry
 
+import com.tuxunopen.android.ui.AppAlertDialogEntry
 import com.tuxunopen.android.ui.AppNavigationBarItemEntry
+import com.tuxunopen.android.ui.AppTextButtonEntry
+import com.tuxunopen.android.ui.latestAboutHistoryText
+import com.tuxunopen.android.ui.verticalScrollWithScrollbarEntry
+import com.tuxunopen.android.data.SharedAppVersionName
 import com.tuxunopen.android.ui.appCoroutineScopeEntry
 
 import com.tuxunopen.android.ui.appContextEntry
@@ -59,6 +64,7 @@ import com.tuxunopen.android.data.dpEntry
 
 import com.tuxunopen.android.data.SharedSdkInt
 import com.tuxunopen.android.data.SharedVersionCodeTiramisu
+import com.tuxunopen.android.ui.SharedMyPageAbout
 import com.tuxunopen.android.ui.SharedMyPageChangelog
 import com.tuxunopen.android.ui.SharedMyPageFavShare
 import com.tuxunopen.android.ui.SharedMyPageFavorites
@@ -1848,6 +1854,66 @@ private fun StoreRoot(
         }
         }
         }
+        }
+        // whats-new (v10.552.0): first open
+        // after an upgrade says what this
+        // version changed, in the About
+        // history's own newest words. It
+        // waits while an opened APK is being
+        // checked and never covers the
+        // intro; whichever page the launch
+        // landed on stays underneath, so
+        // closing it never reroutes anyone.
+        if (state.onboardingDone &&
+            state.showWhatsNew &&
+            apkOpenUri == null
+        ) {
+            AppAlertDialogEntry(
+                onDismissRequest = {
+                    state.dismissWhatsNew()
+                },
+                title = {
+                    AppPlainTextEntry(
+                        "这一版改了什么 · v" +
+                            SharedAppVersionName
+                    )
+                },
+                text = {
+                    AppColumnEntry(
+                        modifier = Modifier
+                            .verticalScrollWithScrollbarEntry(),
+                    ) {
+                        AppPlainTextEntry(
+                            latestAboutHistoryText()
+                        )
+                    }
+                },
+                confirmButton = {
+                    AppTextButtonEntry(
+                        onClick = {
+                            state.dismissWhatsNew()
+                        },
+                    ) { AppPlainTextEntry("知道了") }
+                },
+                dismissButton = {
+                    AppTextButtonEntry(
+                        onClick = {
+                            state.dismissWhatsNew()
+                            detailApp = null
+                            searching = false
+                            sharedQuery = null
+                            comparing = false
+                            compareOverDetail = false
+                            depthOpen = false
+                            recommendOpen = false
+                            myPage = SharedMyPageAbout
+                            tab = Tab.MY
+                        },
+                    ) {
+                        AppPlainTextEntry("看版本历程")
+                    }
+                },
+            )
         }
     }
 }
