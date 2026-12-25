@@ -48,6 +48,8 @@ import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontFamily
@@ -6032,6 +6034,208 @@ private fun InstallButton(
         }
     }
 }
+
+// release-notes-styled (v10.553.0): render
+// an app's release notes the way the author
+// wrote them instead of washing the markdown
+// flat. The plain text produced is the same
+// text cleanReleaseNotes has always shown
+// (same 60-line cap, blank lines skipped,
+// bullets as a middle dot, link text kept);
+// headings and **bold** come out bold, `code`
+// monospace, and [text](url) becomes a real
+// link only for plain http/https addresses,
+// opened through the same validated
+// safeOpenUrl road as every other link in
+// the store. Anything else (mailto, relative
+// paths, anchors) stays plain text, exactly
+// as before. Read-aloud keeps speaking the
+// plain cleaned text, never the symbols.
+private fun styledReleaseNotes(
+    raw: String,
+    linkColor: Color,
+    onLink: (String) -> Unit,
+): AnnotatedString {
+    val builder = AnnotatedString.Builder()
+    var kept = 0
+    for (rawLine in raw.lines()) {
+        if (kept >= 60) break
+        var line = rawLine.trim()
+        val heading = line.startsWith('#')
+        if (heading) {
+            line = line.removePrefix("##")
+                .removePrefix('#').trim()
+        }
+        if (line.isEmpty()) continue
+        val lineBuilder = AnnotatedString.Builder()
+        var rest = line
+        if (rest.length >= 2 &&
+            (rest[0] == '-' || rest[0] == '*') &&
+            (rest[1] == ' ' || rest[1] == '\t')
+        ) {
+            lineBuilder.append("· ")
+            rest = rest.substring(1).trimStart()
+        } else if (rest.length >= 4 &&
+            rest.startsWith("**") &&
+            (rest[2] == '-' || rest[2] == '*') &&
+            (rest[3] == ' ' || rest[3] == '\t')
+        ) {
+            // "**- Title:** ..." washed flat
+            // to a bullet line before, so it
+            // stays one, with the bold kept.
+            lineBuilder.append("· ")
+            rest = "**" + rest.substring(3).trimStart()
+        }
+        appendStyledNotesInline(
+            lineBuilder, rest, linkColor, onLink,
+        )
+        val builtLine = lineBuilder.toAnnotatedString()
+        if (builtLine.text.isBlank()) continue
+        if (kept > 0) builder.append('\n')
+        val lineStart = builder.length
+        builder.append(builtLine)
+        if (heading) {
+            builder.addStyle(
+                SpanStyle(fontWeight = FontWeight.Bold),
+                lineStart,
+                builder.length,
+            )
+        }
+        kept++
+    }
+    return builder.toAnnotatedString()
+}
+
+private fun appendStyledNotesInline(
+    builder: AnnotatedString.Builder,
+    line: String,
+    linkColor: Color,
+    onLink: (String) -> Unit,
+) {
+    var index = 0
+    var bold = false
+    var code = false
+    while (index < line.length) {
+        when {
+            line.startsWith("**", index) -> {
+                bold = !bold
+                index += 2
+            }
+            line[index] == '`' -> {
+                code = !code
+                index++
+            }
+            line[index] == '[' -> {
+                val mid = line.indexOf("](", index + 1)
+                val close = if (mid < 0) {
+                    -1
+                } else {
+                    line.indexOf(')', mid + 2)
+                }
+                if (mid < 0 || close < 0) {
+                    appendStyledNotesChar(
+                        builder, line[index], bold, code,
+                    )
+                    index++
+                } else {
+                    val label = line
+                        .substring(index + 1, mid)
+                        .replace("**", "")
+                        .replace("`", "")
+                    val url = line
+                        .substring(mid + 2, close)
+                        .trim()
+                    val shown = if (label.isEmpty()) {
+                        url
+                    } else {
+                        label
+                    }
+                    val lower = url.lowercase()
+                    if ((lower.startsWith("https://") ||
+                            lower.startsWith("http://")) &&
+                        !url.contains(' ')
+                    ) {
+                        builder.pushLink(
+                            LinkAnnotation.Clickable(
+                                tag = url,
+                                styles = TextLinkStyles(
+                                    style = SpanStyle(
+                                        color = linkColor,
+                                        textDecoration =
+                                            TextDecoration
+                                                .Underline,
+                                    ),
+                                ),
+                                linkInteractionListener = {
+                                    onLink(url)
+                                },
+                            )
+                        )
+                        builder.append(shown)
+                        builder.pop()
+                    } else {
+                        builder.append(shown)
+                    }
+                    index = close + 1
+                }
+            }
+            else -> {
+                appendStyledNotesChar(
+                    builder, line[index], bold, code,
+                )
+                index++
+            }
+        }
+    }
+}
+
+private fun appendStyledNotesChar(
+    builder: AnnotatedString.Builder,
+    char: Char,
+    bold: Boolean,
+    code: Boolean,
+) {
+    val start = builder.length
+    builder.append(char)
+    if (bold || code) {
+        builder.addStyle(
+            SpanStyle(
+                fontWeight = if (bold) {
+                    FontWeight.Bold
+                } else {
+                    null
+                },
+                fontFamily = if (code) {
+                    FontFamily.Monospace
+                } else {
+                    null
+                },
+            ),
+            start,
+            builder.length,
+        )
+    }
+}
+
+@Composable
+internal fun rememberStyledReleaseNotesEntry(
+    raw: String,
+): AnnotatedString {
+    val context = appContextEntry()
+    val linkColor = appPrimaryColorEntry()
+    return rememberEntry(raw, linkColor) {
+        styledReleaseNotes(raw, linkColor) { url ->
+            context.safeOpenUrlEntry(url)
+        }
+    }
+}
+
+internal fun styledNotesCutEntry(
+    styled: AnnotatedString,
+    maxChars: Int,
+): AnnotatedString =
+    styled.subSequence(0, maxChars) +
+        AnnotatedString("…")
 
 // search-highlight (v10.548.0): mark every
 // literal occurrence of each query word in

@@ -1155,17 +1155,25 @@ internal fun ChangelogScreen(
                             ) {
                                 AppColumnPadding16 {
                                     AppSelectableTextEntry {
-                                        AppBodyTextEntry(
-                                            if (app.releaseNotes.isBlankEntry()) {
+                                        if (app.releaseNotes.isBlankEntry()) {
+                                            AppBodyTextEntry(
                                                 "作者这次没有写更新说明。" +
                                                     "点上面的卡片进详情，" +
                                                     "能看版本历史和官方发布页。"
-                                            } else {
-                                                cleanReleaseNotesEntry(
+                                            )
+                                        } else {
+                                            // release-notes-
+                                            // styled
+                                            // (v10.553.0):
+                                            // same styled
+                                            // notes as the
+                                            // detail page.
+                                            AppBodyTextEntry(
+                                                rememberStyledReleaseNotesEntry(
                                                     app.releaseNotes
                                                 )
-                                            }
-                                        )
+                                            )
+                                        }
                                     }
                                     SpacerH8Entry()
                                     // changelog-row-

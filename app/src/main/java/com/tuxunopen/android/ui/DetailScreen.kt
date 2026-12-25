@@ -2305,6 +2305,17 @@ internal fun DetailScreen(
                         // cache; same cleaned text.
                         cleanNotesCached(app.releaseNotes)
                     }
+                    // release-notes-styled
+                    // (v10.553.0): the card shows
+                    // the author's own headings,
+                    // bold and links; the plain
+                    // notes above still drive
+                    // read-aloud and the 600-char
+                    // fold threshold.
+                    val styledNotes =
+                        rememberStyledReleaseNotesEntry(
+                            app.releaseNotes
+                        )
                     var notesExpanded by rememberFalseStateEntry(app.id)
                     AppColumnPadding18 {
                         ReadAloudRow(
@@ -2354,9 +2365,11 @@ internal fun DetailScreen(
                                 text = if (notesExpanded ||
                                     notes.lengthEntry() <= 600
                                 ) {
-                                    notes
+                                    styledNotes
                                 } else {
-                                    notes.takeEntry(600).trimEndEntry() + "…"
+                                    styledNotesCutEntry(
+                                        styledNotes, 600,
+                                    )
                                 }
                             )
                         }
@@ -2426,11 +2439,19 @@ internal fun DetailScreen(
                         } else {
                             // history-note-expand
                             // (v10.449.0): keep the
-                            // full cleaned note;
-                            // the row shows the
-                            // same 300-char cut as
+                            // full note; the row
+                            // shows the same
+                            // 300-char cut as
                             // before until expanded.
-                            cleanReleaseNotesEntry(entry.notes)
+                            // release-notes-styled
+                            // (v10.553.0): keep it
+                            // raw so the row can
+                            // show the author's
+                            // headings and links;
+                            // the styled plain text
+                            // is the cleaned text
+                            // this list held before.
+                            entry.notes
                         }
                     )
                 }
@@ -2617,8 +2638,12 @@ internal fun DetailScreen(
                                 // rest in place.
                                 val historyNote =
                                     historyNotes[index]
+                                val styledHistoryNote =
+                                    rememberStyledReleaseNotesEntry(
+                                        historyNote
+                                    )
                                 val historyNoteLong =
-                                    historyNote.lengthEntry() > 300
+                                    styledHistoryNote.length > 300
                                 val historyNoteKey =
                                     app.id + "|" +
                                         entry.version + "|" +
@@ -2632,10 +2657,12 @@ internal fun DetailScreen(
                                         if (historyNoteLong &&
                                             !historyNoteOpen
                                         ) {
-                                            historyNote.takeEntry(300)
-                                                .trimEndEntry() + "…"
+                                            styledNotesCutEntry(
+                                                styledHistoryNote,
+                                                300,
+                                            )
                                         } else {
-                                            historyNote
+                                            styledHistoryNote
                                         },
                                         color = appOnSurfaceVariantColorEntry()
                                     )
