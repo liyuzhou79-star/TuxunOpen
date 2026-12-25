@@ -6,7 +6,9 @@
 
 package com.tuxunopen.android
 
+import android.app.ActivityManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
@@ -431,6 +433,28 @@ class MainActivity : ComponentActivity() {
             }
         }
         enableEdgeToEdge()
+        // splash-screen (v10.555.0): the recents
+        // card gets the store name, the cat icon
+        // and a header colour matching the
+        // current light/dark setting, instead of
+        // whatever the system guesses. Failure
+        // on an odd system build never blocks
+        // startup.
+        try {
+            val night = (resources.configuration.uiMode and
+                Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+            @Suppress("DEPRECATION")
+            setTaskDescription(
+                ActivityManager.TaskDescription(
+                    "TuxunOpen",
+                    R.mipmap.ic_launcher,
+                    if (night) 0xFF101410.toInt()
+                    else 0xFFF4F7F4.toInt(),
+                )
+            )
+        } catch (_: Throwable) {
+        }
         // Guard (v10.3.0): MainActivity is exported;
         // cold start applies the same shortcut
         // whitelist onNewIntent already had, so an

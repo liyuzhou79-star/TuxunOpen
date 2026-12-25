@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#000000</color>
+    <!-- splash-screen (v10.555.0): cold-start
+         background, the store light background
+         value; values-night overrides it with
+         the dark one, so the system splash and
+         the pre-first-frame window follow the
+         system light/dark setting instead of
+         always flashing black. -->
+    <color name="splash_background">#F4F7F4</color>
+    <color name="splash_icon_background">#000000</color>
 </resources>

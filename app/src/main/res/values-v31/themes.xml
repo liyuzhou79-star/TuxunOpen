@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- splash-screen (v10.555.0): Android 12+
+         system splash screen. Background is the
+         store background for the current
+         light/dark setting (values-night colour
+         override), the adaptive cat icon sits
+         on its own black plate so it never
+         melts into the background. The store
+         does not hold the splash open: it goes
+         away at the first frame, as fast as
+         before. -->
+    <style name="Theme.TuxunOpen" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_icon_background</item>
+    </style>
+</resources>

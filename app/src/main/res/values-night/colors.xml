@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- splash-screen (v10.555.0): dark-mode
+         cold-start background, the store dark
+         background value. -->
+    <color name="splash_background">#101410</color>
+</resources>
