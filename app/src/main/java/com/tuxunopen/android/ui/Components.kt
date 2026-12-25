@@ -6064,7 +6064,7 @@ private fun styledReleaseNotes(
         val heading = line.startsWith('#')
         if (heading) {
             line = line.removePrefix("##")
-                .removePrefix('#').trim()
+                .removePrefix("#").trim()
         }
         if (line.isEmpty()) continue
         val lineBuilder = AnnotatedString.Builder()
