@@ -15630,8 +15630,7 @@ internal object CatalogRepository {
     /** Plain-language reason a catalog fetch failed. */
     private inline fun plainCatalogError(e: Exception): String =
         when {
-            e is OutOfMemoryError ||
-                (e.messageEntry()?.containsEntry(
+            (e.messageEntry()?.containsEntry(
                     "Failed to allocate"
                 ) == true) ->
                 "目录太大、手机内存不够，已保留旧目录。" +
