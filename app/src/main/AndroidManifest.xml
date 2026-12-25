@@ -194,6 +194,29 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_store_info" />
         </receiver>
+        <!-- dream-screensaver (v10.554.0):
+             the system screensaver list can
+             offer the waiting updates and
+             recommendations on a plain black
+             screen while charging or docked.
+             Renders only the local widget
+             snapshot, never the network;
+             BIND_DREAM_SERVICE is the system
+             binding declaration, not a
+             runtime permission. -->
+        <service
+            android:name=".StoreDreamService"
+            android:exported="true"
+            android:label="@string/dream_name"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/dream_store" />
+        </service>
     </application>
 
 </manifest>

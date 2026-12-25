@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dream-screensaver (v10.554.0): no
+     settings page of its own; what it shows
+     follows the widget snapshot, which the
+     store already maintains. -->
+<dream xmlns:android="http://schemas.android.com/apk/res/android" />
