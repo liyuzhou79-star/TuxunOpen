@@ -5485,18 +5485,100 @@ private fun Context.safeOpenUrl(rawUrl: String?) {
         else -> "https://$url"
     }
     try {
-        startActivity(
-            intentEntry(
-                SharedIntentActionView,
-                uriParseEntry(normalized),
-            ).applyEntry {
-                if (this@safeOpenUrl !is Activity) {
-                    addFlags(
-                        SharedIntentFlagNewTask
+        // custom-tabs (v10.547.0): the same
+        // validated link now asks the browser
+        // for an in-store tab (close button,
+        // page title, share item, url bar
+        // hides while reading, toolbar in the
+        // store's black/white by night mode)
+        // instead of jumping out to a full
+        // browser page. Browsers without
+        // Custom Tabs ignore the extras and
+        // open the link exactly as before.
+        val viewIntent = intentEntry(
+            SharedIntentActionView,
+            uriParseEntry(normalized),
+        )
+        viewIntent.putExtra(
+            "android.support.customtabs.extra.SESSION",
+            null as android.os.IBinder?,
+        )
+        viewIntent.putExtra(
+            "android.support.customtabs.extra" +
+                ".TITLE_VISIBILITY",
+            1,
+        )
+        viewIntent.putExtra(
+            "androidx.browser.customtabs.extra" +
+                ".SHARE_STATE",
+            1,
+        )
+        viewIntent.putExtra(
+            "android.support.customtabs.extra" +
+                ".ENABLE_URLBAR_HIDING",
+            true,
+        )
+        viewIntent.putExtra(
+            "androidx.browser.customtabs.extra" +
+                ".COLOR_SCHEME",
+            0,
+        )
+        val nightMode =
+            resources.configuration.uiMode and
+                android.content.res.Configuration
+                    .UI_MODE_NIGHT_MASK ==
+                android.content.res.Configuration
+                    .UI_MODE_NIGHT_YES
+        viewIntent.putExtra(
+            "android.support.customtabs.extra" +
+                ".TOOLBAR_COLOR",
+            if (nightMode) {
+                android.graphics.Color.BLACK
+            } else {
+                android.graphics.Color.WHITE
+            },
+        )
+        // Pin the package only when the user's
+        // own default browser offers a Custom
+        // Tabs service: never override the
+        // default browser choice, never fail
+        // the open over this check.
+        try {
+            val defaultPackage = packageManager
+                .resolveActivity(
+                    viewIntent,
+                    android.content.pm.PackageManager
+                        .MATCH_DEFAULT_ONLY,
+                )?.activityInfo?.packageName
+            if (defaultPackage != null) {
+                val services = packageManager
+                    .queryIntentServices(
+                        intentEntry(
+                            "android.support.customtabs" +
+                                ".action.CustomTabsService",
+                        ),
+                        0,
                     )
+                for (service in services) {
+                    if (service.serviceInfo
+                            ?.packageName ==
+                        defaultPackage
+                    ) {
+                        viewIntent.setPackage(
+                            defaultPackage
+                        )
+                        break
+                    }
                 }
             }
-        )
+        } catch (_: Exception) {
+        }
+        if (this !is Activity) {
+            viewIntent.addFlags(
+                SharedIntentFlagNewTask
+            )
+        }
+        startActivity(viewIntent)
     } catch (_: Exception) {
         try {
             toastMakeTextEntry(
