@@ -413,6 +413,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -6203,6 +6205,87 @@ internal fun AppRow(
         } else {
             modifier.thenEntry(SharedFillMaxWidth)
         }
+    // talkback-row-actions (v10.550.0):
+    // screen-reader custom actions on
+    // the row itself, the same set and
+    // the same callbacks as the mouse
+    // right-click menu below, so a
+    // TalkBack user focusing one row
+    // can favorite, compare, remove
+    // from recently-viewed, or copy the
+    // name/package from the actions
+    // menu instead of hunting the row
+    // tail buttons one focus stop at a
+    // time. Labels follow the current
+    // state exactly like the menu and
+    // the tail buttons. No download
+    // action: external rows stay
+    // external here too. Rows without
+    // a callback never claim its
+    // action, and a blank package name
+    // claims no copy action.
+    val rowActions =
+        ArrayList<CustomAccessibilityAction>()
+    if (onToggleFavorite != null) {
+        rowActions.add(
+            CustomAccessibilityAction(
+                if (favorite) {
+                    "取消收藏"
+                } else {
+                    "收藏"
+                }
+            ) {
+                onToggleFavorite()
+                true
+            }
+        )
+    }
+    if (onToggleCompare != null) {
+        rowActions.add(
+            CustomAccessibilityAction(
+                if (compareSelected) {
+                    "移出对比"
+                } else {
+                    "加入对比"
+                }
+            ) {
+                onToggleCompare()
+                true
+            }
+        )
+    }
+    if (onRemove != null) {
+        rowActions.add(
+            CustomAccessibilityAction(
+                "移出最近看过"
+            ) {
+                onRemove()
+                true
+            }
+        )
+    }
+    rowActions.add(
+        CustomAccessibilityAction("复制应用名") {
+            rowContext.safeCopyText(
+                rowClipboard,
+                app.name,
+                "已复制应用名",
+            )
+            true
+        }
+    )
+    if (app.packageName.isNotBlankEntry()) {
+        rowActions.add(
+            CustomAccessibilityAction("复制包名") {
+                rowContext.safeCopyText(
+                    rowClipboard,
+                    app.packageName,
+                    "已复制包名",
+                )
+                true
+            }
+        )
+    }
     AppRowSwipeBox(
         favorite = favorite,
         compareSelected = compareSelected,
@@ -6236,6 +6319,10 @@ internal fun AppRow(
                         }
                     }
                 }
+            }
+        ).thenEntry(
+            Modifier.semanticsEntry {
+                customActions = rowActions
             }
         ),
         shape = appExtraLargeShapeEntry(),
