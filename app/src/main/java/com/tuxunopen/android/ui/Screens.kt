@@ -3741,8 +3741,6 @@ private fun CategoryHeaderStats(
     }
 }
 
-/** Horizontal featured cards inside a category (v0.9.0). */
-@Composable
 @Composable
 private fun CategoryGridCell(
     state: StoreState,
@@ -3804,6 +3802,8 @@ private fun CategoryGridCell(
     }
 }
 
+/** Horizontal featured cards inside a category (v0.9.0). */
+@Composable
 private fun CategoryFeaturedRow(
     state: StoreState,
     apps: List<CatalogApp>,
