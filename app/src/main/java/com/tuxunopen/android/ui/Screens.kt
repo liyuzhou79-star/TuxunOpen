@@ -165,6 +165,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.toSetEntry
@@ -2881,6 +2882,12 @@ internal fun CategoryScreen(
     // not the old sub-filter wall.
     var catSortMode by rememberSaveableZeroIntState()
     var catSortMenuOpen by rememberFalseStateEntry()
+    // category-grid-view (v10.551.0): list or
+    // icon-grid look at the same category list;
+    // same apps, same order, same counts. Kept
+    // like the sort choice (this opening only),
+    // not a setting.
+    var catGridMode by rememberSaveableFalseStateEntry()
     // category-download-page-missing (v10.315.0)
     var confirmDownloadCatPage by rememberFalseStateEntry()
     // Fix (v6.94.0): saveable per-category scroll;
@@ -3054,6 +3061,41 @@ internal fun CategoryScreen(
             val shownGroup = rememberEntry(filteredGroup, showAllCat) {
                 if (showAllCat) filteredGroup else filteredGroup.takeCachedEntry(20)
             }
+            // category-grid-view (v10.551.0):
+            // columns follow the window width,
+            // same breakpoints as the wide
+            // navigation rail; rows are plain
+            // chunks of the shown list, order
+            // and count untouched.
+            val catGridWidthDp =
+                LocalConfiguration.current.screenWidthDp
+            val catGridColumns = when {
+                catGridWidthDp >= 840 -> 6
+                catGridWidthDp >= 600 -> 4
+                else -> 3
+            }
+            val catGridRows = rememberEntry(
+                shownGroup, catGridColumns,
+            ) {
+                val rows =
+                    arrayListEntry<List<CatalogApp>>()
+                var start = 0
+                while (start < shownGroup.sizeEntry()) {
+                    val row = arrayListEntry<CatalogApp>(
+                        catGridColumns
+                    )
+                    var i = start
+                    while (i < shownGroup.sizeEntry() &&
+                        row.sizeEntry() < catGridColumns
+                    ) {
+                        row.addEntry(shownGroup[i])
+                        i++
+                    }
+                    rows.addEntry(row)
+                    start = i
+                }
+                rows
+            }
             // category-download-page-missing
             // (v10.315.0): same missing test as
             // search page batch (in-store, not
@@ -3186,6 +3228,23 @@ internal fun CategoryScreen(
                                     style = appLabelLargeStyleEntry(),
                                     color = appOnSurfaceVariantColorEntry(),
                                     modifier = SharedPaddingH16V2
+                                )
+                            }
+                            TextButton(
+                                onClick = {
+                                    catGridMode = !catGridMode
+                                    hapticsTickEntry()
+                                },
+                                shapes = appButtonShapesEntry(),
+                                contentPadding = SharedButtonContentPadding,
+                                colors = appTextButtonColorsEntry(),
+                            ) {
+                                AppPlainTextEntry(
+                                    if (catGridMode) {
+                                        "列表"
+                                    } else {
+                                        "网格"
+                                    }
                                 )
                             }
                             AppBoxEntry(modifier = SharedPaddingH16V2) {
@@ -3391,6 +3450,38 @@ internal fun CategoryScreen(
                             }
                         }
                     }
+                    if (catGridMode) {
+                        itemsEntry(
+                            catGridRows,
+                            key = {
+                                "cat-grid-" +
+                                    it.firstEntry().listKey
+                            },
+                            contentType = { "app-grid" },
+                        ) { rowApps ->
+                            AppRowSpaced8(
+                                modifier = sharedAnimateItem(),
+                            ) {
+                                for (app in rowApps) {
+                                    CategoryGridCell(
+                                        state = state,
+                                        app = app,
+                                        modifier =
+                                            sharedWeightEntry(1f),
+                                        onApp = onApp,
+                                    )
+                                }
+                                var filler = rowApps.sizeEntry()
+                                while (filler < catGridColumns) {
+                                    AppBoxEntry(
+                                        modifier =
+                                            sharedWeightEntry(1f)
+                                    )
+                                    filler++
+                                }
+                            }
+                        }
+                    } else {
                     itemsEntry(shownGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                         AppRowEntry(
                             modifier = sharedAnimateItem(),
@@ -3408,6 +3499,7 @@ internal fun CategoryScreen(
                             onOpen = { state.openEntry(app) },
                             onCancel = { state.cancelDownloadEntry(app) }
                         )
+                    }
                     }
                     if (filteredGroup.sizeEntry() > 20) {
                         itemEntry(key = "category-expand-$category", contentType = "category-expand-$category") {
@@ -3651,6 +3743,67 @@ private fun CategoryHeaderStats(
 
 /** Horizontal featured cards inside a category (v0.9.0). */
 @Composable
+@Composable
+private fun CategoryGridCell(
+    state: StoreState,
+    app: CatalogApp,
+    modifier: Modifier,
+    onApp: (CatalogApp) -> Unit,
+) {
+    // category-grid-view (v10.551.0): one grid
+    // cell opens the detail page, same as a
+    // list row tap. The small line names the
+    // state in words: external first (never
+    // dressed as an in-store download), then
+    // update / installed, else the recorded
+    // size (formatSize says unknown itself).
+    val installed = state.installedEntry(app)
+    val statusText = when {
+        app.isExternal -> "官方外链"
+        installed != null &&
+            hasUpdateEntry(app, installed) -> "有更新"
+        installed != null -> "已装"
+        else -> formatSizeEntry(app.apkSize)
+    }
+    AppCardEntry(
+        onClick = { onApp(app) },
+        shape = appExtraLargeShapeEntry(),
+        containerColor = appSurfaceContainerColorEntry(),
+        modifier = modifier,
+    ) {
+        AppColumnCenteredEntry(
+            modifier = SharedFillMaxWidthPadding14,
+        ) {
+            AppIconEntry(app, size = 56)
+            SpacerH8Entry()
+            AppTitleSemiBoldTextEntry(
+                app.name,
+                textAlign = SharedTextAlignCenter,
+                maxLines = 2,
+                overflow = SharedOverflowEllipsis,
+            )
+            SpacerH4Entry()
+            AppCenterRowEntry() {
+                if (app.id in state.favorites) {
+                    AppIconEntry(
+                        IconFavorite,
+                        tint = appErrorColorEntry(),
+                        modifier = SharedSize16,
+                    )
+                    SpacerW4Entry()
+                }
+                AppSmallTextEntry(
+                    statusText,
+                    color = appOnSurfaceVariantColorEntry(),
+                    textAlign = SharedTextAlignCenter,
+                    maxLines = 1,
+                    overflow = SharedOverflowEllipsis,
+                )
+            }
+        }
+    }
+}
+
 private fun CategoryFeaturedRow(
     state: StoreState,
     apps: List<CatalogApp>,
