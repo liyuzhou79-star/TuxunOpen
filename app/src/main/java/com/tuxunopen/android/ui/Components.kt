@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -6030,6 +6031,42 @@ private fun InstallButton(
     }
 }
 
+// search-highlight (v10.548.0): mark every
+// literal occurrence of each query word in
+// [text]. An empty query returns the plain
+// text with no spans, so non-search rows
+// render exactly as before.
+private fun highlightedSearchText(
+    text: String,
+    query: String,
+    foreground: Color,
+    background: Color,
+): AnnotatedString {
+    val trimmed = query.trim()
+    if (trimmed.isEmpty() || text.isEmpty()) {
+        return AnnotatedString(text)
+    }
+    val builder = AnnotatedString.Builder(text)
+    val style = SpanStyle(
+        color = foreground,
+        background = background,
+        fontWeight = FontWeight.Bold,
+    )
+    for (word in trimmed.split(Regex("\\s+"))) {
+        if (word.isEmpty()) continue
+        var from = 0
+        var marked = 0
+        while (marked < 20) {
+            val at = text.indexOf(word, from, ignoreCase = true)
+            if (at < 0) break
+            builder.addStyle(style, at, at + word.length)
+            from = at + word.length
+            marked++
+        }
+    }
+    return builder.toAnnotatedString()
+}
+
 /** One catalog row: icon, name, one-line intro, version + size, action. */
 @Composable
 internal fun AppRow(
@@ -6046,6 +6083,10 @@ internal fun AppRow(
     // row-favorite-toggle (v10.441.0):
     // null keeps the row as before.
     onToggleFavorite: (() -> Unit)? = null,
+    // search-highlight (v10.548.0): only
+    // the search results pass the current
+    // query; empty keeps the row as before.
+    highlightQuery: String = "",
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
@@ -6077,6 +6118,46 @@ internal fun AppRow(
         mutableStateEntry(false)
     }
     val rowClipboard = appClipboardManagerEntry()
+    // search-highlight (v10.548.0): the
+    // matched words in the name and intro
+    // carry a primary-container background
+    // so it is obvious why this row is in
+    // the results. Fuzzy hits (pinyin
+    // initials, typos) have no literal text
+    // to mark and stay unmarked, never
+    // faked. Text itself is unchanged.
+    val highlightBackground =
+        appPrimaryContainerColorEntry()
+    val highlightForeground =
+        appOnPrimaryContainerColorEntry()
+    val highlightedName =
+        rememberEntry(
+            app,
+            highlightQuery,
+            highlightBackground,
+            highlightForeground,
+        ) {
+            highlightedSearchText(
+                app.name,
+                highlightQuery,
+                highlightForeground,
+                highlightBackground,
+            )
+        }
+    val highlightedIntro =
+        rememberEntry(
+            app,
+            highlightQuery,
+            highlightBackground,
+            highlightForeground,
+        ) {
+            highlightedSearchText(
+                app.intro,
+                highlightQuery,
+                highlightForeground,
+                highlightBackground,
+            )
+        }
     val metaLine = rememberEntry(app, showRowStars) {
         if (app.isExternal) {
             // External-only: no in-store package, so no
@@ -6176,7 +6257,7 @@ internal fun AppRow(
                 // the name Row squeezed long names and clipped
                 // the quality badge on device.
                 AppTitleBoldTextEntry(
-                    text = app.name,
+                    text = highlightedName,
                     maxLines = 2,
                     overflow = SharedOverflowEllipsis
                 )
@@ -6213,7 +6294,7 @@ internal fun AppRow(
                 }
                 if (app.intro.isNotBlankEntry()) {
                     AppBodyTextEntry(
-                        text = app.intro,
+                        text = highlightedIntro,
                         color = appOnSurfaceVariantColorEntry(),
                         maxLines = 2,
                         overflow = SharedOverflowEllipsis
@@ -7298,6 +7379,7 @@ private fun AppRowDirect(
     // row-favorite-toggle (v10.441.0):
     // null keeps the row as before.
     onToggleFavorite: (() -> Unit)? = null,
+    highlightQuery: String = "",
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
@@ -7315,6 +7397,7 @@ private fun AppRowDirect(
         onToggleCompare,
         onRemove,
         onToggleFavorite,
+        highlightQuery = highlightQuery,
         modifier = modifier,
         onClick = onClick,
         onDownload = onDownload,
@@ -9042,6 +9125,7 @@ internal fun AppRowEntry(
     // row-favorite-toggle (v10.441.0):
     // null keeps the row as before.
     onToggleFavorite: (() -> Unit)? = null,
+    highlightQuery: String = "",
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
@@ -9049,7 +9133,7 @@ internal fun AppRowEntry(
     onOpen: () -> Unit,
     onCancel: () -> Unit = {},
 ) =
-    AppRowDirect(app = app, installed = installed, download = download, favorite = favorite, pinned = pinned, compareSelected = compareSelected, onToggleCompare = onToggleCompare, onRemove = onRemove, onToggleFavorite = onToggleFavorite, modifier = modifier, onClick = onClick, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel)
+    AppRowDirect(app = app, installed = installed, download = download, favorite = favorite, pinned = pinned, compareSelected = compareSelected, onToggleCompare = onToggleCompare, onRemove = onRemove, onToggleFavorite = onToggleFavorite, highlightQuery = highlightQuery, modifier = modifier, onClick = onClick, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel)
 
 @Composable
 private fun AppSpacerEntry(modifier: Modifier = Modifier) =

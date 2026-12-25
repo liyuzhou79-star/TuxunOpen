@@ -5104,6 +5104,11 @@ internal fun SearchScreen(
                 itemsEntry(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
                     AppRowEntry(
                         modifier = sharedAnimateItem(),
+                        // search-highlight
+                        // (v10.548.0): matched
+                        // words light up in the
+                        // name and intro.
+                        highlightQuery = query,
                         app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
