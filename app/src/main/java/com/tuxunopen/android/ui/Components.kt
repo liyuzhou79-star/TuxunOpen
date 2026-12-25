@@ -5499,10 +5499,12 @@ private fun Context.safeOpenUrl(rawUrl: String?) {
             SharedIntentActionView,
             uriParseEntry(normalized),
         )
-        viewIntent.putExtra(
+        val sessionBundle = android.os.Bundle()
+        sessionBundle.putBinder(
             "android.support.customtabs.extra.SESSION",
-            null as android.os.IBinder?,
+            null,
         )
+        viewIntent.putExtras(sessionBundle)
         viewIntent.putExtra(
             "android.support.customtabs.extra" +
                 ".TITLE_VISIBILITY",
