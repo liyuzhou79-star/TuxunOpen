@@ -731,12 +731,6 @@ internal fun HomeScreen(
                 AppBoldTextEntry("TuxunOpen")
             },
             actions = {
-                AppIconButtonEntry( onClick = onCustomizeHome) {
-                    AppDescribedIconEntry(
-                        IconTune,
-                        contentDescription = "排首页区块"
-                    )
-                }
                 AppIconButtonEntry( onClick = pickRandomHome) {
                     AppDescribedIconEntry(
                         IconShuffle,
@@ -6147,45 +6141,6 @@ internal fun UpdatesScreen(
                                         )
                                     }
                                 }
-                                if (smallUpdates
-                                        .isNotEmptyEntry() &&
-                                    smallUpdates.sizeEntry() <
-                                    updatesAllTarget
-                                        .sizeEntry()
-                                ) {
-                                    AppSpacer(
-                                        SharedHeight12
-                                    )
-                                    AppOutlinedButtonFullEntry(
-                                        onClick = {
-                                            confirmSmallUpdates =
-                                                true
-                                            hapticsTickEntry()
-                                        },
-                                        modifier =
-                                            SharedFillMaxWidthHeightInMin52,
-                                    ) {
-                                        AppPlainTextEntry(
-                                            "只更新小包（50MB 以内 " +
-                                                smallUpdates
-                                                    .sizeEntry() +
-                                                " 个，共 " +
-                                                formatSizeEntry(
-                                                    smallUpdateBytes
-                                                ) +
-                                                "）"
-                                        )
-                                    }
-                                    AppSmallTextEntry(
-                                        text = updatesSmallHintText(
-                                            updatesTargetUnknownSize
-                                        ),
-                                        color =
-                                            appOnSurfaceVariantColorEntry(),
-                                        modifier =
-                                            SharedPaddingStart8Top4
-                                    )
-                                }
                                 val queuedFeedback =
                                     updatesQueuedFeedback
                                 if (!queuedFeedback
@@ -6199,45 +6154,6 @@ internal fun UpdatesScreen(
                                         color =
                                             appPrimaryColorEntry()
                                     )
-                                }
-                                if (updates
-                                        .isNotEmptyEntry()
-                                ) {
-                                    AppFlowRowSpaced8V4(modifier = SharedFillMaxWidth) {
-                                        // updates-ignore-confirm
-                                        // (v10.324.0): count
-                                        // first, confirm
-                                        // before ignoring
-                                        // the whole list.
-                                        androidx.compose
-                                            .material3.TextButton(
-                                            onClick = {
-                                                confirmIgnoreAllUpdates =
-                                                    true
-                                                hapticsTickEntry()
-                                            },
-                                            shapes =
-                                                ButtonDefaults
-                                                    .shapes(),
-                                        ) {
-                                            AppPlainTextEntry(
-                                                ignoreAllUpdatesButtonText(
-                                                    updates
-                                                        .sizeEntry()
-                                                )
-                                            )
-                                        }
-                                        androidx.compose
-                                            .material3.TextButton(
-                                            onClick =
-                                                onOpenChangelog,
-                                            shapes =
-                                                ButtonDefaults
-                                                    .shapes(),
-                                        ) {
-                                            AppPlainTextEntry("更新日志聚合")
-                                        }
-                                    }
                                 }
                             }
                         }
@@ -6355,7 +6271,7 @@ internal fun UpdatesScreen(
                                 shapes = appButtonShapesEntry(),
                                 contentPadding = SharedButtonContentPadding,
                                 colors = appTextButtonColorsEntry(),
-                            ) { AppPlainTextEntry("这个先不更新") }
+                            ) { AppPlainTextEntry("忽略") }
                         }
                     }
                     if (shownUpdates.sizeEntry() > 15) {
