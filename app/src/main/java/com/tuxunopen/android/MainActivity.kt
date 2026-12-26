@@ -16,6 +16,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import com.tuxunopen.android.data.DownloadState
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -1449,9 +1452,28 @@ private fun StoreRoot(
         Scaffold(
             containerColor = appScaffoldContainerColor(),
             contentColor = appScaffoldContentColor(),
-            contentWindowInsets =
-                appScaffoldContentWindowInsets(),
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
+                // slim-556: persistent ready-to-install entry;
+                // downloaded apps must never get lost while
+                // browsing for more. One tap -> queue list
+                // with per-app install buttons.
+                val readyCount = state.downloads.values.count {
+                    it is DownloadState.ReadyToInstall
+                }
+                AppColumnEntry(modifier = SharedFillMaxWidth) {
+                if (readyCount > 0 && showNav) {
+                    Button(
+                        onClick = {
+                            myPage = SharedMyPageQueue
+                            tab = Tab.MY
+                            hapticsTickEntry()
+                        },
+                        modifier = SharedFillMaxWidth,
+                    ) {
+                        Text("已下载 $readyCount 个待安装 · 点这里安装")
+                    }
+                }
                 if (!wideNav && showNav) {
                     NavigationBar(
                         containerColor =
@@ -1536,6 +1558,7 @@ private fun StoreRoot(
                             label = { AppPlainTextEntry("我的") }
                         )
                     }
+                }
                 }
             },
         ) { padding ->

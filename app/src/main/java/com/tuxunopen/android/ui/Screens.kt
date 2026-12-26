@@ -1113,7 +1113,7 @@ internal fun HomeScreen(
                         // Perf (v6.36.0): featured apps were
                         // bucketed in the main pass; no
                         // filter copy of nonExternal here.
-                        topBounded(featuredApps, 8) { a, b ->
+                        topBounded(featuredApps, 4) { a, b ->
                             catalogQualityComparator
                                 .compare(a, b) < 0
                         }
@@ -1454,9 +1454,6 @@ internal fun HomeScreen(
                                 // line; freshness card above
                                 // already carries total +
                                 // updated-at + refresh.
-                                AppBodyTextEntry(
-                                    "GitHub 与 F-Droid 精选，直连官方渠道。"
-                                )
                                 AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
                                     HomeStatEntry(
                                         "${apps.sizeEntry() - externalCount}",
@@ -1812,7 +1809,7 @@ internal fun HomeScreen(
                     val featuredCards = featuredPool
                     if (featuredCards.sizeEntry() >= 2) {
                         itemEntry(key = "title-featured-cards", contentType = "title-featured-cards") {
-                            SectionTitleEntry("精选大卡")
+                            SectionTitleEntry("精选")
                         }
                         itemEntry(key = "featured-cards", contentType = "featured-cards") {
                             val rowState = rememberLazyListStateEntry()
@@ -1931,60 +1928,7 @@ internal fun HomeScreen(
                         }
                     }
                             },
-                            SharedHomeSectionTodayPick to {
-                    if (featuredPool.isNotEmptyEntry()) {
-                        val day = (todayEpochDayEntry())
-                            .toIntEntry()
-                        val featured = featuredPool[
-                            ((day % featuredPool.sizeEntry()) + featuredPool.sizeEntry()) %
-                                featuredPool.sizeEntry()
-                        ]
-                        itemEntry(key = "featured", contentType = "featured") {
-                            AppCardEntry(
-                                onClick = { onApp(featured) },
-                                shape = appExtraLargeShapeEntry(),
-                                containerColor = appPrimaryContainerColorEntry(),
-                                modifier = SharedFillMaxWidth,
-                            ) {
-                                AppCenterRowEntry(
-                                    modifier = SharedPadding18,
-                                ) {
-                                    AppIconEntry(featured, size = 72)
-                                    SpacerW14Entry()
-                                    AppColumnEntry(modifier = sharedWeightEntry(1f)) {
-                                        AppTextEntry(
-                                            "今日推荐",
-                                            style = appLabelLargeStyleEntry(),
-                                            color = appOnPrimaryContainerColorEntry()
-                                        )
-                                        AppHeadlineSmallBoldTextEntry(featured.name, color = appOnPrimaryContainerColorEntry(), maxLines = 2, overflow =
-                                                SharedOverflowEllipsis)
-                                        if (featured.intro
-                                                .isNotBlankEntry()
-                                        ) {
-                                            AppBodyTextEntry(
-                                                featured.intro,
-                                                color = appOnPrimaryContainerColorEntry(),
-                                                maxLines = 3,
-                                                overflow =
-                                                    TextOverflow
-                                                        .Ellipsis
-                                            )
-                                        }
-                                        if (featured.stars != null) {
-                                            AppSmallTextEntry(
-                                                "★ " + formatStarsEntry(
-                                                    featured.stars,
-                                                ),
-                                                color = appOnPrimaryContainerColorEntry()
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                            },
+                            SharedHomeSectionTodayPick to {},
                             SharedHomeSectionRecentlyViewed to {
                     val recentViewed = homeRecentViewed
                     // recent-viewed-50 (v10.500.0):
@@ -2845,6 +2789,15 @@ internal fun HomeScreen(
     }
 }
 
+// slim-556: category UI memory survives detail open/close
+// (AnimatedContent disposes the screen; rememberSaveable
+// alone lost selected/scroll/showAll on return).
+internal object CategoryUiMemory {
+    var selected: String = "全部"
+    val listStates = HashMap<String, LazyListState>()
+    val showAll = HashMap<String, Boolean>()
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CategoryScreen(
@@ -2853,10 +2806,10 @@ internal fun CategoryScreen(
     onOpenDepth: (String) -> Unit = {},
     onApp: (CatalogApp) -> Unit,
 ) {
-    var selected by rememberSaveableEntry {
+    var selected by rememberEntry {
         mutableStateEntry(
             initialCategory?.takeIfEntry { it.isNotBlankEntry() }
-                ?: CATEGORIES.firstEntry()
+                ?: CategoryUiMemory.selected
         )
     }
     var catQuery by rememberSaveableEmptyStringStateEntry()
@@ -2865,6 +2818,7 @@ internal fun CategoryScreen(
     launchedEffectEntry(initialCategory) {
         if (!initialCategory.isNullOrBlankEntry()) {
             selected = initialCategory
+            CategoryUiMemory.selected = initialCategory
             // detail-category-chip (v10.382.0):
             // a jump lands on the whole
             // category, not on whatever the
@@ -2892,7 +2846,7 @@ internal fun CategoryScreen(
     var confirmDownloadCatPage by rememberFalseStateEntry()
     // Fix (v6.94.0): saveable per-category scroll;
     // detail back / tab switch no longer jumps top.
-    val catListState = rememberSaveableLazyListStateEntry("cat-scroll-$selected")
+    val catListState = CategoryUiMemory.listStates.getOrPut(selected) { LazyListState() }
     val catTopVisible = rememberTopBarVisibleEntry(catListState)
     // Perf (v9.5.0): the chip counts used to be
     // remembered inside the auto-hiding
@@ -2940,6 +2894,7 @@ internal fun CategoryScreen(
                     selected = selected == category,
                     onClick = {
                         selected = category
+                        CategoryUiMemory.selected = category
                         catQuery = ""
                         hapticsTickEntry()
                     },
@@ -2976,7 +2931,9 @@ internal fun CategoryScreen(
             // State restore (v7.3.0): expanded-all
             // survives detail back / tab switch,
             // per category.
-            var showAllCat by rememberSaveableFalseStateEntry(category, catSortMode)
+            var showAllCat by rememberEntry(category) {
+                mutableStateEntry(CategoryUiMemory.showAll[category] ?: false)
+            }
             // Perf (v10.12.0): central per-category
             // cache; switching chips away and back
             // used to rebuild (and for 全部 re-sort)
@@ -3209,15 +3166,6 @@ internal fun CategoryScreen(
                             onApp
                         )
                     }
-                    if (featured.isNotEmptyEntry()) {
-                        itemEntry(key = "category-featured-$category", contentType = "category-featured-$category") {
-                            CategoryFeaturedRow(
-                                state,
-                                apps = featured,
-                                onApp = onApp
-                            )
-                        }
-                    }
                     itemEntry(key = "category-sort-$category", contentType = "category-sort-$category") {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth,
@@ -3435,7 +3383,7 @@ internal fun CategoryScreen(
                         itemEntry(key = "category-expand-top-$category", contentType = "category-expand-top-$category") {
                             AppTextButtonEntry(
                                 onClick = {
-                                    showAllCat = !showAllCat
+                                    showAllCat = !showAllCat; CategoryUiMemory.showAll[category] = showAllCat
                                     hapticsTickEntry()
                                 },
                             ) {
@@ -3505,7 +3453,7 @@ internal fun CategoryScreen(
                         itemEntry(key = "category-expand-$category", contentType = "category-expand-$category") {
                             AppTextButtonEntry(
                                 onClick = {
-                                    showAllCat = !showAllCat
+                                    showAllCat = !showAllCat; CategoryUiMemory.showAll[category] = showAllCat
                                     hapticsTickEntry()
                                 },
                             ) {
@@ -6122,15 +6070,15 @@ internal fun UpdatesScreen(
                                     text = if (updates
                                             .isEmptyEntry()
                                     ) {
-                                        "没有可更新的，下面是你装的全部 App"
+                                        "没有可更新的"
                                     } else {
                                         "${updates.sizeEntry()} 个 App 有新版" +
                                             if (inStoreUpdates
                                                     .isNotEmptyEntry()
                                             ) {
-                                                "，店内可直接更新 " +
+                                                " · 店内 " +
                                                     inStoreUpdates.sizeEntry() +
-                                                    " 个共 " +
+                                                    " 个 " +
                                                     com.tuxunopen
                                                         .android.data
                                                         .formatSize(
@@ -6145,10 +6093,10 @@ internal fun UpdatesScreen(
                                             if (externalUpdates
                                                     .isNotEmptyEntry()
                                             ) {
-                                                "；官方外链 " +
+                                                " · 外链 " +
                                                     externalUpdates
                                                         .sizeEntry() +
-                                                    " 个要去官方页下"
+                                                    " 个"
                                             } else {
                                                 ""
                                             }
@@ -6288,74 +6236,6 @@ internal fun UpdatesScreen(
                                                     .shapes(),
                                         ) {
                                             AppPlainTextEntry("更新日志聚合")
-                                        }
-                                        // updates-share-list
-                                        // (v10.313.0)
-                                        val shareContext =
-                                            appContextEntry()
-                                        androidx.compose
-                                            .material3.TextButton(
-                                            onClick = {
-                                                // Text built
-                                                // in the data
-                                                // layer
-                                                // (updatesShareText):
-                                                // building it
-                                                // in this
-                                                // lambda was
-                                                // outlined by
-                                                // R8 into an
-                                                // unconditional
-                                                // cycle (CI
-                                                // guard, three
-                                                // 313 rounds).
-                                                val installedVersions =
-                                                    hashMapEntry<String, String?>(
-                                                        updates.sizeEntry()
-                                                    )
-                                                for (app in updates) {
-                                                    installedVersions[app.id] =
-                                                        state
-                                                            .installedEntry(
-                                                                app
-                                                            )
-                                                            ?.versionName
-                                                }
-                                                val shareText =
-                                                    updatesShareText(
-                                                        updates,
-                                                        inStoreUpdates
-                                                            .sizeEntry(),
-                                                        externalUpdates
-                                                            .sizeEntry(),
-                                                        installedVersions,
-                                                    )
-                                                try {
-                                                    shareContext
-                                                        .safeStartActivityEntry(
-                                                            createChooserEntry(
-                                                                intentEntry(
-                                                                    SharedIntentActionSend,
-                                                                ).applyEntry {
-                                                                    type =
-                                                                        "text/plain"
-                                                                    putExtra(
-                                                                        SharedIntentExtraText,
-                                                                        shareText
-                                                                    )
-                                                                },
-                                                                "分享待更新名单",
-                                                            )
-                                                        )
-                                                } catch (_: Exception) {
-                                                }
-                                                hapticsTickEntry()
-                                            },
-                                            shapes =
-                                                ButtonDefaults
-                                                    .shapes(),
-                                        ) {
-                                            AppPlainTextEntry("分享待更新名单")
                                         }
                                     }
                                 }
